@@ -6,7 +6,7 @@ plugins {
 android {
   namespace = "com.semaphone.look"
   compileSdk = 37
-  defaultConfig { minSdk = 36 }
+  defaultConfig { minSdk = 37 }
   buildFeatures { compose = true }
 }
 

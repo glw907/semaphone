@@ -8,7 +8,7 @@ android {
   compileSdk = 37
   defaultConfig {
     applicationId = "com.semaphone.trial.home"
-    minSdk = 36
+    minSdk = 37
     targetSdk = 37
     versionCode = 1
     versionName = "trial"

@@ -98,21 +98,48 @@ check:
 - A screen reader can name every control and say whether it is on.
 - Holding or swiping is never the only way to do something.
 
-## Tools (proposed, nothing installed)
+## Tools
 
-- Google's Android command-line tool, Java, and the Android build tools.
-- From `android/skills` (Google), this project only: `android-cli`, `testing-setup`, `edge-to-edge`,
-  `android-permissions-security`, `android-intent-security`, `jetpack-compose-performance`. Overrule `testing-setup`
+**Geoff, 2026-12-30:** "Semaphone never needs to run on Android, so we can make the tooling LineageOS-specifc."
+
+What that settles:
+
+- Both apps accept one version only, the Android 17 (API 37) that LineageOS 24.0 is built on. No code checks for another
+  version. The trial apps are set this way.
+- Look things up in the `lineage-24.0` source first and Google's documentation second.
+- Finished means it worked on a phone running LineageOS. Google's emulator and the picture tests run Google's Android,
+  so they catch early mistakes and prove nothing about LineageOS.
+
+On the laptop now: Java 17, adb, the Android 17 SDK, and build-tools 37. LineageOS's Updater, Twelve, Glimpse, Aperture,
+and SetupWizard are Gradle projects like ours.
+
+To add:
+
+- **Android's system stubs**, so that a system call is checked when the app is built. Take `37.0/system/android.jar`
+  (45,030,953 bytes) from Google's `platform/prebuilts/sdk` at tag `android-17.0.0_r1`, the tag `lineage-24.0` names in
+  its manifest. LineageOS's own apps use a `framework.jar` from a full LineageOS build, which needs about 64 GB of
+  memory. Not downloaded, and no build has used it yet.
+- **A check of each system call against the LineageOS build we install.** `dexdump` prints whether an app may make a
+  call. In the December 20 `shiba` build, `BluetoothDevice.removeBond()` reads `SDK`, which is allowed.
+- **ktlint 2 with `mrmans0n/compose-rules` 0.7**, and Android Lint. detekt is dropped: its newest finished release is from
+  February 2025, and version 2 is still alpha.
+- **Roborazzi with Robolectric 4.18** for picture tests. Robolectric covers API 37. Roborazzi's own build uses an older
+  Android Gradle Plugin than ours, so try it before relying on it.
+- **From `android/skills` (Google, Apache-2.0), this project only:** `testing-setup`, `edge-to-edge`,
+  `jetpack-compose-performance`, `android-permissions-security`, `android-intent-security`. Overrule `testing-setup`
   where it adds Hilt, because of code rule 6.
-- `Meet-Miyani/compose-skill` ("Compose Kit", MIT), this project only, pinned to one version, on trial. Its published
-  v5 test found that it restructured too much when asked to match a project's conventions, so our skill must say that
-  our rules win.
-- `kotlin-lsp`, on trial. It is alpha and its Android support is experimental.
-- Checkers in the build: ktlint, detekt, `mrmans0n/compose-rules`, Android Lint, Roborazzi.
-- A Semaphone skill holding the rules and model files, and a reviewer that compares new code with them.
-- Not wanted: Material Design skills (they call for wallpaper-based colors and stock Material parts, against the look
-  above), `AThevon/genjutsu` (its README records no Android run), and phone-control servers (the command-line tool and
-  adb cover it).
+- **A Semaphone skill** holding these rules and the model files, and a reviewer that compares new code with them.
+
+Not now:
+
+- Google's Android command-line tool. adb already takes screenshots and reads the screen. Try it with the emulator on the
+  HP. It reports usage to Google unless run with `--no-metrics`.
+- `Meet-Miyani/compose-skill` and `kotlin-lsp`. Reconsider either if the rules and model files aren't enough.
+- LineageOS's `generatebp` plugin, which its apps use for building inside the full LineageOS source. Ours install from an
+  add-on.
+- LineageOS's developer kit, `android_lineage-sdk`. The two LineageOS settings we change are set over adb.
+- Material Design skills (they call for wallpaper-based colors and stock Material parts), `AThevon/genjutsu` (its README
+  records no Android run), and phone-control servers.
 
 ## Languages
 
@@ -132,7 +159,8 @@ and Go for the laptop tool. Both phone apps are Kotlin with Compose.
 - **The add-on needs a hand step.** Recovery warns about the signature. `flashing.md` says to stop on that warning,
   which is right for LineageOS and wrong for our add-on.
 - **Name how the layout reaches Slauncher.** adb can't write into a finished app's private data. No route is chosen.
-- **System calls need Android's system stubs or reflection to compile.** The source of the stubs isn't chosen.
+- **System calls need Android's system stubs or reflection to compile.** "Tools" above names the stubs. The trial uses
+  reflection.
 - **Mark each setting fixed or starting value.** The drift check ignores a starting value the person may change, such as
   text size.
 - **New contacts would ring as unknown.** Setting their tone was the updater's daily job, and stage 1 has no updater.
