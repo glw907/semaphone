@@ -26,14 +26,11 @@ class Bluetooth(context: Context) {
     check(device.createBond()) { "Android refused to pair" }
   }
 
-  fun isConnected(device: BluetoothDevice) = device.system("isConnected") as Boolean
+  fun isConnected(device: BluetoothDevice) = device.isConnected
 
-  fun connect(device: BluetoothDevice) = device.system("connect")
+  fun connect(device: BluetoothDevice) = device.connect()
 
-  fun forget(device: BluetoothDevice) = check(device.system("removeBond") as Boolean) { "Android refused to forget it" }
-
-  // These calls are open to system apps but are missing from the public SDK.
-  private fun BluetoothDevice.system(call: String) = BluetoothDevice::class.java.getMethod(call).invoke(this)
+  fun forget(device: BluetoothDevice) = check(device.removeBond()) { "Android refused to forget it" }
 }
 
 fun foundReceiver(onFound: (BluetoothDevice) -> Unit) =

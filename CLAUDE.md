@@ -10,3 +10,8 @@
 - Provisioning follows the `provisioning-a-phone` skill. Fix the file first, then run the step from it.
 - Phone apps are Kotlin with Compose. Laptop scripts are Python while the target is unclear, then Go.
 - `trial/addon/` is ignored by Git and exists only on the laptop.
+- Google's Android skills are in `.claude/skills/`, unchanged. Where one disagrees with this project, this project wins:
+  - Never send a person to Android's stock Settings page, even after a refused permission. Our apps are system apps, and
+    their permissions are granted at install.
+  - Screens use our `Page`, colors, and type, not Material's `Scaffold` or theme.
+  - Add no library because a skill suggests it (Hilt, Coil). Skip its formal report unless Geoff asks for one.

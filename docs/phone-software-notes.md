@@ -110,31 +110,55 @@ What that settles:
 - Finished means it worked on a phone running LineageOS. Google's emulator and the picture tests run Google's Android,
   so they catch early mistakes and prove nothing about LineageOS.
 
-On the laptop now: Java 17, adb, the Android 17 SDK, and build-tools 37. LineageOS's Updater, Twelve, Glimpse, Aperture,
-and SetupWizard are Gradle projects like ours.
+### In place on the laptop
 
-To add:
+- Java 17, adb, fastboot, the Android 17 SDK, and build-tools 37.
+- **Google's `android` command** (1.1), which draws our screens without a phone. From `trial/`:
 
-- **Android's system stubs**, so that a system call is checked when the app is built. Take `37.0/system/android.jar`
-  (45,030,953 bytes) from Google's `platform/prebuilts/sdk` at tag `android-17.0.0_r1`, the tag `lineage-24.0` names in
-  its manifest. LineageOS's own apps use a `framework.jar` from a full LineageOS build, which needs about 64 GB of
-  memory. Not downloaded, and no build has used it yet.
+  ```bash
+  android preview render :home --fqn=com.semaphone.home.HomeScreenKt.HomePreview --output=DIR
+  ```
+
+  It isn't open source, so no build, test, or phone step may need it. Usage reporting is off by Geoff's ruling: "But turn
+  off the Google telemetry." The switch is `--no-metrics` in `~/.androidrc`, which `sdkmanager` also reads. On a new
+  computer, put that file in place before running either one. The command doesn't replace adb, which still changes
+  settings, runs shell commands, reads logs, and sideloads.
+- **Android's system definitions**, so that a system call is checked when the app is built. `trial/system-stubs.sh` fetches
+  `37.0/system/android.jar` from Google's `platform/prebuilts/sdk` at tag `android-17.0.0_r1`, the tag `lineage-24.0` names
+  in its manifest. The file must come first on Kotlin's compile path, as in `trial/settings/build.gradle.kts`. With
+  `compileOnly` alone the public class wins and the build fails. LineageOS's SetupWizard uses the same order for its
+  `framework.jar`.
+- **Four skills from `android/skills`** (Google, Apache-2.0), in `.claude/skills/` for this project only. `CLAUDE.md` says
+  where our rules overrule them, and `.claude/vendored-skills.json` records the commit. `testing-setup` was left out. It
+  adds Hilt, which code rule 6 bars, and a second picture-test tool.
+
+### To add with the finished apps
+
+- **Hooks**, for rules that can't bend: format after each edit, keep Claude from finishing while a check fails, and block
+  edits to the signing key and the approved test pictures. Google's and Anthropic's guides both ask for this.
+- **A `verify` skill** that builds the apps, opens them, taps by label, and looks at the screen.
+- **A Semaphone skill** holding these rules and the model files, and a reviewer that compares new code with them.
 - **A check of each system call against the LineageOS build we install.** `dexdump` prints whether an app may make a
   call. In the December 20 `shiba` build, `BluetoothDevice.removeBond()` reads `SDK`, which is allowed.
-- **ktlint 2 with `mrmans0n/compose-rules` 0.7**, and Android Lint. detekt is dropped: its newest finished release is from
-  February 2025, and version 2 is still alpha.
-- **Roborazzi with Robolectric 4.18** for picture tests. Robolectric covers API 37. Roborazzi's own build uses an older
-  Android Gradle Plugin than ours, so try it before relying on it.
-- **From `android/skills` (Google, Apache-2.0), this project only:** `testing-setup`, `edge-to-edge`,
-  `jetpack-compose-performance`, `android-permissions-security`, `android-intent-security`. Overrule `testing-setup`
-  where it adds Hilt, because of code rule 6.
-- **A Semaphone skill** holding these rules and the model files, and a reviewer that compares new code with them.
+- **ktlint 2 with `mrmans0n/compose-rules` 0.7**, set to 100 columns, and Android Lint. detekt is dropped: its newest
+  finished release is from February 2025, and version 2 is still alpha.
+- **Roborazzi with Robolectric 4.18.1** for picture tests of whole screens. `ricknout/lens-launcher` uses both with our
+  Android Gradle Plugin version. Pictures at API 37 are unproved.
+- **Compose behavior tests** on Robolectric, with the `v2` test rule Google now recommends.
 
-Not now:
+### Limits to remember
 
-- Google's Android command-line tool. adb already takes screenshots and reads the screen. Try it with the emulator on the
-  HP. It reports usage to Google unless run with `--no-metrics`.
-- `Meet-Miyani/compose-skill` and `kotlin-lsp`. Reconsider either if the rules and model files aren't enough.
+- LineageOS's Updater and SetupWizard compile against files from a full LineageOS build, so neither builds alone as our
+  apps do. LineageOS's apps have fewer automatic checks than we plan.
+- LineageOS's AI policy (`ai-coding-assistants.md` in `LineageOS/charter`) covers code sent to LineageOS, not our apps.
+  Read it before sending them anything.
+- No skill or plugin for writing LineageOS apps turned up. What the community shares is mostly for porting LineageOS to
+  new phones.
+
+### Not now
+
+- `Meet-Miyani/compose-skill` and `chrisbanes/skills`. Reconsider either if the rules and model files aren't enough.
+- `kotlin-lsp`. Its server is alpha, and people report trouble with Android projects. If tried, use the HP.
 - LineageOS's `generatebp` plugin, which its apps use for building inside the full LineageOS source. Ours install from an
   add-on.
 - LineageOS's developer kit, `android_lineage-sdk`. The two LineageOS settings we change are set over adb.

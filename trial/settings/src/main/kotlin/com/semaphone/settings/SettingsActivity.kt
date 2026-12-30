@@ -19,52 +19,38 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.semaphone.look.Background
 import com.semaphone.look.DetailStyle
-import com.semaphone.look.MainText
 import com.semaphone.look.Ochre
 import com.semaphone.look.Page
 import com.semaphone.look.RowStyle
-import com.semaphone.look.SecondaryText
 import com.semaphone.look.Title
-import com.semaphone.look.Track
 import com.semaphone.look.Wisteria
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-
-private enum class Screen { Main, Wifi, Bluetooth, Ringtone, TextSize }
 
 private val TextSizes = listOf("Regular" to 1f, "Large" to 1.3f, "Very large" to 1.6f, "Largest" to 2f)
 private const val MaxBrightness = 255
@@ -134,42 +120,35 @@ class SettingsActivity : ComponentActivity() {
 
   @Composable
   private fun Main() {
-    Title("Settings")
-    val wifiOn = read("Wi-Fi state", false) { wifi.isOn }
-    val network = read("Wi-Fi network", null) { wifi.current() }
-    val wifiDetail = if (!wifiOn) "Off" else network?.let { "Connected to $it" } ?: "Not connected"
-    Line("Wi-Fi", wifiDetail, wifiOn, { attempt("Wi-Fi") { wifi.isOn = it } }) { show(Screen.Wifi) }
-
-    val bluetoothOn = read("Bluetooth state", false) { bluetooth.isOn }
-    Line("Bluetooth", if (bluetoothOn) "On" else "Off", bluetoothOn, { attempt("Bluetooth") { bluetooth.isOn = it } }) {
-      show(Screen.Bluetooth)
-    }
-
-    Line("Hotspot") { open("com.android.settings.WIFI_TETHER_SETTINGS") }
-
     val loudest = audio.getStreamMaxVolume(AudioManager.STREAM_RING)
-    Level("Volume", read("Volume", 0f) { audio.getStreamVolume(AudioManager.STREAM_RING).toFloat() / loudest }) {
-      audio.setStreamVolume(AudioManager.STREAM_RING, (it * loudest).roundToInt(), 0)
-    }
-
-    Line("Ringtone", read("Ringtone", "") { RingtoneManager.getRingtone(this, ringtone()).getTitle(this) }) {
-      show(Screen.Ringtone)
-    }
-
-    val brightness =
-      read("Brightness", 0f) {
-        val level = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS)
-        (level.toFloat() / MaxBrightness).pow(1 / BrightnessCurve)
-      }
-    Level("Brightness", brightness) {
-      val level = (it.pow(BrightnessCurve) * MaxBrightness).roundToInt().coerceAtLeast(1)
-      Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, level)
-    }
-
     val scale = resources.configuration.fontScale
-    Line("Text size", TextSizes.minBy { (_, size) -> kotlin.math.abs(size - scale) }.first) { show(Screen.TextSize) }
-
-    Line("Phone update") { open("android.settings.SYSTEM_UPDATE_SETTINGS") }
+    MainScreen(
+      wifiOn = read("Wi-Fi state", false) { wifi.isOn },
+      network = read("Wi-Fi network", null) { wifi.current() },
+      bluetoothOn = read("Bluetooth state", false) { bluetooth.isOn },
+      volume = read("Volume", 0f) { audio.getStreamVolume(AudioManager.STREAM_RING).toFloat() / loudest },
+      ringtone = read("Ringtone", "") { RingtoneManager.getRingtone(this, ringtone()).getTitle(this) },
+      brightness =
+        read("Brightness", 0f) {
+          val level = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+          (level.toFloat() / MaxBrightness).pow(1 / BrightnessCurve)
+        },
+      textSize = TextSizes.minBy { (_, size) -> abs(size - scale) }.first,
+      onWifi = { attempt("Wi-Fi") { wifi.isOn = it } },
+      onBluetooth = { attempt("Bluetooth") { bluetooth.isOn = it } },
+      onVolume = {
+        attempt("Volume") { audio.setStreamVolume(AudioManager.STREAM_RING, (it * loudest).roundToInt(), 0) }
+      },
+      onBrightness = {
+        attempt("Brightness") {
+          val level = (it.pow(BrightnessCurve) * MaxBrightness).roundToInt().coerceAtLeast(1)
+          Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, level)
+        }
+      },
+      onOpen = ::show,
+      onHotspot = { open("com.android.settings.WIFI_TETHER_SETTINGS") },
+      onUpdate = { open("android.settings.SYSTEM_UPDATE_SETTINGS") },
+    )
   }
 
   @Composable
@@ -289,66 +268,6 @@ class SettingsActivity : ComponentActivity() {
   }
 
   private fun open(action: String) = attempt("Open $action") { startActivity(Intent(action)) }
-
-  @Composable
-  private fun Line(
-    name: String,
-    detail: String? = null,
-    isOn: Boolean? = null,
-    onSwitch: (Boolean) -> Unit = {},
-    onClick: () -> Unit,
-  ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 74.dp), verticalAlignment = Alignment.CenterVertically) {
-      Column(Modifier.weight(1f).clickable(onClick = onClick).padding(vertical = 10.dp)) {
-        Text(name, style = RowStyle)
-        if (detail != null) Text(detail, style = DetailStyle)
-      }
-      if (isOn != null) {
-        Switch(
-          isOn,
-          onSwitch,
-          Modifier.semantics { contentDescription = name },
-          colors =
-            SwitchDefaults.colors(
-              checkedThumbColor = Background,
-              checkedTrackColor = Wisteria,
-              uncheckedThumbColor = SecondaryText,
-              uncheckedTrackColor = Track,
-              uncheckedBorderColor = Color.Transparent,
-            ),
-        )
-      }
-    }
-  }
-
-  @Composable
-  private fun Level(name: String, level: Float, onChange: (Float) -> Unit) {
-    var dragged by remember { mutableFloatStateOf(-1f) }
-    Column(Modifier.padding(vertical = 10.dp)) {
-      Text(name, style = RowStyle)
-      Slider(
-        if (dragged >= 0) dragged else level,
-        {
-          dragged = it
-          attempt(name) { onChange(it) }
-        },
-        Modifier.semantics { contentDescription = name },
-        onValueChangeFinished = { dragged = -1f },
-        colors =
-          SliderDefaults.colors(thumbColor = Wisteria, activeTrackColor = Wisteria, inactiveTrackColor = Track),
-      )
-    }
-  }
-
-  @Composable
-  private fun Choice(name: String, chosen: Boolean, onClick: () -> Unit) {
-    val color = if (chosen) Wisteria else MainText
-    Text(
-      if (chosen) "$name ✓" else name,
-      Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
-      style = RowStyle.copy(color = color),
-    )
-  }
 
   @Composable
   private fun Forget(name: String, forget: () -> Unit) {
