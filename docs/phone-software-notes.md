@@ -65,7 +65,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   - Its main color sits beside wisteria and ochre: purple, blue-gray, soft green, or a warm neutral. Once dimmed, no part of
     it is more vivid than either accent.
   - A picture may be adjusted to fit: soften its color, even out a bright area behind the words, or nudge its hue. Don't
-    move the hue all the way to an accent. On the example that made the picture and the accents run together.
+    move the hue all the way to an accent. On the example, half the distance to
+    wisteria kept the violet, and most of the distance turned it plum.
   - It is dimmed until gray, wisteria, and ochre each reach 4.5 to 1 against the brightest part behind the words. At
     30 percent the example's gray date reaches only 1.7 to 1.
   - A build check measures contrast and vividness for every picture. Geoff then approves each one from a mockup that shows
