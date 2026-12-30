@@ -21,7 +21,9 @@ Saved 2026-12-30. There is no spec yet. A hands-on trial on a Pixel 8 comes firs
 
 ## Open
 
-- Where the private data goes on Cloudflare, and what goes there.
+- How each phone gets its part of the setup file from Cloudflare. The first copy of the private data is in a private bucket
+  there, uploaded 2026-12-30 and checked against the originals. Nothing reads it yet.
+- An access key limited to that bucket. The laptop tool needs one, and Geoff has to create it.
 - The provisioning skill still describes mLauncher and pure black. Both change with the spec.
 - `flashing.md` covers only the Pixel 8a.
 
