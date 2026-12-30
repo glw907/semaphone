@@ -55,6 +55,7 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - **Backgrounds (Geoff, 2026-12-30):** include a well-curated collection of "Zen" pictures for people who don't want
   black. His example is the first phone's: one plant in sharp focus against a soft purple blur. Charcoal is the default,
   and the Pixel 8 trial phone uses it. "All of our backgrounds should harmonize well with our accent colors."
+  Harmonize, not match: "it doesn't need to *match*."
   - **Dimming (Geoff chose it for the first phone):** Slauncher dims the whole picture evenly toward `#151310`, 75 percent
     on that one. A dim that is stronger at the top was shown and passed over.
   - **Settings (Geoff):** plain charcoal, whatever the home screen shows.
@@ -63,6 +64,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   - Each picture has one quiet subject, few colors, empty space behind the words, and no people, text, or logos.
   - Its main color sits beside wisteria and ochre: purple, blue-gray, soft green, or a warm neutral. Once dimmed, no part of
     it is more vivid than either accent.
+  - A picture may be adjusted to fit: soften its color, even out a bright area behind the words, or nudge its hue. Don't
+    move the hue all the way to an accent. On the example that made the picture and the accents run together.
   - It is dimmed until gray, wisteria, and ochre each reach 4.5 to 1 against the brightest part behind the words. At
     30 percent the example's gray date reaches only 1.7 to 1.
   - A build check measures contrast and vividness for every picture. Geoff then approves each one from a mockup that shows
