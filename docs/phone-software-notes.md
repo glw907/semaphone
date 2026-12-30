@@ -52,6 +52,17 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   overlay can.
 - **Icons:** words first. A symbol only where it is clearer, such as Wi-Fi strength.
 - **Wording:** short, plain, and one voice, as in "Couldn't join Home. Check the password."
+- **Backgrounds (Geoff, 2026-12-30):** include a well-curated collection of "Zen" pictures for people who don't want
+  black. His example is the first phone's: one plant in sharp focus against a soft purple blur. Plain charcoal stays the
+  default. Proposed rules:
+  - Each picture has one quiet subject, few colors, empty space behind the words, and no people, text, or logos.
+  - Slauncher dims the picture toward `#151310` until gray and ochre text reach 4.5 to 1 against the brightest part behind
+    them. On the example, an even dim needs about 75 percent. A dim that runs from 78 percent at the top through 60 percent
+    just past the middle to 20 percent at the bottom also passes and keeps more of the picture. At 30 percent the gray date
+    reaches only 1.7 to 1.
+  - A build check measures this for every picture, so none is judged by eye alone.
+  - Settings stays on plain charcoal.
+  - The repo is public, so each picture needs a license that allows sharing, recorded beside it.
 - **Lock screen:** the time and date on charcoal, or a dimmed picture if the person wants one.
 - **Set per person in their file:** text size, bolder text, larger items, how long a press counts as a hold, extra
   dimming at night, and the light version.
