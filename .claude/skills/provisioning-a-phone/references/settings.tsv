@@ -1,0 +1,39 @@
+# Applied and checked by scripts/settings.sh. Tab-separated: provider, namespace, key, value, status, purpose.
+# provider is android or lineage. status is source (read in LineageOS 24.0 source, not yet run) or proved.
+android	system	sound_effects_enabled	0	source	No touch sounds
+android	system	dtmf_tone	0	source	No dial pad tones
+android	system	lockscreen_sounds_enabled	0	source	No lock or unlock sound
+android	secure	charging_sounds_enabled	0	source	No charging sound
+android	global	dock_sounds_enabled	0	source	No dock sound
+android	global	power_sounds_enabled	0	source	No low battery sound
+android	system	haptic_feedback_enabled	0	source	No touch vibration
+android	system	keyboard_vibration_enabled	0	source	No keyboard vibration
+android	secure	charging_vibration_enabled	0	source	No charging vibration
+android	system	notification_vibration_intensity	0	source	No notification vibration
+lineage	system	increasing_ring	1	source	Ringtone starts quietly and gets louder
+android	global	heads_up_notifications_enabled	1	source	Must stay on: off also hides the incoming call pop-up
+android	secure	notification_badging	0	source	No badge dots
+android	secure	notification_bubbles	0	source	No chat bubbles
+android	secure	notification_history_enabled	0	source	No notification history
+android	secure	lock_screen_show_notifications	0	source	No notifications on the lock screen
+android	secure	lock_screen_show_silent_notifications	0	source	No silent notifications on the lock screen
+android	secure	media_controls_lock_screen	0	source	No media controls on the lock screen
+android	secure	lock_screen_show_qr_code_scanner	0	source	No QR shortcut on the lock screen
+android	secure	doze_enabled	0	source	Screen does not wake for notifications
+android	secure	doze_always_on	0	source	No always-on display
+android	secure	doze_pulse_on_pick_up	0	source	Screen does not wake when lifted
+android	secure	doze_pulse_on_double_tap	0	source	Screen does not wake on a double tap
+android	secure	doze_tap_gesture	0	source	Screen does not wake on a tap
+android	secure	wake_gesture_enabled	0	source	No wake gesture
+android	secure	double_tap_to_wake	0	source	No double tap to wake
+android	secure	show_rotation_suggestions	0	source	No rotate button
+android	secure	sysui_qs_tiles	wifi,cell,bt,flashlight,airplane,battery,color_correction	proved	Quick settings. Set by the set-tiles command in SKILL.md step 6, because the system undoes a plain settings write. No Do Not Disturb tile: one tap would bring back every sound
+android	secure	theme_customization_overlay_packages	{"android.theme.customization.theme_style":"SPRITZ","android.theme.customization.system_palette":"6F8396","android.theme.customization.accent_color":"6F8396","android.theme.customization.color_source":"preset"}	source	Muted theme with one slate accent. Judge the shade on the spare
+lineage	secure	berry_black_theme	1	source	Pure black background
+android	system	display_color_mode	0	source	Natural screen colors. The Pixel 8a build may not offer it
+android	secure	night_display_auto_mode	2	source	Warmer screen from sunset to sunrise
+android	global	window_animation_scale	0.5	source	Half-length animations
+android	global	transition_animation_scale	0.5	source	Half-length animations
+android	global	animator_duration_scale	0.5	source	Half-length animations
+android	secure	accessibility_display_daltonizer	0	source	The color button switches to grayscale
+android	secure	accessibility_display_daltonizer_enabled	0	source	Color is on by default

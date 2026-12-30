@@ -1,0 +1,17 @@
+# Machine paths and build output
+local.properties
+build/
+.gradle/
+.kotlin/
+__pycache__/
+.ruff_cache/
+
+# Signing keys
+*.jks
+*.keystore
+
+# The add-on builder. It follows a GPL-2.0 installer and holds LineageOS files, so it stays out until it is rewritten.
+trial/addon/
+
+# One file for every phone. It belongs in the private data.
+phones.toml

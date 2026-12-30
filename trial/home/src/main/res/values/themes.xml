@@ -1,0 +1,5 @@
+<resources>
+  <style name="Trial" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#151310</item>
+  </style>
+</resources>

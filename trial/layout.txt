@@ -1,0 +1,4 @@
+home com.android.dialer Phone
+home com.android.messaging Messages
+home com.eddyizm.degoogled.tempus Music
+home org.lineageos.aperture Camera

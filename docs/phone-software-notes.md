@@ -1,0 +1,239 @@
+# Semaphone phone software: design notes, 2026-12-29
+
+Brainstorm notes for Slauncher, the settings app, and the styling. Nothing here is built or approved as a spec, and
+nothing has been tried on a phone. "Geoff" marks his words or his choice. Everything else is a proposal.
+Earlier notes are kept privately. Where they differ, this file is newer.
+
+## Shape
+
+- **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
+  group of settings, and handle updates."
+- **Geoff:** stay on official LineageOS, with our own screens. Apps sit in fixed places set by provisioning.
+- Slauncher (Geoff's name) is a small new launcher that borrows Olauncher's code for opening apps and listing them. It
+  shows the time, date, battery, a fixed set of apps, and "More", and it has no settings.
+- The settings app is separate and opens from the quick settings gear. Its eight lines are Wi-Fi, Bluetooth, hotspot,
+  volume, ringtone, brightness, text size, and phone update. Hotspot, phone update, and unusual Wi-Fi networks open
+  LineageOS's screens.
+- One LineageOS add-on package installs both apps and the styling. One private TOML file holds the setup for
+  every phone, with a section for the shared defaults and one for each phone.
+- **Geoff, order of work:** the phone setup and laptop tool first, then the configuration on Cloudflare, then the web
+  dashboard.
+- **Geoff, missed calls and texts:** "a small mark beside the name, calls and texts only". It is an ochre dot with no
+  count, shown only on Slauncher's screen.
+
+## Look
+
+- **Geoff:** "clean, minimal, and typography forward", and as consistent across the parts "as Android will easily
+  allow".
+- **Typefaces (Geoff):** Shippori Mincho for the time, app names, and page titles. Zen Kaku Gothic New for the date,
+  battery, "More", and everything else, in medium weight for small gray lines.
+- **Colors (Geoff chose warm, dark by default, wisteria for everyday and ochre for attention).** The shades are
+  proposals to tune on the test phone:
+
+  | Use | Dark | Light |
+  | --- | --- | --- |
+  | Background | `#151310` | `#F7F3EC` |
+  | Panels | `#221F1C` | not set |
+  | Main text | `#E5E2DF` | not set |
+  | Secondary text | `#AEABA6` | not set |
+  | Wisteria: switches that are on, sliders, the selected item | `#C3AED4` | `#715A83` |
+  | Ochre: low battery, update ready, missed call or text | `#D3B178` | `#7C5F23` |
+
+- Color never carries the meaning alone. A word or symbol always goes with it.
+- The approved mockups are `mockups/slauncher-and-settings.png` and, for the date in sans-serif,
+  `mockups/slauncher-date.png`. Judge them for color and type only. Sizes and spacing are rough.
+
+## Feel (proposed, Geoff said "Note all of this")
+
+- **Startup screen:** the word "Semaphone" in the serif on warm charcoal, almost still. Geoff approves a mockup.
+- **Sounds:** a small set of soft acoustic ringtones, one of them for unknown callers, and an alarm. Geoff picks by ear.
+- **Movement:** our screens fade quickly. Nothing slides or bounces.
+- **Shape and space:** wide margins and thin lines, with no boxes or shadows. Tighten LineageOS's rounded corners if an
+  overlay can.
+- **Icons:** words first. A symbol only where it is clearer, such as Wi-Fi strength.
+- **Wording:** short, plain, and one voice, as in "Couldn't join Home. Check the password."
+- **Lock screen:** the time and date on charcoal, or a dimmed picture if the person wants one.
+- **Set per person in their file:** text size, bolder text, larger items, how long a press counts as a hold, extra
+  dimming at night, and the light version.
+- **Left alone:** touch vibration stays off. LineageOS's layouts and the insides of other apps are not restyled.
+- `DESIGN.md` will turn each of these into an exact rule, such as a fade time or a margin size.
+
+## Code rules (proposed)
+
+**Geoff:** Claude Code "doesn't do well with abstract standards, so I need concrete rules for the project
+arctecture, and great model code the is relevent to this project."
+
+1. Two apps, Slauncher and settings, and two shared libraries: `design` for the look and `phone` for every call to
+   LineageOS.
+2. A screen only draws what it is given and reports taps. A direct call to LineageOS from a screen fails the build.
+3. Each setting has one class in `phone`, with a stand-in version for tests.
+4. Colors, sizes, and type come only from `design`. A raw color or stock button in a screen fails the build.
+5. Every screen has picture tests in dark, light, and very large text.
+6. Stage 1 has no database, network code, or dependency-injection framework.
+
+| Model for | Source |
+| --- | --- |
+| Structure and tests | `android/nowinandroid`, `feature/settings/impl`, `SettingsViewModel.kt` and its test, without Hilt |
+| Enforcing rule 4 | `android/nowinandroid`, `lint/.../DesignSystemDetector.kt`. It flags stock parts only, so add a check for raw colors |
+| Switches and sliders | `LineageOS/android_frameworks_base`, `lineage-24.0`, `packages/SettingsLib/Spa` |
+| Watching a system value | `LineageOS/android_packages_apps_Updater`, `util/NetworkMonitor.kt` |
+| App list and missed-call mark | `MM2-0/Kvaesitso`, `AppRepository.kt` and `NotificationService.kt` |
+| Installing updates, stage 2 | `GrapheneOS/AppStore`, `core/InstallTask.kt` (file list seen, code not read) |
+
+The brightness setting is built first and polished, and every later setting copies it.
+
+## To prove on the test phone
+
+Our apps running as system apps; the gear opening our page; our Wi-Fi and Bluetooth screens; hiding the front page of
+LineageOS's Settings; warm backgrounds with wisteria controls on LineageOS's screens; both typefaces; the startup screen.
+
+## Accessibility rules (proposed)
+
+Taken from the Android section of `ehmo/platform-design-skills` (MIT), keeping only what the build or a picture test can
+check:
+
+- Anything a person taps is at least 48 by 48 dp.
+- Small text has at least 4.5 to 1 contrast and large text at least 3 to 1. The colors above are well past both.
+- Every screen works at double text size with nothing cut off.
+- A screen reader can name every control and say whether it is on.
+- Holding or swiping is never the only way to do something.
+
+## Tools (proposed, nothing installed)
+
+- Google's Android command-line tool, Java, and the Android build tools.
+- From `android/skills` (Google), this project only: `android-cli`, `testing-setup`, `edge-to-edge`,
+  `android-permissions-security`, `android-intent-security`, `jetpack-compose-performance`. Overrule `testing-setup`
+  where it adds Hilt, because of code rule 6.
+- `Meet-Miyani/compose-skill` ("Compose Kit", MIT), this project only, pinned to one version, on trial. Its published
+  v5 test found that it restructured too much when asked to match a project's conventions, so our skill must say that
+  our rules win.
+- `kotlin-lsp`, on trial. It is alpha and its Android support is experimental.
+- Checkers in the build: ktlint, detekt, `mrmans0n/compose-rules`, Android Lint, Roborazzi.
+- A Semaphone skill holding the rules and model files, and a reviewer that compares new code with them.
+- Not wanted: Material Design skills (they call for wallpaper-based colors and stock Material parts, against the look
+  above), `AThevon/genjutsu` (its README records no Android run), and phone-control servers (the command-line tool and
+  adb cover it).
+
+## Languages
+
+**Geoff, 2026-12-29:** "Python for quick throwawy work, and then Go when we have a clear target." So Python for trials
+and Go for the laptop tool. Both phone apps are Kotlin with Compose.
+
+## Findings of the second design read, 2026-12-29
+
+"Checked" means this session confirmed it in the `lineage-24.0` source. The rest is the reader's report.
+
+- **Don't disable LineageOS's Settings front page.** If an update dropped our add-on, the gear would open nothing. Give
+  our page a higher intent filter priority instead. Android honors it for a privileged system app, and LineageOS's
+  page answers again if ours is gone (checked, `ComponentResolver.java`, `adjustPriority`).
+- **An update can drop the add-on without a word.** The restore step runs only for the same major version (`V=24`), and
+  mounts the product partition only for a script marked `# ADDOND_VERSION=3` (checked, `backuptool_ab.sh`). An update
+  sideloaded in recovery skips it. The drift check must test that the add-on is present.
+- **The add-on needs a hand step.** Recovery warns about the signature. `flashing.md` says to stop on that warning,
+  which is right for LineageOS and wrong for our add-on.
+- **Name how the layout reaches Slauncher.** adb can't write into a finished app's private data. No route is chosen.
+- **System calls need Android's system stubs or reflection to compile.** The source of the stubs isn't chosen.
+- **Mark each setting fixed or starting value.** The drift check ignores a starting value the person may change, such as
+  text size.
+- **New contacts would ring as unknown.** Setting their tone was the updater's daily job, and stage 1 has no updater.
+- **Ask for every permission from the start.** Each later addition means another trip through recovery. A privileged
+  permission missing from the allowlist can stop the phone from starting, so the build must check for it.
+- **Use one private signing key** for test and finished builds, never in the project or its build service.
+- **Clean the existing docs and skill of personal details** before the project is public.
+
+Add to the list to prove: an update through the phone's updater from the previous weekly build; two crashes in a row
+with Slauncher still the home screen; the missed-call and text mark; joining Wi-Fi, a wrong password, and forgetting a
+network; ringtones from the add-on.
+
+Questions for Geoff: whether stage 1 covers everything the setup skill does today or only our software and settings;
+how someone reaches what the eight lines leave out, such as mobile data, roaming, and screen lock; which tone the
+ringtone line changes; whether alarms sound; and approval of the mockups not drawn yet.
+
+## Keyboard and trial phone, 2026-12-30
+
+- **Keyboard: FUTO Keyboard, to try on the Pixel 8.** Geoff asked for "excellent voice-to-text" and said it "seems like a
+  good option". Voice typing runs on the phone. Start with the English-244 voice model
+  (`voice-input-english-244.bin`, 264 MB, from dl.keyboard.futo.org) and time it. English-74 is 82 MB and English-39 is
+  44 MB. Fallback: Gboard,
+  whose offline voice typing without Google's services is unproven.
+- This reverses the hand step that turns the keyboard's voice key off (`hand-steps.md`). Change that row once the
+  keyboard is proved.
+- Its license (FUTO Source First 1.1) allows free, non-commercial sharing and is not open source. Keep the app out of our
+  repo, include its license with each copy, and leave its payment screens alone.
+- Version 0.1.30 is saved with the private backups. Its checksum matches GitHub's. Its signing certificate's SHA-256 is
+  `743fad5864abc426500b2dc2c47c8ad324cbcd16033f8016994841356374f995`, not yet compared with one published by FUTO.
+- To prove: whether its settings, colors, and voice model can be loaded from the laptop. The source has a settings
+  exporter (`SettingsExporter.kt`), which has not been tried.
+- **Trial phone: Pixel 8 (`shiba`), ordered.** The December 20 build is saved so that a real update can be tested.
+  The Pixel 11 is not on LineageOS's build list as of this date. The newest Pixels there are the 10 series.
+  LineageOS added kernel code for the 11 on December 17 (`android_kernel_google_gs-6.12_devices`), so support may be coming.
+- **Order of work:** the trial on a real phone comes before the spec. Trial code is thrown away.
+- **Trial apps:** `../trial` holds a throwaway home screen and settings app. Both build. Neither has run on a phone.
+
+## Other systems considered, 2026-12-30
+
+Recommendation: stay on LineageOS. Geoff asked about crDroid and GrapheneOS and has not ruled on this comparison.
+
+| System | For | Against |
+| --- | --- | --- |
+| crDroid 13.2 | Built on LineageOS, with the same add-on scripts and microG support. It has Pixel 11 builds | Adds many settings, and code that fakes the phone's identity for Play Integrity, which our rules bar. Its first Android 17 builds for the 8, 8a, and 11 were listed December 28 |
+| GrapheneOS | Strongest security, a locked bootloader, and Pixel 8 to 11 support (the 11 is experimental) | Its official build has no place for our system apps or styling. Building our own needs 32 GB of memory, over 190 GB of disk, our signing keys, and a rebuild for every update |
+| CalyxOS 8 | Android 17, microG, a locked bootloader, updates about monthly, and support dates of October 2030 for the Pixel 8 and May 2031 for the 8a | The same barrier to our add-on: a changed system fails its startup check. It adds Chromium, F-Droid, and Aurora Store. It paused for about a year and came back July 1, 2026. Read from calyxos.org |
+| Plain Android (AOSP) | Barer than LineageOS | No ready-made build for daily use that we found. We would build and update it ourselves |
+| Ubuntu Touch | Not Android, so far barer | Doesn't list the Pixel 8 or 8a, and the bank, music, and mail apps are Android apps |
+
+Geoff, 2026-12-30: "no browser or social media is a core requirement." A browser doesn't separate these systems. LineageOS
+ships one too (Jelly), which our setup disables. GrapheneOS's browser, Vanadium, also supplies the engine other apps use to
+show web pages. Every system here needs such an engine, and it stays when the browser goes.
+
+Look at CalyxOS first, then GrapheneOS, if a locked bootloader becomes a requirement. Look at GrapheneOS again if the trial shows that LineageOS drops our add-on on updates or that a needed bank app won't run.
+
+## Trial add-on, 2026-12-30
+
+`../trial/addon` builds one zip that installs both trial apps and the typefaces. It passes 13 checks on the laptop, which
+use the recovery shell and the update scripts from the December 20 Pixel 8 build. Mounting, SELinux labels, and `getprop`
+are stand-ins there, so none of this is proved on a phone.
+
+What that build showed, for the finished add-on to follow:
+
+- **Everything goes on the product partition.** It is ext4 with about 1.1 GB free. The system partition has about 91 MB
+  free and gets only the update script, in `/system/addon.d`.
+- **The build writes the permission lists from the apps themselves.** `build.py` reads each APK's permissions and checks
+  them against LineageOS's list. A permission the app can't hold stops the build. This build enforces the allowlist, so a
+  missing entry could keep the phone from starting.
+- **The typefaces replace LineageOS's by name.** On this phone LineageOS's screens ask for `google-sans-flex`,
+  `google-sans-flex-medium`, and `google-sans-flex-clock`. The add-on points every name that starts with `google-sans` or
+  `variable-` at our fonts, inside LineageOS's `fonts_customization.xml`. No font overlay app is needed. Screen titles and
+  body text share a name, so those names get the sans-serif. Clock, display, and headline names get the serif.
+- **Outside apps are a separate choice.** `semaphone-trial-fonts-everywhere.zip` also replaces the default `sans-serif`
+  and `serif`. Compare the two on the phone.
+- **Recovery has no `awk` and no `/sbin`,** and a here-document failed there because it needs a temporary file. The
+  scripts are plain shell and start with `#!/system/bin/sh`.
+- **The color setting takes one starting color** for both backgrounds and controls (`ThemeOverlayController.java`,
+  `createOverlays`). Warm backgrounds with wisteria controls therefore need a color overlay in the add-on, which the
+  trial zip doesn't have yet.
+- **The startup screen has two files,** `bootanimation.zip` and `bootanimation-dark.zip` in `/product/media`. Replace both.
+
+`../trial/phone.py` asks whether the bootloader can be unlocked, sets the phone up after the add-on is installed, sends the
+layout, and checks the result. It has run only against a stand-in for `adb`.
+
+## Emulator, 2026-12-30
+
+**Geoff:** the emulator goes "only on the HP, because it has more RAM." Don't install it on the laptop.
+
+On the HP, install Google's Android Emulator and the plain Android 17 image (`system-images;android-37.0;default;x86_64`)
+in `~/Android`. Use it for the look of our screens, large text, missed-call marks, crashes, and picture tests. It runs
+plain Android, so the add-on, LineageOS's screens, radios, and voice typing speed still need the Pixel 8. LineageOS has its
+own emulator version, but we found no ready-made copy, and building it takes about 64 GB of memory and 400 GB of disk.
+
+## Where things live, 2026-12-30
+
+**Geoff:** "we'll use a public repo for the code, Cloudflare for the config and private data."
+
+This replaces the earlier plan for a private repo. No name, serial, account, address, or person's app list may be in any
+commit, the first one included, because a public repo keeps its history.
+
+The earlier design notes, the first phone's status page, and the bank, airline, and other personal apps moved to the
+private store on 2026-12-30. `trial/addon/` stays out of the repo, because its installer follows MindTheGapps, whose
+license is GPL-2.0. The finished one must be written from Android's and LineageOS's documentation and source.
+The FUTO keyboard and its English-244 voice model are saved in the private store and don't go in the repo either.
