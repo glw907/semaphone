@@ -53,15 +53,20 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - **Icons:** words first. A symbol only where it is clearer, such as Wi-Fi strength.
 - **Wording:** short, plain, and one voice, as in "Couldn't join Home. Check the password."
 - **Backgrounds (Geoff, 2026-12-30):** include a well-curated collection of "Zen" pictures for people who don't want
-  black. His example is the first phone's: one plant in sharp focus against a soft purple blur. Plain charcoal stays the
-  default. Proposed rules:
+  black. His example is the first phone's: one plant in sharp focus against a soft purple blur. Charcoal is the default,
+  and the Pixel 8 trial phone uses it. "All of our backgrounds should harmonize well with our accent colors."
+  - **Dimming (Geoff chose it for the first phone):** Slauncher dims the whole picture evenly toward `#151310`, 75 percent
+    on that one. A dim that is stronger at the top was shown and passed over.
+  - **Settings (Geoff):** plain charcoal, whatever the home screen shows.
+
+  Proposed rules for choosing pictures:
   - Each picture has one quiet subject, few colors, empty space behind the words, and no people, text, or logos.
-  - Slauncher dims the picture toward `#151310` until gray and ochre text reach 4.5 to 1 against the brightest part behind
-    them. On the example, an even dim needs about 75 percent. A dim that runs from 78 percent at the top through 60 percent
-    just past the middle to 20 percent at the bottom also passes and keeps more of the picture. At 30 percent the gray date
-    reaches only 1.7 to 1.
-  - A build check measures this for every picture, so none is judged by eye alone.
-  - Settings stays on plain charcoal.
+  - Its main color sits beside wisteria and ochre: purple, blue-gray, soft green, or a warm neutral. Once dimmed, no part of
+    it is more vivid than either accent.
+  - It is dimmed until gray, wisteria, and ochre each reach 4.5 to 1 against the brightest part behind the words. At
+    30 percent the example's gray date reaches only 1.7 to 1.
+  - A build check measures contrast and vividness for every picture. Geoff then approves each one from a mockup that shows
+    both accents on it.
   - The repo is public, so each picture needs a license that allows sharing, recorded beside it.
 - **Lock screen:** the time and date on charcoal, or a dimmed picture if the person wants one.
 - **Set per person in their file:** text size, bolder text, larger items, how long a press counts as a hold, extra
