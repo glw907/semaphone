@@ -182,9 +182,10 @@ and Go for the laptop tool. Both phone apps are Kotlin with Compose.
   sideloaded in recovery skips it. The drift check must test that the add-on is present.
 - **The add-on needs a hand step.** Recovery warns about the signature. `flashing.md` says to stop on that warning,
   which is right for LineageOS and wrong for our add-on.
-- **Name how the layout reaches Slauncher.** adb can't write into a finished app's private data. No route is chosen.
-- **System calls need Android's system stubs or reflection to compile.** "Tools" above names the stubs. The trial uses
-  reflection.
+- **Name how the layout reaches Slauncher.** adb can't write into a finished app's private data. The trial tries a
+  `Settings.Secure` key, `semaphone_layout`, which any app can read and which holds at most 32,768 characters.
+- **System calls need Android's system stubs or reflection to compile.** "Tools" above names the stubs, and the
+  trial now builds with them.
 - **Mark each setting fixed or starting value.** The drift check ignores a starting value the person may change, such as
   text size.
 - **New contacts would ring as unknown.** Setting their tone was the updater's daily job, and stage 1 has no updater.
@@ -220,7 +221,9 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
   The Pixel 11 is not on LineageOS's build list as of this date. The newest Pixels there are the 10 series.
   LineageOS added kernel code for the 11 on December 17 (`android_kernel_google_gs-6.12_devices`), so support may be coming.
 - **Order of work:** the trial on a real phone comes before the spec. Trial code is thrown away.
-- **Trial apps:** `../trial` holds a throwaway home screen and settings app. Both build. Neither has run on a phone.
+- **Trial apps:** `../trial` holds a throwaway home screen and settings app. Both build. Neither has run on a phone. The
+  settings screen still lacks the mockup's hotspot switch, the status lines under Hotspot and Phone update, and the "More
+  networks" row. Its sliders sit farther below their names than in the mockup.
 
 ## Other systems considered, 2026-12-30
 
