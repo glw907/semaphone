@@ -23,8 +23,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   settling a layout, and say which parts rest on evidence and which on judgment (2026-12-30).
 - Settings also shows under "More" and opens the same app (Geoff, 2026-12-30).
 - **Geoff:** "during development, there should be some way to submit a GitHub issue from the phone" (2026-12-30).
-  Proposed: "Report a problem" under "This phone", shown only when the setup file turns it on. It sends the typed words
-  and the software versions to a private repo, because this one is public. A report written offline waits and sends later.
+  "It should simply create a github issue." Proposed: "Report a problem" under "This phone", shown only when the setup
+  file turns it on. It creates an issue in this repo from the typed words and the software versions.
 - One LineageOS add-on package installs both apps and the styling. One private TOML file holds the setup for
   every phone, with a section for the shared defaults and one for each phone.
 - **Geoff, order of work:** the phone setup and laptop tool first, then the configuration on Cloudflare, then the web
