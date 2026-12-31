@@ -1,0 +1,7 @@
+# A phone that refuses the file.
+
+[[reply]]
+pattern = "install -r .*"
+stderr = "adb: failed to install"
+exit = 1
+

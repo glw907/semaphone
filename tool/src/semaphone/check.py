@@ -4,9 +4,9 @@ import argparse
 import re
 from collections.abc import Callable
 
-from semaphone import config
+from semaphone import config, install
 from semaphone.adb import Adb
-from semaphone.config import Phone
+from semaphone.config import ConfigError, Phone
 
 STREAM_RING = "2"
 SUPPRESSED_EFFECT_CALLS = 1 << 1
@@ -51,9 +51,56 @@ def calls_ring(phone: Phone, adb: Adb) -> str | None:
     return None
 
 
+def slauncher_is_home(phone: Phone, adb: Adb) -> str | None:
+    role = "android.app.role.HOME"
+    holders = adb.shell("cmd", "role", "get-role-holders", "--user", "0", role)
+    return None if holders.strip() == install.SLAUNCHER else "another app is the home app"
+
+
+def listener_is_allowed(phone: Phone, adb: Adb) -> str | None:
+    # Android still copies the list it keeps to this setting (NotificationManagerService.java:14913).
+    allowed = adb.shell("settings", "get", "secure", "enabled_notification_listeners")
+    if install.LISTENER in allowed.strip().split(":"):
+        return None
+    return "Slauncher may not read notifications, so it can't mark a missed call"
+
+
+def layout_matches(phone: Phone, adb: Adb) -> str | None:
+    held = adb.shell("settings", "get", "secure", install.LAYOUT_KEY).removesuffix("\n")
+    if held == install.layout(phone):
+        return None
+    return "the layout on the phone isn't the one the setup file makes"
+
+
+def permissions_are_granted(phone: Phone, adb: Adb) -> str | None:
+    missing = install.missing_permissions(adb)
+    return f"Slauncher lacks {', '.join(missing)}" if missing else None
+
+
+def versions_match(phone: Phone, adb: Adb) -> str | None:
+    record = install.read_record(phone)
+    if install.SLAUNCHER not in record:
+        return "the phone's record doesn't name Slauncher"
+    installed = install.installed_versions(adb)
+    wrong = [package for package, code in record.items() if installed.get(package) != code]
+    return f"the phone's record is wrong about {', '.join(wrong)}" if wrong else None
+
+
+def night_follows_the_sun(phone: Phone, adb: Adb) -> str | None:
+    # UiModeManagerService.java:2570-2576 prints it.
+    mode = adb.shell("cmd", "uimode", "night").strip()
+    return None if mode == "Night mode: auto" else "light and dark don't follow the sun"
+
+
 # Each check returns None when it passes, or the reason it failed.
 CHECKS: dict[str, Callable[[Phone, Adb], str | None]] = {
     "calls ring": calls_ring,
+    "Slauncher is the home app": slauncher_is_home,
+    "listener allowed": listener_is_allowed,
+    "layout": layout_matches,
+    "permissions": permissions_are_granted,
+    "installed versions": versions_match,
+    "light and dark": night_follows_the_sun,
 }
 
 
@@ -68,7 +115,10 @@ def run(args: argparse.Namespace) -> int:
     adb = Adb(phone.serial)
     passed = True
     for name, check in CHECKS.items():
-        reason = check(phone, adb)
+        try:
+            reason = check(phone, adb)
+        except (ConfigError, install.InstallError) as error:
+            reason = str(error)
         print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
         passed = passed and reason is None
     return 0 if passed else 1

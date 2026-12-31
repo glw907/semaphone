@@ -1,0 +1,31 @@
+# A phone where every step of an install works.
+
+[[reply]]
+pattern = "install -r .*"
+stdout = "Performing Streamed Install\nSuccess\n"
+
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.slauncher"
+stdout_file = "package.txt"
+
+[[reply]]
+command = "shell pm grant io.github.glw907.semaphone.slauncher android.permission.CAMERA"
+
+[[reply]]
+pattern = "shell settings put secure semaphone_layout .*"
+
+[[reply]]
+command = "shell cmd notification allow_listener io.github.glw907.semaphone.slauncher/io.github.glw907.semaphone.phone.MissedListener"
+
+[[reply]]
+command = "shell cmd package set-home-activity io.github.glw907.semaphone.slauncher"
+stdout = "Success\n"
+
+[[reply]]
+command = "shell cmd uimode night auto"
+stdout = "Night mode: auto\n"
+
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+stdout = "package:com.example.phone versionCode:7\npackage:io.github.glw907.semaphone.slauncher versionCode:3\n"
+

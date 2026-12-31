@@ -1,0 +1,23 @@
+# A made-up setup file for installing: a whole certificate hash, a renamed app, and a hidden one.
+
+[default]
+apps = ["Phone", "Camera", "Clock", "Settings"]
+release_cert_sha256 = "AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB"
+hide = ["Settings"]
+
+[phone.example]
+serial = "EXAMPLE0001"
+first_screen = ["Phone", "Camera"]
+names = { Camera = "Aunt's $(camera)", Clock = "Alarms" }
+
+[app.Phone]
+package = "com.example.phone"
+
+[app.Camera]
+package = "com.example.camera"
+
+[app.Clock]
+package = "com.example.clock"
+
+[app.Settings]
+package = "com.example.settings"
