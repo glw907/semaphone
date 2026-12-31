@@ -29,7 +29,8 @@ no computer. An app that needs one of those is optional.
 | Photos (Glimpse) | `org.lineageos.glimpse` | LineageOS. Immich replaces it when `photos` is `immich` |
 | Recorder | `org.lineageos.recorder` | LineageOS |
 | FUTO Keyboard | `org.futo.inputmethod.latin` | GitHub `futo-org/android-keyboard`, with the English-244 voice model. On trial |
-| Slauncher, our settings app | not built yet | This repo. Slauncher replaces mLauncher |
+| Slauncher | `io.github.glw907.semaphone.slauncher`, not built yet | This repo. The laptop tool installs it over the cable and makes it the home app. mLauncher stays installed as the way back |
+| Our settings app | not built yet | This repo |
 
 ## Optional apps, chosen by each person
 

@@ -3,8 +3,8 @@
 For a phone someone already uses. This ran once, on stock Android 17, on 2026-12-29. Nothing has been restored from it
 yet except contacts, which were already on the server.
 
-Put the copy in the private directory, in a folder with mode 700. It holds the person's messages and photos, so never
-print its contents. After the wipe it is the only copy, so nobody deletes it without the owner's word.
+Put the copy in the private store, `~/Backups/semaphone/`, in a folder with mode 700. It holds the person's messages
+and photos, so never print its contents. After the wipe it is the only copy, so nobody deletes it without the owner's word.
 
 ## Copy
 
@@ -16,6 +16,9 @@ print its contents. After the wipe it is the only copy, so nobody deletes it wit
 4. **Save the databases** with `content query --uri` on each of these: `content://sms`, `content://mms`,
    `content://mms/part`, `content://mms-sms/canonical-addresses`, `content://call_log/calls`,
    `content://com.android.contacts/data`, and `content://com.android.contacts/raw_contacts`.
+   Two more fill gaps the first copy left:
+   - `content://mms/ID/addr` for each message ID, for who a picture or group message was with. Not yet run.
+   - `content://mms-sms/conversations?simple=true`, for the list of threads. Not yet run.
 5. **Save message attachments** one at a time: `adb exec-out content read --uri content://mms/part/ID`, for every part
    that isn't `text/plain` or `application/smil`.
 6. **Build contact cards from the `data` table.** Reading `as_vcard` returned nothing.

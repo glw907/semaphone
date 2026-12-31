@@ -1,4 +1,6 @@
-# One person's phone. Copy to the private people directory. Never fill this in inside the repo.
+# The questions for one person's phone. The answers go in its [phone.ID] table in phones.toml, in the private store,
+# ~/Backups/semaphone/. Never fill this in inside the repo.
+# In that table, apps.add is the list "apps", and first_screen, names, and password_manager sit directly under it.
 # Holds only what differs from the default Semaphone, plus where each credential is kept.
 # A credential is the title of an item in Geoff's password manager, or "person types it". Never the value.
 
