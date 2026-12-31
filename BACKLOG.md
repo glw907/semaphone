@@ -133,6 +133,13 @@ Each item fires when a task changes the path it names, or when the event it name
 
 Swept first. Each sweep places these items or drops them.
 
+- [ ] **#15** Turn light and dark at set hours, which the owner can change `#feature` `#settings` *(2026-12-31)*
+  Geoff ruled that light mode follows a set schedule, not sunrise and sunset: light from 7:00 and dark from 20:00, as
+  part of winding down. Those are the defaults, and the owner can change them. Today `install` sets `night auto`,
+  `check` reads it, and `docs/design-rules.md` and `docs/settings-map.md` say sunset and sunrise, so all four change.
+  Item #6, the traveler's city, then only needs to set the clock.
+  Placement: unplaced.
+
 - [ ] **#14** Have the tool lock the phone upright `#feature` `#tool` *(2026-12-31)*
   Geoff ruled that a phone stays upright with no option to change. The first phone was locked by hand in sitting 4 with
   `cmd window user-rotation lock 0` and `cmd window fixed-to-user-rotation enabled`. `install` doesn't run them,

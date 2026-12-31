@@ -64,6 +64,9 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   - Light is the default because younger and older adults both
     [read better with dark text on light](https://www.nngroup.com/articles/dark-mode/). The evidence for dark at night
     is mixed. People in dim light found it more comfortable, but small text was harder to read. Our text is large.
+  - **Set hours replace the sun (Geoff, 2026-12-31):** "light mode should follow a set schedule regardless of
+    sunrise/sunset. Light 7:00, and then dark as part of winding down in the evening, starting at 8:00pm." "Those
+    should be the defaults, and the user should be able to change them." Backlog #15. The entry below no longer holds.
   - **The sun sets the hours (Geoff, 2026-12-30):** "the light/dark mode should consider sunrise/sunset based on
     location." This replaces the proposed 9:00 PM and 7:00 AM.
     - LineageOS does this itself with `MODE_NIGHT_AUTO`. It works out sunrise and sunset on the phone from its last known
