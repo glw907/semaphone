@@ -119,7 +119,7 @@ class ProbeTest {
     @Test
     fun `the last line counts the lines before it`() {
         val lines = linesOf(TestPhone())
-        assertEquals(1 + CALLS.size, lines.size - 1)
+        assertEquals(1 + CALLS.size + REWRITES.size, lines.size - 1)
         assertEquals("done ${lines.size - 1}", lines.last())
         assertEquals(1, lines.count { it.startsWith("done") })
     }
@@ -151,12 +151,19 @@ class ProbeTest {
 
 /** A count of up to three digits, a word this app chose, or the class of an exception. */
 private val SAFE_DETAIL = Regex(
-    "[0-9]{1,3}|on|off|some|none|auto|manual|custom|started|answered|granted|" +
+    "[0-9]{1,3}|on|off|some|none|auto|manual|custom|started|answered|granted|same|" +
+        "added-and-removed|" +
         "java\\.lang\\.[A-Za-z]+"
 )
 
 fun linesOf(phone: Phone, calls: List<Call> = CALLS): List<String> =
     buildList { probe(phone, calls) { add(it) } }
+
+/** The lines of one [call] by itself. */
+fun callLines(phone: Phone, call: Call): List<String> =
+    linesOf(phone, listOf(call)).drop(1).dropLast(1)
+
+fun callLines(phone: Phone, name: String) = callLines(phone, CALLS.single { it.name == name })
 
 fun nameIn(line: String) = line.substringBefore(" ")
 

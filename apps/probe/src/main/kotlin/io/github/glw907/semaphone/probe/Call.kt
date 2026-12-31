@@ -16,19 +16,29 @@ sealed interface Outcome {
     data class Skipped(override val detail: String) : Outcome
 }
 
-/** One line of the run. The [name] never changes, because the laptop tool's records use it. */
+/** Takes one line of the run, as a name and what came of it. */
+typealias Line = (name: String, outcome: Outcome) -> Unit
+
+/** One step of the run. The [name] never changes, because the laptop tool's records use it. */
 sealed interface Call {
     val name: String
 
-    fun make(phone: Phone): Outcome
+    /**
+     * Makes the call and gives [line] what came of it, by [attempt]. The first word of each line is
+     * the [name], or starts with it.
+     */
+    fun make(phone: Phone, line: Line)
 }
 
 /** A call that only reads. */
 class Read(override val name: String, private val read: (Phone) -> Outcome) : Call {
-    override fun make(phone: Phone) = read(phone)
+    override fun make(phone: Phone, line: Line) = line(name, attempt { read(phone) })
 }
 
 /** A call the run never makes, and [why]. */
 class Skip(override val name: String, private val why: String) : Call {
-    override fun make(phone: Phone) = Outcome.Skipped(why)
+    override fun make(phone: Phone, line: Line) = line(name, Outcome.Skipped(why))
 }
+
+/** For an answer the phone should have given and didn't. */
+fun noAnswer() = Outcome.Failed("no-answer")

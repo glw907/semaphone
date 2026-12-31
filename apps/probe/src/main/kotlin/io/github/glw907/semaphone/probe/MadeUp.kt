@@ -1,0 +1,155 @@
+package io.github.glw907.semaphone.probe
+
+import android.provider.BlockedNumberContract
+import android.provider.BlockedNumberContract.BlockedNumbers
+import android.provider.CallLog
+import io.github.glw907.semaphone.probe.Outcome.Failed
+import io.github.glw907.semaphone.probe.Outcome.Ok
+import io.github.glw907.semaphone.probe.Outcome.Refused
+import java.time.Instant
+
+/** How the value of every made-up item starts, so that nobody could own one. */
+const val MADE_UP = "semaphone-probe-"
+
+/**
+ * An item the app may add, and then remove by the id the phone gave it.
+ *
+ * Nothing but [add] makes an id, and nothing but [remove] deletes.
+ */
+interface Item<Id : Any> {
+    /** The new item's id, or null when the phone added nothing. */
+    fun add(phone: Phone, value: String): Id?
+
+    /** Tries what else the item can show. False when the phone wouldn't. */
+    fun use(phone: Phone, id: Id): Boolean = true
+
+    /** The value of the item with this [id] now, or null when there isn't exactly one. */
+    fun read(phone: Phone, id: Id): String?
+
+    /** False when nothing was removed. */
+    fun remove(phone: Phone, id: Id): Boolean
+}
+
+/**
+ * Adds a made-up [item], tries it, and removes it.
+ *
+ * The item is read back before the delete, which is made only when it holds the made-up value. An
+ * item that may still be there is named in the line by its id, so that a person can remove it.
+ */
+class MadeUp<Id : Any>(override val name: String, private val item: Item<Id>) : Call {
+    override fun make(phone: Phone, line: Line) = line(
+        name,
+        attempt {
+            val value = MADE_UP + randomLetters()
+            val id = item.add(phone, value) ?: return@attempt Failed("not-added")
+            val used = attempt { if (item.use(phone, id)) Ok("used") else Failed("not-used") }
+            when (val removed = attempt { remove(phone, id, value) }) {
+                is Ok -> if (used is Ok) removed else used
+                is Refused -> Refused("left $id ${removed.detail}")
+                else -> Failed("left $id ${removed.detail}")
+            }
+        }
+    )
+
+    private fun remove(phone: Phone, id: Id, value: String) = when {
+        item.read(phone, id) != value -> Failed("value-differs")
+        item.remove(phone, id) -> Ok("added-and-removed")
+        else -> Failed("not-removed")
+    }
+}
+
+/** Short enough for a network's name, which holds 32 bytes. Letters can't be dialed. */
+private fun randomLetters() = List(12) { ('a'..'z').random() }.joinToString("")
+
+/** Some rows of the phone's tables: those at an [address] that fit [where], or all of them there. */
+data class Rows(val address: String, val where: String?)
+
+/**
+ * A row of the [table] at this address, with the made-up value in its [column] and the [others] as
+ * they are. The [row] says how the table wants one row named by its id.
+ */
+class MadeUpRow(
+    private val table: String,
+    private val column: String,
+    private val others: Map<String, String> = emptyMap(),
+    private val row: (table: String, id: Long) -> Rows
+) : Item<Long> {
+    // Android answers with the new row's address. One that failed can end in -1.
+    override fun add(phone: Phone, value: String): Long? =
+        phone.addRow(table, others + (column to value))
+            ?.removePrefix("$table/")?.toLongOrNull()?.takeIf { it > 0 }
+
+    override fun read(phone: Phone, id: Long) =
+        phone.valuesIn(row(table, id), column).singleOrNull()
+
+    override fun remove(phone: Phone, id: Long) = phone.deleteRows(row(table, id)) == 1
+}
+
+/** Android's blocked list takes an id only in the address, with no `where`. */
+val BLOCKED_ENTRY = MadeUpRow(
+    table = "content://${BlockedNumberContract.AUTHORITY}/blocked",
+    column = BlockedNumbers.COLUMN_ORIGINAL_NUMBER,
+    row = { table, id -> Rows("$table/$id", where = null) }
+)
+
+/**
+ * An outgoing call of no length, already seen, and old enough to sort last. Android's call log
+ * deletes only by a `where`.
+ */
+val CALL_LOG_ROW = MadeUpRow(
+    table = "content://${CallLog.AUTHORITY}/calls",
+    column = CallLog.Calls.NUMBER,
+    others = mapOf(
+        CallLog.Calls.TYPE to "${CallLog.Calls.OUTGOING_TYPE}",
+        CallLog.Calls.DURATION to "0",
+        CallLog.Calls.DATE to "${Instant.parse("2000-01-01T00:00:00Z").toEpochMilli()}",
+        CallLog.Calls.NEW to "0",
+        CallLog.Calls.IS_READ to "1"
+    ),
+    row = { table, id -> Rows(table, where = "_id = $id") }
+)
+
+/** A network nobody has. It is marked for use, and the phone is never asked to join it. */
+object MadeUpNetwork : Item<Int> {
+    override fun add(phone: Phone, value: String) = phone.addNetwork(value)
+
+    override fun use(phone: Phone, id: Int) = phone.enableNetwork(id)
+
+    override fun read(phone: Phone, id: Int) = phone.networkName(id)
+
+    override fun remove(phone: Phone, id: Int) = phone.removeNetwork(id)
+}
+
+/**
+ * A do-not-disturb rule that is off and stays off, so it can silence nothing. Android wants a rule to
+ * name one of its app's screens, and [Run] is the only one.
+ */
+object MadeUpRule : Item<String> {
+    override fun add(phone: Phone, value: String) =
+        phone.addRule(Rule(value, phone.ownPackage(), Run::class.java.name, enabled = false))
+
+    override fun read(phone: Phone, id: String) = phone.rules()[id]?.name
+
+    override fun remove(phone: Phone, id: String) = phone.removeRule(id)
+}
+
+/**
+ * Removes each made-up rule that an earlier run left, because no command on the laptop can.
+ *
+ * This is the one delete whose id didn't come from an add in the same run. It takes only a rule of
+ * this app with a made-up name.
+ */
+class RemoveLeftRules(override val name: String) : Call {
+    override fun make(phone: Phone, line: Line) = line(
+        name,
+        attempt {
+            val own = phone.ownPackage()
+            val left = phone.rules()
+                .filterValues { it.packageName == own && it.name.startsWith(MADE_UP) }
+            val stuck = left.keys.filterNot { id ->
+                attempt { if (phone.removeRule(id)) Ok(id) else Failed(id) } is Ok
+            }
+            if (stuck.isEmpty()) Ok("${left.size}") else Failed("left ${stuck.joinToString(" ")}")
+        }
+    )
+}
