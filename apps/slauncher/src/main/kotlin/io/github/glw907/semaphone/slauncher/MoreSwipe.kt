@@ -9,6 +9,8 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
@@ -25,6 +27,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import io.github.glw907.semaphone.design.FlickSpeed
@@ -60,6 +65,9 @@ class MoreSwipe(
     /** Whether the page rests on the first screen. */
     val isOnFirstScreen by derivedStateOf { rise == 0f }
 
+    /** A finger is on the page. A screen reader scrolls the list with none. */
+    internal var fingerIsDown = false
+
     /** A finger on the list is moving it, or moving the page by it. */
     private var listIsHeld by mutableStateOf(false)
     private var heldFromTop = false
@@ -86,16 +94,36 @@ class MoreSwipe(
         }
     )
 
+    /** A swipe on the title then leaves the page alone, as one on the list does. */
+    internal val listIsPartwayDown by derivedStateOf { isOnMore && list.value > 0 }
+
     /** Lets a finger move the page, and the page follow the list. */
     val gestures: Modifier
         get() =
-            Modifier.nestedScroll(followList).anchoredDraggable(
-                page,
-                Orientation.Vertical,
-                // A page on its way stops under the finger, and a name on it can't be tapped.
-                startDragImmediately = !isOnMore && !isOnFirstScreen,
-                flingBehavior = release
-            )
+            Modifier
+                .pointerInput(this) { watchFinger() }
+                .nestedScroll(followList)
+                .anchoredDraggable(
+                    page,
+                    Orientation.Vertical,
+                    enabled = !listIsPartwayDown,
+                    // A page on its way stops under the finger, and a name on it can't be tapped.
+                    startDragImmediately = !isOnMore && !isOnFirstScreen,
+                    flingBehavior = release
+                )
+
+    /** Looks at each touch before the list does, and takes none of them. */
+    private suspend fun PointerInputScope.watchFinger() = awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
+        fingerIsDown = true
+        try {
+            do {
+                val touch = awaitPointerEvent(PointerEventPass.Initial)
+            } while (touch.changes.any { it.pressed })
+        } finally {
+            fingerIsDown = false
+        }
+    }
 
     private fun landing(velocity: Float) =
         landsOnMore(fromMore = page.settledValue, rise, velocity, flick)
@@ -121,6 +149,7 @@ class MoreSwipe(
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
                 if (!listIsHeld) {
+                    if (!fingerIsDown) return Offset.Zero
                     listIsHeld = true
                     heldFromTop = list.value == 0
                 }
@@ -134,8 +163,8 @@ class MoreSwipe(
                 available: Offset,
                 source: NestedScrollSource
             ): Offset {
-                val movesPage =
-                    source == NestedScrollSource.UserInput && heldFromTop && available.y > 0
+                val byFinger = source == NestedScrollSource.UserInput && listIsHeld
+                val movesPage = byFinger && heldFromTop && available.y > 0
                 return if (movesPage) movePage(available.y) else Offset.Zero
             }
 

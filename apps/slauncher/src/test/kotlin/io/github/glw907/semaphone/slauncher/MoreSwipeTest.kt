@@ -115,15 +115,42 @@ class MoreSwipeTest {
         assertTrue(swipe.isOnFirstScreen)
     }
 
+    /** Compose reports a screen reader's scroll as a finger's, with no letting go at the end. */
+    @Test
+    fun aScreenReaderScrollsTheListAndNeverThePage() = runTest {
+        val swipe = swipe(onMore = true)
+
+        swipe.scroll(-300f)
+        swipe.scroll(700f)
+
+        assertTrue(swipe.isOnMore)
+        // The next finger starts afresh.
+        swipe.drag(300f)
+        assertEquals(0.7f, swipe.rise, 0.001f)
+    }
+
+    @Test
+    fun aSwipeOnTheTitleGoesBackOnlyWithTheListAtItsTop() = runTest {
+        assertTrue(swipe(onMore = true, ScrollState(50)).listIsPartwayDown)
+        assertFalse(swipe(onMore = true).listIsPartwayDown)
+    }
+
     /** One movement of a finger that the list has no use for. */
     private fun MoreSwipe.drag(by: Float) {
+        fingerIsDown = true
+        scroll(by)
+    }
+
+    private fun MoreSwipe.scroll(by: Float) {
         val moved = Offset(0f, by)
         val taken = followList.onPreScroll(moved, UserInput)
         followList.onPostScroll(Offset.Zero, moved - taken, UserInput)
     }
 
-    private suspend fun MoreSwipe.letGo(velocity: Float = 0f) =
+    private suspend fun MoreSwipe.letGo(velocity: Float = 0f) {
+        fingerIsDown = false
         followList.onPreFling(Velocity(0f, velocity))
+    }
 
     private fun TestScope.swipe(onMore: Boolean, list: ScrollState = ScrollState(0)) = MoreSwipe(
         AnchoredDraggableState(onMore),
