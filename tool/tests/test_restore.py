@@ -45,12 +45,11 @@ def printed(table: restore.Table, rows: list[dict[str, str]]) -> str:
     """Print rows as the phone answers the tool's own query."""
     if not rows:
         return NOTHING
-    end = ", service_center=NULL\n" if table is restore.TEXTS else "\n"
-    columns = ("_id", *table.numbers, *table.words)
+    columns = ("_id", *table.numbers, *table.words, *table.end)
     return "".join(
         f"Row: {index} "
         + ", ".join(f"{column}={row.get(column, 'NULL')}" for column in columns)
-        + end
+        + "\n"
         for index, row in enumerate(rows)
     )
 

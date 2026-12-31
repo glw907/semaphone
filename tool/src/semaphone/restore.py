@@ -36,6 +36,7 @@ class Table:
         types: The kinds of row the phone shows to `adb`. Counts can't prove any other.
         shown: The same limit as a `where`. A delete isn't held to it, so without this one it would
             also take a draft or a hidden call with a higher `_id` than any row we were shown.
+        end: The columns to ask the phone for last, because `row` needs them to find a row's end.
         row: A pattern for one printed row, up to the next row or the end.
     """
 
@@ -46,6 +47,7 @@ class Table:
     same: tuple[str, ...]
     types: frozenset[str]
     shown: str
+    end: tuple[str, ...]
     row: re.Pattern[str]
 
 
@@ -59,6 +61,7 @@ TEXTS = Table(
     same=("address", "date", "body"),
     types=frozenset("12"),
     shown="type IN (1,2)",
+    end=("service_center",),
     # A body may hold line breaks and anything that looks like a field, so it ends at the last
     # `service_center` before the next row.
     row=re.compile(
@@ -75,6 +78,7 @@ CALLS = Table(
     same=("number", "date", "duration"),
     types=frozenset("123567"),
     shown="phone_account_hidden=0 AND uuid IS NULL",
+    end=(),
     row=re.compile(r"Row: (?P<index>\d+) (?P<fields>.*?)" + ROW_END, re.DOTALL),
 )
 
@@ -110,19 +114,12 @@ PROBE_CALLS: list[Row] = [
 
 
 @dataclass(frozen=True)
-class Listing:
-    """The rows of one list on the phone, and the highest `_id` among them."""
-
-    rows: list[Row]
-    last_id: int
-
-
-@dataclass(frozen=True)
 class Plan:
-    """The rows to add to one list, and what the phone held before."""
+    """The rows to add to one list, with the phone's count and highest `_id` before the run."""
 
     table: Table
-    before: Listing
+    held: int
+    last_id: int
     rows: list[Row]
 
 
@@ -188,22 +185,19 @@ def read_copy(table: Table, path: Path) -> list[Row]:
     return parse(table, printed, "in the copy")
 
 
-def read_phone(adb: Adb, table: Table) -> Listing:
-    columns = ["_id", *table.numbers, *table.words]
-    if table is TEXTS:
-        columns.append("service_center")  # It marks where a body ends.
+def read_phone(adb: Adb, table: Table) -> list[Row]:
+    """Read one list on the phone, in the order its rows were added."""
     printed = adb.shell(
         "content",
         "query",
         "--uri",
         table.uri,
         "--projection",
-        ":".join(columns),
+        ":".join(("_id", *table.numbers, *table.words, *table.end)),
         timeout=QUERY_TIMEOUT,
     )
     rows = parse(table, printed, "on the phone", ["_id"])
-    rows.sort(key=lambda row: int(row["_id"]))
-    return Listing(rows, int(rows[-1]["_id"]) if rows else 0)
+    return sorted(rows, key=lambda row: int(row["_id"]))
 
 
 def same(table: Table, row: Row) -> tuple[str | None, ...]:
@@ -217,10 +211,10 @@ def plan(adb: Adb, table: Table, wanted: list[Row]) -> Plan:
     (MmsSmsDatabaseHelper.java:222-228). It also orders the threads by when that text was added.
     """
     before = read_phone(adb, table)
-    there = {same(table, row) for row in before.rows}
+    there = {same(table, row) for row in before}
     rows = [row for row in wanted if same(table, row) not in there]
     rows.sort(key=lambda row: int(row.get("date", 0)))
-    return Plan(table, before, rows)
+    return Plan(table, len(before), int(before[-1]["_id"]) if before else 0, rows)
 
 
 def insert(adb: Adb, table: Table, row: Row) -> None:
@@ -248,16 +242,16 @@ def mismatch(adb: Adb, plans: Sequence[Plan], exact: bool) -> str | None:
     problems = []
     for each in plans:
         after = read_phone(adb, each.table)
-        expected = len(each.before.rows) + len(each.rows)
-        if len(after.rows) != expected:
+        expected = each.held + len(each.rows)
+        if len(after) != expected:
             problems.append(
-                f"the phone should hold {expected} {each.table.name} and holds {len(after.rows)}"
+                f"the phone should hold {expected} {each.table.name} and holds {len(after)}"
             )
         elif exact:
             added = [
                 {column: value for column, value in row.items() if column != "_id"}
-                for row in after.rows
-                if int(row["_id"]) > each.before.last_id
+                for row in after
+                if int(row["_id"]) > each.last_id
             ]
             if added != each.rows:
                 problems.append(f"the {each.table.name} didn't read back as they were sent")
@@ -268,9 +262,9 @@ def remove(adb: Adb, plans: Sequence[Plan]) -> None:
     """Delete every row above the `_id`s recorded before the first insert, and check they're gone."""
     try:
         for each in plans:
-            where = f"_id>{each.before.last_id} AND {each.table.shown}"
+            where = f"_id>{each.last_id} AND {each.table.shown}"
             adb.shell("content", "delete", "--uri", each.table.uri, "--where", where)
-        left = any(len(read_phone(adb, each.table).rows) != len(each.before.rows) for each in plans)
+        left = any(len(read_phone(adb, each.table)) != each.held for each in plans)
     except SemaphoneError as error:
         raise RestoreError(
             f"the phone may still hold rows this run added, because {error}"
@@ -361,7 +355,7 @@ def run(args: argparse.Namespace) -> int:
     plans = [plan(adb, TEXTS, texts), plan(adb, CALLS, calls)]
     for each, wanted in zip(plans, (texts, calls), strict=True):
         print(
-            f"{each.table.name}: {len(wanted)} in the copy, {len(each.before.rows)} on the phone, "
+            f"{each.table.name}: {len(wanted)} in the copy, {each.held} on the phone, "
             f"{len(each.rows)} to add"
         )
     if args.dry_run:
