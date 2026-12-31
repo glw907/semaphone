@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.glw907.semaphone.phone.Battery
 import io.github.glw907.semaphone.phone.Charge
 import io.github.glw907.semaphone.phone.Clock
+import io.github.glw907.semaphone.phone.MissedMarks
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,18 +20,29 @@ data class FirstScreenState(
 )
 
 /** One name on the first screen. [missed] marks the app with a missed call or text. */
-data class FirstScreenApp(val packageName: String, val name: String, val missed: Boolean = false)
+data class FirstScreenApp(val packageName: String, val name: String, val missed: Boolean)
 
-class FirstScreenViewModel(clock: Clock, battery: Battery, currentLayout: CurrentLayout) :
-    ViewModel() {
+class FirstScreenViewModel(
+    clock: Clock,
+    battery: Battery,
+    currentLayout: CurrentLayout,
+    missedMarks: MissedMarks
+) : ViewModel() {
     /** It is null until every part is known, so that the screen draws once and whole. */
     val state: StateFlow<FirstScreenState?> =
-        combine(clock.now, battery.charge, currentLayout.layout) { now, charge, layout ->
+        combine(
+            clock.now,
+            battery.charge,
+            currentLayout.layout,
+            missedMarks.packages
+        ) { now, charge, layout, missed ->
             FirstScreenState(
                 time = timeText(now.toLocalTime()),
                 date = dateText(now),
                 battery = charge,
-                apps = layout.firstScreen.map { FirstScreenApp(it.packageName, it.name) }
+                apps = layout.firstScreen.map {
+                    FirstScreenApp(it.packageName, it.name, it.packageName in missed)
+                }
             )
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 }

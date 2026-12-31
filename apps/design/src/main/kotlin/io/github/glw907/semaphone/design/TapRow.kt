@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 
@@ -30,15 +31,18 @@ fun TapRow(
         modifier
             .fillMaxWidth()
             .height(height)
-            .clickable(
-                interactionSource = null,
-                indication = PressTint(colors.pressTint),
-                onClickLabel = action,
-                role = Role.Button,
-                onClick = onTap
-            )
+            .tappable(action, colors.pressTint, onTap)
             .padding(horizontal = PageMargin),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
 }
+
+/** Makes the whole of a line one button, which darkens while it is pressed. */
+internal fun Modifier.tappable(action: String, tint: Color, onTap: () -> Unit) = clickable(
+    interactionSource = null,
+    indication = PressTint(tint),
+    onClickLabel = action,
+    role = Role.Button,
+    onClick = onTap
+)

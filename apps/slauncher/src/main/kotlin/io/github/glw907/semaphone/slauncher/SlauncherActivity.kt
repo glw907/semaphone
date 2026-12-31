@@ -11,9 +11,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.core.util.Consumer
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.glw907.semaphone.design.Page
@@ -21,48 +24,79 @@ import io.github.glw907.semaphone.phone.PhoneApps
 import io.github.glw907.semaphone.phone.PhoneBattery
 import io.github.glw907.semaphone.phone.PhoneClock
 import io.github.glw907.semaphone.phone.PhoneLayoutSetting
+import io.github.glw907.semaphone.phone.PhoneMissedMarks
 
 class SlauncherActivity : ComponentActivity() {
-    private val firstScreen: FirstScreenViewModel by viewModels {
+    private val models =
         viewModelFactory {
             // They outlast this activity, so they hold the application and never the activity.
             initializer {
                 FirstScreenViewModel(
                     PhoneClock(applicationContext),
                     PhoneBattery(applicationContext),
+                    CurrentLayout(PhoneLayoutSetting(applicationContext)),
+                    PhoneMissedMarks()
+                )
+            }
+            initializer {
+                MoreViewModel(
+                    PhoneApps(applicationContext),
                     CurrentLayout(PhoneLayoutSetting(applicationContext))
                 )
             }
         }
-    }
-    private var moreIsOpen by mutableStateOf(false)
+    private val firstScreen: FirstScreenViewModel by viewModels { models }
+    private val more: MoreViewModel by viewModels { models }
+
+    /** Another app, or the lock screen, has covered Slauncher since it was last in front. */
+    private var wasCovered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUpBars()
         val apps = PhoneApps(this)
         setContent {
-            // Always on, because Back on the first screen has nowhere to go.
-            BackHandler { moreIsOpen = false }
             Page {
-                if (moreIsOpen) {
-                    MoreScreen()
-                } else {
-                    FirstScreen(
-                        firstScreen,
-                        // No page says yet that the phone lacks an app, so such a tap does nothing.
-                        onOpen = { apps.open(it) },
-                        onMore = { moreIsOpen = true }
-                    )
+                val swipe = rememberMoreSwipe(rememberScrollState())
+                // Always on, because Back on the first screen has nowhere to go.
+                BackHandler { swipe.moveTo(more = false) }
+                OnHome {
+                    // Coming from another app, the first screen is there from the start.
+                    if (wasCovered) swipe.jumpToFirstScreen() else swipe.moveTo(more = false)
                 }
+                // No page says yet that the phone lacks an app, so such a tap does nothing.
+                val open = { packageName: String ->
+                    apps.open(packageName)
+                    Unit
+                }
+                BothScreens(
+                    swipe,
+                    firstScreen = { FirstScreen(firstScreen, open) },
+                    list = { MoreScreen(more, swipe.list, open, swipe.listScrolls) }
+                )
             }
         }
     }
 
-    /** Android sends the Home button here while Slauncher is running. */
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        moreIsOpen = false
+    override fun onResume() {
+        super.onResume()
+        wasCovered = false
+    }
+
+    override fun onStop() {
+        super.onStop()
+        wasCovered = true
+    }
+
+    /** Calls [onHome] at each press of the Home button while Slauncher is running. */
+    @Composable
+    private fun OnHome(onHome: () -> Unit) {
+        val latest by rememberUpdatedState(onHome)
+        DisposableEffect(Unit) {
+            val listener = Consumer<Intent> { latest() }
+            addOnNewIntentListener(listener)
+            onDispose { removeOnNewIntentListener(listener) }
+        }
     }
 
     /**

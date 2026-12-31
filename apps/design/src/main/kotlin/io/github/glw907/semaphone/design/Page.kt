@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.design
 
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,9 @@ fun Page(
 ) {
     CompositionLocalProvider(
         LocalColors provides if (dark) DarkColors else LightColors,
-        LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)
+        LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
+        // A list stops at its end without stretching.
+        LocalOverscrollFactory provides null
     ) {
         Box(
             modifier.fillMaxSize().background(colors.background).navigationBarsPadding(),

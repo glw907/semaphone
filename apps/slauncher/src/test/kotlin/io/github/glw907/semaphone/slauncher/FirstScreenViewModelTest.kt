@@ -4,6 +4,7 @@ import io.github.glw907.semaphone.phone.Charge
 import io.github.glw907.semaphone.phone.TestBattery
 import io.github.glw907.semaphone.phone.TestClock
 import io.github.glw907.semaphone.phone.TestLayoutSetting
+import io.github.glw907.semaphone.phone.TestMissedMarks
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,7 +26,8 @@ class FirstScreenViewModelTest {
     private val battery = TestBattery(Charge(percent = 62, low = false))
     private val layoutSetting = TestLayoutSetting("home org.example.music Music")
     private val layout = CurrentLayout(layoutSetting)
-    private val viewModel by lazy { FirstScreenViewModel(clock, battery, layout) }
+    private val marks = TestMissedMarks()
+    private val viewModel by lazy { FirstScreenViewModel(clock, battery, layout, marks) }
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -42,7 +44,7 @@ class FirstScreenViewModelTest {
                 time = "2:29",
                 date = "Wednesday afternoon\nDecember 30",
                 battery = Charge(percent = 62, low = false),
-                apps = listOf(FirstScreenApp("org.example.music", "Music"))
+                apps = listOf(FirstScreenApp("org.example.music", "Music", missed = false))
             ),
             viewModel.state.value
         )
@@ -96,11 +98,26 @@ class FirstScreenViewModelTest {
         assertEquals(STARTING_LAYOUT.firstScreen.map(NamedApp::name), names())
     }
 
+    @Test
+    fun theDotFollowsTheAppWithAMissedCallOrText() = runTest {
+        layoutSetting.text.value =
+            "home org.example.phone Phone\nhome org.example.texts Messages"
+        watchState()
+        marks.packages.value = setOf("org.example.texts", "org.example.mail")
+        assertEquals(listOf("Messages"), missed())
+
+        marks.packages.value = emptySet()
+        assertEquals(emptyList<String>(), missed())
+    }
+
     private fun TestScope.watchState() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.state.collect {}
         }
     }
+
+    private fun missed() =
+        viewModel.state.value?.apps?.filter(FirstScreenApp::missed)?.map(FirstScreenApp::name)
 
     private fun names() = viewModel.state.value?.apps?.map(FirstScreenApp::name)
 }
