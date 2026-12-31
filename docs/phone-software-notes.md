@@ -71,6 +71,72 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - The approved mockups are `mockups/slauncher-and-settings.png` and, for the date in sans-serif,
   `mockups/slauncher-date.png`. Judge them for color and type only. Sizes and spacing are rough.
 
+## Settings page layout
+
+Geoff approved this layout for every settings page on 2026-12-30: "This looks much better", then "Yes" to four
+refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp.
+
+| Part | Rule |
+| --- | --- |
+| Title | Serif 48 on a line of 57, left 32, top 54, with no line under it. A title too wide for the page is 40 |
+| List | Starts at 155, with margins of 32 |
+| Line | 64 high (10.2 mm), with the name in sans 34 |
+| Gap | 44 under the title and between groups. No other gap size |
+| Word on the right | Sans 23, on the name's baseline, ending at the right margin. Medium weight in wisteria or ochre |
+| Arrow | 8 by 14 in the thin line color, out in the right margin, so that all words end at one edge |
+| Slider | On the name's line, 158 wide. The track is 5 thick and the filled part 7 |
+| Note | Sans 20, one line, close under the name it explains |
+| Line on its own | Only on purpose, as Reset is, so that nobody taps it by accident |
+
+- Closeness makes things [look grouped](https://uva.theopenscholar.com/michael-kubovy/publications/lawfulness-grouping-proximity-0).
+  That was tested with patterns of dots, not lists. The exact sizes are our judgment.
+- Lines pass the [10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size)
+  for tapping, and fall short of the 11.4 mm suggested for older adults.
+- Proposed: at larger text, every size but the title grows together. A word or slider that no longer fits drops under
+  its name. A list too long for the screen scrolls under the title, and fades over 56 at an end only when more lies
+  past it, as Slauncher's More page does.
+
+## Invisible polish (proposed)
+
+Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an Android context." The numbers are ours.
+
+**Touch**
+
+- The whole width of a line can be tapped, and so can the full height of a slider's line.
+- A pressed line gets a faint tint within 85 ms, with no ripple.
+  [One thesis](https://theses.gla.ac.uk/7075) puts good visual feedback at 30 to 85 ms.
+- A line acts when the finger lifts, and does nothing if the finger slides off first.
+- A volume slider plays its sound when released. Brightness changes during the drag.
+
+**Movement**
+
+- Pages change with one fade of 150 ms, and Back does the same. A changed word, such as Off to On, fades in place.
+- With animations turned off in LineageOS, nothing fades. Compose reads that setting (`WindowRecomposer.android.kt`).
+- Scrolling stops at the end without stretching (`LocalOverscrollFactory` set to null).
+- Going back returns to the same place in the list.
+
+**Opening**
+
+- An app opens on its own background color with no logo. Slauncher asks for this when it opens an app
+  (`ActivityOptions.setSplashScreenStyle`).
+- A page draws once, with its values already in place. Nothing pops in or moves a line.
+
+**Type**
+
+- Titles and names line up by the visible edge of their first letter. The typefaces leave different space before a "W"
+  than before a "B".
+- Digits in both typefaces have different widths, and neither has an equal-width set. A number that changes while
+  on screen gets a fixed space for each digit.
+- The colon in the time sits low beside the digits. Raise it to their middle, about an eighth of the text size.
+
+**Failure and access**
+
+- A line that can't change goes back to its true state and says why in a note.
+- A screen reader reads each line as one item: its name, its state, and what a tap does.
+- Status bar symbols match light or dark. Nothing sits under the camera or the navigation buttons.
+
+**To prove on the phone:** the plain opening color with other apps, no dropped frames at 120 Hz, and the tint's delay.
+
 ## Feel (proposed, Geoff said "Note all of this")
 
 - **Startup screen:** the word "Semaphone" in the serif on warm charcoal, almost still. Geoff approves a mockup.

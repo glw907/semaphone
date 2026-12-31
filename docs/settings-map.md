@@ -16,28 +16,30 @@ Three rules sort them:
 
 ## Settings on the phone
 
-The main list has ten lines, and each opens a page. On those pages, every line is words only (Geoff). A line that says
-"On" or "Off" changes when tapped. A line that opens a page has a small arrow. Volume and brightness are sliders.
+The main list has nine lines in three groups of three, and each opens a page. On those pages, every line is words only
+(Geoff). A line that says "On" or "Off" changes when tapped. A line that opens a page has a small arrow. Volume and
+brightness are sliders.
 
 The main list has no arrows. It shows a word only when something is on or needs attention, such as the Wi-Fi network in
-use or an update that is ready (Geoff). No word beside Bluetooth or Hotspot means it is off. Mobile is normally on, so
-it shows a word only when mobile data is off or airplane mode is on.
+use or an update that is ready (Geoff). No word beside Bluetooth means it is off. Mobile is normally on, so
+it shows a word only when mobile data is off, airplane mode is on, or the hotspot is on.
 
 | Line | What's on its page |
 | --- | --- |
 | Wi-Fi | On or off, join a network, hidden networks, join by itself, show the password, forget |
 | Bluetooth | On or off, add a device, connect, rename, forget |
-| Hotspot | On or off, name, password, devices connected |
-| Mobile | Mobile data, roaming, Wi-Fi calling and its emergency address, airplane mode, SIM and eSIM, data used |
-| Calls | Blocked numbers, block unknown callers, voicemail |
+| Mobile | Mobile data, hotspot, roaming, airplane mode, SIM and eSIM, data used |
+| Calls | Voicemail, blocked numbers, block unknown callers, Wi-Fi calling and its emergency address |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, dark screen (never, at night, or always), text size, bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
+| Display | Brightness, match the room, dark screen (never, at night, or always), bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
 
 Quiet and the emergency address each open from two places, because each fits both. Quiet's page also sets when morning
 is, which starts at 7:00.
+
+The hotspot's page holds on or off, name, password, and devices connected.
 
 Four lines under "This phone" open pages with more on them:
 
@@ -65,6 +67,7 @@ and reach a phone over the cable. A phone keeps working if the web page is never
 | Apps | Which apps, their names and order, and which are on the first screen |
 | Look | Background, as a light and dark pair |
 | Battery | The charge limit |
+| Text | Text size, in every app. Setup chooses it until the web page exists. Geoff wasn't sure it is useful on the phone (2026-12-30) |
 | The person | Language, time format, keyboard options |
 | Ahead of time | Wi-Fi networks to save |
 | Mobile data | A warning or a limit on data used |
