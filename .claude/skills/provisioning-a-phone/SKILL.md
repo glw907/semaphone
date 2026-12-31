@@ -9,8 +9,10 @@ The same files must produce the same phone every time. Anything you do to a phon
 defect in the files. Fix the file first, then run the step from it.
 
 **Status, 2026-12-29:** steps 2 to 6 have run once, on a Pixel 8a with LineageOS 24.0, and were corrected where they
-failed. The Hotspot button was added to step 6 on 2026-12-30 and hasn't run. In step 7, microG, the launcher, the wallpaper, and the mail, contacts, and calendar accounts are set up. Sending
-mail, the rest of step 7, steps 8 and 9, and the photo commands are untested.
+failed. The Hotspot button was added to step 6 on 2026-12-30 and hasn't run. The same day the Do Not Disturb command
+left step 6, and no real call has been tested since. In step 7, microG, the launcher, the wallpaper, and the mail,
+contacts, and calendar accounts are set up. Sending mail, the rest of step 7, steps 8 and 9, and the photo commands are
+untested.
 
 | File | Holds |
 | --- | --- |
@@ -30,11 +32,13 @@ mail, the rest of step 7, steps 8 and 9, and the photo commands are untested.
    factory reset both erase everything. Approval for one phone or one wipe does not cover the next.
 2. **Pass `-s "$SERIAL"` to every `adb` and `fastboot` command.** A second phone on the cable would otherwise get the
    command. Never provision a phone someone uses daily until the spare has passed "Prove it repeats".
+   The first phone is the exception. It is the test phone (Geoff, 2026-12-30), so milestones go straight to it.
 3. **Install only files listed in the build record.** "Latest" differs from one day to the next.
 4. **Check each step before starting the next.** On a failure, stop, find the cause, correct the file, and rerun the
    step. Never work around it on the phone alone.
 5. **Keep people out of this repo.** Names, app lists by person, server addresses, serials, passwords, and build
-   records go in the private people directory. The spec settles its location. Until then, ask Geoff where to put them.
+   records go in the private store, `~/Backups/semaphone/`. The `[phone.ID]` table of `phones.toml` there
+   holds a person's choices, and this skill calls that table the person's file.
 6. **Collect first, then build without questions.** Once the phone is in hand, a question about a choice or a missing
    password means `references/gather.md` was incomplete. Add the item there.
 7. **Automate a step before asking a person to do it.** `references/hand-steps.md` says how, and lists the few steps
@@ -44,7 +48,7 @@ mail, the rest of step 7, steps 8 and 9, and the photo commands are untested.
 
 ## Build record
 
-Start one per build, in the private directory, before touching the phone. It makes the build repeatable, so fill it
+Start one per build, in the private store, before touching the phone. It makes the build repeatable, so fill it
 in as you go:
 
 - Date, serial, person id, commit of this repo.
@@ -124,15 +128,14 @@ scripts/settings.sh apply "$SERIAL"
 adb -s "$SERIAL" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
 adb -s "$SERIAL" shell cmd uimode night yes
 adb -s "$SERIAL" shell cmd audio set-volume 5 0
-adb -s "$SERIAL" shell cmd notification set_dnd priority
 adb -s "$SERIAL" reboot
 ```
 
-Stream 5 is notifications. Do Not Disturb stays on for good. It silences every app by default, including apps
-installed later.
+Stream 5 is notifications. A call from any number rings, alarms sound, and other apps stay silent. Leave Do Not Disturb
+off: on the first phone this step had turned it on, and it silenced most calls.
 
-Check: after the restart, `scripts/settings.sh check "$SERIAL"` exits 0, `settings get global zen_mode` prints `1`,
-`cmd audio get-stream-volume 5` ends in `0`, and Back, Home, and Recents show at the bottom of the screen. On
+Check: after the restart, `scripts/settings.sh check "$SERIAL"` exits 0, `cmd audio get-stream-volume 5` ends in `0`,
+and Back, Home, and Recents show at the bottom of the screen. On
 2026-12-29 the volume was back at 5 after this restart, so set it again and check it after the next one.
 
 If the person's file says `photos = "immich"`, make Immich the gallery and let its library into the
@@ -180,12 +183,13 @@ Run every row that applies. Record what happened, not what should have.
 
 ### 9. Finish
 
-Turn off USB debugging by hand, last, because every check above needs it. Close the build record.
+Turn off USB debugging by hand, last, because every check above needs it. On the first phone, leave it on while that is
+the test phone, because each milestone is installed over the cable. Close the build record.
 
 ## Prove it repeats
 
 Run this on the spare before provisioning anyone's phone, and again after any change to these files that affects a
-build.
+build. The first phone doesn't wait for this, because it is the test phone (rule 2).
 
 1. Finish a build and save `adb shell pm list packages --show-versioncode` and `scripts/settings.sh check` output.
 2. Ask Geoff before the wipe. Then factory reset the phone.

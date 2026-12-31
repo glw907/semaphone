@@ -21,6 +21,14 @@ cd trial
 ./gradlew assembleDebug
 ```
 
+## Report a problem
+
+Open a [GitHub issue](https://github.com/glw907/semaphone/issues/new). Say what you did, what happened, and what you
+expected to happen.
+
+Anyone can read an issue. Leave out names, phone numbers, and the words of any message, and check that a screenshot
+doesn't show them.
+
 ## License
 
 Semaphone is licensed under the [GNU General Public License, version 3](LICENSE). The typefaces, Shippori Mincho and Zen

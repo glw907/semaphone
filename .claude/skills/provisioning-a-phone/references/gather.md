@@ -3,8 +3,8 @@
 Finish this before touching the phone. After it, nobody should have to look anything up, choose anything, or find a
 password. If a build stops to ask for something that isn't on this list, add it here.
 
-Fill in a copy of `person-template.toml` in the private people directory. **It holds no secret values.** Each credential
-in it is one of these:
+Copy `person-template.toml` into `phones.toml`, in the private store (`~/Backups/semaphone/`), as the phone's `[phone.ID]`
+table, and answer every question there. **It holds no secret values.** Each credential in it is one of these:
 
 - The title of an item in Geoff's password manager, for anything Geoff manages, such as the mail password for this phone.
   Read it on the laptop with `claude-pass`, following the `proton-pass` skill. This works whether or not the phone has

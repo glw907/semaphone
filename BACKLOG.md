@@ -16,13 +16,28 @@ In the order they run (Geoff, 2026-12-30). Each one is installed on the first ph
 short spec when it is next. A milestone's spec sweeps its items at design.
 
 1. `first setup`: the phone's setup finished, its texts and calls restored, and a first copy on the laptop.
+   Done when: A call from a number that isn't in contacts rings on the locked phone, each bank and payment app has
+   been opened and its result recorded, the December 29 texts and calls are on the phone once each, and the laptop
+   holds a first copy whose counts equal the phone's.
 2. `slauncher`: the laptop tool and setup file, Slauncher, and app updates over the cable.
+   Done when: The laptop tool has installed signed Slauncher on the first phone from the setup file, `check` passes,
+   `back` has returned the phone to mLauncher once, and one app from Google's store has been updated through the tool.
 3. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
+   Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
+   is in Geoff's Proton Pass and on paper for the owner.
 4. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
+   Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
+   first phone, with Slauncher moved into it under the same key.
 5. `other settings`: the settings still missing, with LineageOS's own screens turned off.
+   Done when: The owner can change every setting they need in our app, and LineageOS's own settings screens are turned
+   off.
 6. `look and sound`: the startup screen, ringtones, and backgrounds.
+   Done when: The first phone starts with our startup screen and uses the chosen ringtones and backgrounds.
 7. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
+   Done when: The first phone takes its setup and its app updates from Cloudflare without the cable, and opens a link
+   in the link viewer.
 8. `web dashboard`: the web dashboard.
+   Done when: The dashboard is in use for the first phone. That milestone's spec says what it shows.
 
 ### first setup
 
@@ -32,6 +47,20 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 
 ### settings app
 
+- [ ] **#4** Retire `trial/` once the add-on installs the real apps `#improvement` `#add-on` *(2026-12-30)*
+  `trial/` is throwaway code. Once this milestone's add-on puts Slauncher and the settings app on the first phone,
+  nothing needs it. Left in place, a session could copy it as model code. Also remove what `CLAUDE.md`, `README.md`, and
+  `docs/phone-software-notes.md` say about it.
+  Placement: milestone settings app.
+- [ ] **#3** Add ktlint with compose-rules to the gate `#improvement` `#slauncher` *(2026-12-30)*
+  The apps' gate leg runs Android Lint and two grep checks, which hold the look rules but not Kotlin style or Compose
+  habits. `docs/phone-software-notes.md`, "To add with the finished apps", names the versions and the 100-column limit.
+  Placement: milestone settings app.
+- [ ] **#2** Add picture tests to the gate, once pictures at API 37 are proved `#improvement` `#slauncher` *(2026-12-30)*
+  Until then only a reviewer compares each screen with its approved picture, so a later change could spoil one unseen.
+  The planned tools are Roborazzi and Robolectric (`docs/phone-software-notes.md`, "To add with the finished apps").
+  Prove first that they can draw our screens at API 37.
+  Placement: milestone settings app.
 - [ ] **#1** Add Quiet, a do-not-disturb setting that always ends by itself `#feature` `#settings` *(2026-12-30)*
   Approved by Geoff, 2026-12-30. Android's own Do Not Disturb stays off in everyday use, so anyone's call rings.
   - Start: a "Quiet" button in the pull-down panel offers "For an hour" and "Until morning". There is no choice without
@@ -61,5 +90,10 @@ Each item fires when a task changes the path it names, or when the event it name
 ## Unplaced
 
 Swept first. Each sweep places these items or drops them.
+
+- [ ] **#5** Decide whether picture and group messages are restored `#feature` `#backup` *(2026-12-30)*
+  The first restore covers plain texts and calls only. The December 29 copy has no table of who each picture or group
+  message was with, so the messages stay on the laptop and off the phone. Geoff decides whether they are worth restoring.
+  Placement: unplaced.
 
 ## Won't do
