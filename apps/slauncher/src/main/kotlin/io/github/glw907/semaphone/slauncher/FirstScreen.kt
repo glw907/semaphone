@@ -3,9 +3,7 @@ package io.github.glw907.semaphone.slauncher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -32,7 +30,6 @@ import io.github.glw907.semaphone.design.MissedDotSize
 import io.github.glw907.semaphone.design.MoreBottom
 import io.github.glw907.semaphone.design.MoreGap
 import io.github.glw907.semaphone.design.MoreRowHeight
-import io.github.glw907.semaphone.design.MoreTitle
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TapRow
@@ -40,23 +37,24 @@ import io.github.glw907.semaphone.design.TimeTop
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.phone.Charge
 
-/** The time, the date, the battery, up to six apps, and the way to the rest. */
+/**
+ * The time, the date, the battery, and up to six apps. [BothScreens] draws "More" below them, in
+ * the room left for it here.
+ */
 @Composable
 fun FirstScreen(
     viewModel: FirstScreenViewModel,
     onOpen: (packageName: String) -> Unit,
-    onMore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    state?.let { FirstScreen(it, onOpen, onMore, modifier) }
+    state?.let { FirstScreen(it, onOpen, modifier) }
 }
 
 @Composable
 internal fun FirstScreen(
     state: FirstScreenState,
     onOpen: (packageName: String) -> Unit,
-    onMore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier.fillMaxSize()) {
@@ -76,10 +74,12 @@ internal fun FirstScreen(
             Modifier.padding(start = PageMargin, top = DateTop, end = PageMargin),
             style = DateStyle.copy(color = colors.secondText)
         )
-        Column(Modifier.align(Alignment.BottomStart).padding(bottom = MoreBottom)) {
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(bottom = MoreGap + MoreRowHeight + MoreBottom)
+        ) {
             for (app in state.apps) AppRow(app, onTap = { onOpen(app.packageName) })
-            Spacer(Modifier.height(MoreGap))
-            TapRow(height = MoreRowHeight, action = "open", onTap = onMore) { MoreTitle() }
         }
     }
 }
@@ -111,7 +111,7 @@ private fun MissedMark(modifier: Modifier = Modifier) {
     Box(modifier.size(MissedDotSize).background(colors.ochre, CircleShape))
 }
 
-private fun previewState(time: String, partOfDay: String) = FirstScreenState(
+internal fun previewState(time: String, partOfDay: String) = FirstScreenState(
     time,
     date = "Wednesday $partOfDay\nDecember 30",
     battery = Charge(percent = 62, low = false),
@@ -121,14 +121,23 @@ private fun previewState(time: String, partOfDay: String) = FirstScreenState(
         }
 )
 
-@Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun FirstScreenPreview() = PreviewPage(dark = false) {
-    FirstScreen(previewState("2:29", "afternoon"), onOpen = {}, onMore = {})
+private fun FirstScreenPreviewPage(dark: Boolean, state: FirstScreenState) = PreviewPage(dark) {
+    BothScreens(
+        rise = { 0f },
+        isOnMore = false,
+        onMore = {},
+        firstScreen = { FirstScreen(state, onOpen = {}) },
+        list = {}
+    )
 }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun FirstScreenNightPreview() = PreviewPage(dark = true) {
-    FirstScreen(previewState("9:40", "night"), onOpen = {}, onMore = {})
-}
+private fun FirstScreenPreview() =
+    FirstScreenPreviewPage(dark = false, previewState("2:29", "afternoon"))
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+private fun FirstScreenNightPreview() =
+    FirstScreenPreviewPage(dark = true, previewState("9:40", "night"))
