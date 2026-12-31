@@ -80,7 +80,9 @@ there are made up.
 - Proposed: a list too long for the screen, such as nearby networks, scrolls under the title. It fades over 56 at an
   end only when more lies past it, as Slauncher's More page does.
 
-Slauncher shares the margins, the title's place, the start of the list, and the 64 rows of its More page. Its own
+Slauncher shares the margins, the title's place, the start of the list, and the 64 rows of its More page.
+A longer list on More closes its lines up to as little as 48, then starts at 135, so that a usual number of apps fits
+one screen. Past that it scrolls (Geoff, 2026-12-31). The 48 line is under the 10 mm that other lines pass. Its own
 measures are in `specs/2026-12-30-first-milestones-research.md`, "Approved screens".
 
 ## Words

@@ -15,9 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 
 /**
- * A list that scrolls below a page's title, from [ListTop] down to the end of the space it is
+ * A list that scrolls below a page's title, from [top] down to the end of the space it is
  * given. It fades over [ListFade] at an end only when more lies past it.
  *
  * It draws every line at once, for lists of a few dozen names. That is what lets it know how much
@@ -30,6 +31,7 @@ fun FadingList(
     scroll: ScrollState,
     modifier: Modifier = Modifier,
     scrolls: Boolean = true,
+    top: Dp = ListTop,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
@@ -38,7 +40,7 @@ fun FadingList(
             .fillMaxSize()
             .fadeEnds(scroll)
             .verticalScroll(scroll, enabled = scrolls)
-            .padding(top = ListTop - ListCutTop),
+            .padding(top = top - ListCutTop),
         content = content
     )
 }

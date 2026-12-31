@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.slauncher
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -8,6 +9,23 @@ import org.junit.Test
 private const val FLICK = 100f
 
 class MoreRulesTest {
+    @Test
+    fun aShortListLooksAsDrawn() {
+        assertEquals(ListFit(top = 155.dp, row = 64.dp), listFit(860.dp, apps = 11))
+        assertEquals(ListFit(top = 155.dp, row = 64.dp), listFit(860.dp, apps = 0))
+    }
+
+    @Test
+    fun aLongerListClosesUpThenStartsHigher() {
+        assertEquals(ListFit(top = 155.dp, row = 54.dp), listFit(860.dp, apps = 13))
+        assertEquals(ListFit(top = 135.dp, row = 48.dp), listFit(860.dp, apps = 15))
+    }
+
+    @Test
+    fun aLineIsNeverTooLowToTap() {
+        assertEquals(ListFit(top = 135.dp, row = 48.dp), listFit(860.dp, apps = 30))
+    }
+
     @Test
     fun moreTravelsStraightUpBetweenItsTwoPlaces() {
         assertEquals(745f, moreDrop(rise = 0f, travel = 745f))
