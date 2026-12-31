@@ -1,0 +1,26 @@
+# A phone that never had Slauncher.
+
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.slauncher"
+stdout = "Unable to find package: io.github.glw907.semaphone.slauncher\n"
+
+[[reply]]
+command = "shell cmd role get-role-holders --user 0 android.app.role.HOME"
+stdout = "app.mlauncher\n"
+
+[[reply]]
+command = "shell settings get secure enabled_notification_listeners"
+stdout = "null\n"
+
+[[reply]]
+command = "shell settings get secure semaphone_layout"
+stdout = "null\n"
+
+[[reply]]
+command = "shell cmd uimode night"
+stdout = "Night mode: yes\n"
+
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+stdout = "package:com.example.clock versionCode:42\n"
+

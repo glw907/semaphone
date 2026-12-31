@@ -1,0 +1,4 @@
+home com.example.phone Phone
+home com.example.camera Aunt's $(camera)
+name com.example.clock Alarms
+hide com.example.settings

@@ -1,17 +1,217 @@
-"""Install Slauncher on a phone, and go back from it."""
+"""Install Slauncher on a phone, and go back from it.
+
+Source lines cited here are from LineageOS's `lineage-24.0` branch.
+"""
 
 import argparse
+import os
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+
+from semaphone import SemaphoneError, config
+from semaphone.adb import Adb
+from semaphone.config import Phone
+
+SLAUNCHER = "io.github.glw907.semaphone.slauncher"
+LISTENER = f"{SLAUNCHER}/io.github.glw907.semaphone.phone.MissedListener"
+MLAUNCHER = "app.mlauncher/com.github.codeworkscreativehub.mlauncher.MainActivity"
+LAYOUT_KEY = "semaphone_layout"
+
+MOST_FIRST_SCREEN_APPS = 6
+# Android refuses a longer setting (SettingsState.java:110, 645-655).
+MOST_LAYOUT_CHARACTERS = 32_768
+
+PACKAGE = re.compile(r"[A-Za-z]\w*(\.[A-Za-z]\w*)+", re.ASCII)
+
+
+class InstallError(SemaphoneError):
+    """The install is refused, or the phone didn't do one of its steps."""
+
+
+def layout(phone: Phone) -> str:
+    """Write the layout Slauncher reads, as `docs/decisions/0002-how-a-layout-reaches-slauncher.md`.
+
+    Slauncher ignores a layout with one wrong line and shows no error, so anything its `parseLayout`
+    would refuse is refused here.
+    """
+    count = len(phone.first_screen)
+    if not 1 <= count <= MOST_FIRST_SCREEN_APPS:
+        raise InstallError(
+            f"refused: the first screen has {count} apps, and it holds 1 to {MOST_FIRST_SCREEN_APPS}"
+        )
+    renamed = [name for name in phone.names if name not in phone.first_screen]
+    for names in (phone.first_screen, renamed):
+        if len({phone.app(name).package for name in names}) != len(names):
+            raise InstallError("refused: the setup file places or renames one app twice")
+
+    text = "\n".join(
+        [f"home {_package(phone, name)} {_shown(phone, name)}" for name in phone.first_screen]
+        + [f"name {_package(phone, name)} {_shown(phone, name)}" for name in renamed]
+        + [f"hide {_package(phone, name)}" for name in phone.hide]
+    )
+    # Android counts a character outside the first 65,536 as two.
+    length = len(text.encode("utf-16-le")) // 2
+    if length > MOST_LAYOUT_CHARACTERS:
+        raise InstallError(
+            f"refused: the layout is {length} characters long, and Android holds "
+            f"{MOST_LAYOUT_CHARACTERS}"
+        )
+    return text
+
+
+def _package(phone: Phone, name: str) -> str:
+    package = phone.app(name).package
+    if not PACKAGE.fullmatch(package):
+        raise InstallError(f"refused: the package of {name!r} isn't an Android package name")
+    return package
+
+
+def _shown(phone: Phone, name: str) -> str:
+    shown = phone.names.get(name, name)
+    if not shown or shown != shown.strip() or not shown.isprintable():
+        raise InstallError(
+            f"refused: the shown name of {name!r} must be one line with no blank end"
+        )
+    return shown
+
+
+def check_file(phone: Phone, apk: Path) -> None:
+    """Refuse a file that isn't Slauncher's release build, signed by the pinned key alone."""
+    pinned = (phone.release_cert_sha256 or "").replace(":", "").lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", pinned):
+        raise InstallError("refused: release_cert_sha256 in the setup file isn't a SHA-256")
+    # Every certificate it prints, so that a second signer's is refused too.
+    signers = re.findall(
+        r"certificate SHA-256 digest: *(\S+)",
+        _build_tool("apksigner", "verify", "--print-certs", str(apk)),
+    )
+    if set(signers) != {pinned}:
+        raise InstallError("refused: the file isn't signed by the key pinned in the setup file")
+
+    package = _build_tool("aapt2", "dump", "packagename", str(apk)).strip()
+    if package.endswith(".debug"):
+        raise InstallError("refused: the file is a debug build")
+    if package != SLAUNCHER:
+        raise InstallError("refused: the file isn't Slauncher")
+
+
+def _build_tool(name: str, *args: str) -> str:
+    """Run one of Android's build tools, or its stand-in from `SEMAPHONE_` and the tool's name."""
+    program = os.environ.get(f"SEMAPHONE_{name.upper()}") or name
+    try:
+        done = subprocess.run(
+            [program, *args],
+            check=False,
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=60,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except OSError as error:
+        raise InstallError(f"can't run {program}: {error.strerror}") from None
+    except subprocess.TimeoutExpired:
+        raise InstallError(f"{name} didn't finish in 60 seconds") from None
+    if done.returncode:
+        reason = (done.stderr.strip() or "it gave no reason").splitlines()[0]
+        raise InstallError(f"refused: {name} can't accept the file: {reason}")
+    return done.stdout
+
+
+def missing_permissions(adb: Adb) -> list[str]:
+    """List the permissions the installed Slauncher asks for and doesn't have."""
+    # Settings.java:5677-5685 prints what it asks for, and :6110 and :6181 what it has.
+    printed = adb.shell("dumpsys", "package", SLAUNCHER)
+    if f"Package [{SLAUNCHER}]" not in printed:
+        raise InstallError("the phone doesn't list Slauncher as installed")
+    asked = re.search(r"^( *)requested permissions:\n((?:\1 +\S.*\n)*)", printed, re.MULTILINE)
+    granted = set(re.findall(r"^ *(\S+): granted=true", printed, re.MULTILINE))
+    return [name for name in (asked[2].split() if asked else []) if name not in granted]
+
+
+def installed_versions(adb: Adb) -> dict[str, int]:
+    """Read the version code of every app on the phone, by package."""
+    printed = adb.shell("cmd", "package", "list", "packages", "--show-versioncode")
+    found = re.findall(r"^package:(\S+) versionCode:(\d+)$", printed, re.MULTILINE | re.ASCII)
+    return {package: int(code) for package, code in found}
+
+
+def read_record(phone: Phone) -> dict[str, int]:
+    """Read the version code last installed for each package. A phone with no record has none."""
+    path = _record_path(phone)
+    try:
+        record = tomllib.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except OSError as error:
+        raise InstallError(f"can't read {path}: {error.strerror}") from None
+    except ValueError:
+        raise InstallError(f"{path} isn't valid TOML") from None
+    if not all(PACKAGE.fullmatch(name) and type(code) is int for name, code in record.items()):
+        raise InstallError(f"{path} must give each package one version code")
+    return record
+
+
+def write_record(phone: Phone, record: dict[str, int]) -> None:
+    path = _record_path(phone)
+    text = "".join(f'"{package}" = {code}\n' for package, code in sorted(record.items()))
+    fresh = path.with_suffix(".new")
+    try:
+        path.parent.mkdir(mode=0o700, exist_ok=True)
+        fresh.write_text(text, encoding="utf-8")
+        # In one move, so a cut-off write can't lose the versions of the phone's other apps.
+        fresh.replace(path)
+    except OSError as error:
+        raise InstallError(f"can't write {path}: {error.strerror}") from None
+
+
+def _record_path(phone: Phone) -> Path:
+    return phone.store / "records" / f"{phone.id}.toml"
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
     command = commands.add_parser("install", help="install Slauncher and send it its layout")
     command.add_argument("phone", metavar="PHONE")
-    command.set_defaults(run=run)
+    command.add_argument("apk", metavar="APK", type=Path, help="Slauncher's signed release build")
+    command.set_defaults(run=install)
     command = commands.add_parser("back", help="make mLauncher the home app again")
     command.add_argument("phone", metavar="PHONE")
-    command.set_defaults(run=run)
+    command.set_defaults(run=back)
 
 
-def run(args: argparse.Namespace) -> int:
-    print("not built yet")
-    return 2
+def install(args: argparse.Namespace) -> int:
+    phone = config.load(args.config, args.phone)
+    apk = args.apk.absolute()
+    # Everything that can be refused comes before the first command to the phone.
+    text = layout(phone)
+    check_file(phone, apk)
+    record = read_record(phone)
+
+    adb = Adb(phone.serial)
+    adb.run("install", "-r", str(apk), timeout=None)
+    for permission in missing_permissions(adb):
+        adb.shell("pm", "grant", SLAUNCHER, permission)
+    adb.shell("settings", "put", "secure", LAYOUT_KEY, text)
+    # It prints nothing when it works, and exits 0 either way (NotificationShellCmd.java:450-454).
+    if adb.shell("cmd", "notification", "allow_listener", LISTENER).strip():
+        raise InstallError("the phone didn't let Slauncher read notifications")
+    adb.shell("cmd", "package", "set-home-activity", SLAUNCHER)
+    adb.shell("cmd", "uimode", "night", "auto")
+
+    version = installed_versions(adb).get(SLAUNCHER)
+    if version is None:
+        raise InstallError("the phone doesn't say which version of Slauncher it has")
+    write_record(phone, record | {SLAUNCHER: version})
+    print(f"ok: Slauncher version {version} is installed and is the home app")
+    return 0
+
+
+def back(args: argparse.Namespace) -> int:
+    adb = Adb(config.load(args.config, args.phone).serial)
+    adb.shell("cmd", "package", "set-home-activity", MLAUNCHER)
+    # mLauncher was set up for a dark screen.
+    adb.shell("cmd", "uimode", "night", "yes")
+    print("ok: mLauncher is the home app, and Slauncher is still installed")
+    return 0

@@ -21,6 +21,7 @@ def test_the_phones_own_keys_are_read(setup: Path):
     phone = config.load(setup, "example")
     assert phone.serial == "EXAMPLE0001"
     assert phone.names == {"Clock": "Alarms"}
+    assert phone.hide == []
     assert phone.password_manager == "none"
     assert phone.store == setup.parent
 

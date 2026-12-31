@@ -1,0 +1,14 @@
+Packages:
+  Package [io.github.glw907.semaphone.slauncher] (1a2b3c4):
+    appId=10234
+    versionCode=1 minSdk=36 targetSdk=37
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.CAMERA
+      android.permission.READ_CONTACTS
+    install permissions:
+      android.permission.INTERNET: granted=true
+    User 0: ceDataInode=1 deDataInode=2 installed=true
+      runtime permissions:
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED]
+        android.permission.READ_CONTACTS: granted=true

@@ -1,0 +1,8 @@
+[[reply]]
+command = "shell cmd package set-home-activity app.mlauncher/com.github.codeworkscreativehub.mlauncher.MainActivity"
+stdout = "Success\n"
+
+[[reply]]
+command = "shell cmd uimode night yes"
+stdout = "Night mode: yes\n"
+

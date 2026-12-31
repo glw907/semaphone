@@ -1,0 +1,26 @@
+# A phone as an install leaves it.
+
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.slauncher"
+stdout_file = "package.txt"
+
+[[reply]]
+command = "shell cmd role get-role-holders --user 0 android.app.role.HOME"
+stdout = "io.github.glw907.semaphone.slauncher\n"
+
+[[reply]]
+command = "shell settings get secure enabled_notification_listeners"
+stdout = "com.example.watch/.Listener:io.github.glw907.semaphone.slauncher/io.github.glw907.semaphone.phone.MissedListener\n"
+
+[[reply]]
+command = "shell settings get secure semaphone_layout"
+stdout_file = "layout.txt"
+
+[[reply]]
+command = "shell cmd uimode night"
+stdout = "Night mode: auto\n"
+
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+stdout = "package:com.example.clock versionCode:42\npackage:io.github.glw907.semaphone.slauncher versionCode:3\n"
+

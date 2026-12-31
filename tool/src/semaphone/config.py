@@ -48,6 +48,7 @@ class Phone:
     first_screen: list[str]
     apps: list[str]
     names: dict[str, str]
+    hide: list[str]
     password_manager: str | None
     release_cert_sha256: str | None
     _app_tables: Table = field(repr=False)
@@ -90,6 +91,7 @@ def load(path: Path, phone_id: str) -> Phone:
         first_screen=_strings(merged, "first_screen", where),
         apps=_strings(merged, "apps", where),
         names=_names(merged, where),
+        hide=_strings(merged, "hide", where),
         password_manager=_optional(merged, "password_manager", str, where),
         release_cert_sha256=_optional(merged, "release_cert_sha256", str, where),
         _app_tables=_table(setup, "app", "the setup file", default={}),

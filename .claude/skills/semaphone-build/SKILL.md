@@ -79,6 +79,31 @@ apksigner verify --print-certs signed.apk
 The certificate SHA-256 it prints must equal `release_cert_sha256`. `apksigner` prints lowercase with no colons, and
 `keytool` prints uppercase with colons.
 
+## Install and the way back
+
+Only a sitting runs these, and each command is one step to ask about. `install` changes the home app, the notification
+listener, and light and dark, and it writes to the phone's record in the private store.
+
+1. Run the `export PATH` line in "Signing a release". `install` reads the file with `apksigner` and `aapt2`.
+2. Check the phone's entry in `phones.toml`. It needs `serial`, `release_cert_sha256`, and one to six apps in
+   `first_screen`. List in `hide`, under `[default]`, the apps that "Launcher lists" in the `provisioning-a-phone` skill's
+   `apps.md` hides. Each app named in `first_screen`, `names`, or `hide` needs an `[app.NAME]` table with its `package`.
+   A `hide` in `[phone.ID]` replaces the default list whole.
+3. Install the signed build, then check the phone:
+
+   ```bash
+   uv run --project tool semaphone install PHONE signed.apk
+   uv run --project tool semaphone check PHONE
+   ```
+
+`install` prints one `ok` line and exits 0. `check` prints one `ok` line for each check and exits 0. A line that starts
+with `refused:` means the setup file or the build is wrong and the phone wasn't touched. After any other failure the
+phone may hold part of the install, so fix the cause and run `install` again. Each step is safe to repeat, and
+`install -r` keeps the app's data. After a change to the layout in `phones.toml`, run `install` again with the same file.
+
+To go back, run `uv run --project tool semaphone back PHONE`. mLauncher is the home app again and the phone is dark.
+Slauncher stays installed, so `install` returns to it. `check` fails after `back`, because it looks for Slauncher.
+
 ## Commits
 
 This repo is public, and its history stays public.
