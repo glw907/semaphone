@@ -10,6 +10,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   built-in launcher can't be uninstalled. It also draws the recent apps screen, and it is the way back.
 - The goal is an intentional experience that normal use of the phone can't turn off (Geoff, 2026-12-31). Blocking adb
   isn't a goal, so disabling a system app over the cable is enough.
+  The same goes for Android's Settings and any other part of the system that can bring in serious distraction (Geoff,
+  2026-12-31).
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
   group of settings, and handle updates."
 - **Geoff:** stay on official LineageOS, with our own screens. Apps sit in fixed places set by provisioning.
