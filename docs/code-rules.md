@@ -1,0 +1,73 @@
+# Code rules
+
+These rules hold for all code in `apps/` and `tool/`. Read them, and the model for each file you are about to write,
+before you write it. The first screens set the pattern that every later one copies, so they have to be excellent. Geoff,
+2026-12-31: "This initial round of code sets the standard going forward."
+
+He asked for rules that can be checked and for real code to copy the shape of, because Claude Code "doesn't do well with
+abstract standards." A rule marked "build" fails the gate when it is broken. A reviewer holds the rest.
+
+## Structure of the apps
+
+1. Two apps, Slauncher and settings, share two libraries. `design` holds the look, and `phone` holds every call to
+   Android or LineageOS.
+2. A screen draws what it is given and reports taps. A `*Screen.kt` file never imports `android.` (build).
+3. Colors, sizes, and type come only from `design` (build, for raw colors and stock Material parts).
+4. A piece that two screens share is built once, in `design`. `design-rules.md` lists them.
+5. Each thing read from the phone is one interface in `phone`, with one real class and one stand-in for tests. The clock,
+   the battery, the app list, and each setting are examples.
+6. A value that changes is a `Flow`. It sends the current value at once, then each change, and it stops listening when
+   nobody is reading.
+7. Decisions live in plain Kotlin that a test can call without a phone. Each has a test for its ordinary case and its
+   edges.
+8. The first stage has no database, network code, or dependency-injection framework.
+9. The version list names only what a module uses.
+
+## Style
+
+- Kotlin follows Android's published style: 4 spaces, lines of at most 100 columns. ktlint 2 checks it, with the
+  Compose rules of `mrmans0n/compose-rules` (build). Fix what it finds. Don't silence a rule without its reason beside it.
+- A comment says why, or states a contract the code can't show.
+- A name says what a thing is in the words of the screen: `Battery`, `missedCall`. No `Manager`, `Helper`, or `Utils`.
+- A function that can fail says how. Nothing catches every exception, and nothing prints an error and carries on.
+- Python in `tool/` follows the `standards:python-conventions` skill.
+
+## Model files
+
+Take the shape, and write the code for this project. Read each at the commit named under the table.
+
+| For | Read | Take | Leave |
+| --- | --- | --- | --- |
+| Anything watched in `phone` | nowinandroid: `core/data/.../util/TimeZoneMonitor.kt` and `ConnectivityManagerNetworkMonitor.kt` | An interface and one class. `callbackFlow` registers, sends the current value, and unregisters in `awaitClose` | Hilt, and its tracing calls |
+| A stand-in for tests | nowinandroid: `core/testing/.../util/TestNetworkMonitor.kt` and `repository/TestUserDataRepository.kt` | A small class with the same interface that a test can push values into | Mocking libraries |
+| A screen's state and its test | nowinandroid: `feature/settings/impl/.../SettingsViewModel.kt` and `SettingsViewModelTest.kt` | One state value made from flows, and a test that reads like the feature | Hilt |
+| A screen file | nowinandroid: `feature/foryou/impl/.../ForYouScreen.kt` | A thin outer function that collects state, an inner one that only draws, and previews | Its 606 lines, Material, and analytics |
+| The swipe to More | androidx: `compose/foundation/foundation/samples/.../AnchoredDraggableSample.kt`, the `LayoutDependentAnchors` and `Progress` samples | Anchors set from the measured size, and one progress number that drives the drawing | Its looks. It doesn't cover a scrolling list |
+| Listing and opening apps | Kvaesitso: `data/applications/.../AppRepository.kt` | Which `LauncherApps` calls and callbacks to use | Its shape: Koin, work profiles, and search |
+| Missed calls and texts | Kvaesitso: `data/notifications/.../NotificationService.kt` | Which listener calls to use, and reading the current notifications again on connect | Its shape: the static instance and the event bus |
+| Switches and sliders on LineageOS | `LineageOS/android_frameworks_base`, `lineage-24.0`, `packages/SettingsLib/Spa` | How each reports itself to a screen reader | Material |
+| Installing updates, later | `GrapheneOS/AppStore`, `core/InstallTask.kt` | Not read yet. Read it before relying on it | |
+
+- nowinandroid is `android/nowinandroid` at `2982e63cb691ad49cd009aab43dc206fee6699c2`.
+- androidx is `androidx/androidx` at `35c039a510f61d107b3d6d3abc110e730960613d`.
+- Kvaesitso is `MM2-0/Kvaesitso` at `b808b023307d8e1be10d443be830821e5346fcd3`.
+
+`gh api "repos/OWNER/REPO/contents/PATH?ref=COMMIT" -H "Accept: application/vnd.github.raw"` prints one file. Read it, and
+never run it. Our own merged code becomes the model once a file of that kind is in `apps/`.
+
+## Olauncher
+
+Slauncher takes no code from Olauncher as it stands. Geoff, 2026-12-31: "we need to be unafraid to re-write any parts of
+olauncher that are poorly coded."
+
+- Its app list, `getAppsList` in `helper/Utils.kt`, shows why. One function reads preferences, asks Android, renames,
+  filters, and sorts, and each failure is caught, printed, and ignored.
+- It is still useful for learning which Android calls a launcher needs and which cases go wrong. Write the code fresh,
+  to the rules above.
+- A file that does carry over code from another project names it at the top, with its license. Olauncher and Kvaesitso
+  are GPL 3, as this repo is, and nowinandroid and androidx are Apache 2.0.
+
+## In a pull request
+
+`## Decisions` names the model each new kind of Kotlin file followed and what it left out. The reviewer reads the new
+files beside those models.

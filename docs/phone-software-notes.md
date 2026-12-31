@@ -9,8 +9,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
   group of settings, and handle updates."
 - **Geoff:** stay on official LineageOS, with our own screens. Apps sit in fixed places set by provisioning.
-- Slauncher (Geoff's name) is a small new launcher that borrows Olauncher's code for opening apps and listing them. It
-  shows the time, date, battery, a fixed set of apps, and "More", and it has no settings.
+- Slauncher (Geoff's name) is a small new launcher, written fresh. `code-rules.md`, "Olauncher", says why it takes no
+  Olauncher code. It shows the time, date, battery, a fixed set of apps, and "More", and it has no settings.
 - The settings app is separate and opens from the quick settings gear. `settings-map.md` lists what is on the phone, what
   is on the web page, and what has no screen. It replaces the eight lines first planned here.
 - Every settings line is words only, with no switches, and page titles are in the serif (Geoff, 2026-12-30).
@@ -46,15 +46,7 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   dark at night. On 2026-12-30 he replaced dark as the default: "We can switch to light as default, and changing by
   time of day." He left the shades to the research: "Go with whatever the science says. Same with the dark mode."
 
-  | Use | Dark | Light |
-  | --- | --- | --- |
-  | Background | `#151310` | `#DFD9D1` |
-  | Panels (light one proposed) | `#221F1C` | `#EAE4DD` |
-  | Main text | `#D0CDCA` | `#1F1C19` |
-  | Secondary text | `#AEABA6` | `#47423C` |
-  | Thin lines, slider tracks, and arrows | `#6B6660` | `#7E7870` |
-  | Wisteria: switches that are on, sliders, the selected item | `#C3AED4` | `#614B73` |
-  | Ochre: low battery, update ready, missed call or text | `#D3B178` | `#6A4F13` |
+  The shades are in `design-rules.md`, "Color".
 
   - Main text and background are about 76 lightness steps apart (CIELAB) in both. In a
     [tablet study](https://www.mdpi.com/2076-3417/11/18/8679), comfort stopped rising at about 75 steps in very bright
@@ -103,75 +95,11 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 
 ## Settings page layout
 
-Geoff approved this layout for every settings page on 2026-12-30: "This looks much better", then "Yes" to four
-refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp. Every page is drawn in
-`docs/mockups/settings-pages-1.png` and `settings-pages-2.png`. Names, numbers, and ringtones there are made up.
+Moved to `design-rules.md`, "Page layout".
 
-| Part | Rule |
-| --- | --- |
-| Title | Serif 48 on a line of 57, left 32, top 54, with no line under it. A title too wide for the page is 40 |
-| List | Starts at 155, with margins of 32 |
-| Line | 64 high (10.2 mm), with the name in sans 34 |
-| Gap | 44 under the title and between groups. No other gap size |
-| Word on the right | Sans 23, on the name's baseline, ending at the right margin. Medium weight in wisteria or ochre |
-| Arrow | 8 by 14 in the thin line color, out in the right margin, so that all words end at one edge |
-| Slider | On the name's line, 158 wide. The track is 5 thick and the filled part 7 |
-| Note | Sans 20, one line, close under the name it explains |
-| Line on its own | Only on purpose, as Reset is, so that nobody taps it by accident |
+## Invisible polish
 
-- Closeness makes things [look grouped](https://uva.theopenscholar.com/michael-kubovy/publications/lawfulness-grouping-proximity-0).
-  That was tested with patterns of dots, not lists. The exact sizes are our judgment.
-- Lines pass the [10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size)
-  for tapping, and fall short of the 11.4 mm suggested for older adults.
-- **One text size (Geoff, 2026-12-30):** "We can just have a single size like the light phone." Nobody can change it on
-  the phone, on the web page, or at setup, so no screen needs a larger layout. Text inside other apps stays at Android's
-  normal size.
-- Proposed: a list too long for the screen, such as nearby networks, scrolls under the title. It fades over 56 at an
-  end only when more lies past it, as Slauncher's More page does.
-
-## Invisible polish (proposed)
-
-Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an Android context." The numbers are ours.
-
-**Touch**
-
-- The whole width of a line can be tapped, and so can the full height of a slider's line.
-- A pressed line gets a faint tint within 85 ms, with no ripple.
-  [One thesis](https://theses.gla.ac.uk/7075) puts good visual feedback at 30 to 85 ms.
-- A line acts when the finger lifts, and does nothing if the finger slides off first.
-- A volume slider plays its sound when released. Brightness changes during the drag.
-
-**Movement**
-
-- Slauncher's "More" moves up and becomes the title of the page it opens (Geoff, 2026-12-31). It looks the same in both
-  places. The rules are in the first milestones' research, "Swiping up to More".
-- Every other page changes with one fade of 150 ms, and Back does the same. A changed word, such as Off to On, fades
-  in place.
-- With animations turned off in LineageOS, nothing fades. Compose reads that setting (`WindowRecomposer.android.kt`).
-- Scrolling stops at the end without stretching (`LocalOverscrollFactory` set to null).
-- Going back returns to the same place in the list.
-
-**Opening**
-
-- An app opens on its own background color with no logo. Slauncher asks for this when it opens an app
-  (`ActivityOptions.setSplashScreenStyle`).
-- A page draws once, with its values already in place. Nothing pops in or moves a line.
-
-**Type**
-
-- Titles and names line up by the visible edge of their first letter. The typefaces leave different space before a "W"
-  than before a "B".
-- Digits in both typefaces have different widths, and neither has an equal-width set. A number that changes while
-  on screen gets a fixed space for each digit.
-- The colon in the time sits low beside the digits. Raise it to their middle, about an eighth of the text size.
-
-**Failure and access**
-
-- A line that can't change goes back to its true state and says why in a note.
-- A screen reader reads each line as one item: its name, its state, and what a tap does.
-- Status bar symbols match light or dark. Nothing sits under the camera or the navigation buttons.
-
-**To prove on the phone:** the plain opening color with other apps, no dropped frames at 120 Hz, and the tint's delay.
+Moved to `design-rules.md`, "Behavior".
 
 ## Feel (proposed, Geoff said "Note all of this")
 
@@ -211,47 +139,20 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
 - **Lock screen:** the time and date on charcoal, or a dimmed picture if the person wants one.
 - **Set per person in their file:** how long a press counts as a hold, and extra dimming at night.
 - **Left alone:** touch vibration stays off. LineageOS's layouts and the insides of other apps are not restyled.
-- `DESIGN.md` will turn each of these into an exact rule, such as a fade time or a margin size.
+- `design-rules.md` holds each of these that is settled as an exact rule.
 
-## Code rules (proposed)
+## Code rules
 
-**Geoff:** Claude Code "doesn't do well with abstract standards, so I need concrete rules for the project
-arctecture, and great model code the is relevent to this project."
-
-1. Two apps, Slauncher and settings, and two shared libraries: `design` for the look and `phone` for every call to
-   LineageOS.
-2. A screen only draws what it is given and reports taps. A direct call to LineageOS from a screen fails the build.
-3. Each setting has one class in `phone`, with a stand-in version for tests.
-4. Colors, sizes, and type come only from `design`. A raw color or stock button in a screen fails the build.
-5. Every screen has picture tests in dark and light.
-6. Stage 1 has no database, network code, or dependency-injection framework.
-
-| Model for | Source |
-| --- | --- |
-| Structure and tests | `android/nowinandroid`, `feature/settings/impl`, `SettingsViewModel.kt` and its test, without Hilt |
-| Enforcing rule 4 | `android/nowinandroid`, `lint/.../DesignSystemDetector.kt`. It flags stock parts only, so add a check for raw colors |
-| Switches and sliders | `LineageOS/android_frameworks_base`, `lineage-24.0`, `packages/SettingsLib/Spa` |
-| Watching a system value | `LineageOS/android_packages_apps_Updater`, `util/NetworkMonitor.kt` |
-| App list and missed-call mark | `MM2-0/Kvaesitso`, `AppRepository.kt` and `NotificationService.kt` |
-| Installing updates, stage 2 | `GrapheneOS/AppStore`, `core/InstallTask.kt` (file list seen, code not read) |
-
-The brightness setting is built first and polished, and every later setting copies it.
+Moved to `code-rules.md`, with the model files.
 
 ## To prove on the test phone
 
 Our apps running as system apps; the gear opening our page; our Wi-Fi and Bluetooth screens; hiding the front page of
 LineageOS's Settings; warm backgrounds with wisteria controls on LineageOS's screens; both typefaces; the startup screen.
 
-## Accessibility rules (proposed)
+## Accessibility rules
 
-Taken from the Android section of `ehmo/platform-design-skills` (MIT), keeping only what the build or a picture test can
-check:
-
-- Anything a person taps is at least 48 by 48 dp.
-- Small text has at least 4.5 to 1 contrast and large text at least 3 to 1. The colors above are well past both.
-- Nothing is cut off at the one text size.
-- A screen reader can name every control and say whether it is on.
-- Holding or swiping is never the only way to do something.
+Moved to `design-rules.md`, "Access".
 
 ## Tools
 
@@ -295,8 +196,8 @@ What that settles:
 - **A Semaphone skill** holding these rules and the model files, and a reviewer that compares new code with them.
 - **A check of each system call against the LineageOS build we install.** `dexdump` prints whether an app may make a
   call. In the December 20 `shiba` build, `BluetoothDevice.removeBond()` reads `SDK`, which is allowed.
-- **ktlint 2 with `mrmans0n/compose-rules` 0.7**, set to 100 columns, and Android Lint. detekt is dropped: its newest
-  finished release is from February 2025, and version 2 is still alpha.
+- **ktlint 2 with `mrmans0n/compose-rules` 0.7** moved up to Slauncher's `first-screen` task on 2026-12-31. detekt is
+  dropped: its newest finished release is from February 2025, and version 2 is still alpha.
 - **Roborazzi with Robolectric 4.18.1** for picture tests of whole screens. `ricknout/lens-launcher` uses both with our
   Android Gradle Plugin version. Pictures at API 37 are unproved.
 - **Compose behavior tests** on Robolectric, with the `v2` test rule Google now recommends.

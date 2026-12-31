@@ -43,6 +43,10 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 
 ### slauncher
 
+- [ ] **#3** Add ktlint with compose-rules to the gate `#improvement` `#slauncher` *(2026-12-30)*
+  The task `first-screen` of `docs/specs/2026-12-30-first-milestones.md` builds it, by that spec's call 27.
+  Placement: milestone slauncher.
+
 ### full backup
 
 ### settings app
@@ -72,10 +76,6 @@ short spec when it is next. A milestone's spec sweeps its items at design.
   `trial/` is throwaway code. Once this milestone's add-on puts Slauncher and the settings app on the first phone,
   nothing needs it. Left in place, a session could copy it as model code. Also remove what `CLAUDE.md`, `README.md`, and
   `docs/phone-software-notes.md` say about it.
-  Placement: milestone settings app.
-- [ ] **#3** Add ktlint with compose-rules to the gate `#improvement` `#slauncher` *(2026-12-30)*
-  The apps' gate leg runs Android Lint and two grep checks, which hold the look rules but not Kotlin style or Compose
-  habits. `docs/phone-software-notes.md`, "To add with the finished apps", names the versions and the 100-column limit.
   Placement: milestone settings app.
 - [ ] **#2** Add picture tests to the gate, once pictures at API 37 are proved `#improvement` `#slauncher` *(2026-12-30)*
   Until then only a reviewer compares each screen with its approved picture, so a later change could spoil one unseen.

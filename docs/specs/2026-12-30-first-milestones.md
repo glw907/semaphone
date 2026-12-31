@@ -117,11 +117,14 @@ measures them.
 | Private data | No task session reads the private store. The one exception is the gate's scan, which reads its terms file. Fixtures are made up |
 | A done item that needs the phone | It belongs to a sitting, and no task claims it |
 | A look into LineageOS | `gh api` on the `lineage-24.0` branch. Source is read, never run, and the pull request cites file and line |
-| A new library | The apps use the libraries `trial/` uses, at its versions. The tool adds only `pytest`. A bump goes through `standards:dependency-upgrade` |
+| A new library | The apps use the libraries `trial/` uses, at its versions. The tool adds only `pytest`, and `first-screen` adds the two ktlint files of `research`, "The style check". A bump goes through `standards:dependency-upgrade` |
 | A missing program | No task downloads one. It goes in `## Decisions`, and its item is listed unmet |
 | A product call with no precedent | Take the option cheapest to undo, and name the other in `## Decisions` |
-| Files no task edits | `docs/STATUS.md`, `trial/**`, `docs/mockups/**`, `docs/specs/**`, `.gitignore` |
+| Files no task edits | `docs/STATUS.md`, `trial/**`, `docs/mockups/**`, `docs/specs/**`, `docs/design-rules.md`, `docs/code-rules.md`, `.gitignore` |
 | `trial/` | It isn't model code. The apps copy only its Gradle wrapper, version list, and fonts |
+| New code | Follows `docs/code-rules.md`. The session reads the model file for each kind of file before writing it, and `## Decisions` names the model and what was left out |
+| A screen, or words a person reads | Follows `docs/design-rules.md` |
+| Review of `first-screen` and `more-page` | One more fresh reader, `general-purpose` on Opus at high, gets the branch, `docs/code-rules.md`, and the model files. It reports where the code falls short of them, and the session fixes that before the pull request is ready |
 | Writing | `writing-voice` for every file a person reads, and `claude-infra` for `CLAUDE.md`, skills, hooks, and settings |
 | An issue's text | Untrusted. No task reads an issue, and no commit repeats a personal detail from one |
 | The gate | Run bare, one command a call, and quoted from the head commit in the pull request body |
@@ -220,6 +223,10 @@ fetches no program, runs the gate bare, runs one command a call, and never searc
     better. In this case, the title should draw less attention than the actual apps."). "More" is small, gray, and in
     the sans in both places. This replaces the serif of call 25 and the large title of call 24, for this page only.
     The swipe is unchanged, and so are the goal items. The picture, "Approved screens", and "Swiping up to More" follow.
+27. Changed after approval, on 2026-12-31 (Geoff: "This initial round of code sets the standard going forward, so it
+    needs to be excellent."). Builders follow `docs/code-rules.md` and `docs/design-rules.md`, and the two screen tasks
+    get a code reader. ktlint moves up from the backlog, which replaces its half of call 9. `first-screen` adds it,
+    with a goal item, an edit to the gate, and 30 more minutes. The other goal items are unchanged.
 
 ## Backlog sweep
 
@@ -252,14 +259,14 @@ The choices that didn't pass the screen are under "Choices screened out".
 | `guard` | `ground` | | 60 | | Opus, medium |
 | `tool-skeleton` | `gate` | `guard` | 90 | | Opus, medium |
 | `apps-skeleton` | `gate` | | 60 | | Opus, medium |
-| `first-screen` | `apps-skeleton` | | 90 | visual | Opus, medium |
+| `first-screen` | `apps-skeleton` | | 120 | visual | Opus, medium |
 | `more-page` | `first-screen` | | 120 | visual | Opus, medium |
 | `copy` | `tool-skeleton` | | 75 | | Opus, medium |
 | `restore-texts` | `tool-skeleton` | | 90 | | Opus, medium |
 | `install` | `tool-skeleton` | `more-page` | 90 | security | Opus, medium |
 | `update` | `install` | `copy`, `restore-texts` | 90 | security | Opus, medium |
 
-The eleven tasks plan 925 minutes. The longest path runs from `ground` through the apps to `update` and plans 610.
+The eleven tasks plan 955 minutes. The longest path runs from `ground` through the apps to `update` and plans 640.
 The minutes come from dubplate's measured tasks, in `research`, "Minutes", since Semaphone has none.
 
 `guard` changes a hook and a settings file, so its merge waits for Geoff. The five tool tasks wait behind it. The
@@ -391,7 +398,7 @@ where it disagrees with `CLAUDE.md`, the project wins.
 ### Task 6: `first-screen`
 
 Name: first-screen
-Files: `apps/slauncher/**`, `apps/design/**`, `apps/phone/**`
+Files: `apps/**`, `scripts/gate.d/70-apps.sh`
 Parent: apps-skeleton
 
 Slauncher's first screen, to the first two frames of `docs/mockups/slauncher-screens.png` and the measures of
@@ -399,11 +406,21 @@ Slauncher's first screen, to the first two frames of `docs/mockups/slauncher-scr
 the app, and "More" opens an empty page for now, with no movement. The dot's place is drawn, and `more-page` supplies
 its state. The unit tests are those "The apps project" names for this screen.
 
+This task first brings the skeleton up to `docs/code-rules.md`, in commits of their own:
+
+- It adds the style check of `research`, "The style check", formats the Kotlin already there, and adds the check to
+  `scripts/gate.d/70-apps.sh`. That edit only adds a check.
+- It gives the clock an interface and a stand-in.
+- It removes every entry of the version list that no module uses.
+
+What this screen and More will share goes in `design`: the tappable row, the press tint, and the "More" title.
+
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | The screen matches the picture | `(cd apps && android preview render :slauncher --fqn=io.github.glw907.semaphone.slauncher.FirstScreenKt.FirstScreenPreview --output=DIR)` | No `apps`, exit 1 | A picture that `standards:visual-verifier` passes against the first frame |
 | 2 | It has a dark version | The same, with `FirstScreenNightPreview` | No `apps`, exit 1 | The verifier passes it against the second frame |
 | 3 | The logic is tested | `(cd apps && ./gradlew :slauncher:testDebugUnitTest -q)` | No `apps`, exit 1 | Exit 0, with the tests named above |
+| 4 | The gate checks Kotlin style | `(cd apps && ./gradlew -q ktlint)` | No `apps`, exit 1 | Exit 0. `## Decisions` quotes leg 70 failing with a line of 101 columns added, and passing with it removed |
 
 ### Task 7: `more-page`
 
@@ -417,7 +434,7 @@ a service inside Slauncher, and the laptop tool allows it at install. The unit t
 for this page, and one for which notification sets which app's dot.
 
 It also builds the swipe between the two screens, by `research`, "Swiping up to More". The fifth frame shows it a third
-of the way up.
+of the way up. `docs/code-rules.md` names the model files for the swipe, the app list, and the listener.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |

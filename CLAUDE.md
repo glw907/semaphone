@@ -6,6 +6,8 @@
   lists the apps seen working.
 - Read `docs/STATUS.md` first, then `docs/phone-software-notes.md`, which holds Geoff's rulings on the software.
 - `trial/` is throwaway. Nothing in it is model code.
+- Before any screen or wording, read `docs/design-rules.md`. Before any code, read `docs/code-rules.md` and the model
+  file it names. Every part of Semaphone follows both.
 - Product code is built from an approved spec in `docs/specs/`. `BACKLOG.md` holds the milestones and what done means.
 - `docs/decisions/` holds the accepted decisions. The `semaphone-build` skill holds the gate, sittings, signing, and commits.
 - Ask Geoff before each wipe, naming the phone by serial and owner. Ask in chat, and never write the answer here.

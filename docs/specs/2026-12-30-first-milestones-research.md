@@ -346,7 +346,7 @@ mLauncher was set up with (`cmd uimode night yes`), and leaves Slauncher install
 ## The apps project
 
 `apps/` is one Gradle project. Its wrapper, its version list, and the three font files are copied from `trial/`. No
-Kotlin is copied: the trial isn't model code.
+Kotlin is copied: the trial isn't model code. `docs/code-rules.md` names the code to learn from instead.
 
 | Module | What it holds |
 | --- | --- |
@@ -364,6 +364,45 @@ letter's visible edge belongs in `design` too.
 The first screen's logic is tested without a phone: the time with no AM or PM, the date's two lines, the part of the
 day at each boundary, and a layout of seven apps refused. More's logic is tested the same way: the list is A to Z,
 it leaves out the first screen's apps and the hidden ones, and the fade at an end shows only when names lie past it.
+
+### The style check
+
+Proved on 2026-12-31 on a copy of the skeleton's branch. The check took under three seconds, its formatter fixed all but
+two findings, and the formatted code still built and passed its tests and Lint. `apps/build.gradle.kts` gains:
+
+```kotlin
+val ktlint: Configuration by configurations.creating
+
+dependencies {
+    ktlint("io.github.ktlint.core:ktlint-cli:2.0.0:all") { isTransitive = false }
+    ktlint("io.nlopez.compose.rules:ktlint:0.7.0") { isTransitive = false }
+}
+
+tasks.register<JavaExec>("ktlint") {
+    group = "verification"
+    description = "Checks the Kotlin style of the apps and their libraries."
+    classpath = ktlint
+    mainClass = "io.github.ktlint.core.Main"
+    args("**/src/**/*.kt", "**.kts", "!**/build/**")
+}
+```
+
+The `:all` file carries everything it needs. Without it, Gradle can't choose between versions of its parts. The two
+versions belong in the version list. `apps/.editorconfig` holds:
+
+```ini
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+max_line_length = 100
+indent_size = 4
+ktlint_function_naming_ignore_when_annotated_with = Composable
+compose_allowed_composition_locals = LocalColors
+```
+
+`./gradlew ktlint --args='-F "**/src/**/*.kt" "*.kts" "**/*.kts"'` formats. The two findings left are `Page` and
+`FirstScreen`, which each need a `modifier` parameter.
 
 ## The laptop copy
 
@@ -556,7 +595,7 @@ four above, the choices that are hard to reverse.
 - Two shared libraries, `design` and `phone`: already Geoff's ruling in `phone-software-notes.md`, and the apps' gate
   leg holds it with two grep checks.
 - Picture tests with Roborazzi: not taken. Pictures at API 37 are unproved, so it becomes a backlog item.
-- ktlint with compose-rules: not taken yet. It becomes a backlog item, and Android Lint runs now.
+- ktlint with compose-rules: first left for the backlog, then taken by `first-screen` on 2026-12-31 (call 27).
 - A custom Android Lint check for raw colors: a grep in the gate leg does the job today.
 - The emulator: it lives only on the HP, so no gate step may need it.
 - How texts are restored: it runs once, in a sitting, and no later code builds on it.
