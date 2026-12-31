@@ -30,10 +30,10 @@
         <action android:name="android.service.notification.NotificationListenerService" />
       </intent-filter>
     </service>
-    <!-- Exported, because LineageOS opens it from its page for the rule. -->
+    <!-- LineageOS runs its page for the rule as the system, so it can open this unexported. -->
     <activity
         android:name=".QuietActivity"
-        android:exported="true"
+        android:exported="false"
         android:screenOrientation="portrait" />
     <!-- Both run before the first unlock, so that a restart in the night doesn't strand Quiet. -->
     <receiver

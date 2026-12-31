@@ -61,6 +61,13 @@ class QuietManifestTest {
         assertEnabled(part("activity", QuietActivity::class.java.name))
     }
 
+    @Test
+    fun noOtherAppCanReachQuietsParts() = listOf(
+        part("activity", QuietActivity::class.java.name),
+        part("receiver", QuietAlarm::class.java.name),
+        part("receiver", QuietAtStart::class.java.name)
+    ).forEach { assertEquals("false", it.android("exported")) }
+
     private fun part(tag: String, className: String): Element =
         manifest.all(tag).single { PACKAGE + it.android("name") == className }
 
