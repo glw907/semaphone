@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 
 /**
  * The page every screen sits in. It fills the display with the background, keeps [content] above
@@ -19,7 +21,7 @@ import androidx.compose.ui.unit.Density
  * It adds no side margin, because a row can be tapped across the whole width. A screen insets its
  * text by [PageMargin].
  *
- * @param dark follows the phone. Only a preview sets it.
+ * @param dark follows the phone. A preview sets it, through [PreviewPage].
  */
 @Composable
 fun Page(
@@ -37,3 +39,18 @@ fun Page(
         )
     }
 }
+
+/** A [Page] for a preview, which has no navigation bar, with the room the phone's bar takes. */
+@Composable
+fun PreviewPage(
+    dark: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Page(modifier, dark) {
+        Box(Modifier.fillMaxSize().padding(bottom = NavigationBarHeight), content = content)
+    }
+}
+
+/** Android's own height for a bar with three buttons. */
+private val NavigationBarHeight = 48.dp

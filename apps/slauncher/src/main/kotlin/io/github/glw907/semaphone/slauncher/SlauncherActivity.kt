@@ -1,27 +1,63 @@
 package io.github.glw907.semaphone.slauncher
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.glw907.semaphone.design.Page
+import io.github.glw907.semaphone.phone.PhoneApps
+import io.github.glw907.semaphone.phone.PhoneBattery
 import io.github.glw907.semaphone.phone.PhoneClock
+import io.github.glw907.semaphone.phone.PhoneLayoutSetting
 
 class SlauncherActivity : ComponentActivity() {
+    private val firstScreen: FirstScreenViewModel by viewModels {
+        viewModelFactory {
+            // They outlast this activity, so they hold the application and never the activity.
+            initializer {
+                FirstScreenViewModel(
+                    PhoneClock(applicationContext),
+                    PhoneBattery(applicationContext),
+                    PhoneLayoutSetting(applicationContext)
+                )
+            }
+        }
+    }
+    private var moreIsOpen by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUpBars()
-        val clock = PhoneClock(this)
+        val apps = PhoneApps(this)
         setContent {
-            val now by clock.now.collectAsStateWithLifecycle(initialValue = null)
-            Page { now?.let { FirstScreen(time = timeText(it.toLocalTime())) } }
+            // Always on, because Back on the first screen has nowhere to go.
+            BackHandler { moreIsOpen = false }
+            Page {
+                if (moreIsOpen) {
+                    MoreScreen()
+                } else {
+                    FirstScreen(firstScreen, onOpen = apps::open, onMore = { moreIsOpen = true })
+                }
+            }
         }
+    }
+
+    /** Android sends the Home button here while Slauncher is running. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        moreIsOpen = false
     }
 
     /**

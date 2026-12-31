@@ -31,4 +31,5 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     testImplementation(testFixtures(project(":phone")))
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
