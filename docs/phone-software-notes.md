@@ -74,7 +74,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 ## Settings page layout
 
 Geoff approved this layout for every settings page on 2026-12-30: "This looks much better", then "Yes" to four
-refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp.
+refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp. Every page is drawn in
+`docs/mockups/settings-pages-1.png` and `settings-pages-2.png`. Names, numbers, and ringtones there are made up.
 
 | Part | Rule |
 | --- | --- |
@@ -175,8 +176,7 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
     both accents on it.
   - The repo is public, so each picture needs a license that allows sharing, recorded beside it.
 - **Lock screen:** the time and date on charcoal, or a dimmed picture if the person wants one.
-- **Set per person in their file:** bolder text, larger items, how long a press counts as a hold, extra
-  dimming at night, and the light version.
+- **Set per person in their file:** how long a press counts as a hold, and extra dimming at night.
 - **Left alone:** touch vibration stays off. LineageOS's layouts and the insides of other apps are not restyled.
 - `DESIGN.md` will turn each of these into an exact rule, such as a fade time or a margin size.
 

@@ -31,7 +31,7 @@ it shows a word only when mobile data is off, airplane mode is on, or the hotspo
 | Mobile | Mobile data, hotspot, roaming, airplane mode, SIM and eSIM, data used |
 | Calls | Voicemail, blocked numbers, block unknown callers, Wi-Fi calling and its emergency address |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, dark screen (never, at night, or always), bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
+| Display | Brightness, match the room, dark screen (never, at night, or always), magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
@@ -88,6 +88,7 @@ No screen of ours changes these. The value is the same on every phone, except fo
 | --- | --- | --- |
 | Warm color at night | Off | Not needed on a phone that isn't for passing time (Geoff, 2026-12-30) |
 | Text size | Android's normal size | Our screens are already large. "We can just have a single size like the light phone" (Geoff, 2026-12-30) |
+| Bold text and stronger contrast | Off | Our text is large and its contrast is high (Geoff, 2026-12-30). The magnifier stays for small print in other apps |
 | Do Not Disturb | Off | Quiet replaces it, and calls must ring |
 | Date, time, and time zone | Automatic | The phone is right without being set |
 | Emergency alerts | On | Safety |
