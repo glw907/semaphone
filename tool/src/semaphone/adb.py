@@ -50,15 +50,21 @@ class Adb:
         except subprocess.TimeoutExpired:
             raise AdbError(f"{said} didn't finish in {timeout} seconds") from None
         if done.returncode:
-            reason = done.stderr.decode(errors="replace").strip()
-            reason = reason.replace(self._serial, "SERIAL") or "it gave no reason"
-            raise AdbError(f"{said} failed with exit {done.returncode}: {reason}")
+            raise AdbError(f"{said} failed with exit {done.returncode}: {self._reason(said, done)}")
         # Android's `content` command exits 0 even when it failed (Content.java:528-532). What
         # follows this line may hold a row, so the error leaves it out.
         if b"Error while accessing provider" in done.stderr:
             raise AdbError(f"{said} failed: the phone couldn't read or change that data")
         # Decoded here because subprocess's text mode would turn a text's \r\n into \n.
         return done.stdout.decode(errors="surrogateescape")
+
+    def _reason(self, said: str, done: subprocess.CompletedProcess[bytes]) -> str:
+        """Make an error safe to show: no serial, no terminal codes, and nothing from a database."""
+        if said == "adb shell content":
+            return "its reason isn't shown, because it may hold a row"
+        reason = done.stderr.decode(errors="replace").replace(self._serial, "SERIAL")
+        reason = "".join(char if char.isprintable() else " " for char in reason)
+        return " ".join(reason.split()) or "it gave no reason"
 
     def shell(self, *words: str, timeout: float | None = 60) -> str:
         """Run one command on the phone, each word quoted for the phone's shell."""

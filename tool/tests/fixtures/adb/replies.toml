@@ -18,7 +18,12 @@ puts = "folder"
 [[reply]]
 pattern = "shell content insert .*"
 exit = 1
-stderr = "error: device 'EXAMPLE0001' not found\n"
+stderr = "body=hello\n"
+
+[[reply]]
+command = "shell true"
+exit = 1
+stderr = "error: \u001b[2Jdevice 'EXAMPLE0001'\nnot found\n"
 
 [[reply]]
 command = "shell content query --uri content://example"

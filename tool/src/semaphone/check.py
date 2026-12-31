@@ -30,13 +30,15 @@ def calls_ring(phone: Phone, adb: Adb) -> str | None:
         zen,
         re.MULTILINE,
     )
-    effects = re.search(r"^ *mSuppressedEffects=(\d+)", zen, re.MULTILINE)
+    # Every match counts, because a rule's name comes before the real line, an app chooses the name,
+    # and it can hold a line that looks the same. The two lines above come before any name.
+    effects = re.findall(r"^ *mSuppressedEffects=(-?\d+)", zen, re.MULTILINE)
     if not (level and mode and policy and effects):
         return "the phone's ring volume or Do Not Disturb couldn't be read"
 
     if int(level[1]) == 0:
         return "the ring volume is 0"
-    if int(effects[1]) & SUPPRESSED_EFFECT_CALLS:
+    if any(int(effect) & SUPPRESSED_EFFECT_CALLS for effect in effects):
         return "an app that reads notifications is silencing calls"
     if mode[1] == "ZEN_MODE_OFF":
         return None

@@ -25,13 +25,20 @@ def test_a_pull_brings_files(stand_in: Phones, tmp_path: Path):
     assert (tmp_path / "folder/note.txt").read_text() == "a note\n"
 
 
-def test_a_failure_shows_neither_the_serial_nor_the_command(stand_in: Phones):
+def test_a_failure_shows_neither_the_serial_nor_terminal_codes(stand_in: Phones):
     stand_in("adb")
     with pytest.raises(AdbError) as failed:
-        Adb("EXAMPLE0001").shell("content", "insert", "--bind", "body:s:hello")
+        Adb("EXAMPLE0001").shell("true")
     assert str(failed.value) == (
-        "adb shell content failed with exit 1: error: device 'SERIAL' not found"
+        "adb shell true failed with exit 1: error: [2Jdevice 'SERIAL' not found"
     )
+
+
+def test_a_failed_insert_shows_no_row(stand_in: Phones):
+    stand_in("adb")
+    with pytest.raises(AdbError, match="adb shell content failed with exit 1") as failed:
+        Adb("EXAMPLE0001").shell("content", "insert", "--bind", "body:s:hello")
+    assert "hello" not in str(failed.value)
 
 
 def test_a_failed_content_command_is_a_failure_though_it_exits_0(stand_in: Phones):

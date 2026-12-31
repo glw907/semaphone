@@ -21,6 +21,7 @@ from semaphone.adb import Adb
         ("dnd-no-calls", "Do Not Disturb is on and lets no calls through"),
         ("dnd-alarms-only", "Do Not Disturb is on and silences every call"),
         ("listener-silences-calls", "an app that reads notifications is silencing calls"),
+        ("rule-name-hides-listener", "an app that reads notifications is silencing calls"),
         ("unreadable", "the phone's ring volume or Do Not Disturb couldn't be read"),
     ],
 )
