@@ -254,12 +254,14 @@ class CutOff(Phone):
         self.install()
         self.record(self.partition("product").parent)
         self.install()
+        self.assert_flushed()
         self.assert_each_state_starts()
 
     def test_removal(self):
         self.install()
         self.record(self.partition("product").parent)
         self.remove()
+        self.assert_flushed()
         self.assert_each_state_starts()
 
     def test_unmount_that_fails(self):
@@ -291,6 +293,14 @@ class FailedCopy(Phone):
                     self.assertEqual(status, 1)
                     self.assertIn("everything was taken back", screen)
                     self.assertEqual(snapshot(self.root), start)
+
+    def test_font_file_that_is_cut_short(self):
+        self.stand_in("sed")
+        start = snapshot(self.root)
+        status, screen = self.sideload(self.make_zip(payload()))
+        self.assertEqual(status, 1)
+        self.assertIn("everything was taken back", screen)
+        self.assertEqual(snapshot(self.root), start)
 
     def test_failed_copy_leaves_the_font_file_unedited(self):
         self.stand_in("cp")

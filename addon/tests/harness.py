@@ -208,14 +208,25 @@ class Phone(unittest.TestCase):
             self.fail("the build's font file is gone")
 
     def assert_flushed(self) -> None:
-        """Check that each new file was flushed before the rename that puts it in place."""
-        lines = [line.split("\t") for line in (self.folder / "calls").read_text().splitlines()]
-        renames = [
-            n for n, line in enumerate(lines) if line[0] == "mv" and line[2].endswith(".new")
-        ]
-        self.assertGreater(len(renames), len(payload()))
-        for n in renames:
-            self.assertEqual(lines[n - 1][0], "sync", lines[n])
+        """Check that each kind of change was flushed before the next kind began."""
+        changes, last, flushed = 0, "", True
+        for line in (self.folder / "calls").read_text().splitlines():
+            command, *arguments = line.split("\t")
+            if command == "sync":
+                flushed = True
+            if command not in ("cp", "mv", "rm") or arguments[0] == "-rf":
+                continue
+            path = next(argument for argument in arguments if argument.startswith("/"))
+            if command != "rm" and not path.endswith(KEPT):
+                kind = "copy" if command == "cp" else "rename"
+            elif FONT in path:
+                kind = "font file back"
+            else:
+                kind = "app" if path.endswith(".apk") else "list" if path.endswith(LIST) else "file"
+            if kind == "rename" or (kind != last and (kind, last) != ("copy", "rename")):
+                self.assertTrue(flushed, f"{last}, then {line}")
+            changes, last, flushed = changes + 1, kind, False
+        self.assertGreater(changes, len(payload()))
 
     def calls(self, name: str) -> list[list[str]]:
         """List the arguments of each call to a stand-in in the last run."""

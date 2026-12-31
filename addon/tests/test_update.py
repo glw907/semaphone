@@ -145,6 +145,16 @@ class Update(Phone):
             with self.subTest(state.name):
                 self.assert_starts(state)
 
+    def test_restore_after_another_add_on_was_installed(self):
+        old_app = "/product/priv-app/Old/Old.apk"
+        self.install({**payload(), old_app: b"old"})
+        self.assertEqual(self.run_stage("restore").returncode, 0)
+        self.assertTrue(self.in_new(old_app).exists())
+        self.install()
+        self.assertEqual(self.run_stage("restore").returncode, 0)
+        self.assertFalse(self.in_new(old_app).parent.exists())
+        self.assert_restored()
+
     def test_copy_that_fails_halfway(self):
         self.stand_in("cp")
         self.assertEqual(self.run_stage("restore").returncode, 0)

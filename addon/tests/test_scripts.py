@@ -45,6 +45,15 @@ class Scripts(Phone):
         listed = re.search(r'^FONTS="([^"]*)"', (ADDON / "update-binary").read_text(), re.MULTILINE)
         self.assertEqual({f"/product/fonts/{name}" for name in named}, set(listed[1].split()))
 
+    def test_shared_paths_are_the_same(self):
+        mine, theirs = (
+            dict(re.findall(r'^([A-Z_]+)=("[^"]*"|\S+)$', (ADDON / name).read_text(), re.MULTILINE))
+            for name in ("update-binary", "60-semaphone.sh")
+        )
+        del mine["LABEL"]
+        self.assertIn("REQUIRED", mine)
+        self.assertEqual(mine, theirs)
+
     def test_shared_functions_are_the_same(self):
         mine, theirs = (
             {match[1]: match[0] for match in FUNCTION.finditer((ADDON / name).read_text())}

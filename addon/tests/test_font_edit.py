@@ -78,6 +78,12 @@ class FontEdit(Phone):
         self.assertEqual((status, out), (1, None))
         self.assertIn("can't read", problem)
 
+    def test_output_cut_short_exits_1(self):
+        self.stand_in("sed")
+        status, out, problem = self.edit(FONT_FILE)
+        self.assertEqual((status, out), (1, None))
+        self.assertIn("can't write", problem)
+
     def test_missing_input_exits_1(self):
         done = self.run_script(ADDON / "font-edit.sh", self.folder / "none", self.folder / "out")
         self.assertEqual(done.returncode, 1)

@@ -181,7 +181,8 @@ take_out() {
     is_app "$path" || delete "$path" || return 1
   done
   sync
-  delete "$LIST"
+  delete "$LIST" || return 1
+  sync
 }
 
 # put PATH: copy a file to the updated build with its owner, mode, and label. It
@@ -209,21 +210,31 @@ check_new_build() {
     fail "the updated product partition isn't mounted for writing"
 }
 
-# check_files: set $paths from the installed list. Stop unless each file is
-# whole, takes no file of the new build's, and has room.
+# check_files: set $paths from the installed list, and $earlier from the list
+# that an earlier run left in the new build. Stop unless each file is whole,
+# takes no file of the new build's, and has room.
 check_files() {
   [ -f "$old$LIST" ] || fail "the add-on isn't in the running build"
   listed="$(read_list "$old$LIST")" || fail "the installed list is damaged"
   lost="$(missing_from "$listed")"
   [ -z "$lost" ] || fail "the installed list lacks $lost"
+  earlier=""
+  if [ -f "$new$LIST" ]; then
+    left="$(read_list "$new$LIST")" || fail "the new build's list is damaged"
+    for path in $left; do
+      # LineageOS carries the one file outside the product partition.
+      [ "$path" = "$UPDATE_SCRIPT" ] || earlier="$earlier $path"
+    done
+  fi
   paths=""
   size="$(kilobytes "$old$LIST")"
   while read -r sum path; do
-    # LineageOS carries the one file outside the product partition.
-    case "$path" in /product/*) ;; *) continue ;; esac
+    [ "$path" != "$UPDATE_SCRIPT" ] || continue
     [ -f "$old$path" ] && [ "$(hash_of "$old$path")" = "$sum" ] || fail "$path is damaged"
-    # A list in the new build means that an earlier run was cut off.
-    [ -f "$new$LIST" ] || [ ! -e "$new$path" ] || fail "the new build has its own $path"
+    case "$earlier " in
+      *" $path "*) ;;
+      *) [ ! -e "$new$path" ] || fail "the new build has its own $path" ;;
+    esac
     paths="$paths $path"
     size=$((size + $(kilobytes "$old$path")))
   done < "$old$LIST"
@@ -234,9 +245,9 @@ check_files() {
 restore() {
   check_new_build
   check_files
-  undo="$paths"
+  undo="$earlier $paths"
   # shellcheck disable=SC2086 # A list of paths without spaces.
-  take_out $paths || fail "couldn't clear an earlier run"
+  take_out $undo || fail "couldn't clear an earlier run"
   # The list goes first, so that a removal can clear a run that was cut off.
   put "$LIST"
   for path in $paths; do

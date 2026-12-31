@@ -68,8 +68,14 @@ if edit "$1" | known_font_lines | names_another; then
   fail "a font line it can't read in $1"
 fi
 
-edit "$1" > "$2" || {
-  # OUT may be /dev/null, which must stay.
+# OUT may be /dev/null, which holds nothing to compare and must stay.
+edit "$1" > "$2"
+status=$?
+if [ -f "$2" ]; then
+  # toybox's sed exits 0 when a write fails, so OUT is read back.
+  edit "$1" | cmp -s - "$2" || status=1
+fi
+if [ "$status" -ne 0 ]; then
   [ ! -f "$2" ] || rm -f "$2"
   fail "can't write $2"
-}
+fi

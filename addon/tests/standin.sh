@@ -53,5 +53,10 @@ case "$name" in
     fi
     exec cp "$@"
     ;;
+  sed)
+    # toybox's sed exits 0 when it can't write its output to a file.
+    [ -f /proc/self/fd/1 ] || exec sed "$@"
+    sed "$@" | head -c 100
+    ;;
   mv | rm) exec "$name" "$@" ;;
 esac
