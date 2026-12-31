@@ -52,9 +52,12 @@
   <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
   <application android:label="Semaphone probe">
-    <!-- Only the laptop's shell holds DUMP, so no app on the phone can start a run. -->
+    <!-- The laptop's shell holds DUMP, and Android gives it to no ordinary app, so none can start a
+         run. The app handles each change of the screen itself, because a new copy of the activity
+         would leave the run with no open app. -->
     <activity
         android:name=".Run"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation|touchscreen|locale|layoutDirection|colorMode|mcc|mnc"
         android:excludeFromRecents="true"
         android:exported="true"
         android:launchMode="singleTask"
