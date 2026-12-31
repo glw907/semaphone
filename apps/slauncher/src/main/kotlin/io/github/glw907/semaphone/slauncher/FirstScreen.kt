@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.glw907.semaphone.design.AppNameStyle
 import io.github.glw907.semaphone.design.AppRowHeight
@@ -47,7 +48,11 @@ fun FirstScreen(
     onOpen: (packageName: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Still listening while another app covers it, so that the first frame back is up to date.
+    // A dot cleared in that app would otherwise show once more and then go.
+    val state by viewModel.state.collectAsStateWithLifecycle(
+        minActiveState = Lifecycle.State.CREATED
+    )
     state?.let { FirstScreen(it, onOpen, modifier) }
 }
 
