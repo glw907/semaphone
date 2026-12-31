@@ -6,6 +6,7 @@ set -euo pipefail
 
 url='https://android.googlesource.com/platform/prebuilts/sdk/+/refs/tags/android-17.0.0_r1/37.0/system/android.jar?format=TEXT'
 sum=49bdde3f7e0a312578f3dc4f327b344ee244a01e39dfedf853373ec135233188
+# apps/build.gradle.kts names this path too.
 jar="$HOME/.cache/semaphone/android-system-stubs-37.0/android.jar"
 trial="$HOME/.cache/semaphone-trial/android-system-stubs-37.0/android.jar"
 
