@@ -47,10 +47,10 @@ def redact(label: str, terms: Terms) -> str:
     return label
 
 
-def hits(label: str, data: bytes, terms: Terms) -> Iterator[str]:
+def hits(label: str, data: bytes, terms: Terms, first: int = 1) -> Iterator[str]:
     label = redact(label, terms)
     # Only a newline ends a line, so the numbers agree with grep and git.
-    for line_number, line in enumerate(data.decode(errors="replace").split("\n"), 1):
+    for line_number, line in enumerate(data.decode(errors="replace").split("\n"), first):
         for number, pattern in terms.items():
             if pattern.search(line):
                 yield f"{label}:{line_number}: term {number}"
@@ -68,9 +68,7 @@ def scan_files(terms: Terms) -> Iterator[str]:
     names = git("-C", str(root), "ls-files", "-z").split(b"\0")
     for name in filter(None, map(os.fsdecode, names)):
         # A file's name is public too. Its hits are given as line 0.
-        for number, pattern in terms.items():
-            if pattern.search(name):
-                yield f"{redact(name, terms)}:0: term {number}"
+        yield from hits(name, os.fsencode(name), terms, first=0)
         path = root / name
         # Git stores a link as the path it points to, which may lead outside.
         if path.is_symlink():
