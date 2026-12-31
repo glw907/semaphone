@@ -1,7 +1,7 @@
 # Spec: the first two milestones
 
 Initiative: none. No Semaphone record exists in `~/Projects/initiatives`.
-Status: approved 2026-12-30 (Geoff: "approved")
+Status: done 2026-12-31, approved 2026-12-30 (Geoff: "approved")
 Merge rule: deviation
 
 ## Intent
