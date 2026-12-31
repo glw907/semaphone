@@ -121,6 +121,30 @@ class Update(Phone):
         self.on_phone(LIST).unlink()
         self.assert_stops("isn't in the running build")
 
+    def test_installed_list_that_is_damaged(self):
+        whole = self.on_phone(LIST).read_text()
+        font = next(line for line in whole.splitlines(True) if "zen_kaku.ttf" in line)
+        outside = f"{'0' * 64}  /product/etc/../../system/build.prop\n"
+        for damaged, reason in (
+            ("", "list is damaged"),
+            (whole[:-20], "list is damaged"),
+            (whole + outside, "list is damaged"),
+            (whole.replace(font, ""), "lacks zen_kaku.ttf"),
+        ):
+            with self.subTest(damaged[-80:]):
+                self.on_phone(LIST).write_text(damaged)
+                self.assert_stops(reason)
+
+    def test_restore_that_is_cut_off(self):
+        self.record(self.new)
+        for _ in range(2):
+            self.assertEqual(self.run_stage("restore").returncode, 0)
+            self.assert_flushed()
+        self.assertGreater(len(self.recorded()), len(payload()))
+        for state in self.recorded():
+            with self.subTest(state.name):
+                self.assert_starts(state)
+
     def test_copy_that_fails_halfway(self):
         self.stand_in("cp")
         self.assertEqual(self.run_stage("restore").returncode, 0)

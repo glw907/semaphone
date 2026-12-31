@@ -1,3 +1,4 @@
+import hashlib
 import shutil
 import unittest
 
@@ -202,6 +203,71 @@ class Stops(Phone):
         self.install()
         self.on_phone(KEPT).unlink()
         self.assert_stops("own font file is gone", self.make_zip({}))
+
+    def test_font_file_that_is_a_link(self):
+        original = self.on_phone(FONT)
+        original.rename(original.with_name("elsewhere.xml"))
+        original.symlink_to("elsewhere.xml")
+        self.assert_stops("is a link")
+
+    def test_file_the_list_leaves_out(self):
+        files = payload()
+        listed = "".join(
+            f"{hashlib.sha256(files[path]).hexdigest()}  {path}\n" for path in files if path != APK
+        )
+        self.assert_stops("leaves out", self.make_zip(files, listed=listed))
+        self.assert_stops("list can't be read", self.make_zip(files, listed=listed + "abc123"))
+
+    def test_installed_list_that_is_damaged(self):
+        self.install()
+        self.on_phone(LIST).write_text("")
+        for package in (self.make_zip({}), None):
+            with self.subTest(package):
+                self.assert_stops("Install LineageOS again", package)
+
+
+class CutOff(Phone):
+    """The battery can die at any step, and the phone has to start and be cleared after."""
+
+    def assert_each_state_starts(self) -> None:
+        self.assertGreater(len(self.recorded()), len(payload()))
+        for state in self.recorded():
+            with self.subTest(state.name):
+                self.assert_starts(state / "product_a")
+
+    def test_install_and_what_clears_it(self):
+        start = snapshot(self.root)
+        partitions = self.partition("product").parent
+        self.record(partitions)
+        self.install()
+        self.assert_flushed()
+        self.assert_each_state_starts()
+        self.answers["RECORD"] = ""
+        for state in self.recorded():
+            with self.subTest(state.name):
+                shutil.rmtree(partitions)
+                shutil.copytree(state, partitions)
+                self.remove()
+                self.assertEqual(snapshot(self.root), start)
+
+    def test_second_install(self):
+        self.install()
+        self.record(self.partition("product").parent)
+        self.install()
+        self.assert_each_state_starts()
+
+    def test_removal(self):
+        self.install()
+        self.record(self.partition("product").parent)
+        self.remove()
+        self.assert_each_state_starts()
+
+    def test_unmount_that_fails(self):
+        self.answers["STUCK"] = "product"
+        status, screen = self.sideload(self.make_zip(payload()))
+        self.assertEqual(status, 1)
+        self.assertIn("couldn't unmount", screen)
+        self.assertTrue(self.on_phone(APK).exists())
 
 
 class FailedCopy(Phone):

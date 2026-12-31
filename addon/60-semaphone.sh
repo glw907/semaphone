@@ -11,7 +11,8 @@
 # The line with the version is how LineageOS knows to mount that partition.
 # Without it, the script would be deleted at the next update.
 #
-# Every check comes before the first write, and the font file is edited last.
+# Every check comes before the first write. The font file is edited last, and the
+# apps go in after their allowlist, for the reasons in update-binary.
 # Nobody sees a stop here: `check --addon` finds it from the laptop.
 #
 # SEMAPHONE_ROOT goes in front of each path in the tests. It is unset on a phone.
@@ -24,6 +25,12 @@ new="$old/postinstall"
 
 LIST=/product/etc/semaphone/semaphone.files
 EDIT=/product/etc/semaphone/font-edit.sh
+ALLOWLIST=/product/etc/permissions/privapp-permissions-semaphone.xml
+UPDATE_SCRIPT=/system/addon.d/60-semaphone.sh
+# The fonts that font-edit.sh names. A test holds the two to each other.
+FONTS="/product/fonts/shippori_mincho.ttf /product/fonts/zen_kaku.ttf
+  /product/fonts/zen_kaku_medium.ttf"
+REQUIRED="$EDIT $ALLOWLIST $UPDATE_SCRIPT $FONTS"
 
 font="$new/product/etc/fonts_customization.xml"
 kept="$font.semaphone-orig"
@@ -43,6 +50,52 @@ fail() {
 # place PATH: print where a path of the phone is in the updated build.
 place() {
   echo "$new$1"
+}
+
+# packed PATH: print the zip's name for a file that goes to PATH on the phone.
+# It fails for any path that no add-on may write.
+packed() {
+  name="${1##*/}"
+  case "$1" in
+    *[!A-Za-z0-9/._-]* | */.*) return 1 ;;
+    "$EDIT" | "$ALLOWLIST" | "$UPDATE_SCRIPT") echo "$name" ;;
+    "/product/fonts/${name%.ttf}.ttf") echo "fonts/$name" ;;
+    "/product/priv-app/${name%.apk}/${name%.apk}.apk") echo "apps/$name" ;;
+    *) return 1 ;;
+  esac
+}
+
+# read_list FILE: print the paths in a semaphone.files, each with a space on
+# both sides. A line is a SHA-256, two spaces, and a path, as sha256sum prints.
+read_list() {
+  # grep counts a last line that was cut short, and wc doesn't.
+  lines="$(grep -c '' "$1")"
+  [ "$lines" -gt 0 ] && [ "$(wc -l < "$1")" -eq "$lines" ] || return 1
+  [ "$(grep -cE '^[0-9a-f]{64}  /[^ ]+$' "$1")" -eq "$lines" ] || return 1
+  while read -r _ path; do
+    packed "$path" >/dev/null || return 1
+    printf ' %s ' "$path"
+  done < "$1"
+}
+
+# missing_from PATHS: print the first required file that read_list didn't find.
+missing_from() {
+  for path in $REQUIRED; do
+    case "$1" in
+      *" $path "*) ;;
+      *)
+        echo "${path##*/}"
+        return
+      ;;
+    esac
+  done
+}
+
+is_app() {
+  case "$1" in
+    /product/priv-app/*) return 0 ;;
+  esac
+  return 1
 }
 
 # right_version: succeed when this is the LineageOS the add-on was built for.
@@ -70,58 +123,86 @@ has_room() {
 
 # check_font EDIT-SCRIPT: say why the font file can't be edited, and fail.
 check_font() {
-  if [ ! -f "$font" ]; then
-    echo "the font file is missing"
+  if [ ! -f "$font" ] || [ -L "$font" ]; then
+    echo "the font file is missing or is a link"
     return 1
   fi
   # An earlier install kept the build's own file, and the edit starts from it.
   from="$font"
-  [ ! -f "$kept" ] || from="$kept"
+  [ ! -s "$kept" ] || from="$kept"
   why="$(sh "$1" "$from" /dev/null 2>&1)"
   case $? in
     0) return 0 ;;
     3) echo "something else edited the font file" ;;
-    *) echo "${why:-the font edit failed}" ;;
+    # The last line is the script's reason. A tool may have printed above it.
+    *) echo "${why:-the font edit failed}" | sed -n '$p' ;;
   esac
   return 1
 }
 
 # edit_font EDIT-SCRIPT: keep the build's font file and put the edited one in
-# its place. Each lands by a rename, so neither is ever half written.
+# its place. Each is on the disk before its rename, so neither is ever half
+# written, and the build's file is safe before the edited one replaces it.
 edit_font() {
   cp -dp --preserve=a "$font" "$kept.new" &&
+    cmp -s "$font" "$kept.new" &&
+    sync &&
     mv -f "$kept.new" "$kept" &&
     cp -dp --preserve=a "$font" "$font.new" &&
     sh "$1" "$kept" "$font.new" &&
+    sync &&
     mv -f "$font.new" "$font"
 }
 
-# take_out PATH...: put the build's font file back, then delete each file, the
-# list, and each folder that leaves empty. The list goes last, so that a
-# removal can try again after a file couldn't be deleted.
-take_out() {
-  if [ -f "$kept" ]; then
-    mv -f "$kept" "$font" || return 1
-  fi
-  rm -f "$kept.new" "$font.new" || return 1
-  for path in "$@" "$LIST"; do
-    file="$(place "$path")"
-    rm -f "$file" || return 1
-    folder="${file%/*}"
-    while [ ! -d "$folder" ] || rmdir "$folder" 2>/dev/null; do
-      folder="${folder%/*}"
-    done
+# delete PATH: delete a file, and each folder that leaves empty.
+delete() {
+  file="$(place "$1")"
+  rm -f "$file" "$file.new" || return 1
+  folder="${file%/*}"
+  while [ ! -d "$folder" ] || rmdir "$folder" 2>/dev/null; do
+    folder="${folder%/*}"
   done
 }
 
-# put PATH: copy a file to the updated build with its owner, mode, and label.
-put() {
-  file="$(place "$1")"
-  mkdir -p "${file%/*}" && cp -dp --preserve=a "$old$1" "$file"
+# take_out PATH...: put the build's font file back, then delete the apps, the
+# other files, and the list. Each group is off the disk before the next one
+# goes. The list is last, so that a removal can finish what was cut off.
+take_out() {
+  if [ -s "$kept" ]; then
+    mv -f "$kept" "$font" || return 1
+  fi
+  rm -f "$kept" "$kept.new" "$font.new" || return 1
+  sync
+  for path in "$@"; do
+    ! is_app "$path" || delete "$path" || return 1
+  done
+  sync
+  for path in "$@"; do
+    is_app "$path" || delete "$path" || return 1
+  done
+  sync
+  delete "$LIST"
 }
 
-# check_new_build: stop unless the updated build can take the add-on.
+# put PATH: copy a file to the updated build with its owner, mode, and label. It
+# is whole and on the disk before its rename, and so is every file before it.
+put() {
+  file="$(place "$1")"
+  if ! {
+    mkdir -p "${file%/*}" &&
+      cp -dp --preserve=a "$old$1" "$file.new" &&
+      [ "$(hash_of "$file.new")" = "$(hash_of "$old$1")" ] &&
+      sync &&
+      mv -f "$file.new" "$file"
+  }; then
+    fail "couldn't copy $1"
+  fi
+}
+
+# check_new_build: stop unless the updated product partition can be written.
 check_new_build() {
+  # This is the running build's version. LineageOS runs no script like this one
+  # when the updated build's version differs from it.
   right_version || fail "this isn't LineageOS 24"
   # A link here leads to the running build, which this script never writes.
   [ ! -L "$new/product" ] && mountpoint -q "$new/product" && [ -w "$new/product" ] ||
@@ -132,6 +213,9 @@ check_new_build() {
 # whole, takes no file of the new build's, and has room.
 check_files() {
   [ -f "$old$LIST" ] || fail "the add-on isn't in the running build"
+  listed="$(read_list "$old$LIST")" || fail "the installed list is damaged"
+  lost="$(missing_from "$listed")"
+  [ -z "$lost" ] || fail "the installed list lacks $lost"
   paths=""
   size="$(kilobytes "$old$LIST")"
   while read -r sum path; do
@@ -154,13 +238,15 @@ restore() {
   # shellcheck disable=SC2086 # A list of paths without spaces.
   take_out $paths || fail "couldn't clear an earlier run"
   # The list goes first, so that a removal can clear a run that was cut off.
-  put "$LIST" || fail "couldn't copy the list"
+  put "$LIST"
   for path in $paths; do
-    put "$path" && [ "$(hash_of "$new$path")" = "$(hash_of "$old$path")" ] ||
-      fail "couldn't copy $path"
+    is_app "$path" || put "$path"
   done
-  sync
+  for path in $paths; do
+    ! is_app "$path" || put "$path"
+  done
   edit_font "$old$EDIT" || fail "couldn't edit the font file"
+  sync
 }
 
 case "${1:-}" in

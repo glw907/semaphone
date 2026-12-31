@@ -125,7 +125,11 @@ class Phone(unittest.TestCase):
             "MOUNTED": str(self.root / "postinstall/product"),
             "FREE": "500000",
             "FAIL_COPY": "",
+            "STUCK": "",
+            "RECORD": "",
         }
+        self.states = self.folder / "states"
+        self.states.mkdir()
         (self.root / "tmp").mkdir(parents=True)
         for slot in "ab":
             self.make_build(self.partition("product", slot), self.partition("system", slot))
@@ -165,12 +169,53 @@ class Phone(unittest.TestCase):
                 "PATH": str(self.bin),
                 "SEMAPHONE_ROOT": str(self.root),
                 "STANDIN_CALLS": str(self.folder / "calls"),
+                "STANDIN_STATES": str(self.states),
                 "STANDIN_PATH": os.environ["PATH"],
                 **{f"STANDIN_{name}": answer for name, answer in self.answers.items()},
             },
         )
         self.assertNotIn("not found", done.stderr)
         return done
+
+    def record(self, folder: Path) -> None:
+        """Keep a copy of a folder from before each cp, mv, and rm of the runs after this."""
+        for name in ("cp", "mv", "rm"):
+            self.stand_in(name)
+        self.answers["RECORD"] = str(folder)
+
+    def recorded(self) -> list[Path]:
+        return sorted(self.states.iterdir(), key=lambda state: int(state.name))
+
+    def assert_starts(self, product: Path) -> None:
+        """Check that a phone could start from this product partition and be cleared."""
+        good = payload()
+
+        def holds(path: str, content: bytes) -> bool:
+            file = product / path.removeprefix("/product/")
+            return file.is_file() and file.read_bytes() == content
+
+        if (product / APK.removeprefix("/product/")).exists():
+            self.assertTrue(holds(ALLOWLIST, good[ALLOWLIST]), "an app without its allowlist")
+        font = (product / FONT.removeprefix("/product/")).read_text()
+        self.assertTrue(font.endswith("</fonts-modification>\n"))
+        for path, content in good.items():
+            if path.endswith(".ttf") and Path(path).name in font:
+                self.assertTrue(holds(path, content), f"the font file names {path}")
+        kept = product / KEPT.removeprefix("/product/")
+        if kept.exists():
+            self.assertEqual(kept.read_text(), FONT_FILE)
+        elif "GoogleSans" not in font:
+            self.fail("the build's font file is gone")
+
+    def assert_flushed(self) -> None:
+        """Check that each new file was flushed before the rename that puts it in place."""
+        lines = [line.split("\t") for line in (self.folder / "calls").read_text().splitlines()]
+        renames = [
+            n for n, line in enumerate(lines) if line[0] == "mv" and line[2].endswith(".new")
+        ]
+        self.assertGreater(len(renames), len(payload()))
+        for n in renames:
+            self.assertEqual(lines[n - 1][0], "sync", lines[n])
 
     def calls(self, name: str) -> list[list[str]]:
         """List the arguments of each call to a stand-in in the last run."""
@@ -217,7 +262,7 @@ class Phone(unittest.TestCase):
         for label, *paths in self.calls("chcon"):
             self.assertEqual(label, LABEL)
             for path in paths:
-                match = re.fullmatch(r".*/tmp/semaphone\.\w+/(product|system)/(.*)", path)
+                match = re.fullmatch(r".*/tmp/semaphone\.\w+/(product|system)/(.*?)(\.new)?", path)
                 labeled.add(f"dev/block/mapper/{match[1]}_a/{match[2]}")
         after = snapshot(self.root)
         written = {path for path in after if after[path] != before.get(path)}

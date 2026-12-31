@@ -14,6 +14,15 @@ tab="$(printf '\t')"
   echo "$name$tab$*"
 ) >> "$STANDIN_CALLS"
 
+# A test that asks for each state gets the folder as it was before each change.
+case "$name" in
+  cp | mv | rm)
+    if [ -n "$STANDIN_RECORD" ]; then
+      cp -a "$STANDIN_RECORD" "$STANDIN_STATES/$(find "$STANDIN_STATES" -maxdepth 1 | wc -l)"
+    fi
+    ;;
+esac
+
 case "$name" in
   getprop)
     case "$1" in
@@ -27,7 +36,10 @@ case "$name" in
     [ "${block##*/}" != "$STANDIN_UNMOUNTABLE" ] || exit 1
     rmdir "$point" && ln -s "$block" "$point"
     ;;
-  umount) rm "$1" && mkdir "$1" ;;
+  umount)
+    [ "${1##*/}" != "$STANDIN_STUCK" ] || exit 1
+    rm "$1" && mkdir "$1"
+    ;;
   mountpoint) [ "$2" = "$STANDIN_MOUNTED" ] ;;
   df)
     echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
@@ -41,4 +53,5 @@ case "$name" in
     fi
     exec cp "$@"
     ;;
+  mv | rm) exec "$name" "$@" ;;
 esac

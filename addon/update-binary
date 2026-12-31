@@ -5,11 +5,14 @@
 # Installs the Semaphone add-on from recovery, or removes it. Recovery takes
 # this file out of the zip and runs it with its interface's version, the number
 # of an open pipe for messages, and the zip's path. A zip with a payload
-# installs, and a zip that holds nothing but this file removes.
+# installs, and a zip with nothing outside META-INF removes.
 #
 # It writes the slot recovery was started from. Every check comes before the
-# first write, and the font file is edited last, so it never names a font that
-# isn't there. A step that fails takes back what was copied.
+# first write, and a step that fails takes back what was copied. The battery can
+# die at any step, so the order holds two rules at each one. The font file is
+# edited last, because it must never name a font that isn't there. An app goes in
+# after the allowlist and comes out before it, because a privileged app whose
+# permissions aren't allowed can stop the phone from starting.
 #
 # Recovery has no awk, and a here-document failed there. The functions that
 # 60-semaphone.sh also has are the same in both files, and a test holds them to
@@ -63,15 +66,19 @@ fail() {
 # finish STATUS: unmount what was mounted, clear the work folder, and exit.
 finish() {
   sync
+  status="$1"
   for folder in $mounted; do
-    umount "$folder" || say "Semaphone: couldn't unmount. Restart the phone now."
+    umount "$folder" || {
+      say "Semaphone: couldn't unmount. Restart the phone, then try this zip again."
+      status=1
+    }
   done
   if [ -n "$work" ]; then
     rm -rf "${work:?}/zip"
     # Never rm -r here: a partition that didn't unmount would be emptied.
     rmdir "${work:?}/product" "${work:?}/system" "${work:?}" 2>/dev/null
   fi
-  exit "$1"
+  exit "$status"
 }
 
 # place PATH: print where a path of the phone is while recovery runs. The
@@ -99,13 +106,34 @@ packed() {
 # read_list FILE: print the paths in a semaphone.files, each with a space on
 # both sides. A line is a SHA-256, two spaces, and a path, as sha256sum prints.
 read_list() {
-  # A list cut short has a last line with no end, which read would drop.
-  [ "$(wc -l < "$1")" -eq "$(grep -cE '^[0-9a-f]{64}  /[^ ]+$' "$1")" ] || return 1
-  grep -q . "$1" || return 1
+  # grep counts a last line that was cut short, and wc doesn't.
+  lines="$(grep -c '' "$1")"
+  [ "$lines" -gt 0 ] && [ "$(wc -l < "$1")" -eq "$lines" ] || return 1
+  [ "$(grep -cE '^[0-9a-f]{64}  /[^ ]+$' "$1")" -eq "$lines" ] || return 1
   while read -r _ path; do
     packed "$path" >/dev/null || return 1
     printf ' %s ' "$path"
   done < "$1"
+}
+
+# missing_from PATHS: print the first required file that read_list didn't find.
+missing_from() {
+  for path in $REQUIRED; do
+    case "$1" in
+      *" $path "*) ;;
+      *)
+        echo "${path##*/}"
+        return
+      ;;
+    esac
+  done
+}
+
+is_app() {
+  case "$1" in
+    /product/priv-app/*) return 0 ;;
+  esac
+  return 1
 }
 
 # right_version: succeed when this is the LineageOS the add-on was built for.
@@ -133,48 +161,65 @@ has_room() {
 
 # check_font EDIT-SCRIPT: say why the font file can't be edited, and fail.
 check_font() {
-  if [ ! -f "$font" ]; then
-    echo "the font file is missing"
+  if [ ! -f "$font" ] || [ -L "$font" ]; then
+    echo "the font file is missing or is a link"
     return 1
   fi
   # An earlier install kept the build's own file, and the edit starts from it.
   from="$font"
-  [ ! -f "$kept" ] || from="$kept"
+  [ ! -s "$kept" ] || from="$kept"
   why="$(sh "$1" "$from" /dev/null 2>&1)"
   case $? in
     0) return 0 ;;
     3) echo "something else edited the font file" ;;
-    *) echo "${why:-the font edit failed}" ;;
+    # The last line is the script's reason. A tool may have printed above it.
+    *) echo "${why:-the font edit failed}" | sed -n '$p' ;;
   esac
   return 1
 }
 
 # edit_font EDIT-SCRIPT: keep the build's font file and put the edited one in
-# its place. Each lands by a rename, so neither is ever half written.
+# its place. Each is on the disk before its rename, so neither is ever half
+# written, and the build's file is safe before the edited one replaces it.
 edit_font() {
   cp -dp --preserve=a "$font" "$kept.new" &&
+    cmp -s "$font" "$kept.new" &&
+    sync &&
     mv -f "$kept.new" "$kept" &&
     cp -dp --preserve=a "$font" "$font.new" &&
     sh "$1" "$kept" "$font.new" &&
+    sync &&
     mv -f "$font.new" "$font"
 }
 
-# take_out PATH...: put the build's font file back, then delete each file, the
-# list, and each folder that leaves empty. The list goes last, so that a
-# removal can try again after a file couldn't be deleted.
+# delete PATH: delete a file, and each folder that leaves empty.
+delete() {
+  file="$(place "$1")"
+  rm -f "$file" "$file.new" || return 1
+  folder="${file%/*}"
+  while [ ! -d "$folder" ] || rmdir "$folder" 2>/dev/null; do
+    folder="${folder%/*}"
+  done
+}
+
+# take_out PATH...: put the build's font file back, then delete the apps, the
+# other files, and the list. Each group is off the disk before the next one
+# goes. The list is last, so that a removal can finish what was cut off.
 take_out() {
-  if [ -f "$kept" ]; then
+  if [ -s "$kept" ]; then
     mv -f "$kept" "$font" || return 1
   fi
-  rm -f "$kept.new" "$font.new" || return 1
-  for path in "$@" "$LIST"; do
-    file="$(place "$path")"
-    rm -f "$file" || return 1
-    folder="${file%/*}"
-    while [ ! -d "$folder" ] || rmdir "$folder" 2>/dev/null; do
-      folder="${folder%/*}"
-    done
+  rm -f "$kept" "$kept.new" "$font.new" || return 1
+  sync
+  for path in "$@"; do
+    ! is_app "$path" || delete "$path" || return 1
   done
+  sync
+  for path in "$@"; do
+    is_app "$path" || delete "$path" || return 1
+  done
+  sync
+  delete "$LIST"
 }
 
 # mount_slot NAME: mount this slot's partition for writing at $work/NAME.
@@ -193,24 +238,35 @@ make_folder() {
   make_folder "${1%/*}" && mkdir "$1" && chmod 0755 "$1" && chcon "$LABEL" "$1"
 }
 
-# put FILE PATH: copy a file from the zip to its place on the phone.
+# put FILE PATH: copy a file from the zip to its place on the phone. It is whole
+# and on the disk before its rename, and so is every file put there before it.
 put() {
   file="$(place "$2")"
   mode=0644
   [ "${2%.sh}" = "$2" ] || mode=0755
   make_folder "${file%/*}" &&
-    cp "$1" "$file" &&
-    chmod "$mode" "$file" &&
-    chcon "$LABEL" "$file"
+    cp "$1" "$file.new" &&
+    chmod "$mode" "$file.new" &&
+    chcon "$LABEL" "$file.new" &&
+    [ "$(hash_of "$file.new")" = "$(hash_of "$1")" ] &&
+    sync &&
+    mv -f "$file.new" "$file"
+}
+
+# put_listed PATH: copy the zip's file for PATH, or stop.
+put_listed() {
+  put "$zip/$(packed "$1")" "$1" || fail "couldn't copy ${1##*/}"
 }
 
 # check_zip: set $paths from the zip's list, and check each file against it.
 check_zip() {
   paths="$(read_list "$zip/semaphone.files")" || fail "the zip's list can't be read"
-  for path in $REQUIRED; do
+  lost="$(missing_from "$paths")"
+  [ -z "$lost" ] || fail "the zip lacks $lost"
+  for file in "$zip"/apps/* "$zip"/fonts/*; do
     case "$paths" in
-      *" $path "*) ;;
-      *) fail "the zip lacks ${path##*/}" ;;
+      *"/${file##*/} "*) ;;
+      *) [ ! -e "$file" ] || fail "the zip's list leaves out ${file##*/}" ;;
     esac
   done
   while read -r sum path; do
@@ -249,20 +305,21 @@ install() {
   take_out $undo || fail "couldn't take out the earlier add-on"
   # The list goes first, so that a removal can clear a run that was cut off.
   put "$zip/semaphone.files" "$LIST" || fail "couldn't copy the list"
-  while read -r sum path; do
-    put "$zip/$(packed "$path")" "$path" &&
-      [ "$(hash_of "$(place "$path")")" = "$sum" ] ||
-      fail "couldn't copy ${path##*/}"
-  done < "$zip/semaphone.files"
-  sync
+  for path in $paths; do
+    is_app "$path" || put_listed "$path"
+  done
+  for path in $paths; do
+    ! is_app "$path" || put_listed "$path"
+  done
   if ! { edit_font "$zip/font-edit.sh" && chcon "$LABEL" "$kept" "$font"; }; then
     fail "couldn't edit the font file"
   fi
+  sync
   say "Semaphone: the add-on is installed."
 }
 
 remove() {
-  if [ ! -f "$kept" ]; then
+  if [ ! -s "$kept" ]; then
     for path in $FONTS; do
       ! grep -q ">${path##*/}" "$font" || fail "LineageOS's own font file is gone"
     done
@@ -272,6 +329,7 @@ remove() {
     say "Semaphone: some files couldn't be removed. Try this zip again."
     finish 1
   }
+  sync
   say "Semaphone: the add-on is removed."
 }
 
@@ -301,7 +359,8 @@ font="$work/product/etc/fonts_customization.xml"
 kept="$font.semaphone-orig"
 installed=""
 if [ -f "$(place "$LIST")" ]; then
-  installed="$(read_list "$(place "$LIST")")" || fail "the installed list can't be read"
+  installed="$(read_list "$(place "$LIST")")" ||
+    fail "the installed list is damaged. Install LineageOS again first"
 fi
 
 if [ "$removal" = yes ]; then remove; else install; fi
