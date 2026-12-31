@@ -32,7 +32,7 @@ uv run --project tool semaphone check PHONE
 | `copy` | Copies what is on the phone to the laptop |
 | `restore-texts` | Puts old texts and calls back on the phone |
 | `install` | Installs the home screen, Slauncher, and makes it the home app |
-| `back` | Makes the earlier home app, mLauncher, the home app again |
+| `back` | Makes LineageOS's launcher the home app again |
 | `update` | Updates the phone's apps from GitHub, then one app from Google's store if you name it |
 
 The setup file is `~/Backups/semaphone/phones.toml`, or the one you name with `--config`.

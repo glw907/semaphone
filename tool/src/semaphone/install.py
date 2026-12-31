@@ -15,7 +15,7 @@ from semaphone.config import Phone
 
 SLAUNCHER = "io.github.glw907.semaphone.slauncher"
 LISTENER = f"{SLAUNCHER}/io.github.glw907.semaphone.phone.MissedListener"
-MLAUNCHER = "app.mlauncher/com.github.codeworkscreativehub.mlauncher.MainActivity"
+LINEAGE_LAUNCHER = "com.android.launcher3/.uioverrides.QuickstepLauncher"
 LAYOUT_KEY = "semaphone_layout"
 
 MOST_FIRST_SCREEN_APPS = 6
@@ -191,7 +191,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     command.add_argument("phone", metavar="PHONE")
     command.add_argument("apk", metavar="APK", type=Path, help="Slauncher's signed release build")
     command.set_defaults(run=install)
-    command = commands.add_parser("back", help="make mLauncher the home app again")
+    command = commands.add_parser("back", help="make LineageOS's launcher the home app again")
     command.add_argument("phone", metavar="PHONE")
     command.set_defaults(run=back)
 
@@ -225,8 +225,8 @@ def install(args: argparse.Namespace) -> int:
 
 def back(args: argparse.Namespace) -> int:
     adb = Adb(config.load(args.config, args.phone).serial)
-    adb.shell("cmd", "package", "set-home-activity", MLAUNCHER)
-    # mLauncher was set up for a dark screen.
+    adb.shell("cmd", "package", "set-home-activity", LINEAGE_LAUNCHER)
+    # The phone was dark before Slauncher was installed.
     adb.shell("cmd", "uimode", "night", "yes")
-    print("ok: mLauncher is the home app, and Slauncher is still installed")
+    print("ok: LineageOS's launcher is the home app, and Slauncher is still installed")
     return 0

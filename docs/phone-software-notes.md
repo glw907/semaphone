@@ -6,6 +6,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 
 ## Shape
 
+- Slauncher is the only launcher Semaphone puts on a phone, and mLauncher comes off (Geoff, 2026-12-31). LineageOS's
+  built-in launcher can't be uninstalled. It also draws the recent apps screen, and it is the way back.
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
   group of settings, and handle updates."
 - **Geoff:** stay on official LineageOS, with our own screens. Apps sit in fixed places set by provisioning.

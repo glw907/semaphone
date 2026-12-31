@@ -20,6 +20,7 @@ The first spec's sittings, in order, with the phone on the cable. `semaphone-bui
 3. Sitting 3 ran the probes (2026-12-31). The restore probe, the thread query, the dry run, `back`, and sunrise and
    sunset passed. Two expectations didn't hold. `check` fails until Slauncher is installed, and a crashed home app
    installed over the cable leaves the home button asking which home app to use, not opening mLauncher.
+   mLauncher has since come off the first phone, so LineageOS's launcher is its home until sitting 4.
 4. Sitting 4 installs Slauncher, and the setup file in the private store is ready for it. Sitting 5 restores the old
    texts and calls, about an hour and a half in airplane mode.
 5. Sitting 6 updates apps. First, Geoff chooses how the Google token is made: `apkeep` makes it only from a one-use code

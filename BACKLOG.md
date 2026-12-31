@@ -126,6 +126,12 @@ Each item fires when a task changes the path it names, or when the event it name
 
 Swept first. Each sweep places these items or drops them.
 
+- [ ] **#12** Take mLauncher out of the provisioning steps `#improvement` `#provisioning` *(2026-12-31)*
+  `provisioning-a-phone` (`apps.md`, `hand-steps.md`, `gather.md`) still installs mLauncher and builds its file, against
+  Geoff's ruling that Slauncher is the only launcher. A phone built from those steps would get a second one. Found in
+  sitting 3.
+  Placement: unplaced.
+
 - [ ] **#5** Decide whether picture and group messages are restored `#feature` `#backup` *(2026-12-30)*
   The first restore covers plain texts and calls only. The December 29 copy has no table of who each picture or group
   message was with, so the messages stay on the laptop and off the phone. Geoff decides whether they are worth restoring.

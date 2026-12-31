@@ -93,6 +93,9 @@ settings app is built, and opens that app. Show Glimpse as "Photos".
 
 ## mLauncher file
 
+Don't install mLauncher or load this file. Slauncher is the only launcher (Geoff, 2026-12-31). Backlog #12 takes these
+steps out.
+
 One flat JSON object. Its keys are the names in mLauncher's `PrefsKeys.kt`. Values not listed keep their defaults.
 
 | Keys | Value |
