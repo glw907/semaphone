@@ -14,7 +14,7 @@ issue from the phone." And on this round of code: "This initial round of code se
 needs to be excellent."
 
 The pages he approved are drawn in `docs/mockups/settings-pages-1.png` and `settings-pages-2.png` ("This looks much
-better.", then "Perfect.").
+better.", then "Perfect."). On when morning starts: "7:00 can be the default, but a use should be able to change that."
 
 This spec is part one of milestone `settings app`. A phone proves the add-on before anything is built on it. Part one
 builds:
@@ -24,14 +24,14 @@ builds:
 - the test app (#7), which makes the calls a settings page would need and reports which ones the phone refuses,
   and changes or deletes nothing of the owner's;
 - the laptop commands a sitting uses to install, remove, and check the add-on, and to check Quiet;
-- Quiet (#1), "Report a problem", and picture tests (#2), none of which needs the add-on.
+- Quiet (#1) with its morning hour, "Report a problem", and picture tests (#2), none of which needs the add-on.
 
 The evidence is in `docs/specs/2026-12-31-settings-app-research.md` (`research`). Where it and this text differ, this
 text wins.
 
-Non-goals: the settings app itself, with its main list, its door, and every page; the city chooser (#6); retiring
-`trial/` (#4); gray navigation buttons; and Slauncher in the add-on. All of those are part two. Also out: turning
-LineageOS's screens off, which is milestone `other settings`; pictures and sounds; Cloudflare; the web page.
+Non-goals: the settings app itself, with its main list, its door, and every page but Quiet's two; the city chooser (#6);
+retiring `trial/` (#4); gray navigation buttons; and Slauncher in the add-on. All of those are part two. Also out:
+turning LineageOS's screens off, which is milestone `other settings`; pictures and sounds; Cloudflare; the web page.
 
 The work fails if:
 
@@ -70,7 +70,7 @@ the phone. No sitting wipes anything. Sittings 1 to 6 belong to the first spec.
 | --- | --- | --- | --- | --- | --- |
 | 7 | First the release key is proved recoverable: its backup is read from Proton Pass into a scratch file, `keytool -list -v` opens it with the saved password, its certificate's SHA-256 must equal `release_cert_sha256`, and the scratch file is deleted. The first spec's sitting 2 proved only the backup's bytes. Then `copy` makes a fresh laptop copy. `addon ready` reads the phone and saves its font file's hash. The test app's release build is signed, and `addon build` makes the two zips. Geoff starts recovery, and `addon send` installs the add-on. After the restart, `check --addon`. At once, recovery again and the removal zip, then `check` and `addon ready`. Then the add-on goes in again, with `addon grant` and `probe`. Then the by-hand calls, one yes each. Last, `addon revoke` takes back the test app's `WRITE_SMS` and its do-not-disturb access, once the phone lists no rule of the test app's | `phone-commands`, `probe-writes`, and sittings 1 to 6 | The key's fingerprint matches. `check --addon` passes both times the add-on is in, and the typefaces are ours across the phone. With it out, `check` passes as it did before, and the font file's hash equals the one saved first. `probe` ends with `done N` and no `restore failed` line, and its lines are in the private store. Each by-hand reading is the same after as before. After `addon revoke`, `check` passes | In order: the removal zip; LineageOS's own build installed from recovery, which rewrites the product partition and keeps the owner's data. After that build, recovery is restarted before any add-on. A wipe is last, and only with Geoff's yes: it leaves only what call 2 lists. A made-up item left behind is removed by its command in `research`, "The four treatments". A rule of the test app's is never on, so one left behind silences nothing | Start recovery three times, and accept its warning about the signature each time. Say yes to each step |
 | 8 | The first LineageOS update after sitting 7 is installed from the phone's Updater as usual. Then `check --addon` | Sitting 7 passed | `check --addon` passes: the test app's system copy, the allowlist, each file's hash, and the edited font file | The add-on is installed again from recovery, and the script's fault is fixed as a direct change | Install the update, then plug the phone in |
-| 9 | `install` puts the newest Slauncher on and allows its do-not-disturb access. The provisioning step adds Quiet's switch to the pull-down panel. Before Quiet is tried, `check` must print no note that nobody is starred. With the owner: Quiet for an hour, once with a restart that leaves the phone locked until its end has passed, and once with Slauncher force stopped over the cable while another app is in front. "Until morning" is read from the log the next day. `report` installs the report app, and its token arrives by `secret-receive`. One report is sent | Every task. It doesn't need the add-on | Each Quiet ended within a minute of its time, and the one across the restart ended while the phone was still locked. After the force stop it ended when the first screen was next shown. `check` passed while Quiet was on. A long press on the switch opened Quiet's page. The report is an issue on GitHub. The gate on `main` shows the picture leg | Tap "Off". `check` must print no note that Quiet is on (`note quiet-on`), and only then `cmd notification disallow_dnd` on Slauncher. Dropping the access first would leave the rule on (`NMS:1199-1221`) with Slauncher unable to end it (`NMS:6895`). If Slauncher won't open: `adb uninstall` it, which removes its rules and its access (`ConditionProviders.java:227-243`), then `check`, then `install`. Its layout is a `Settings.Secure` key and stays. No other cable command ends an app's rule (`research`, "Ending Quiet over the cable"). The provisioning step sets the switches back. The report app is uninstalled and its token revoked | Make the token. Close the test issue |
+| 9 | `install` puts the newest Slauncher on and allows its do-not-disturb access. The provisioning step adds Quiet's switch to the pull-down panel. Before Quiet is tried, `check` must print no note that nobody is starred. With the owner: Quiet for an hour, once with a restart that leaves the phone locked until its end has passed, and once with Slauncher force stopped over the cable while another app is in front. On Quiet's page, "Morning starts" is set to another hour while Quiet is on until morning, then set back. "Until morning" is read from the log the next day. `report` installs the report app, and its token arrives by `secret-receive`. One report is sent | Every task. It doesn't need the add-on | Each Quiet ended within a minute of its time, and the one across the restart ended while the phone was still locked. After the force stop it ended when the first screen was next shown. Quiet's end followed the changed hour both ways. `check` passed while Quiet was on. A long press on the switch opened Quiet's page. The report is an issue on GitHub. The gate on `main` shows the picture leg | Tap "Off". `check` must print no note that Quiet is on (`note quiet-on`), and only then `cmd notification disallow_dnd` on Slauncher. Dropping the access first would leave the rule on (`NMS:1199-1221`) with Slauncher unable to end it (`NMS:6895`). If Slauncher won't open: `adb uninstall` it, which removes its rules and its access (`ConditionProviders.java:227-243`), then `check`, then `install`. Its layout is a `Settings.Secure` key and stays. No other cable command ends an app's rule (`research`, "Ending Quiet over the cable"). The provisioning step sets the switches back. The report app is uninstalled and its token revoked | Make the token. Close the test issue |
 
 Sitting 7 closes #7. Sitting 9 closes #1 and #2. Sitting 7 can run as soon as its two tasks merge, while the chain
 builds the rest.
@@ -139,9 +139,9 @@ Nothing here runs as a service.
 | Three tasks build at once | Each has its own worktree, and Gradle locks the cache they share | Two of the three use Gradle |
 | A task runs long | Its goal ends at twice its minutes | At most 90 minutes planned |
 
-Spend: about 14 to 30 points of the week's all-model limit for the twelve tasks and their extra readers, scaled from
-the first spec's figure in `research`, "Minutes". They run on Opus, so they use none of Fable's. On 2026-12-31 the
-week stood at 56 percent for all models and 17 for Fable.
+Spend: about 15 to 33 points of the week's all-model limit for the thirteen tasks and their extra readers, scaled from
+the first spec's figure in `research`, "Minutes". They run on Opus, so they use none of Fable's. On 2026-12-31 the week
+stood at 56 percent for all models and 17 for Fable.
 
 ## Run rules
 
@@ -152,7 +152,7 @@ with no precedent, writing, an issue's text, the gate, and tasks that share a fi
 | --- | --- |
 | New code | Follows `docs/code-rules.md`. The session reads the model file for each kind of file before writing it, and `## Decisions` names the model and what was left out. Where the table has no model, it names the Android reference page it read |
 | A screen, or words a person reads | Follows `docs/design-rules.md`. A part that part two's pages will share is built once in `apps/design` |
-| Review of `addon-scripts`, `quiet`, and `quiet-page`, each of which sets a pattern | One more fresh reader, `general-purpose` on Opus at high, gets the branch, `docs/code-rules.md`, and the model files. It reports where the code falls short of them, and the session fixes that before the pull request is ready |
+| Review of `addon-scripts`, `quiet`, `quiet-page`, and `morning-page`, each of which sets a pattern | One more fresh reader, `general-purpose` on Opus at high, gets the branch, `docs/code-rules.md`, and the model files. It reports where the code falls short of them, and the session fixes that before the pull request is ready |
 | The owner's data | No code in the test app clears, resets, or deletes by a query. A delete names one id that an add in the same call returned. The one exception is a rule the test app left in an earlier run, which it removes when the rule's package is its own and its name starts `semaphone-probe-`. A session that can't hold a call to that marks it skipped and says why |
 | Code from other projects | Semaphone is under the MIT license. No session reads GPL or AGPL source as a model: not Olauncher, mLauncher, Kvaesitso, or MindTheGapps, and not `trial/addon/`, which followed MindTheGapps. Apache 2.0, MIT, and BSD sources are fine |
 | Files no task edits | `docs/STATUS.md`, `trial/**`, `docs/mockups/**`, `docs/specs/**`, `.gitignore`, `CLAUDE.md`, `docs/design-rules.md`, and record 0004. Only `records` edits `docs/code-rules.md`, and only with the rows of `research`, "Rows the rule files need" |
@@ -214,7 +214,8 @@ log's 23 refusals name no command a task here runs (`research`, "Probes").
 ## Calls Claude made
 
 Geoff ruled the pages, the words, and the split between phone and web. Each line below is Claude's, and several are
-proposals he heard without objecting. Only line 2 is his ruling.
+proposals he heard without objecting. He ruled line 2, and accepted line 7 and gave line 9's first sentence on
+2026-12-31: "Those look good, and 7:00 can be the default, but a use should be able to change that."
 
 1. The milestone is cut in two at the first proof on a phone, and this spec doesn't close it.
 2. This milestone comes before `full backup`, which the backlog has the other way round. Sitting 7's last way back
@@ -232,7 +233,8 @@ proposals he heard without objecting. Only line 2 is his ruling.
    only a repeat caller rings.
 8. After a force stop, Quiet can run past its end until the first screen next shows. That is accepted, in place of a
    second app to guard it.
-9. "Until morning" ends at the next 7:00. "Morning starts" shows "7:00" with no arrow until part two.
+9. Morning starts at 7:00 until the owner changes it. Claude's part: the page lists 5:00 to 9:30 by half hours, and a
+   change while Quiet is on until morning moves its end on that same morning. If the new hour has passed, Quiet ends.
 10. "Report a problem" is its own app, listed under More where it is installed. Its token lasts 90 days. It is the one
     exception to code rule 8, which allows no network code.
 11. `records` adds rows to `docs/code-rules.md`, which the first spec lets no task edit.
@@ -283,14 +285,15 @@ here.
 | `probe-writes` | `probe` | | 85 | security | Opus, medium |
 | `quiet` | `records` | | 90 | model | Opus, medium |
 | `quiet-page` | `quiet` | | 85 | visual, model | Opus, medium |
-| `report` | `quiet-page` | `phone-commands`, `system-calls` | 90 | security, visual | Opus, medium |
+| `morning-page` | `quiet-page` | | 70 | visual, model | Opus, medium |
+| `report` | `morning-page` | `phone-commands`, `system-calls` | 90 | security, visual | Opus, medium |
 | `picture-tests` | `report` | `probe-writes` | 75 | | Opus, medium |
 
-The twelve tasks plan 945 minutes. Three lines run side by side after `records`: the add-on, the test app, and
+The thirteen tasks plan 1,015 minutes. Three lines run side by side after `records`: the add-on, the test app, and
 Quiet. Sitting 7 waits for the first two. The add-on line is its longest path, at 315 minutes: `records`,
-`addon-scripts`, `addon-build`, `phone-commands`. The test app's line ends at 300. The longest path by parents runs
-from `records` through Quiet to `picture-tests` and plans 400. With `report`'s hold on `phone-commands` counted, the
-chain ends at 480. The minutes come from dubplate's measured tasks, in `research`, "Minutes".
+`addon-scripts`, `addon-build`, `phone-commands`. The test app's line ends at 300. The longest path by parents runs from
+`records` through Quiet to `picture-tests` and plans 470. With `report`'s hold on `phone-commands` counted, the chain
+ends at 480. The minutes come from dubplate's measured tasks, in `research`, "Minutes".
 
 No task changes a hook, a settings file, or the merge or launch script, so no merge waits for Geoff. No two tasks
 that can run side by side share a file. `picture-tests` touches every app, so it holds for both other lines and runs
@@ -325,8 +328,8 @@ Parent: none
 The three records are written first, from `research`, "Proposed records". Record 0004 isn't touched.
 `docs/code-rules.md` gains the model rows, rule 8's exception, and the places rules 1 and 5 give `apps/probe` and
 `apps/report`, all from "Rows the rule files need". Nothing else in it changes. `BACKLOG.md` puts `settings app` ahead
-of `full backup`, in its numbered list and its sections, and says what each of this milestone's two parts builds.
-Item #1's open question, how someone adds a favorite, is replaced by call 7's answer.
+of `full backup`, in its numbered list and its sections, and says what each of this milestone's two parts builds. The
+open questions of item #1, when morning is and how someone adds a favorite, give way to the answers in calls 9 and 7.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -535,9 +538,9 @@ Files: `apps/slauncher/**`, `apps/phone/**`
 Parent: records
 
 Quiet's engine, by `research`, "Quiet", and proposed record 0006. `phone` gains the `Quiet` interface with its real
-class and its stand-in. Slauncher gains the alarm's receiver, the receiver for the phone starting, and the check it
-runs when it starts and when the first screen shows. The end time lives in the rule's own condition address, as Unix
-time.
+class and its stand-in. Slauncher gains the alarm's receiver, the receiver for the phone starting, and the check it runs
+when it starts and when the first screen shows. The rule's own condition address holds which choice is on and the end,
+as Unix time. The hour morning starts is an argument, and it is 7:00 until `morning-page`.
 
 Android refuses a rule that names no configuration activity (`NMS:6781-6787`). So the rule names Quiet's page, and
 this task adds that activity as an empty `Page` for `quiet-page` to fill.
@@ -550,11 +553,11 @@ The table has no model for an app's do-not-disturb rule. The session reads Andro
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The times are tested | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest :phone:testDebugUnitTest)` | No `apps`, exit 1 | Exit 0. Tests cover "For an hour", "Until morning" at 6:59, 7:00, and midnight, a clock change, and a zone change |
+| 1 | The times are tested | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest :phone:testDebugUnitTest)` | No `apps`, exit 1 | Exit 0. Tests cover "For an hour", "Until morning" at 6:59, 7:00, and midnight and with an hour other than 7:00, a clock change, and a zone change |
 | 2 | A lost alarm doesn't strand Quiet | The same command | No `apps`, exit 1 | Tests cover a rule past its end turned off at Slauncher's start, at the first screen's return, and at the phone's start, and a rule with time left given its alarm again |
 | 3 | The policy is the one described | The same command | No `apps`, exit 1 | A test reads the policy: starred callers, repeat callers, and alarms pass, and texts don't |
 | 4 | The manifest asks for what it needs | The same command | No `apps`, exit 1 | A test parses the manifest: `USE_EXACT_ALARM`; the alarm's receiver and the receiver for the phone starting, both `directBootAware`; the second answering `BOOT_COMPLETED` and `LOCKED_BOOT_COMPLETED`; and the page's activity, declared and enabled |
-| 5 | Android will accept the rule | The same command | No `apps`, exit 1 | A test reads the rule the stand-in was given: its configuration activity is the page's activity, and its address ends in the end time as Unix seconds |
+| 5 | Android will accept the rule | The same command | No `apps`, exit 1 | A test reads the rule the stand-in was given: its configuration activity is the page's activity, and its address names the choice and ends in the end time as Unix seconds |
 | 6 | The check works before the first unlock | The same command; `grep -rlE 'SharedPreferences\|DataStore\|openFileInput\|getFilesDir' --include='Quiet*.kt' apps/slauncher/src/main apps/phone/src/main` | No `apps`, exit 1; no file, exit 2 | A test runs each receiver's check with only the `Quiet` stand-in and a clock, and a rule past its end is turned off; no output, exit 1 |
 
 ### Task 10: `quiet-page`
@@ -564,9 +567,9 @@ Files: `apps/slauncher/**`, `apps/design/**`, `.claude/skills/provisioning-a-pho
 Parent: quiet
 
 Quiet's page, to the two "Quiet" frames of `docs/mockups/settings-pages-2.png`: "Off", "For an hour", and "Until
-morning" with its note, then "Morning starts" with "7:00". One line is always chosen. It differs from the drawing in
-one place: "Morning starts" has no arrow, by call 9. The page is `QuietScreen.kt`, so code rule 2 and gate leg 70
-cover it.
+morning" with its note, then "Morning starts" with "7:00" and its arrow. One line is always chosen. "Morning starts"
+opens nothing until `morning-page` merges, and no sitting comes between. The page is `QuietScreen.kt`, so code rule 2
+and gate leg 70 cover it.
 
 This is the first page of the settings family, and part two's pages copy it. The line, the gap between groups, the
 word on the right, and the note go in `apps/design`, built once, by the "Page layout" measures of
@@ -581,7 +584,7 @@ as `research`, "Quiet", shows.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The page matches the picture with Quiet off | `(cd apps && android preview render :slauncher --fqn=io.github.glw907.semaphone.slauncher.QuietScreenKt.QuietOffPreview --output=DIR)` | No `apps`, exit 1 | A picture that `standards:visual-verifier` passes against "Quiet is off", but for the arrow |
+| 1 | The page matches the picture with Quiet off | `(cd apps && android preview render :slauncher --fqn=io.github.glw907.semaphone.slauncher.QuietScreenKt.QuietOffPreview --output=DIR)` | No `apps`, exit 1 | A picture that `standards:visual-verifier` passes against "Quiet is off" |
 | 2 | And with Quiet on | The same, with `QuietOnPreview` | No `apps`, exit 1 | The verifier passes it against "Quiet is on" |
 | 3 | It has a dark version | The same, with `QuietNightPreview` | No `apps`, exit 1 | The verifier passes its colors against the table in `docs/design-rules.md` |
 | 4 | The logic is tested | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest :design:testDebugUnitTest)` | No `apps`, exit 1 | Exit 0. Tests cover each choice's call to `Quiet`, the first screen's line for on and off, and a screen reader's label for a chosen line and for one that isn't |
@@ -589,11 +592,34 @@ as `research`, "Quiet", shows.
 | 6 | The shared parts live in `design` | `grep -rl 'fun SettingsLine' apps/design/src/main apps/slauncher/src/main` | No file, exit 2 | One file, under `apps/design` |
 | 7 | Provisioning sets the switch, quoted for both shells | `grep -c 'custom(' .claude/skills/provisioning-a-phone/references/settings.tsv`; `grep -c "set-tiles '.*custom(.*'\"" .claude/skills/provisioning-a-phone/SKILL.md` | `0`; `0` | `1`; `1` |
 
-### Task 11: `report`
+### Task 11: `morning-page`
+
+Name: morning-page
+Files: `apps/slauncher/**`, `apps/phone/**`, `apps/design/**`
+Parent: quiet-page
+
+The page "Morning starts" on Quiet's page opens, to `docs/mockups/morning-starts.png`, by call 9 and `research`,
+"Quiet". A tap chooses an hour, and the page stays open. The page is `MorningScreen.kt`, built from the shared parts
+`quiet-page` made.
+
+`phone` gains the `MorningStart` interface, with its real class and its stand-in, in the form of `LayoutSetting.kt`. The
+real class keeps minutes after midnight in Android's `SharedPreferences`. No receiver reads it, because the rule holds
+the end.
+
+| # | Claim | Command | Today | When it holds |
+| --- | --- | --- | --- | --- |
+| 1 | The page matches the picture | The render command of `quiet-page`, with `MorningScreenKt.MorningPreview` | No file on `main` | The verifier passes it against "Morning starts" |
+| 2 | It has a dark version | The same, with `MorningScreenKt.MorningNightPreview` | No file on `main` | The verifier passes it against "Morning starts, at night" |
+| 3 | The hour is kept | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest :phone:testDebugUnitTest)` | Exit 0, without these tests | Exit 0. Tests cover 7:00 with nothing saved, a saved hour read back by a new instance, 7:00 for a value the page doesn't list, and a change sent to a reader already listening |
+| 4 | Quiet's end follows the hour | The same command | As above | Tests cover, with Quiet on until morning, a later hour, an earlier one still ahead, and one already past, which ends Quiet. The end stays on the same date, and its alarm moves with it. "For an hour" keeps its end, and with Quiet off only the hour is saved |
+| 5 | Both screens show the hour | The same command | As above | Tests cover "Ends 8:00" and "8:00" on Quiet's page, and "Quiet until 8:00" on the first screen |
+| 6 | The check before the first unlock still reads no file | The second command of `quiet`'s item 6 | No file, exit 2 | No output, exit 1 |
+
+### Task 12: `report`
 
 Name: report
 Files: `apps/report/**`, `apps/settings.gradle.kts`, `tool/src/semaphone/report.py`, `tool/src/semaphone/cli.py`, `tool/src/semaphone/adb.py`, `tool/tests/test_report.py`, `tool/tests/fake_adb.py`, `.claude/skills/semaphone-build/**`
-Parent: quiet-page
+Parent: morning-page
 Hold: phone-commands, system-calls
 
 "Report a problem", by `research`, "Report a problem", and proposed record 0007. The app has one page, to the "Report a
@@ -616,7 +642,7 @@ it, by the run rule. The skill gains "The report app": Geoff makes a fine-graine
 | 3 | It asks for the internet only, and guards the token | The same command | No `apps`, exit 1 | A test parses the manifest: `INTERNET` and no other permission, `allowBackup` false, and one provider with `DUMP` as its read permission and its write permission. Others cover a write refused from a caller without `DUMP`, `openFile` refused for the modes `r`, `rw`, and `wa`, and `query`, `insert`, `update`, and `delete` each refused |
 | 4 | The token stays off the command line | `uv run --project tool pytest tool/tests -q` | No `tool`, exit 2 | All pass, the older tests included. Tests cover the token absent from every argument and every output line in the stand-in's log, and present in the standard input it recorded |
 
-### Task 12: `picture-tests`
+### Task 13: `picture-tests`
 
 Name: picture-tests
 Files: `apps/**`, `scripts/gate.d/75-pictures.sh`, `README.md`, `docs/phone-software-notes.md`
@@ -624,8 +650,8 @@ Parent: report
 Hold: probe-writes
 
 Picture tests, backlog item #2, by `research`, "Picture tests". Roborazzi and Robolectric join the version list for
-tests only. One picture each is saved for the first screen, More, Quiet's page, and the report page, in light and in
-dark. Gate leg 75 compares them.
+tests only. One picture each is saved for the first screen, More, Quiet's page, the morning page, and the report page,
+in light and in dark. Gate leg 75 compares them.
 
 Robolectric draws API 37 only on Java 21 (`DefaultSdkProvider.java:78-79`), which start condition 6 provides and
 the run rule on Java limits. If it can't draw our screens at API 37, the task stops with its items unmet and pins no
@@ -636,7 +662,7 @@ The notes' "To add with the finished apps" drops the lines now done.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The pictures are saved | `ls apps/*/src/test/snapshots/*.png \| wc -l` | `0` | `8` |
+| 1 | The pictures are saved | `ls apps/*/src/test/snapshots/*.png \| wc -l` | `0` | `10` |
 | 2 | The gate compares them | `(cd apps && ./gradlew -q verifyRoborazziDebug)` | No `apps`, exit 1 | Exit 0, and the gate prints `ok 75-pictures`. `## Decisions` quotes the leg failing with one color changed, and passing with it put back |
 | 3 | The documents name the new parts | `grep -c verifyRoborazzi README.md`; `grep -c -e apps/report -e addon/ README.md` | `0`; `0` | `1` or more; `2` or more |
 | 4 | Java 21 is found and never fetched | `grep -c 'auto-download=false' apps/gradle.properties`; `grep -c 'jvmToolchain(17)' apps/slauncher/build.gradle.kts` | No file, exit 2, for both | `1`; `1`. `## Decisions` quotes the picture run's own line naming Java 21 |

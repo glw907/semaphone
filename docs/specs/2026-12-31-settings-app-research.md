@@ -163,7 +163,7 @@ what needs neither. Part two is a second spec, written after sitting 7 with the 
 | --- | --- |
 | The add-on, carrying the test app, its allowlist, and our typefaces | One |
 | The test app (#7) | One, `system-calls`, `probe`, and `probe-writes` |
-| Quiet (#1) | One, `quiet` and `quiet-page`, inside Slauncher |
+| Quiet (#1) | One, `quiet`, `quiet-page`, and `morning-page`, inside Slauncher |
 | Report a problem | One, `report`, as its own app. More lists it on a phone where it is installed |
 | Picture tests (#2) | One, `picture-tests` |
 | The settings app: its main list, its door, and "Settings" under More | Two |
@@ -171,7 +171,7 @@ what needs neither. Part two is a second spec, written after sitting 7 with the 
 | Sound, with its line that opens Quiet, Ringtone, Sound for texts, Hearing | Two |
 | Display, Dark screen, Lock, Emergency, This phone, Battery, Storage, Device info, Clear history, Reset | Two |
 | Time zone, Choose a city, "Still in Lisbon?" (#6) | Two |
-| "Morning starts" | Two. Quiet's page shows the line with "7:00" and no arrow |
+| "Morning starts" | One, `morning-page`, inside Slauncher |
 | Slauncher and the settings app in the add-on | Two, at its sitting |
 | Gray navigation buttons | Two. They stay white |
 | Retiring `trial/` (#4) | Two. `trial/` stays, and no task here edits it |
@@ -415,9 +415,9 @@ NAME.after ok VALUE
   in the private store, and no spec, record, commit, or pull request quotes one.
 
 Quiet has a shared interface too, since `quiet` and `quiet-commands` are built side by side. The rule's name is `Quiet`.
-Its package is `io.github.glw907.semaphone.slauncher`. Its condition address is `semaphone://quiet/until/SECONDS`, where
-SECONDS is the end as whole seconds of Unix time. `check` compares that number with what `adb shell date +%s` prints, so
-the laptop's clock plays no part.
+Its package is `io.github.glw907.semaphone.slauncher`. Its condition address is `semaphone://quiet/CHOICE/SECONDS`.
+CHOICE is `hour` or `morning`, and SECONDS is the end as whole seconds of Unix time. `check` compares that number with
+what `adb shell date +%s` prints, so the laptop's clock plays no part.
 
 ## The add-on
 
@@ -646,7 +646,7 @@ is the only rule on, and its end is ahead of the phone's clock. Every other stat
   `conditionOverride=OVERRIDE_NONE` with `state=STATE_TRUE` or `state=STATE_UNKNOWN`. That is Android's own test
   (`ZenModeConfig.java:2646-2656`). All three fields are printed before the name.
 - Quiet's rule is the one with `name=Quiet` and `pkg=io.github.glw907.semaphone.slauncher`. Its end is the number that
-  ends `conditionId=semaphone://quiet/until/SECONDS`, compared with `adb shell date +%s`.
+  ends `conditionId=semaphone://quiet/CHOICE/SECONDS`, compared with `adb shell date +%s`.
 - An app chooses its rule's name, and the name is printed before `conditionId=` and `pkg=`, so a name can imitate both.
   The count of rules that are on comes from the fields before the name, which a name can't reach, and more than one
   fails the line. The policy line must also let through calls from starred contacts and repeat callers. So a forged name
@@ -678,14 +678,24 @@ Quiet belongs to Slauncher, by proposed record 0006.
   `quiet-page` fills it. The rule has no condition service, so only Slauncher changes its state
   (`ZenModeConditions.java:73-83`). It doesn't allow manual invocation, which is the default.
 - **Favorites.** A favorite is a contact starred in the phone's Contacts app, and starring one there is how someone adds
-  one. That is Claude's call, the spec's call 7, and it closes the question `BACKLOG.md:99` left open. The policy's
-  starred senders read the same star, so nothing of ours stores a list. With nobody starred, only a repeat caller rings,
-  which is what `check`'s note is for.
-- **The end time lives in the rule.** The rule's condition is the address `semaphone://quiet/until/SECONDS`. Slauncher
-  keeps no file of its own for it, so the phone's record and ours can't disagree, and the end can be read before the
-  first unlock.
-- **Turning it on.** Slauncher updates the rule's address and sets its state true with `setAutomaticZenRuleState`.
-  "For an hour" ends 60 minutes from now. "Until morning" ends at the next 7:00.
+  one. That is the spec's call 7, which Geoff accepted on 2026-12-31, and it closes the question `BACKLOG.md:99` left
+  open. The policy's starred senders read the same star, so nothing of ours stores a list. With nobody starred, only a
+  repeat caller rings, which is what `check`'s note is for.
+- **The choice and the end live in the rule.** The rule's condition is the address `semaphone://quiet/CHOICE/SECONDS`.
+  Slauncher keeps no file of its own for either, so the phone's record and ours can't disagree, and the end can be read
+  before the first unlock. The choice is there because the end can't tell it: at 6:00, "For an hour" and "Until morning"
+  both end at 7:00.
+- **Turning it on.** Slauncher updates the rule's address and sets its state true with `setAutomaticZenRuleState`. "For
+  an hour" ends 60 minutes from now. "Until morning" ends the next time the clock reads the hour morning starts.
+- **When morning starts.** 7:00 until the owner picks another hour from a list of 5:00 to 9:30 by half hours. Ten lines
+  fit without scrolling, and none needs a.m. or p.m. The list has the form of the other pages that choose one thing. We
+  found no study that compares a list with a wheel for picking a time, so the range and the form are judgment. Slauncher
+  keeps the hour as minutes after midnight in its `SharedPreferences`, behind the `MorningStart` interface in `phone`. A
+  value the page doesn't list reads as 7:00. The receivers never read it.
+- **Changing the hour while Quiet is on until morning.** The end moves to the new hour on the date it already had. If
+  that time has passed, Quiet ends, and it never jumps to the next day. A new address clears the rule's state
+  (`ZenModeHelper.java`, `populateZenRule`), so Slauncher updates the address, sets the state true again, and sets the
+  alarm, the same steps as turning Quiet on. A failure between them leaves Quiet off, which is the safe side.
 - **Ending.** An exact alarm at the end time sets the state false. It uses `USE_EXACT_ALARM`, a normal permission.
   Three more things end a rule whose time has passed: Slauncher starting, the first screen coming to the front, and
   the phone starting.
@@ -695,15 +705,16 @@ Quiet belongs to Slauncher, by proposed record 0006.
   receiver while the phone is still locked. Neither reads a file of ours: the end time is in the rule, which the system
   holds, and the rest is the clock. If Slauncher has an `Application` class, it opens no file as it starts, because the
   app's ordinary storage is closed until the first unlock. Sitting 9 leaves the phone locked past the end to prove it.
-- **The decisions are plain Kotlin.** `quietEnd(now, choice)` and `quietIsOver(now, until)` have tests for midnight,
-  6:59, 7:00, a clock change, and a zone change. The alarm's time is an instant, so a change of zone doesn't move it.
-- **In `phone`.** One interface, `Quiet`, with a `Flow` of the state (off, or on until a time), `turnOn(until)`, and
-  `turnOff()`. One real class and one stand-in.
-- **The page** is an activity in Slauncher, to the two "Quiet" frames of `docs/mockups/settings-pages-2.png`. Its
-  screen is `QuietScreen.kt`, so code rule 2 and gate leg 70 hold it to no `android.` import. It is
-  the first page of the settings family, so its line, its gap between groups, its word on the right, and its note
-  are built once in `apps/design` for part two's pages to use. "Morning starts" shows "7:00" with no arrow until part
-  two builds its page. The pull-down switch and "Quiet until 7:00" on the first screen both open it.
+- **The decisions are plain Kotlin.** `quietEnd(now, choice, morning)` and `quietIsOver(now, until)` have tests for
+  midnight, 6:59, 7:00, a clock change, and a zone change. The alarm's time is an instant, so a change of zone doesn't
+  move it.
+- **In `phone`.** One interface, `Quiet`, with a `Flow` of the state (off, or on with a choice and an end),
+  `turnOn(choice, until)`, and `turnOff()`. One real class and one stand-in.
+- **The page** is an activity in Slauncher, to the two "Quiet" frames of `docs/mockups/settings-pages-2.png`. Its screen
+  is `QuietScreen.kt`, so code rule 2 and gate leg 70 hold it to no `android.` import. It is the first page of the
+  settings family, so its line, its gap between groups, its word on the right, and its note are built once in
+  `apps/design` for part two's pages to use. "Morning starts" opens the page `morning-page` builds, to
+  `docs/mockups/morning-starts.png`. The pull-down switch and "Quiet until 7:00" on the first screen both open it.
 - **The switch** is a `TileService` that opens the page and changes nothing itself. The page's activity also answers
   `ACTION_QS_TILE_PREFERENCES`, so a long press on the switch opens Quiet's page. Without that, a long press opens
   LineageOS's page about the app (`CustomTile.java:392-403`), which record 0004 forbids.
@@ -842,9 +853,9 @@ chain's last task, so nothing waits behind it.
 After it merges, the gate needs `openjdk@21` on every machine that runs it. Leg 70 runs every module's unit tests, the
 picture modules' included, and leg 75 compares the pictures.
 
-It saves one picture each for the first screen, More, Quiet's page, and the report page, in light and in dark, under
-each module's `src/test/snapshots/`. A gate leg runs `verifyRoborazziDebug`. A reviewer still compares a new screen
-with its drawing. The saved pictures only catch a later change.
+It saves one picture each for the first screen, More, Quiet's page, the morning page, and the report page, in light and
+in dark, under each module's `src/test/snapshots/`. A gate leg runs `verifyRoborazziDebug`. A reviewer still compares a
+new screen with its drawing. The saved pictures only catch a later change.
 
 ## Rows the rule files need
 
@@ -891,7 +902,7 @@ Each ran with `grep -rn` from the repo's root, and `docs/specs/` is left out of 
 | `network code` | 1 | `docs/code-rules.md:23`. `records` adds the exception |
 | `fonts_customization` | 2 | `docs/phone-software-notes.md:378` and `trial/phone.py:103`. Both left alone |
 | `allow_dnd` | 1 | `BACKLOG.md:97`, inside #1. Left alone |
-| `adds a favorite` | 2 | `BACKLOG.md:99`, which `records` replaces with call 7's answer. `docs/STATUS.md:42`, which no task edits, so the session that next writes the status drops it |
+| `adds a favorite` | 1 | `BACKLOG.md:99`, which `records` replaces with the answers in calls 7 and 9 |
 | `trial` in `CLAUDE.md`, `README.md`, `BACKLOG.md`, and the notes | 22 | All left for #4, in part two |
 
 New folders: `addon/`, `apps/probe/`, and `apps/report/`. `apps/` and `tool/` are on `main` since pull requests 5 and
@@ -949,9 +960,10 @@ of ours can hold (`core/res/AndroidManifest.xml:6094-6095`). An app's own rule e
 
 ## Decision
 
-Slauncher holds the rule, the alarm that ends it, and Quiet's page. The end time is stored in the rule's own condition
-address. Slauncher checks it when it starts, when the first screen comes to the front, and when the phone starts. The
-pull-down switch opens Slauncher's page.
+Slauncher holds the rule, the alarm that ends it, and Quiet's page. Which choice is on and when it ends are stored in
+the rule's own condition address, and the hour morning starts in Slauncher's preferences. Slauncher checks the end when
+it starts, when the first screen comes to the front, and when the phone starts. The pull-down switch opens Slauncher's
+page.
 
 ## Consequences
 
@@ -1138,7 +1150,7 @@ Each was weighed by the seven tests of `planning-a-system.md` and didn't earn a 
 
 - The cut into two specs: a plan, and the second spec can redraw it.
 - The test app as its own module, its line format, and its treatments: thrown away after part two.
-- "Until morning" ends at 7:00: one constant, and part two's "Morning starts" replaces it.
+- The hours "Morning starts" lists: one list, and a later commit changes it.
 - Roborazzi and Robolectric: named already in `docs/phone-software-notes.md`, "To add with the finished apps".
 - The city list's source: part two's choice. DeskClock's 340 cities are Apache 2.0, and GeoNames' 25,000 need a credit.
 - Paired backgrounds: nothing here. Milestone `look and sound` has them.
@@ -1160,8 +1172,8 @@ Semaphone has three measured tasks, all documents and scripts, which is too few 
 from dubplate's 110 measured tasks: planned at a middle value of 85, with the actual time 1.1 times the plan at the
 middle and under 2.2 times for nine in ten. Every task here is 90 or under.
 
-The first spec gave 12 to 25 points of the weekly limit for eleven tasks of this size. Twelve tasks here, with three
-extra readers on Opus at high, come to about 14 to 30.
+The first spec gave 12 to 25 points of the weekly limit for eleven tasks of this size. Thirteen tasks here, with four
+extra readers on Opus at high, come to about 15 to 33.
 
 ## Not verified
 

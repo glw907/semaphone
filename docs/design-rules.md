@@ -55,7 +55,8 @@ This is the layout of every settings page.
 
 Geoff approved this layout for every settings page on 2026-12-30: "This looks much better", then "Yes" to four
 refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp. Every page is drawn in
-`docs/mockups/settings-pages-1.png` and `settings-pages-2.png`. Names, numbers, and ringtones there are made up.
+`docs/mockups/settings-pages-1.png`, `settings-pages-2.png`, and `morning-starts.png`. Names, numbers, and ringtones
+there are made up.
 
 | Part | Rule |
 | --- | --- |

@@ -37,8 +37,8 @@ it shows a word only when mobile data is off, airplane mode is on, or the hotspo
 | This phone | Update, backup, time zone (automatic, or a chosen city), battery, storage, device info, reset |
 
 Quiet and the emergency address each open from two places, because each fits both. Quiet's page also sets when morning
-is, which starts at 7:00. While Quiet is on, the first screen says when it ends, and tapping that opens Quiet's page
-(Geoff, 2026-12-31).
+starts, from 5:00 to 9:30, and a new phone starts at 7:00. While Quiet is on, the first screen says when it ends, and
+tapping that opens Quiet's page (Geoff, 2026-12-31).
 
 The hotspot's page holds on or off, name, password, and devices connected.
 

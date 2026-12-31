@@ -38,7 +38,7 @@ The spec's sittings, in order, with the phone on the cable. `semaphone-build` sa
 
 - How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 7).
 - Part one of the settings app is proposed in `docs/specs/2026-12-31-settings-app.md` and waits for Geoff's approval. It
-  comes before `full backup` (Geoff, 2026-12-31), and it proposes Quiet's morning hour and how someone adds a favorite (`BACKLOG.md` #1).
+  comes before `full backup` (Geoff, 2026-12-31), and the owner can change when morning starts (Geoff, 2026-12-31).
 - `flashing.md` covers only the Pixel 8a.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
