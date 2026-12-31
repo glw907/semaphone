@@ -90,7 +90,9 @@ private fun MorePreviewPage(
         rise = { rise },
         isOnMore = rise == 1f,
         onMore = {},
-        firstScreen = { FirstScreen(previewState("2:29", "afternoon"), onOpen = {}) },
+        firstScreen = {
+            FirstScreen(previewState("2:29", "afternoon"), onOpen = {}, onOpenQuiet = {})
+        },
         list = { MoreScreen(names.map { NamedApp(it, it) }, scroll, onOpen = {}, scrolls = true) }
     )
 }

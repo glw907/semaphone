@@ -7,17 +7,23 @@ import io.github.glw907.semaphone.phone.Charge
 import io.github.glw907.semaphone.phone.Clock
 import io.github.glw907.semaphone.phone.MissedMarks
 import io.github.glw907.semaphone.phone.Quiet
+import io.github.glw907.semaphone.phone.QuietState
 import java.time.InstantSource
+import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Everything the first screen shows. [battery] is null while the phone doesn't know it. */
+/**
+ * Everything the first screen shows. [quiet] is the line under the date, and null while Quiet is
+ * off. [battery] is null while the phone doesn't know it.
+ */
 data class FirstScreenState(
     val time: String,
     val date: String,
+    val quiet: String?,
     val battery: Charge?,
     val apps: List<FirstScreenApp>
 )
@@ -31,7 +37,8 @@ class FirstScreenViewModel(
     currentLayout: CurrentLayout,
     missedMarks: MissedMarks,
     private val quiet: Quiet,
-    private val instants: InstantSource
+    private val instants: InstantSource,
+    private val zone: () -> ZoneId
 ) : ViewModel() {
     /** It is null until every part is known, so that the screen draws once and whole. */
     val state: StateFlow<FirstScreenState?> =
@@ -39,11 +46,13 @@ class FirstScreenViewModel(
             clock.now,
             battery.charge,
             currentLayout.layout,
-            missedMarks.packages
-        ) { now, charge, layout, missed ->
+            missedMarks.packages,
+            quiet.state
+        ) { now, charge, layout, missed, quiet ->
             FirstScreenState(
                 time = timeText(now.toLocalTime()),
                 date = dateText(now),
+                quiet = quietLine(quiet, zone()),
                 battery = charge,
                 apps = layout.firstScreen.map {
                     FirstScreenApp(it.packageName, it.name, it.packageName in missed)
@@ -58,4 +67,9 @@ class FirstScreenViewModel(
     fun onShown() {
         viewModelScope.launch { checkQuiet(quiet, instants) }
     }
+}
+
+private fun quietLine(quiet: QuietState, zone: ZoneId): String? = when (quiet) {
+    QuietState.Off -> null
+    is QuietState.On -> "Quiet until ${quietEndText(quiet.until, zone)}"
 }

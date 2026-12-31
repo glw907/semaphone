@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.slauncher
 
+import android.service.quicksettings.TileService
 import io.github.glw907.semaphone.phone.QuietChoice
 import io.github.glw907.semaphone.phone.TestQuiet
 import java.io.File
@@ -47,7 +48,7 @@ class QuietManifestTest {
                 "android.intent.action.LOCKED_BOOT_COMPLETED",
                 "android.intent.action.BOOT_COMPLETED"
             ),
-            receiver.all("action").map { it.android("name") }.toSet()
+            receiver.actions().toSet()
         )
     }
 
@@ -60,6 +61,24 @@ class QuietManifestTest {
         assertEquals("semaphone://quiet/morning/1798718400", quiet.rule?.address)
         assertEnabled(part("activity", QuietActivity::class.java.name))
     }
+
+    @Test
+    fun thePanelAloneMayUseTheSwitch() {
+        val tile = part("service", QuietTile::class.java.name)
+
+        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", tile.android("permission"))
+        assertEquals("true", tile.android("exported"))
+        assertEquals(listOf(TileService.ACTION_QS_TILE), tile.actions())
+        assertEquals("Quiet", tile.android("label"))
+        assertEquals("@drawable/ic_quiet", tile.android("icon"))
+        assertEnabled(tile)
+    }
+
+    @Test
+    fun aLongPressOnTheSwitchFindsQuietsPage() = assertEquals(
+        listOf(TileService.ACTION_QS_TILE_PREFERENCES),
+        part("activity", QuietActivity::class.java.name).actions()
+    )
 
     @Test
     fun noOtherAppCanReachQuietsParts() = listOf(
@@ -81,6 +100,8 @@ class QuietManifestTest {
 
     private fun Element.all(tag: String): List<Element> =
         getElementsByTagName(tag).let { found -> List(found.length) { found.item(it) as Element } }
+
+    private fun Element.actions() = all("action").map { it.android("name") }
 
     private fun Element.android(name: String): String = getAttribute("android:$name")
 }

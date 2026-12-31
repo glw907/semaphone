@@ -30,11 +30,32 @@
         <action android:name="android.service.notification.NotificationListenerService" />
       </intent-filter>
     </service>
-    <!-- LineageOS runs its page for the rule as the system, so it can open this unexported. -->
+    <!-- LineageOS runs its page for the rule as the system, so it can open this unexported. The
+         pull-down panel can too. A long press on Quiet's switch looks for the page that answers
+         QS_TILE_PREFERENCES, and with none it opens LineageOS's page about the app. -->
     <activity
         android:name=".QuietActivity"
+        android:excludeFromRecents="true"
         android:exported="false"
-        android:screenOrientation="portrait" />
+        android:label="Quiet"
+        android:launchMode="singleTop"
+        android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+    <!-- Quiet's switch in the pull-down panel. -->
+    <service
+        android:name=".QuietTile"
+        android:exported="true"
+        android:icon="@drawable/ic_quiet"
+        android:label="Quiet"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
     <!-- Both run before the first unlock, so that a restart in the night doesn't strand Quiet. -->
     <receiver
         android:name=".QuietAlarm"

@@ -38,6 +38,9 @@ val DateStyle =
         lineHeight = 35.sp,
         lineHeightStyle = Centered
     )
+
+/** What the first screen says under the date, about something that is on. */
+val UnderDateStyle = DateStyle.copy(fontWeight = FontWeight.Medium)
 val BatteryStyle = TextStyle(fontFamily = Sans, fontSize = 20.sp)
 
 /** An app's name on the first screen. */
@@ -53,6 +56,15 @@ internal val MoreStyle =
     )
 
 val TitleStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp, lineHeight = 57.sp)
+
+/** The name of a line on a settings page. */
+internal val LineNameStyle = TextStyle(fontFamily = Sans, fontSize = 34.sp)
+
+/** The word at the right of a line on a settings page. */
+internal val LineWordStyle = TextStyle(fontFamily = Sans, fontSize = 23.sp)
+
+/** The note under a line on a settings page. */
+internal val NoteStyle = TextStyle(fontFamily = Sans, fontSize = 20.sp)
 
 /** An app's name in the list under More. */
 val ListNameStyle = TextStyle(fontFamily = Serif, fontSize = 30.sp)

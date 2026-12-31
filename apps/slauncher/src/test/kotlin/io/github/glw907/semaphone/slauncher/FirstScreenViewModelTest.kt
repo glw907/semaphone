@@ -11,6 +11,7 @@ import io.github.glw907.semaphone.phone.TestQuiet
 import java.time.Instant
 import java.time.InstantSource
 import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -29,9 +30,10 @@ class FirstScreenViewModelTest {
     private val quiet = TestQuiet(quietParts)
     private val instants = InstantSource { now }
     private val viewModel by lazy {
-        FirstScreenViewModel(clock, battery, layout, marks, quiet, instants)
+        FirstScreenViewModel(clock, battery, layout, marks, quiet, instants, { zone })
     }
     private var now = Instant.parse("2026-12-31T04:00:00Z")
+    private var zone: ZoneId = ZoneId.of("America/New_York")
 
     @Test
     fun theStateHoldsEveryPartOfTheScreen() = runTest {
@@ -41,6 +43,7 @@ class FirstScreenViewModelTest {
             FirstScreenState(
                 time = "2:29",
                 date = "Wednesday afternoon\nDecember 30",
+                quiet = null,
                 battery = Charge(percent = 62, low = false),
                 apps = listOf(FirstScreenApp("org.example.music", "Music", missed = false))
             ),
@@ -60,6 +63,26 @@ class FirstScreenViewModelTest {
         battery.charge.value = null
         assertEquals("2:29", viewModel.state.value?.time)
         assertNull(viewModel.state.value?.battery)
+    }
+
+    @Test
+    fun theLineUnderTheDateSaysWhenQuietEndsAndGoesWithIt() = runTest {
+        watch(viewModel.state)
+        quiet.turnOn(QuietChoice.MORNING, until = Instant.parse("2026-12-31T12:00:00Z"))
+        assertEquals("Quiet until 7:00", viewModel.state.value?.quiet)
+
+        quiet.turnOff()
+        assertNull(viewModel.state.value?.quiet)
+    }
+
+    @Test
+    fun theLineUnderTheDateFollowsTheTimeZone() = runTest {
+        quiet.turnOn(QuietChoice.MORNING, until = Instant.parse("2026-12-31T12:00:00Z"))
+        watch(viewModel.state)
+        zone = ZoneId.of("America/Chicago")
+        clock.now.value = clock.now.value.minusHours(1)
+
+        assertEquals("Quiet until 6:00", viewModel.state.value?.quiet)
     }
 
     @Test

@@ -25,6 +25,7 @@ import io.github.glw907.semaphone.design.ChangingNumber
 import io.github.glw907.semaphone.design.DateStyle
 import io.github.glw907.semaphone.design.DateTop
 import io.github.glw907.semaphone.design.EdgeText
+import io.github.glw907.semaphone.design.FadingWord
 import io.github.glw907.semaphone.design.LargeTime
 import io.github.glw907.semaphone.design.MissedDotGap
 import io.github.glw907.semaphone.design.MissedDotSize
@@ -35,17 +36,21 @@ import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TapRow
 import io.github.glw907.semaphone.design.TimeTop
+import io.github.glw907.semaphone.design.UnderDateHeight
+import io.github.glw907.semaphone.design.UnderDateStyle
+import io.github.glw907.semaphone.design.UnderDateTop
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.phone.Charge
 
 /**
- * The time, the date, the battery, and up to six apps. [BothScreens] draws "More" below them, in
+ * The time, the date, the battery, up to six apps, and when Quiet ends while it is on. [BothScreens] draws "More" below them, in
  * the room left for it here.
  */
 @Composable
 fun FirstScreen(
     viewModel: FirstScreenViewModel,
     onOpen: (packageName: String) -> Unit,
+    onOpenQuiet: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Still listening while another app covers it, so that the first frame back is up to date.
@@ -53,13 +58,14 @@ fun FirstScreen(
     val state by viewModel.state.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.CREATED
     )
-    state?.let { FirstScreen(it, onOpen, modifier) }
+    state?.let { FirstScreen(it, onOpen, onOpenQuiet, modifier) }
 }
 
 @Composable
 internal fun FirstScreen(
     state: FirstScreenState,
     onOpen: (packageName: String) -> Unit,
+    onOpenQuiet: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier.fillMaxSize()) {
@@ -79,6 +85,11 @@ internal fun FirstScreen(
             Modifier.padding(start = PageMargin, top = DateTop, end = PageMargin),
             style = DateStyle.copy(color = colors.secondText)
         )
+        FadingWord(state.quiet, Alignment.TopStart, Modifier.padding(top = UnderDateTop)) {
+            TapRow(UnderDateHeight, action = "open", onOpenQuiet) {
+                EdgeText(it, UnderDateStyle, colors.wisteria)
+            }
+        }
         Column(
             Modifier
                 .align(Alignment.BottomStart)
@@ -116,15 +127,17 @@ private fun MissedMark(modifier: Modifier = Modifier) {
     Box(modifier.size(MissedDotSize).background(colors.ochre, CircleShape))
 }
 
-internal fun previewState(time: String, partOfDay: String) = FirstScreenState(
-    time,
-    date = "Wednesday $partOfDay\nDecember 30",
-    battery = Charge(percent = 62, low = false),
-    apps =
-        listOf("Phone", "Messages", "Music", "Camera").map { name ->
-            FirstScreenApp(packageName = name, name, missed = name == "Messages")
-        }
-)
+internal fun previewState(time: String, partOfDay: String, quiet: String? = null) =
+    FirstScreenState(
+        time,
+        date = "Wednesday $partOfDay\nDecember 30",
+        quiet,
+        battery = Charge(percent = 62, low = false),
+        apps =
+            listOf("Phone", "Messages", "Music", "Camera").map { name ->
+                FirstScreenApp(packageName = name, name, missed = name == "Messages")
+            }
+    )
 
 @Composable
 private fun FirstScreenPreviewPage(dark: Boolean, state: FirstScreenState) = PreviewPage(dark) {
@@ -132,7 +145,7 @@ private fun FirstScreenPreviewPage(dark: Boolean, state: FirstScreenState) = Pre
         rise = { 0f },
         isOnMore = false,
         onMore = {},
-        firstScreen = { FirstScreen(state, onOpen = {}) },
+        firstScreen = { FirstScreen(state, onOpen = {}, onOpenQuiet = {}) },
         list = {}
     )
 }
@@ -145,4 +158,4 @@ private fun FirstScreenPreview() =
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
 private fun FirstScreenNightPreview() =
-    FirstScreenPreviewPage(dark = true, previewState("9:40", "night"))
+    FirstScreenPreviewPage(dark = true, previewState("9:40", "night", quiet = "Quiet until 7:00"))

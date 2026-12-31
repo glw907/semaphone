@@ -1,0 +1,54 @@
+package io.github.glw907.semaphone.slauncher
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.glw907.semaphone.phone.Clock
+import io.github.glw907.semaphone.phone.Quiet
+import io.github.glw907.semaphone.phone.QuietChoice
+import io.github.glw907.semaphone.phone.QuietState
+import java.time.InstantSource
+import java.time.ZoneId
+import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/** What Quiet's page shows. [on] is null while "Off" is the chosen line. */
+data class QuietScreenState(val on: ChosenQuiet?, val morningStarts: String)
+
+/** The chosen line while Quiet is on, and when it [ends], such as `7:00`. */
+data class ChosenQuiet(val choice: QuietChoice, val ends: String)
+
+class QuietViewModel(
+    clock: Clock,
+    private val quiet: Quiet,
+    private val instants: InstantSource,
+    private val zone: () -> ZoneId
+) : ViewModel() {
+    /**
+     * It is null until Quiet has been read, so that the page draws once and whole. The clock is
+     * here because it also reports a new time zone, which changes how the end reads.
+     */
+    val state: StateFlow<QuietScreenState?> =
+        combine(clock.now, quiet.state) { _, quiet ->
+            QuietScreenState(chosen(quiet), morningStarts = timeText(STARTING_MORNING))
+        }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
+
+    /**
+     * Turns Quiet on for [choice], or off when it is null. A tap on the line that is already
+     * chosen changes nothing, so a second tap can't move the end.
+     */
+    fun choose(choice: QuietChoice?) {
+        if (choice == state.value?.on?.choice) return
+        if (choice == null) {
+            quiet.turnOff()
+        } else {
+            quiet.turnOn(choice, quietEnd(instants.instant().atZone(zone()), choice))
+        }
+    }
+
+    private fun chosen(quiet: QuietState): ChosenQuiet? = when (quiet) {
+        QuietState.Off -> null
+        is QuietState.On -> ChosenQuiet(quiet.choice, quietEndText(quiet.until, zone()))
+    }
+}

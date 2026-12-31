@@ -9,7 +9,7 @@ The same files must produce the same phone every time. Anything you do to a phon
 defect in the files. Fix the file first, then run the step from it.
 
 **Status, 2026-12-29:** steps 2 to 6 have run once, on a Pixel 8a with LineageOS 24.0, and were corrected where they
-failed. The Hotspot button was added to step 6 on 2026-12-30 and hasn't run. The same day the Do Not Disturb command
+failed. The Hotspot button was added to step 6 on 2026-12-30 and Quiet's switch on 2026-12-31, and neither has run. The same day the Do Not Disturb command
 left step 6, and no real call has been tested since. In step 7, microG, the launcher, the wallpaper, and the mail,
 contacts, and calendar accounts are set up. Sending mail, the rest of step 7, steps 8 and 9, and the photo commands are
 untested. The laptop tool now does part of steps 2, 4, and 7. Its commands haven't run on a phone.
@@ -141,12 +141,14 @@ Check: `pm list packages -d` lists `org.lineageos.jelly` and `com.google.android
 ### 6. Apply the settings
 
 ```bash
-adb -s "$SERIAL" shell cmd statusbar set-tiles wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction
+adb -s "$SERIAL" shell "cmd statusbar set-tiles 'wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction,custom(io.github.glw907.semaphone.slauncher/.QuietTile)'"
 scripts/settings.sh apply "$SERIAL"
 adb -s "$SERIAL" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
 adb -s "$SERIAL" shell cmd audio set-volume 5 0
 adb -s "$SERIAL" reboot
 ```
+
+Quiet's switch, the last in the list, doesn't show until step 7 installs Slauncher.
 
 Stream 5 is notifications. A call from any number rings, alarms sound, and other apps stay silent. Leave Do Not Disturb
 off: on the first phone this step had turned it on, and it silenced most calls.
