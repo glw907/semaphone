@@ -9,7 +9,7 @@ The same files must produce the same phone every time. Anything you do to a phon
 defect in the files. Fix the file first, then run the step from it.
 
 **Status, 2026-12-29:** steps 2 to 6 have run once, on a Pixel 8a with LineageOS 24.0, and were corrected where they
-failed. In step 7, microG, the launcher, the wallpaper, and the mail, contacts, and calendar accounts are set up. Sending
+failed. The Hotspot button was added to step 6 on 2026-12-30 and hasn't run. In step 7, microG, the launcher, the wallpaper, and the mail, contacts, and calendar accounts are set up. Sending
 mail, the rest of step 7, steps 8 and 9, and the photo commands are untested.
 
 | File | Holds |
@@ -119,7 +119,7 @@ Check: `pm list packages -d` lists `org.lineageos.jelly` and `com.google.android
 ### 6. Apply the settings
 
 ```bash
-adb -s "$SERIAL" shell cmd statusbar set-tiles wifi,cell,bt,flashlight,airplane,battery,color_correction
+adb -s "$SERIAL" shell cmd statusbar set-tiles wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction
 scripts/settings.sh apply "$SERIAL"
 adb -s "$SERIAL" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
 adb -s "$SERIAL" shell cmd uimode night yes

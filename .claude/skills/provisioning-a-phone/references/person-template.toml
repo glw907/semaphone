@@ -13,11 +13,11 @@ password_manager = "ask"   # "none", or an app that is also in apps.add, such as
 # "immich": the camera's photos back up to Immich and open there, and other apps can attach photos from it.
 #   Also add Immich and Immich Cloud Photos to apps.add, with an accounts block for each.
 # "phone only": photos stay on the phone and open in LineageOS's gallery, Glimpse.
-photos = "ask"
+photos = "phone only"   # the default
 
 [apps]
 add = []              # optional apps from apps.md, by app name
-first_screen = ["Phone", "Messages", "Tempus", "Camera"]
+first_screen = ["Phone", "Messages", "Camera"]   # a music app goes before Camera
 hide = []             # beyond the default hidden list
 names = {}            # names to show in the launcher, beyond the defaults in apps.md
 

@@ -14,6 +14,7 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - The settings app is separate and opens from the quick settings gear. Its eight lines are Wi-Fi, Bluetooth, hotspot,
   volume, ringtone, brightness, text size, and phone update. Hotspot, phone update, and unusual Wi-Fi networks open
   LineageOS's screens.
+- Settings also shows under "More" and opens the same app (Geoff, 2026-12-30).
 - One LineageOS add-on package installs both apps and the styling. One private TOML file holds the setup for
   every phone, with a section for the shared defaults and one for each phone.
 - **Geoff, order of work:** the phone setup and laptop tool first, then the configuration on Cloudflare, then the web
@@ -219,8 +220,31 @@ with Slauncher still the home screen; the missed-call and text mark; joining Wi-
 network; ringtones from the add-on.
 
 Questions for Geoff: whether stage 1 covers everything the setup skill does today or only our software and settings;
-how someone reaches what the eight lines leave out, such as mobile data, roaming, and screen lock; which tone the
+how someone reaches what the eight lines leave out, such as roaming and screen lock (mobile data is in the pull-down panel); which tone the
 ringtone line changes; whether alarms sound; and approval of the mockups not drawn yet.
+
+## The default phone, 2026-12-30
+
+- **Geoff:** "By default the phone should be self-contained." Every default app works with no account, no server of ours,
+  and no computer. Updates still need the internet.
+- **Geoff approved this list as the default for every phone.** A person's list adds to it. Packages and sources are in the
+  provisioning skill's `apps.md`.
+
+| Where | What's there |
+| --- | --- |
+| First screen | Phone, Messages, Camera, More |
+| Under "More" | Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, Recorder, Settings |
+| Pull-down panel | Wi-Fi, Bluetooth, Hotspot, Mobile data, Flashlight, Airplane mode, Battery, Color correction, and the gear |
+| Out of sight | Slauncher, FUTO Keyboard, updater, link viewer, microG |
+
+- **Optional:** music (it takes a first-screen place), weather, mail, chat, syncing, a password manager, and find-my-phone.
+- microG stays, with no account, so that an app added later works.
+- Setup downloads the person's region in Maps, which then works offline, and sets the hotspot's name and password from the
+  private setup file.
+- Notes is Fossify Notes. Its manifest has no internet permission (read 2026-12-30). It hasn't been downloaded.
+- **To prove on the Pixel 8:** what a tap and a long press on Wi-Fi, Bluetooth, and Hotspot each open. Choosing a network or
+  device should happen on our screens. Also Maps offline, and each default app with no account.
+- **Open:** backup. With no server or computer, a lost phone takes its contacts, photos, and notes with it.
 
 ## Keyboard and trial phone, 2026-12-30
 

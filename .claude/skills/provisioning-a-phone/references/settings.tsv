@@ -27,7 +27,7 @@ android	secure	doze_tap_gesture	0	source	Screen does not wake on a tap
 android	secure	wake_gesture_enabled	0	source	No wake gesture
 android	secure	double_tap_to_wake	0	source	No double tap to wake
 android	secure	show_rotation_suggestions	0	source	No rotate button
-android	secure	sysui_qs_tiles	wifi,cell,bt,flashlight,airplane,battery,color_correction	proved	Quick settings. Set by the set-tiles command in SKILL.md step 6, because the system undoes a plain settings write. No Do Not Disturb tile: one tap would bring back every sound
+android	secure	sysui_qs_tiles	wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction	source	Quick settings. Set by the set-tiles command in SKILL.md step 6, because the system undoes a plain settings write. No Do Not Disturb tile: one tap would bring back every sound. Hotspot added 2026-12-30 (Geoff); the list without it was proved
 android	secure	theme_customization_overlay_packages	{"android.theme.customization.theme_style":"SPRITZ","android.theme.customization.system_palette":"6F8396","android.theme.customization.accent_color":"6F8396","android.theme.customization.color_source":"preset"}	source	Muted theme with one slate accent. Judge the shade on the spare
 lineage	secure	berry_black_theme	1	source	Pure black background
 android	system	display_color_mode	0	source	Natural screen colors. The Pixel 8a build may not offer it

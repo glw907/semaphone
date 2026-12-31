@@ -21,7 +21,7 @@ A new value from Geoff comes in through `secret-receive`. Nobody types a passwor
    optional app, and `none` is a normal answer.
 3. Whether their photos go to Immich or stay on the phone. For Immich, get the server address and the person's own
    account on it.
-4. The first-screen apps, if not the default four, and the name each app should show.
+4. The first-screen apps, if not the default three, and the name each app should show.
 5. Any app they want to hear, and any whose notifications they want off completely.
 6. Any other change to the defaults: grayscale, quiet hours, screen timeout, text size, font, wallpaper. Show the person
    a picture of the home screen, because text size and font took several rounds on the first phone.

@@ -8,6 +8,9 @@ Two lists: every phone gets the default apps, and a person's file names the opti
 
 ## Default apps, on every Semaphone
 
+The default phone is self-contained (Geoff, 2026-12-30): everything on it works with no account, no server of ours, and
+no computer. An app that needs one of those is optional.
+
 | App | Package | Source |
 | --- | --- | --- |
 | microG Services | `com.google.android.gms` | GitHub `microg/GmsCore`, `com.google.android.gms-*.apk`. Not the `-hw` or `-user` file |
@@ -21,7 +24,12 @@ Two lists: every phone gets the default apps, and a person's file names the opti
 | Contacts | `com.android.contacts` | LineageOS |
 | Clock (alarm, stopwatch, timer) | `com.android.deskclock` | LineageOS |
 | Camera | `org.lineageos.aperture` | LineageOS |
-| Calendar (Etar) | `ws.xsoh.etar` | LineageOS |
+| Calendar (Etar) | `ws.xsoh.etar` | LineageOS. It can keep a calendar on the phone only |
+| Notes (Fossify Notes) | `org.fossify.notes` | GitHub `FossifyOrg/Notes`, `notes-*-foss-release.apk`. It has no internet permission |
+| Photos (Glimpse) | `org.lineageos.glimpse` | LineageOS. Immich replaces it when `photos` is `immich` |
+| Recorder | `org.lineageos.recorder` | LineageOS |
+| FUTO Keyboard | `org.futo.inputmethod.latin` | GitHub `futo-org/android-keyboard`, with the English-244 voice model. On trial |
+| Slauncher, our settings app | not built yet | This repo. Slauncher replaces mLauncher |
 
 ## Optional apps, chosen by each person
 
@@ -62,17 +70,19 @@ The person's file sets `photos`.
   attach a photo. Immich can't do that itself. Android accepts only apps on an approved list there, and LineageOS sets
   that list back to Google Photos at every start. `SKILL.md` step 6 therefore uses `device_config override`, which
   should win over the reset. If this app fails, backup and the gallery still work.
-- **`phone only`:** Glimpse stays enabled and shows in the longer menu, so there is a way to look at photos.
+- **`phone only`, the default:** Glimpse stays enabled and shows in the longer menu, so there is a way to look at photos.
 
 ## Launcher lists
 
-**First screen, in order:** Phone, Messages, the music app, Camera. Someone without a music app gets the other three. Tempus is shown as "Music" (Geoff, 2026-12-29). The person's
+**First screen, in order:** Phone, Messages, Camera. A person's music app goes between Messages and Camera. Tempus is shown as "Music" (Geoff, 2026-12-29). The person's
 file can replace the list.
 
-**Hidden:** every first-screen app, Settings (Geoff, 2026-12-29), and microG and its companion, the updater, the link viewer, DAVx⁵, FMD, Immich Cloud Photos, and LineageOS's
-Files, Recorder, Twelve, AudioFX, Seedvault, Camelot, and SIM toolkit. Glimpse is disabled or shown, as "Photos" says.
+**Hidden:** every first-screen app, LineageOS's Settings (Geoff, 2026-12-29), and microG and its companion, the updater, the link viewer, DAVx⁵, FMD, Immich Cloud Photos, and LineageOS's
+Files, Twelve, AudioFX, Seedvault, Camelot, and SIM toolkit. Glimpse is disabled or shown, as "Photos" says.
 
-**Longer menu:** everything else. An app missing from `HIDDEN_APPS` shows here by itself.
+**Longer menu:** everything else. An app missing from `HIDDEN_APPS` shows here by itself. On the default phone that is
+Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, and Recorder (Geoff, 2026-12-30). Settings joins them once our
+settings app is built, and opens that app. Show Glimpse as "Photos".
 
 ## mLauncher file
 
