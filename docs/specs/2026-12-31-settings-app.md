@@ -1,7 +1,7 @@
 # Spec: the settings app, part one
 
 Initiative: none. No Semaphone record exists in `~/Projects/initiatives`.
-Status: proposed
+Status: approved 2026-12-31 (Geoff: "Yes, I approve the plan for part one.")
 Merge rule: deviation
 
 ## Intent

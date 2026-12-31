@@ -5,7 +5,14 @@ and the laptop tool are built and tested on the laptop. Neither has run on a pho
 
 ## Next
 
-The spec's sittings, in order, with the phone on the cable. `semaphone-build` says how to run one.
+Part one of the settings app is approved (Geoff, 2026-12-31) and no task of it has started. It comes before `full
+backup`. Launch prompt, for a new session in the main checkout:
+
+```text
+Start the chain for docs/specs/2026-12-31-settings-app.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2026-12-31-settings-app.md, by building-from-specs "Chains".`
+```
+
+The first spec's sittings, in order, with the phone on the cable. `semaphone-build` says how to run one.
 
 1. Sitting 1's rest needs the phone's owner: signing in to the bank and travel apps not yet tried, and to music, and
    sending from Mail. Earlier results are in the private store, under `private-notes`.
@@ -37,8 +44,6 @@ The spec's sittings, in order, with the phone on the cable. `semaphone-build` sa
 ## Open, for later milestones
 
 - How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 7).
-- Part one of the settings app is proposed in `docs/specs/2026-12-31-settings-app.md` and waits for Geoff's approval. It
-  comes before `full backup` (Geoff, 2026-12-31), and the owner can change when morning starts (Geoff, 2026-12-31).
 - `flashing.md` covers only the Pixel 8a.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
