@@ -8,7 +8,7 @@ stdout = "package:/data/app/~~a==/com.example.clock-b==/base.apk\npackage:/data/
 
 [[reply]]
 pattern = "pull /data/app/~~a==/com\\.example\\.clock-b==/base\\.apk /.*"
-puts = "clock.apk"
+puts = "../phone/clock.apk"
 
 [[reply]]
 pattern = "install -r .*"

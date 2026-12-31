@@ -1,11 +1,10 @@
 import io
 import json
 import shutil
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from conftest import FIXTURES, Phones, StandIn
+from conftest import FIXTURES, Phones, Program, StandIn, edit
 
 from semaphone import config, update
 
@@ -30,20 +29,6 @@ echo "package: name='$package' versionCode='$version' versionName='1'"
 def setup(tmp_path: Path) -> Path:
     (tmp_path / "apkeep.ini").write_text(f"[google]\naas_token = {TOKEN}\n")
     return Path(shutil.copy(FIXTURES / "update/setup.toml", tmp_path))
-
-
-type Program = Callable[[str, str], None]
-
-
-@pytest.fixture
-def program(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Program:
-    def write(name: str, body: str) -> None:
-        path = tmp_path / name
-        path.write_text(f"#!/bin/sh\n{body}")
-        path.chmod(0o755)
-        monkeypatch.setenv(f"SEMAPHONE_{name.upper()}", str(path))
-
-    return write
 
 
 class GitHub:
@@ -109,12 +94,6 @@ def apkeep_log(program: Program, tmp_path: Path) -> Path:
 
 
 pytestmark = pytest.mark.usefixtures("apkeep_log")
-
-
-def edit(setup: Path, old: str, new: str) -> None:
-    text = setup.read_text()
-    assert old in text
-    setup.write_text(text.replace(old, new))
 
 
 def installs(phone: StandIn) -> list[tuple[str, ...]]:

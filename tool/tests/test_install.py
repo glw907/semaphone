@@ -4,7 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from conftest import FIXTURES, Phones
+from conftest import FIXTURES, Phones, Program, edit
 
 from semaphone import config, install
 from semaphone.adb import Adb
@@ -26,7 +26,7 @@ def setup(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def built(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SignedBy:
+def built(tmp_path: Path, program: Program) -> SignedBy:
     """Make a file, and stand-ins for the two build tools that read it."""
 
     def make(*certs: str, package: str = install.SLAUNCHER, verifies: bool = True) -> Path:
@@ -39,27 +39,24 @@ def built(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SignedBy:
             f"V2 Signer: certificate SHA-1 digest: {'cd' * 20}\n"
             for number, cert in enumerate(certs)
         )
-        stand_in("apksigner", f"verify --print-certs {apk}", signers, 0 if verifies else 1)
+        stand_in(
+            "apksigner",
+            f"verify --min-sdk-version 37 --print-certs {apk}",
+            signers,
+            0 if verifies else 1,
+        )
         stand_in("aapt2", f"dump packagename {apk}", f"{package}\n", 0)
         return apk
 
     def stand_in(name: str, expects: str, prints: str, code: int) -> None:
-        program = tmp_path / name
-        program.write_text(
-            f'#!/bin/sh\n[ "$*" = {shlex.quote(expects)} ] || exit 99\n'
+        program(
+            name,
+            f'[ "$*" = {shlex.quote(expects)} ] || exit 99\n'
             f"printf %s {shlex.quote(prints)}\n[ {code} = 0 ] || echo 'DOES NOT VERIFY' >&2\n"
-            f"exit {code}\n"
+            f"exit {code}\n",
         )
-        program.chmod(0o755)
-        monkeypatch.setenv(f"SEMAPHONE_{name.upper()}", str(program))
 
     return make
-
-
-def edit(setup: Path, old: str, new: str) -> None:
-    text = setup.read_text()
-    assert old in text
-    setup.write_text(text.replace(old, new))
 
 
 def test_an_install_runs_its_steps_in_order(stand_in: Phones, setup: Path, built: SignedBy):

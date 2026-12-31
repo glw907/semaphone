@@ -12,7 +12,6 @@ import shutil
 import subprocess
 import tempfile
 import urllib.request
-from collections.abc import Callable
 from fnmatch import fnmatchcase
 from http.client import HTTPException
 from pathlib import Path
@@ -27,10 +26,6 @@ AUTHENTICATOR = "com.beemdevelopment.aegis"
 # Holds the Google account's address and token, so nothing here reads it or shows what apkeep says.
 APKEEP_SETTINGS = "apkeep.ini"
 APKEEP_SECONDS = 1800
-
-# What the phone runs. Without it, apksigner asks a split file, which names no Android version, for a
-# signature that only versions before 7 read.
-PHONE_API = ("--min-sdk-version", "37")
 
 
 class UpdateError(SemaphoneError):
@@ -83,8 +78,7 @@ def _chosen(phone: Phone, named: str | None) -> list[App]:
         chosen += store
 
     for app in chosen:
-        if not install.PACKAGE.fullmatch(app.package):
-            raise UpdateError(f"refused: the package of {app.name!r} isn't an Android package name")
+        install.package_name(phone, app.name)
         if app.cert_sha256 is not None:
             install.certificate(app.cert_sha256)
         if app.source == "github" and not (
@@ -110,8 +104,8 @@ def _belongs(phone: Phone, app: App, installed: dict[str, int]) -> bool:
 
 def _update(phone: Phone, app: App, adb: Adb, current: int | None, folder: Path) -> int:
     """Bring one app up to date and return the version the phone then has."""
-    download = SOURCES[app.source]
-    files = download(phone, app, folder)
+    github = app.source == "github"
+    files = _from_github(app, folder) if github else _from_google(phone, app, folder)
     _check_signers(app, adb, files, folder)
     version = _version(app, files)
     if current is not None and version <= current:
@@ -148,7 +142,7 @@ def _check_signers(app: App, adb: Adb, files: list[Path], folder: Path) -> None:
     else:
         wanted, whose = _installed_signers(app, adb, folder), "that signed the installed copy"
     for file in files:
-        if install.signers(file, *PHONE_API) != wanted:
+        if install.signers(file) != wanted:
             raise UpdateError(f"refused: the file isn't signed by the key {whose}")
 
 
@@ -159,7 +153,7 @@ def _installed_signers(app: App, adb: Adb, folder: Path) -> set[str]:
         raise UpdateError("the phone doesn't say where the installed copy is")
     copy = folder / "installed-copy"
     adb.run("pull", path, str(copy), timeout=None)
-    found = install.signers(copy, *PHONE_API)
+    found = install.signers(copy)
     if not found:
         raise UpdateError("the installed copy's certificate can't be read")
     return found
@@ -170,7 +164,7 @@ def open_url(url: str) -> IO[bytes]:
     return urllib.request.urlopen(url, timeout=60)
 
 
-def _from_github(phone: Phone, app: App, folder: Path) -> list[Path]:
+def _from_github(app: App, folder: Path) -> list[Path]:
     file = folder / f"{app.package}.apk"
     try:
         with open_url(f"https://api.github.com/repos/{app.repo}/releases?per_page=100") as page:
@@ -238,9 +232,3 @@ def _from_google(phone: Phone, app: App, folder: Path) -> list[Path]:
             "account's token"
         )
     return files
-
-
-SOURCES: dict[str | None, Callable[[Phone, App, Path], list[Path]]] = {
-    "github": _from_github,
-    "google": _from_google,
-}

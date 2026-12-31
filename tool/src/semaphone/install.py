@@ -24,6 +24,10 @@ MOST_LAYOUT_CHARACTERS = 32_768
 
 PACKAGE = re.compile(r"[A-Za-z]\w*(\.[A-Za-z]\w*)+", re.ASCII)
 
+# What the phone runs. Without it, `apksigner` asks a split file, which names no Android version, for
+# a signature that only versions before 7 read.
+PHONE_API = ("--min-sdk-version", "37")
+
 
 class InstallError(SemaphoneError):
     """The install is refused, or the phone didn't do one of its steps."""
@@ -46,9 +50,9 @@ def layout(phone: Phone) -> str:
             raise InstallError("refused: the setup file places or renames one app twice")
 
     text = "\n".join(
-        [f"home {_package(phone, name)} {_shown(phone, name)}" for name in phone.first_screen]
-        + [f"name {_package(phone, name)} {_shown(phone, name)}" for name in renamed]
-        + [f"hide {_package(phone, name)}" for name in phone.hide]
+        [f"home {package_name(phone, name)} {_shown(phone, name)}" for name in phone.first_screen]
+        + [f"name {package_name(phone, name)} {_shown(phone, name)}" for name in renamed]
+        + [f"hide {package_name(phone, name)}" for name in phone.hide]
     )
     # Android counts a character outside the first 65,536 as two.
     length = len(text.encode("utf-16-le")) // 2
@@ -60,7 +64,7 @@ def layout(phone: Phone) -> str:
     return text
 
 
-def _package(phone: Phone, name: str) -> str:
+def package_name(phone: Phone, name: str) -> str:
     package = phone.app(name).package
     if not PACKAGE.fullmatch(package):
         raise InstallError(f"refused: the package of {name!r} isn't an Android package name")
@@ -78,19 +82,14 @@ def _shown(phone: Phone, name: str) -> str:
 
 def check_file(phone: Phone, apk: Path) -> None:
     """Refuse a file that isn't Slauncher's release build."""
-    check_signer(apk, phone.release_cert_sha256 or "")
+    pinned = certificate(phone.release_cert_sha256 or "")
+    if signers(apk) != {pinned}:
+        raise InstallError("refused: the file isn't signed by the key pinned in the setup file")
     package = build_tool("aapt2", "dump", "packagename", str(apk)).strip()
     if package.endswith(".debug"):
         raise InstallError("refused: the file is a debug build")
     if package != SLAUNCHER:
         raise InstallError("refused: the file isn't Slauncher")
-
-
-def check_signer(apk: Path, pinned: str) -> None:
-    """Refuse a file unless one key signed it, and its certificate has the pinned SHA-256."""
-    pinned = certificate(pinned)
-    if signers(apk) != {pinned}:
-        raise InstallError("refused: the file isn't signed by the key pinned in the setup file")
 
 
 def certificate(pinned: str) -> str:
@@ -101,13 +100,13 @@ def certificate(pinned: str) -> str:
     return pinned
 
 
-def signers(apk: Path, *options: str) -> set[str]:
+def signers(apk: Path) -> set[str]:
     """Return the SHA-256 of every certificate that signed a file, so a second signer's shows.
 
     Google's store adds a stamp of its own to a file. Android doesn't install by it, so its
     certificate is left out.
     """
-    printed = build_tool("apksigner", "verify", *options, "--print-certs", str(apk))
+    printed = build_tool("apksigner", "verify", *PHONE_API, "--print-certs", str(apk))
     lines = re.findall(r"^(.*)certificate SHA-256 digest: *(\S+)", printed, re.MULTILINE)
     return {digest for signer, digest in lines if not signer.startswith("Source Stamp Signer")}
 
