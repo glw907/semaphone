@@ -370,6 +370,9 @@ own emulator version, but we found no ready-made copy, and building it takes abo
 This replaces the earlier plan for a private repo. No name, serial, account, address, or person's app list may be in any
 commit, the first one included, because a public repo keeps its history.
 
+Geoff, later that day: "any of the apps can reach the public repo." An app's name may be public, and `docs/apps.md`
+lists the apps seen working. Which person has which app stays private.
+
 The earlier design notes, the first phone's status page, and the bank, airline, and other personal apps moved to the
 private store on 2026-12-30. `trial/addon/` stays out of the repo, because its installer follows MindTheGapps, whose
 license is GPL-2.0. The finished one must be written from Android's and LineageOS's documentation and source.

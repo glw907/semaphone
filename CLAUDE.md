@@ -2,7 +2,8 @@
 
 - This repo is public. No name of a phone's owner, serial, account, server address, or person's app list goes in any
   commit, because the history stays public. That data goes in the private store, `~/Backups/semaphone/`, with a copy
-  in a private Cloudflare bucket.
+  in a private Cloudflare bucket. An app's name may be public if nothing says whose phone it's on, and `docs/apps.md`
+  lists the apps seen working.
 - Read `docs/STATUS.md` first, then `docs/phone-software-notes.md`, which holds Geoff's rulings on the software.
 - `trial/` is throwaway. Nothing in it is model code.
 - Product code is built from an approved spec in `docs/specs/`. `BACKLOG.md` holds the milestones and what done means.

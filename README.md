@@ -11,6 +11,7 @@ phone first.
 - `docs/STATUS.md`: where the work stands.
 - `.claude/skills/provisioning-a-phone/`: how a phone is set up today, by hand and by script.
 - `trial/`: the throwaway home screen and settings app.
+- `docs/apps.md`: the apps seen working on a Semaphone.
 
 ## Build the trial apps
 
