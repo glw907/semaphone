@@ -16,6 +16,11 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - Every settings line is words only, with no switches, and page titles are in the serif (Geoff, 2026-12-30).
 - On a settings line, a word that shows something is on, connected, or chosen is wisteria in the medium weight. "Off"
   stays gray in the regular weight (Geoff, 2026-12-30).
+- The main settings list shows a word only when something is on or needs attention, and it has no arrows, because every
+  line there opens a page. On the pages inside, a small faint arrow marks each line that opens a page. A line without
+  one changes when tapped (Geoff, 2026-12-30).
+- **Geoff:** "we want to follow good scientific principles about UI/UX design." Look for published studies before
+  settling a layout, and say which parts rest on evidence and which on judgment (2026-12-30).
 - Settings also shows under "More" and opens the same app (Geoff, 2026-12-30).
 - One LineageOS add-on package installs both apps and the styling. One private TOML file holds the setup for
   every phone, with a section for the shared defaults and one for each phone.

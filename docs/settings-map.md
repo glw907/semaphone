@@ -17,7 +17,11 @@ Three rules sort them:
 ## Settings on the phone
 
 The main list has ten lines, and each opens a page. On those pages, every line is words only (Geoff). A line that says
-"On" or "Off" changes when tapped. Any other line opens something. Volume and brightness are sliders.
+"On" or "Off" changes when tapped. A line that opens a page has a small arrow. Volume and brightness are sliders.
+
+The main list has no arrows. It shows a word only when something is on or needs attention, such as the Wi-Fi network in
+use or an update that is ready (Geoff). No word beside Bluetooth or Hotspot means it is off. Mobile is normally on, so
+it shows a word only when mobile data is off or airplane mode is on.
 
 | Line | What's on its page |
 | --- | --- |
@@ -26,11 +30,13 @@ The main list has ten lines, and each opens a page. On those pages, every line i
 | Hotspot | On or off, name, password, devices connected |
 | Mobile | Mobile data, roaming, Wi-Fi calling and its emergency address, airplane mode, SIM and eSIM, data used |
 | Calls | Blocked numbers, block unknown callers, voicemail |
-| Sound | Call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
+| Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
 | Display | Brightness, match the room, text size, bold text, stronger contrast, magnifier, turns off after |
 | Lock | PIN, fingerprint, locks after |
-| Emergency | Medical facts, emergency contacts, five presses of the power button for help |
+| Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
+
+Quiet and the emergency address each open from two places, because each fits both.
 
 Four lines under "This phone" open pages with more on them:
 
