@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lint's three rules are for an app from Google's store. This one is a system app, which the add-on installs.
+-->
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="PermissionImpliesUnsupportedChromeOsHardware,ProtectedPermissions,QueryAllPackagesPermission">
+  <!-- The add-on's builder writes the allowlist from this list. A name added later is granted only by a new add-on. -->
+
+  <!-- Privileged: only the system copy that the add-on installs is granted these. -->
+  <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
+  <uses-permission android:name="android.permission.READ_WIFI_CREDENTIAL" />
+  <uses-permission android:name="android.permission.TETHER_PRIVILEGED" />
+  <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+  <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
+  <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+  <uses-permission android:name="android.permission.WRITE_EMBEDDED_SUBSCRIPTIONS" />
+  <uses-permission android:name="android.permission.READ_NETWORK_USAGE_HISTORY" />
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+  <uses-permission android:name="android.permission.MODIFY_DAY_NIGHT_MODE" />
+  <uses-permission android:name="android.permission.SET_TIME_ZONE" />
+  <uses-permission android:name="android.permission.MANAGE_TIME_AND_ZONE_DETECTION" />
+  <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+  <uses-permission android:name="android.permission.POWER_SAVER" />
+  <uses-permission android:name="android.permission.BATTERY_STATS" />
+  <uses-permission android:name="android.permission.LOCAL_MAC_ADDRESS" />
+
+  <!-- Preinstalled: granted to any app on the system's partitions. -->
+  <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+  <!-- Dangerous: the laptop tool grants each one over the cable. -->
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+  <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+  <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+  <uses-permission android:name="android.permission.READ_CALL_LOG" />
+  <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
+
+  <!-- Normal: granted at install. -->
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+  <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+  <uses-permission android:name="android.permission.GET_PACKAGE_SIZE" />
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+  <application android:label="Semaphone probe" />
+</manifest>
