@@ -30,7 +30,8 @@ android	secure	show_rotation_suggestions	0	source	No rotate button
 android	secure	sysui_qs_tiles	wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction	source	Quick settings. Set by the set-tiles command in SKILL.md step 6, because the system undoes a plain settings write. No Do Not Disturb tile: one tap would bring back every sound. Hotspot added 2026-12-30 (Geoff); the list without it was proved
 android	secure	theme_customization_overlay_packages	{"android.theme.customization.theme_style":"SPRITZ","android.theme.customization.system_palette":"6F8396","android.theme.customization.accent_color":"6F8396","android.theme.customization.color_source":"preset"}	source	Muted theme with one slate accent. Judge the shade on the spare
 android	system	display_color_mode	0	source	Natural screen colors. The Pixel 8a build may not offer it
-android	secure	night_display_auto_mode	2	source	Warmer screen from sunset to sunrise
+android	secure	night_display_auto_mode	0	source	No warmer screen on a schedule
+android	secure	night_display_activated	0	source	No warmer screen at night
 android	global	window_animation_scale	0.5	source	Half-length animations
 android	global	transition_animation_scale	0.5	source	Half-length animations
 android	global	animator_duration_scale	0.5	source	Half-length animations
