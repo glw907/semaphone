@@ -6,14 +6,12 @@ set -euo pipefail
 
 (cd apps && ./gradlew -q testDebugUnitTest :slauncher:lintDebug :slauncher:assembleDebug)
 
-screens=apps/slauncher/src/main
-
-# refuse WHY GREP-ARG...: fail when grep finds a line. Only grep's exit 1 means
-# that it looked and found none, so a missing folder fails too.
+# refuse WHY GREP-ARG...: fail when grep finds a line in any module but design.
+# Only grep's exit 1 means that it looked and found none, so an error fails too.
 refuse() {
   local why="$1" status=0
   shift
-  grep -rn "$@" "$screens" || status=$?
+  grep -rn --exclude-dir=design --exclude-dir=build "$@" apps || status=$?
   if [ "$status" -ne 1 ]; then
     echo "70-apps: $why" >&2
     exit 1
@@ -21,6 +19,6 @@ refuse() {
 }
 
 refuse "colors and page parts come from the design module" \
-  -e 'Color(0x' -e 'Scaffold(' -e 'MaterialTheme'
+  --include='*.kt' -e 'Color(0x' -e 'Scaffold(' -e 'MaterialTheme'
 refuse "a screen file never calls Android" \
   --include='*Screen.kt' -e '^import android\.'
