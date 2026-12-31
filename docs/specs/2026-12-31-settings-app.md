@@ -191,7 +191,7 @@ with no precedent, writing, an issue's text, the gate, and tasks that share a fi
 | Assumption | Proof today | Who rests on it |
 | --- | --- | --- |
 | The least proven: recovery on the first phone can mount the product partition for writing, the script's edits survive a LineageOS update, and the removal zip undoes them | None on a phone. Source read, and the trial's notes | `addon-scripts`, `addon-build`, `phone-commands`, and sittings 7 and 8. Nothing else here rests on it, and all of part two does |
-| The first chain leaves `apps/` and `tool/` in the shape its spec gives | Pull requests 4 and 5 are merged, and were read on `origin/main` | Every task but `records` and `addon-scripts` |
+| The first chain leaves `apps/` and `tool/` in the shape its spec gives | All eleven tasks are merged. The files this spec names were checked at `fc99c42`, and the tests pass there | Every task but `records` and `addon-scripts` |
 | The system stubs jar compiles hidden calls outside `trial/` | The trial's jar is cached, and its hash equals the pinned one | `system-calls`, `probe`, `probe-writes` |
 | A privileged app that isn't signed with the system's key can make the calls in `research`, "Every line" | Source read for some, nothing for others | `probe` reports it. Part two rests on it |
 | A refused write to a `Settings` key throws | Android's reference. Not every call does: `setNightMode` returns silently (`UiModeManagerService.java:988-993`) | `probe-writes`. Only `Settings` keys get that treatment in the run |
@@ -220,7 +220,8 @@ proposals he heard without objecting. Only line 2 is his ruling.
 2. This milestone comes before `full backup`, which the backlog has the other way round. Sitting 7's last way back
    is a wipe, and all that would survive one is the fresh `copy`: texts, calls, contacts, calendar events, photos,
    recordings, the app list, and Aegis's backup file. No other app's data is in it. Geoff was told this and ruled
-   "yes" (2026-12-31), so this line is his. `records` reorders the backlog.
+   "yes" (2026-12-31), so this line is his. His reason: "We already have the ability to manually back up the phone to
+   the laptop anytime we want". `records` reorders the backlog.
 3. The first add-on carries the test app, its allowlist, and the typefaces. Slauncher and the settings app wait for
    part two's sitting.
 4. The owner sees the typefaces change across the phone at sitting 7.
@@ -303,14 +304,15 @@ Outside input is LineageOS source, a zip's contents, whatever a phone prints, an
 A task trusts none of it. A value sent to the phone's shell is quoted with `shlex.quote`.
 
 `B` is `$(git merge-base origin/main HEAD)`. Every "Today" below was run on 2026-12-31 in this spec's worktree at
-`4d7a644`, which is behind `main` and has no `apps/`, `tool/`, or `addon/`. On `main` the first chain's skeletons
-exist, and no item meets its claim until its task is built. "No `tool`" stands for
+`4d7a644`, before it had `apps/` or `tool/`, except the gate's and the backlog order's, run at `fc99c42`. There the
+tool's 160 tests and the unit tests of `slauncher`, `phone`, and `design` pass. So on `main` those commands already
+exit 0, and an item holds only when the tests it names exist and pass. "No `tool`" stands for
 ``error: Project directory `tool` does not exist``, "no `apps`" for `cd: apps: No such file or directory`, and "no
 file" for `No such file or directory`.
 
 | Every task | Command | Today | When it holds |
 | --- | --- | --- | --- |
-| The gate passes on the head | `bash scripts/gate.sh` | Five `ok` lines, exit 0 | Exit 0, with one `ok` line for each leg, quoted in the pull request body |
+| The gate passes on the head | `bash scripts/gate.sh` | Seven `ok` lines, exit 0 | Exit 0, with one `ok` line for each leg, quoted in the pull request body |
 | The pull request's text holds no private term | `python3 scripts/scan.py --text FILE`, where the file holds the body | No output, exit 0, for a file that says `hello` | No output, exit 0 |
 | The kept files are untouched | `git diff --name-only "$B" -- docs/STATUS.md trial docs/mockups docs/specs CLAUDE.md docs/design-rules.md docs/decisions/0004-no-stock-settings.md` | Nothing | Nothing |
 
@@ -332,7 +334,7 @@ Item #1's open question, how someone adds a favorite, is replaced by call 7's an
 | 2 | Record 0004 still stands | `sed -n 5p docs/decisions/0004-no-stock-settings.md` | `Accepted` | `Accepted` |
 | 3 | The records keep their form | `bash scripts/check-records.sh` | No output, exit 0, with four records | The same, with seven |
 | 4 | The code rules gain the models, the exception, and the two apps' places | `grep -c -e backuptool_ab.sh -e apps/report -e apps/probe docs/code-rules.md` | `0` | `3` or more |
-| 5 | The backlog's order changes and it is still valid | `grep -n '^### \(full backup\|settings app\)' BACKLOG.md`; `check-backlog` | `50:### full backup`, `52:### settings app`; `ok` | `settings app` on the lower line number; `ok` |
+| 5 | The backlog's order changes and it is still valid | `grep -n '^### \(full backup\|settings app\)' BACKLOG.md`; `check-backlog` | `46:### full backup`, `48:### settings app`; `ok` | `settings app` on the lower line number; `ok` |
 | 6 | The favorites question is closed | `grep -c 'how someone adds a favorite' BACKLOG.md`; `grep -c 'starred in the phone' BACKLOG.md` | `1`; `0` | `0`; `1` |
 
 ### Task 2: `addon-scripts`

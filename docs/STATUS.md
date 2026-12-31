@@ -21,7 +21,7 @@ The spec's sittings, in order, with the phone on the cable. `semaphone-build` sa
   setup script had left it silencing most calls.
 - **Its December 29 backup:** the only copy of the old texts, on the laptop. Geoff wants no second copy (2026-12-30).
 - **Pixel 8:** expected January 2 to 6, 2027. When it arrives, connect it to Wi-Fi with no SIM and no accounts, then run
-  `python3 trial/phone.py ready SERIAL` at once, while it can still be returned. After that it waits for milestone 3.
+  `python3 trial/phone.py ready SERIAL` at once, while it can still be returned. After that it waits for `full backup`.
   The spec's guard refuses `fastboot` until a later spec allows it. `ready` may wrongly fail its unlock check, because it
   reads a property that LineageOS doesn't set. Check that the OEM unlocking switch turns on by looking at it.
 
@@ -38,9 +38,7 @@ The spec's sittings, in order, with the phone on the cable. `semaphone-build` sa
 
 - How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 7).
 - Part one of the settings app is proposed in `docs/specs/2026-12-31-settings-app.md` and waits for Geoff's approval. It
-  proposes Quiet's morning hour and how someone adds a favorite (milestone 4, `BACKLOG.md` #1).
+  comes before `full backup` (Geoff, 2026-12-31), and it proposes Quiet's morning hour and how someone adds a favorite (`BACKLOG.md` #1).
 - `flashing.md` covers only the Pixel 8a.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
-
-- The chain of `docs/specs/2026-12-30-first-milestones.md` is done: all 11 tasks merged by 2026-12-31.

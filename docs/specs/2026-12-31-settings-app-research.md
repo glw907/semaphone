@@ -884,7 +884,7 @@ Each ran with `grep -rn` from the repo's root, and `docs/specs/` is left out of 
 | --- | --- | --- |
 | `stock Settings` | 1 | `CLAUDE.md:19`. Left alone: record 0004 stands |
 | `0004` or `No stock Settings` | 1 | `docs/decisions/0004-no-stock-settings.md`. Left alone |
-| `full backup` | 2 | `BACKLOG.md:25` and `:50`. `records` moves `settings app` ahead of it, if Geoff says yes |
+| `full backup` | 2 | `BACKLOG.md:25` and `:46`. `records` moves `settings app` ahead of it, by Geoff's ruling of 2026-12-31 |
 | `sysui_qs_tiles` | 1 | `.claude/skills/provisioning-a-phone/references/settings.tsv:30`. `quiet-page` adds Quiet's switch |
 | `set-tiles` | 2 | The same line, and `.claude/skills/provisioning-a-phone/SKILL.md:126`, the command that sets the list. `quiet-page` adds the switch there too |
 | `system-stubs` | 4 | `docs/phone-software-notes.md:182`, which `system-calls` corrects. Three in `trial/`, left alone |
