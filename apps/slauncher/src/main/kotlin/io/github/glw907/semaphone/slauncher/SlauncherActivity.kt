@@ -24,6 +24,7 @@ import io.github.glw907.semaphone.phone.PhoneBattery
 import io.github.glw907.semaphone.phone.PhoneClock
 import io.github.glw907.semaphone.phone.PhoneLayoutSetting
 import io.github.glw907.semaphone.phone.PhoneMissedMarks
+import java.time.InstantSource
 
 class SlauncherActivity : ComponentActivity() {
     private val models =
@@ -36,7 +37,9 @@ class SlauncherActivity : ComponentActivity() {
                     PhoneClock(applicationContext),
                     PhoneBattery(applicationContext),
                     layout,
-                    PhoneMissedMarks()
+                    PhoneMissedMarks(),
+                    phoneQuiet(applicationContext),
+                    InstantSource.system()
                 )
             }
             initializer {
@@ -76,6 +79,7 @@ class SlauncherActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         wasCovered = false
+        firstScreen.onReturn()
     }
 
     override fun onStop() {

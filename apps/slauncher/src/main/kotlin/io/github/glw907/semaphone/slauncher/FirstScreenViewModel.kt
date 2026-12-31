@@ -6,10 +6,13 @@ import io.github.glw907.semaphone.phone.Battery
 import io.github.glw907.semaphone.phone.Charge
 import io.github.glw907.semaphone.phone.Clock
 import io.github.glw907.semaphone.phone.MissedMarks
+import io.github.glw907.semaphone.phone.Quiet
+import java.time.InstantSource
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Everything the first screen shows. [battery] is null while the phone doesn't know it. */
 data class FirstScreenState(
@@ -26,7 +29,9 @@ class FirstScreenViewModel(
     clock: Clock,
     battery: Battery,
     currentLayout: CurrentLayout,
-    missedMarks: MissedMarks
+    missedMarks: MissedMarks,
+    private val quiet: Quiet,
+    private val instants: InstantSource
 ) : ViewModel() {
     /** It is null until every part is known, so that the screen draws once and whole. */
     val state: StateFlow<FirstScreenState?> =
@@ -45,4 +50,15 @@ class FirstScreenViewModel(
                 }
             )
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
+
+    init {
+        checkQuietNow()
+    }
+
+    /** The first screen is in front again, so a Quiet that lost its alarm ends here. */
+    fun onReturn() = checkQuietNow()
+
+    private fun checkQuietNow() {
+        viewModelScope.launch { checkQuiet(quiet, instants) }
+    }
 }
