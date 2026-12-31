@@ -252,7 +252,8 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
     front page.
   - Leave out the pull-down panel's edit button, the wallpaper picker, and the options behind a long press, wherever
     LineageOS allows it.
-  - Geoff's way in: a long press on "Phone update" in our settings app opens LineageOS's full Settings (proposed).
+  - Geoff's way in: a long press on "Phone update" in our settings app turns the screens back on and opens
+    LineageOS's full Settings. They turn off again at the next restart (proposed).
   - To prove on the Pixel 8: which of these can be removed, that calls, Wi-Fi sign-in, and permission prompts still work with
     the screens off, and that the screens stay off after an update.
 - **Open:** backup. With no server or computer, a lost phone takes its contacts, photos, and notes with it.
