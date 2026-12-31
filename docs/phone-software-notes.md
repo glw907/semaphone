@@ -74,9 +74,13 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   - **Place (Geoff, 2026-12-30):** "sunrise/sunset are obviously different in different places", and the phone "will need
     to be able to set location." The phone finds its place itself, and the times follow it when it travels. That needs
     Location on, which setup does.
-  - Proposed: the owner can also pick a place by hand on the "Dark screen" page, for when the phone can't find itself.
-    `MODE_NIGHT_AUTO` takes no place from outside. For a picked place, the settings app would work out the times and set
-    them each day with `MODE_NIGHT_CUSTOM`.
+  - **A place by hand (Geoff, 2026-12-30):** the phone picks its place by default, "but a traveling user needs to be able
+    to override it."
+    - Proposed: "Dark screen" gets a line, "Place", that reads "Automatic" or the chosen city. The owner types a city's
+      name and picks it from a list kept on the phone, so it works with no signal. The city stays until the owner chooses
+      Automatic again.
+    - `MODE_NIGHT_AUTO` takes no place from outside. For a chosen city, the settings app works out the times and sets
+      them each day with `MODE_NIGHT_CUSTOM`. This hasn't run on a phone.
   - Slauncher has both versions from the start, on plain backgrounds. `install` sets the phone to follow the sun.
 
 - Color never carries the meaning alone. A word or symbol always goes with it.

@@ -31,7 +31,7 @@ it shows a word only when mobile data is off, airplane mode is on, or the hotspo
 | Mobile | Mobile data, hotspot, roaming, airplane mode, SIM and eSIM, data used |
 | Calls | Voicemail, blocked numbers, block unknown callers, Wi-Fi calling and its emergency address |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, dark screen (never, at night, or always), magnifier, how long a press-and-hold takes, turns off after |
+| Display | Brightness, match the room, dark screen (never, at night, or always, and the place that sets sunrise and sunset), magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
