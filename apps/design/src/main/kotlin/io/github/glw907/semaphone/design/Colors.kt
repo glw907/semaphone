@@ -5,8 +5,18 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** One version of the look, light or dark. [ochre] marks what needs attention. */
-class Colors(val background: Color, val mainText: Color, val secondText: Color, val ochre: Color)
+/**
+ * One version of the look, light or dark. [thinLine] is for arrows too, [wisteria] for what is on
+ * or chosen, and [ochre] for what needs attention.
+ */
+class Colors(
+    val background: Color,
+    val mainText: Color,
+    val secondText: Color,
+    val thinLine: Color,
+    val wisteria: Color,
+    val ochre: Color
+)
 
 /** [Colors.background] is also in `res/values/colors.xml`, which Android reads at launch. */
 internal val LightColors =
@@ -14,6 +24,8 @@ internal val LightColors =
         background = Color(0xFFDFD9D1),
         mainText = Color(0xFF1F1C19),
         secondText = Color(0xFF47423C),
+        thinLine = Color(0xFF7E7870),
+        wisteria = Color(0xFF614B73),
         ochre = Color(0xFF6A4F13)
     )
 
@@ -23,6 +35,8 @@ internal val DarkColors =
         background = Color(0xFF151310),
         mainText = Color(0xFFD0CDCA),
         secondText = Color(0xFFAEABA6),
+        thinLine = Color(0xFF6B6660),
+        wisteria = Color(0xFFC3AED4),
         ochre = Color(0xFFD3B178)
     )
 

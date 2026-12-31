@@ -1,15 +1,10 @@
 package io.github.glw907.semaphone.slauncher
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import android.view.WindowInsets
-import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,12 +14,14 @@ import androidx.core.util.Consumer
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.glw907.semaphone.design.Page
+import io.github.glw907.semaphone.design.setUpBars
 import io.github.glw907.semaphone.phone.PhoneApps
 import io.github.glw907.semaphone.phone.PhoneBattery
 import io.github.glw907.semaphone.phone.PhoneClock
 import io.github.glw907.semaphone.phone.PhoneLayoutSetting
 import io.github.glw907.semaphone.phone.PhoneMissedMarks
 import java.time.InstantSource
+import java.time.ZoneId
 
 class SlauncherActivity : ComponentActivity() {
     private val models =
@@ -39,7 +36,8 @@ class SlauncherActivity : ComponentActivity() {
                     layout,
                     PhoneMissedMarks(),
                     phoneQuiet(applicationContext),
-                    InstantSource.system()
+                    InstantSource.system(),
+                    ZoneId::systemDefault
                 )
             }
             initializer {
@@ -69,7 +67,7 @@ class SlauncherActivity : ComponentActivity() {
                 val open: (packageName: String) -> Unit = { apps.open(it) }
                 BothScreens(
                     swipe,
-                    firstScreen = { FirstScreen(firstScreen, open) },
+                    firstScreen = { FirstScreen(firstScreen, open, ::openQuiet) },
                     list = { MoreScreen(more, swipe.list, open, swipe.listScrolls) }
                 )
             }
@@ -87,6 +85,8 @@ class SlauncherActivity : ComponentActivity() {
         wasCovered = true
     }
 
+    private fun openQuiet() = startActivity(Intent(this, QuietActivity::class.java))
+
     /** Calls [onHome] at each press of the Home button while Slauncher is running. */
     @Composable
     private fun OnHome(onHome: () -> Unit) {
@@ -95,25 +95,6 @@ class SlauncherActivity : ComponentActivity() {
             val listener = Consumer<Intent> { latest() }
             addOnNewIntentListener(listener)
             onDispose { removeOnNewIntentListener(listener) }
-        }
-    }
-
-    /**
-     * Hides the status bar and makes the navigation bar see-through. Android restarts the activity
-     * when the phone changes between light and dark, so the buttons' color is chosen again here.
-     * The style is never [SystemBarStyle.auto], which puts a pale band behind the buttons, and puts
-     * it back after each turn of the screen.
-     */
-    private fun setUpBars() {
-        val clear = Color.TRANSPARENT
-        val dark = resources.configuration.isNightModeActive
-        enableEdgeToEdge(
-            navigationBarStyle =
-                if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
-        )
-        window.insetsController?.run {
-            hide(WindowInsets.Type.statusBars())
-            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
 }

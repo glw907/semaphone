@@ -14,6 +14,9 @@ val TitleLine = 57.dp
 /** From the top of the display to the first line of a list. */
 val ListTop = 155.dp
 
+/** The space between two groups of lines on a settings page. No other gap is used. */
+internal val GroupGap = 44.dp
+
 /** Where a list that has scrolled up is cut off, below the title. */
 val ListCutTop = 135.dp
 
@@ -27,6 +30,12 @@ val ListRowHeight = 64.dp
 val BatteryTop = 16.dp
 val TimeTop = 72.dp
 val DateTop = 228.dp
+
+/** The line under the date. Its words sit one line of the date's below it. */
+val UnderDateTop = 292.dp
+
+/** The least height that is easy to tap. */
+val UnderDateHeight = 48.dp
 val AppRowHeight = 72.dp
 
 /** The space between an app's name and the dot that marks something missed. */
