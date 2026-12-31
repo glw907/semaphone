@@ -1,17 +1,17 @@
 # Where each setting lives
 
-Every setting LineageOS 24.0 offers falls into one of three groups. A person changes some on the phone. Geoff sets
-others for them on the web page. The rest have no screen of ours, on purpose. These lists are proposed, and Geoff's
-rulings are marked.
+Every setting LineageOS 24.0 offers falls into one of three groups. The phone's owner changes some on
+the phone and others on the web page. The rest have no screen of ours, on purpose. Geoff agreed to this split on
+2026-12-30, and his other rulings are marked.
 
 They were checked on 2026-12-30 against the source of LineageOS's Settings, Phone, Messages, Clock, Contacts, and
 keyboard apps, and against published descriptions of other simple phones.
 
 Three rules sort them:
 
-- The phone holds what its owner changes, or needs with no internet.
-- The web page holds what is chosen for them. Except for saved Wi-Fi networks, nothing can be changed in both places,
-  so the two can't disagree.
+- The phone holds what its owner might need to change with nobody there to help, or with no internet.
+- The web page holds what is chosen about once, usually while a phone is set up. Except for saved Wi-Fi networks,
+  nothing can be changed in both places, so the two can't disagree.
 - A Semaphone isn't for passing time (Geoff). A setting that only makes long use more comfortable is left out.
 
 ## Settings on the phone
@@ -31,7 +31,7 @@ it shows a word only when mobile data is off or airplane mode is on.
 | Mobile | Mobile data, roaming, Wi-Fi calling and its emergency address, airplane mode, SIM and eSIM, data used |
 | Calls | Blocked numbers, block unknown callers, voicemail |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, text size, bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
+| Display | Brightness, match the room, light or dark, text size, bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
@@ -43,7 +43,7 @@ Four lines under "This phone" open pages with more on them:
 
 | Page | What's on it |
 | --- | --- |
-| Battery | Battery saver, charge limit, battery health |
+| Battery | Battery saver, battery health |
 | Storage | What is using space, clear history, clear text pictures |
 | Device info | Phone number, model, versions, serial number, IMEI |
 | Reset | Reset connections, erase everything after a warning |
@@ -55,20 +55,26 @@ are in Maps.
 
 ## Settings on the web page
 
-The web page is the web dashboard milestone in `BACKLOG.md`. Until it exists, these live in the private setup file and
-reach a phone over the cable. A phone keeps working if the web page is never there.
+The web page is for the phone's owner (Geoff, 2026-12-30). It is the web dashboard milestone in `BACKLOG.md`. Until it
+exists, the owner signs in to accounts inside each app during setup. The other settings live in the private setup file
+and reach a phone over the cable. A phone keeps working if the web page is never there.
 
-| Set for a person | What it covers |
+| Set by the owner | What it covers |
 | --- | --- |
+| Accounts | Mail, calendar, and contacts |
 | Apps | Which apps, their names and order, and which are on the first screen |
-| Look | Background, light or dark |
+| Look | Background |
+| Battery | The charge limit |
 | The person | Language, time format, keyboard options |
 | Ahead of time | Wi-Fi networks to save |
 | Mobile data | A warning or a limit on data used |
-| Updates | Which version a phone gets |
 
 The page also shows the last backup, battery health, free space, versions, and when the phone last checked in. It never
 shows calls, texts, or location.
+
+Geoff doesn't know an owner's account details, so the owner enters them (Geoff, 2026-12-30). Proposed: the owner's
+browser encrypts each password so that only their phone can read it. Which version a phone gets is Geoff's choice, made
+with the laptop tool.
 
 ## Settings with no screen, by design
 
@@ -125,5 +131,6 @@ LineageOS has these, and a Semaphone leaves them as they ship or turned off.
 - Hotspot control, and showing a saved Wi-Fi password, from our app. Both are allowed in the source and haven't run on a
   phone.
 - That nothing else leads into LineageOS's Settings. A long press on a switch in the pull-down panel normally does.
+- Sending an account from the web page to a phone, and which apps accept one.
 - A screen reader. A search of one phone's packages by name found none, so a person who needs one needs a separate
   design.

@@ -29,6 +29,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   every phone, with a section for the shared defaults and one for each phone.
 - **Geoff, order of work:** the phone setup and laptop tool first, then the configuration on Cloudflare, then the web
   dashboard.
+- **Geoff, the web page:** "the web page is for the phone's owner" (2026-12-30). Owners enter their accounts there,
+  because "I don't know a user's account info." [settings-map.md](settings-map.md) lists what else it holds.
 - **Geoff, missed calls and texts:** "a small mark beside the name, calls and texts only". It is an ochre dot with no
   count, shown only on Slauncher's screen.
 
