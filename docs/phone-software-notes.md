@@ -16,6 +16,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - **No Recorder (Geoff, 2026-12-31):** "we don't need Recorder. That should be hidden/off."
 - **More fits one screen (Geoff, 2026-12-31):** the number of apps on the first phone is the example of a normal
   number, and its More page fits one screen without scrolling.
+- **Spacing (Geoff, 2026-12-31):** "We should have spacing rythm standards for the phone." More's names are 30, and
+  the rule is in `design-rules.md`, "Line spacing".
 - **A voicemail sets the dot (Geoff, 2026-12-31):** "add the voicemail dot for now." It sits beside Phone and goes
   when Android drops its voicemail notice.
 - **No vibration (Geoff, 2026-12-31):** "Vibration should be off by default on the phone."

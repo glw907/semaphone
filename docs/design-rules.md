@@ -46,7 +46,7 @@ marked proposed is Claude's until Geoff rules on it.
 | Shippori Mincho (serif) | The time, app names on Slauncher, and page titles |
 | Zen Kaku Gothic New (sans) | Everything else |
 
-The apps use these sizes, in sp, and no others without a reason written here: sans 20, 23, 25, 28, and 34, and serif 38,
+The apps use these sizes, in sp, and no others without a reason written here: sans 20, 23, 25, 28, and 34, and serif 30,
 48, and 144. A title too wide at 48 is 40.
 
 ## Page layout
@@ -84,6 +84,15 @@ Slauncher shares the margins, the title's place, the start of the list, and the 
 A longer list on More closes its lines up to as little as 48, then starts at 135, so that a usual number of apps fits
 one screen. Past that it scrolls (Geoff, 2026-12-31). The 48 line is under the 10 mm that other lines pass. Its own
 measures are in `specs/2026-12-30-first-milestones-research.md`, "Approved screens".
+
+## Line spacing
+
+**A line is at least 1.5 times as high as its text size (Geoff, 2026-12-31).** It holds on every screen, for one name
+in each line. The first screen is 48 in 72, More is 30 in 48 at its closest, and a settings line is 34 in 64. When a
+list won't fit, lower the text size or let it scroll. Never close the lines past the rule.
+
+The number comes from the screens Geoff approved and our judgment. [Web guidance](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html)
+asks 1.5 for running text, which a list of names isn't.
 
 ## Words
 
