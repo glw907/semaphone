@@ -13,6 +13,7 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   whatever they want with a cable and command line access, including removing semaphone." Android's Settings counts as
   outside, and so does any other part of the system with real distraction in it. Disabling a system app over the cable
   is therefore enough.
+- **No Recorder (Geoff, 2026-12-31):** "we don't need Recorder. That should be hidden/off."
 - **Upright only (Geoff, 2026-12-31):** "The phone should be locked in the vertical position with no option to change."
   No screen of ours offers rotation, and apps that ask for landscape stay upright too.
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
@@ -280,7 +281,7 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
 | Where | What's there |
 | --- | --- |
 | First screen | Phone, Messages, Camera, More |
-| Under "More" | Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, Recorder, Settings |
+| Under "More" | Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, Settings |
 | Pull-down panel | Wi-Fi, Bluetooth, Hotspot, Mobile data, Flashlight, Airplane mode, Battery, Color correction, and the gear |
 | Out of sight | Slauncher, FUTO Keyboard, updater, link viewer, microG |
 

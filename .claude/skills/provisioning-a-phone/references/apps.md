@@ -84,10 +84,10 @@ The person's file sets `photos`.
 file can replace the list.
 
 **Hidden:** every first-screen app, LineageOS's Settings (Geoff, 2026-12-29), and microG and its companion, the updater, the link viewer, DAVx⁵, FMD, Immich Cloud Photos, and LineageOS's
-Files, Twelve, AudioFX, Seedvault, Camelot, and SIM toolkit. Glimpse is disabled or shown, as "Photos" says.
+Files, Twelve, AudioFX, Seedvault, Camelot, SIM toolkit, and Recorder (Geoff, 2026-12-31). Glimpse is disabled or shown, as "Photos" says.
 
 **Longer menu:** everything else. An app missing from `HIDDEN_APPS` shows here by itself. On the default phone that is
-Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, and Recorder (Geoff, 2026-12-30), and Authenticator unless
+Calculator, Calendar, Clock, Contacts, Maps, Notes, and Photos (Geoff, 2026-12-30), and Authenticator unless
 the person has a password manager. Settings joins them once our
 settings app is built, and opens that app. Show Glimpse as "Photos".
 

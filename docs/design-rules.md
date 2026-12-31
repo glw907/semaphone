@@ -142,7 +142,8 @@ check:
 
 - Anything a person taps is at least 48 by 48 dp.
 - Small text has at least 4.5 to 1 contrast and large text at least 3 to 1. The colors here are well past both.
-- Nothing is cut off at the one text size.
+- Nothing is cut off at the one text size. An app whose name doesn't fit gets a shorter one in the setup file (Geoff,
+  2026-12-31).
 - A screen reader reads each line as one item: its name, its state, and what a tap does.
 - Status bar symbols match light or dark. Nothing sits under the camera or the navigation buttons.
 - Holding or swiping is never the only way to do something.
