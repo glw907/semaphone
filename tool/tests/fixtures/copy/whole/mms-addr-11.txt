@@ -1,0 +1,2 @@
+Row: 0 _id=1, msg_id=11, address=555-0100
+Row: 1 _id=2, msg_id=11, address=555-0101

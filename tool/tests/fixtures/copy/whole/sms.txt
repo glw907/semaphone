@@ -1,0 +1,4 @@
+Row: 0 _id=1, address=555-0100, date=1767200000000, body=Supper at six 🍲
+Row: 7 is only words, service_center=NULL
+Row: 1 _id=2, address=555-0101, date=1767200001000, body=The "blue" one costs $5, service_center=NULL
+Row: 2 _id=3, address=555-0100, date=1767200002000, body=See you, service_center=NULL

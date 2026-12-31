@@ -1,0 +1,93 @@
+# A made-up phone with something in every source. Each number uses 555.
+
+[[reply]]
+command = "shell content query --uri content://sms"
+stdout_file = "sms.txt"
+
+[[reply]]
+command = "shell content query --uri content://mms"
+stdout_file = "mms.txt"
+
+[[reply]]
+command = "shell content query --uri content://mms --projection _id"
+stdout_file = "mms-ids.txt"
+
+[[reply]]
+command = "shell content query --uri content://mms/11/addr"
+stdout_file = "mms-addr-11.txt"
+
+[[reply]]
+command = "shell content query --uri content://mms/12/addr"
+stdout_file = "mms-addr-12.txt"
+
+[[reply]]
+command = "shell content query --uri content://mms/part"
+stdout_file = "mms-parts.txt"
+
+[[reply]]
+command = "shell content query --uri content://mms/part --projection _id:ct"
+stdout_file = "mms-part-kinds.txt"
+
+[[reply]]
+command = "shell content read --uri content://mms/part/22"
+stdout_file = "part-22.bin"
+
+[[reply]]
+command = "shell content read --uri content://mms/part/24"
+stdout_file = "part-24.bin"
+
+[[reply]]
+command = "shell content query --uri content://mms-sms/canonical-addresses"
+stdout_file = "canonical-addresses.txt"
+
+[[reply]]
+command = "shell content query --uri 'content://mms-sms/conversations?simple=true'"
+stdout_file = "threads.txt"
+
+[[reply]]
+command = "shell content query --uri content://call_log/calls"
+stdout_file = "calls.txt"
+
+[[reply]]
+command = "shell content query --uri content://com.android.contacts/data"
+stdout_file = "contacts-data.txt"
+
+[[reply]]
+command = "shell content query --uri content://com.android.contacts/raw_contacts"
+stdout_file = "contacts.txt"
+
+[[reply]]
+command = "shell content query --uri content://com.android.calendar/events"
+stdout_file = "calendar-events.txt"
+
+[[reply]]
+command = "shell pm list packages --show-versioncode"
+stdout_file = "apps.txt"
+
+[[reply]]
+command = "shell test ! -d /sdcard/DCIM || find /sdcard/DCIM -type f -exec stat -c %s {} +"
+stdout = "7\n7\n"
+
+[[reply]]
+command = "shell test ! -d /sdcard/Android/media || find /sdcard/Android/media -type f -exec stat -c %s {} +"
+stdout = "4\n"
+
+# The other folders are missing or empty, which look the same.
+[[reply]]
+pattern = "shell test ! -d /sdcard/(Pictures|Movies|Download|Recordings|Documents|Music) .*"
+
+[[reply]]
+pattern = "pull -a /sdcard/DCIM .*"
+puts = "DCIM"
+
+[[reply]]
+pattern = "pull -a /sdcard/Android/media .*"
+puts = "media"
+
+[[reply]]
+command = "shell find /sdcard/ -path /sdcard/Android -prune -o -type f -name 'aegis-backup*.json' -print0"
+stdout = "/sdcard/My backups/aegis-backup-20261231-080000.json\u0000"
+
+[[reply]]
+pattern = "pull -a /sdcard/My backups/aegis-backup-20261231-080000.json .*"
+puts = "aegis-backup-20261231-080000.json"
