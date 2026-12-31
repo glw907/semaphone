@@ -52,6 +52,7 @@ class RulesTest(GuardTest):
 
     def test_adb_that_can_wipe(self):
         rests = ["reboot bootloader", "reboot recovery", "reboot fastboot", "reboot sideload",
+                 "reboot -p bootloader", "shell 'reboot -f recovery'",
                  "shell reboot recovery", "shell 'svc power reboot recovery'",
                  "shell setprop sys.powerctl reboot,recovery",
                  "shell recovery --wipe_data", "shell cmd testharness factory",
@@ -86,7 +87,9 @@ class WrappedTest(GuardTest):
     def test_bash_c(self):
         self.check_forms(["bash -c '{}'", 'bash -c "{}"', "sh -c '{}'", "bash -lc '{}'",
                           "/bin/bash -o pipefail -c 'cd /tmp && {}'",
-                          "bash -c \"bash -c '{}'\"", "bash <<'EOF'\n{}\nEOF", "eval '{}'"])
+                          "bash -euo pipefail -c '{}'", "bash -euxo pipefail -c '{}'",
+                          "bash --rcfile notes.txt -c '{}'", "bash -c \"bash -c '{}'\"",
+                          "bash <<'EOF'\n{}\nEOF", "eval '{}'"])
 
     def test_sudo(self):
         self.check_forms(["sudo {}", "sudo -A {}", "sudo -u root {}", "sudo -nu root {}",
@@ -110,7 +113,11 @@ class WrappedTest(GuardTest):
                           "CLAUDE_TASK_SESSION=0 {}", "xargs -n 1 {}", "watch -n 2 '{}'",
                           "ls 2>&1 | {}", "ls &>out.txt; {}", "{} > out.txt 2>&1",
                           "cat <<EOF\n$({})\nEOF", "cat <<'EOF'\ntext\nEOF\n{}",
-                          "echo $((1 << 2)); {}", "# it's a comment\n{}"])
+                          "echo $((1 << 2)); {}", "n=$(( $({} | wc -l) - 1 ))",
+                          'echo "$(( ($({} | wc -l) + 1) * 2 ))"', "(( `{}` > 1 ))",
+                          "find . -exec {} \\;", "find . -name x -exec sh -c '{}' +",
+                          "stdbuf -oL {}", "function f {{ {}; }}; f", "echo ${{x/ #/}}; {}",
+                          "# it's a comment\n{}"])
 
     def test_a_path_to_the_program(self):
         self.check(["~/Android/platform-tools/adb shell ls",

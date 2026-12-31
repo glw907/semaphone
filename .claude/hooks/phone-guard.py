@@ -11,13 +11,15 @@ message or a file's text that mentions `adb`. A refusal is printed as JSON with 
 (https://code.claude.com/docs/en/hooks). A crash exits 1, which blocks the call, because the
 registration sets `onFailure` to `block`.
 
-This catches slips. It doesn't read a script file, a program named by a loop or a substitution, or
-text piped to `adb shell`.
+This catches slips and isn't a security boundary. It doesn't read a script file, text piped to a
+shell or to `adb shell`, a program named by a loop or a substitution, or a command run by a program
+that isn't in WRAPPERS.
 """
 
 import json
 import os
 import re
+import shlex
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -26,7 +28,7 @@ MENTIONS = re.compile(r"adb|fastboot")
 NO_PHONE = {"devices", "version", "start-server", "kill-server"}
 # "swipe" and "information" hold two of these terms, and `input swipe` is an everyday command.
 WIPES = re.compile(
-    r"reboot\W+(?:bootloader|recovery|fastboot|sideload)"
+    r"reboot\W+(?:\w\W+)*(?:bootloader|recovery|fastboot|sideload)"
     r"|(?<!s)wipe|factory|master_clear|flashing|(?<!in)format",
     re.IGNORECASE)
 ADB_VALUE_OPTIONS = {"-s", "-t", "-H", "-P", "-L", "--one-device"}
@@ -35,11 +37,12 @@ ASSIGNMENT = re.compile(r"([A-Za-z_]\w*)\+?=")
 VARIABLE = re.compile(r"\$(\w+)|\$\{(\w+)\}")
 KEYWORDS = {"!", "{", "if", "then", "elif", "else", "while", "until", "do", "coproc"}
 SHELLS = {"bash", "sh", "dash", "zsh", "ksh"}
-SHELL_VALUE_OPTIONS = {"-o", "+o", "-O", "+O", "--rcfile", "--init-file"}
+FIND_EXEC = {"-exec", "-execdir", "-ok", "-okdir"}
 # Each program that runs the command after it, with its short options that take a value.
 WRAPPERS = {
     "sudo": "CDRTUghprtu", "env": "Cu", "timeout": "ks", "nice": "n", "xargs": "EILPadns",
-    "watch": "nq", "exec": "a", "time": "fo", "nohup": "", "setsid": "", "command": "",
+    "watch": "nq", "exec": "a", "time": "fo", "stdbuf": "eio", "nohup": "",
+    "setsid": "", "command": "",
 }
 WRAPPER_LONG_VALUES = {
     "--adjustment", "--arg-file", "--chdir", "--delimiter", "--group", "--interval",
@@ -141,6 +144,9 @@ class Reader:
                 add(self.quoted('"'))
             elif pair == "$(" or char == "`":
                 add(self.substitution())
+            elif pair == "${":
+                self.at += 2
+                add("${" + self.quoted("}") + "}")
             elif pair in ("<(", ">("):
                 end_word()
                 word = self.substitution()
@@ -220,8 +226,18 @@ class Reader:
         return self.text[start:self.at]
 
     def arithmetic(self) -> None:
-        """Pass over `((...))`, where `<<` is a shift and not a here-document."""
-        self.at = self.text.index("))", self.at) + 2
+        """Read the substitutions in `((...))`, where `<<` is a shift and not a here-document."""
+        depth = 0
+        while self.at < len(self.text):
+            char = self.text[self.at]
+            if char == "`" or self.text.startswith("$(", self.at):
+                self.substitution()
+                continue
+            self.at += 1
+            depth += {"(": 1, ")": -1}.get(char, 0)
+            if not depth:
+                return
+        raise ValueError("no closing ))")
 
     def delimiter(self) -> tuple[str, bool]:
         """Read a here-document's delimiter, and whether a quote in it keeps the body literal."""
@@ -279,6 +295,10 @@ def programs(text: str) -> Iterator[Command]:
             # comes back as the same text, and its commands are already in `found`.
             if " " in words[0] and words[0] != text:
                 yield from programs(words[0])
+            if name == "find":
+                for at, word in enumerate(words):
+                    if word in FIND_EXEC:
+                        yield from programs(shlex.join(words[at + 1:]))
             yield Command([name, *words[1:]], command.stdin)
 
 
@@ -289,6 +309,9 @@ def unwrapped(words: list[str]) -> list[str]:
         name = os.path.basename(words[0])
         if ASSIGNMENT.match(words[0]) or words[0] in KEYWORDS:
             del words[0]
+            continue
+        if words[0] == "function":
+            del words[:2]
             continue
         if name not in WRAPPERS:
             break
@@ -315,12 +338,15 @@ def shell_script(args: list[str], stdin: str) -> str:
     inline = False
     while args and args[0][:1] in ("-", "+"):
         option = args.pop(0)
-        if option in SHELL_VALUE_OPTIONS:
-            del args[:1]
-        elif option == "--":
+        if option == "--":
             break
-        elif not option.startswith("--"):
+        if option.startswith("--"):
+            takes_value = option in ("--rcfile", "--init-file")
+        else:
             inline = inline or "c" in option
+            takes_value = "o" in option.lower()
+        if takes_value:
+            del args[:1]
     if inline:
         return args[0] if args else ""
     return "" if args else stdin
