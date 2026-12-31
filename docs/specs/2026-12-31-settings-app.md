@@ -214,14 +214,13 @@ log's 23 refusals name no command a task here runs (`research`, "Probes").
 ## Calls Claude made
 
 Geoff ruled the pages, the words, and the split between phone and web. Each line below is Claude's, and several are
-proposals he heard without objecting. None is his ruling.
+proposals he heard without objecting. Only line 2 is his ruling.
 
 1. The milestone is cut in two at the first proof on a phone, and this spec doesn't close it.
 2. This milestone comes before `full backup`, which the backlog has the other way round. Sitting 7's last way back
    is a wipe, and all that would survive one is the fresh `copy`: texts, calls, contacts, calendar events, photos,
-   recordings, the app list, and Aegis's backup file. No other app's data is in it. This needs Geoff's yes. Approving
-   this spec gives it, and `records` then reorders the backlog. Without it, the chain still runs and sitting 7 waits
-   for `full backup`.
+   recordings, the app list, and Aegis's backup file. No other app's data is in it. Geoff was told this and ruled
+   "yes" (2026-12-31), so this line is his. `records` reorders the backlog.
 3. The first add-on carries the test app, its allowlist, and the typefaces. Slauncher and the settings app wait for
    part two's sitting.
 4. The owner sees the typefaces change across the phone at sitting 7.
