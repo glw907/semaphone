@@ -31,7 +31,7 @@ it shows a word only when mobile data is off or airplane mode is on.
 | Mobile | Mobile data, roaming, Wi-Fi calling and its emergency address, airplane mode, SIM and eSIM, data used |
 | Calls | Blocked numbers, block unknown callers, voicemail |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, light or dark, text size, bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
+| Display | Brightness, match the room, dark screen (never, at night, or always), text size, bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
@@ -63,7 +63,7 @@ and reach a phone over the cable. A phone keeps working if the web page is never
 | --- | --- |
 | Accounts | Mail, calendar, and contacts |
 | Apps | Which apps, their names and order, and which are on the first screen |
-| Look | Background |
+| Look | Background, as a light and dark pair |
 | Battery | The charge limit |
 | The person | Language, time format, keyboard options |
 | Ahead of time | Wi-Fi networks to save |
@@ -131,6 +131,7 @@ LineageOS has these, and a Semaphone leaves them as they ship or turned off.
 - Hotspot control, and showing a saved Wi-Fi password, from our app. Both are allowed in the source and haven't run on a
   phone.
 - That nothing else leads into LineageOS's Settings. A long press on a switch in the pull-down panel normally does.
+- The change between light and dark at set hours, with the background changing too.
 - Sending an account from the web page to a phone, and which apps accept one.
 - A screen reader. A search of one phone's packages by name found none, so a person who needs one needs a separate
   design.

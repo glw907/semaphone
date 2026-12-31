@@ -40,17 +40,32 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   allow".
 - **Typefaces (Geoff):** Shippori Mincho for the time, app names, and page titles. Zen Kaku Gothic New for the date,
   battery, "More", and everything else, in medium weight for small gray lines.
-- **Colors (Geoff chose warm, dark by default, wisteria for everyday and ochre for attention).** The shades are
-  proposals to tune on the test phone:
+- **Colors (Geoff chose warm, with wisteria for everyday and ochre for attention).** The screen is light by day and
+  dark at night. On 2026-12-30 he replaced dark as the default: "We can switch to light as default, and changing by
+  time of day." He left the shades to the research: "Go with whatever the science says. Same with the dark mode."
 
   | Use | Dark | Light |
   | --- | --- | --- |
-  | Background | `#151310` | `#F7F3EC` |
-  | Panels | `#221F1C` | not set |
-  | Main text | `#E5E2DF` | not set |
-  | Secondary text | `#AEABA6` | not set |
-  | Wisteria: switches that are on, sliders, the selected item | `#C3AED4` | `#715A83` |
-  | Ochre: low battery, update ready, missed call or text | `#D3B178` | `#7C5F23` |
+  | Background | `#151310` | `#DFD9D1` |
+  | Panels (light one proposed) | `#221F1C` | `#EAE4DD` |
+  | Main text | `#D0CDCA` | `#1F1C19` |
+  | Secondary text | `#AEABA6` | `#47423C` |
+  | Thin lines, slider tracks, and arrows | `#6B6660` | `#7E7870` |
+  | Wisteria: switches that are on, sliders, the selected item | `#C3AED4` | `#614B73` |
+  | Ochre: low battery, update ready, missed call or text | `#D3B178` | `#6A4F13` |
+
+  - Main text and background are about 76 lightness steps apart (CIELAB) in both. In a
+    [tablet study](https://www.mdpi.com/2076-3417/11/18/8679), comfort stopped rising at about 75 steps in very bright
+    light, and fell past about 50 indoors. The study had 24 people aged 20 to 25 and measured comfort, not reading
+    speed. The exact shades are our judgment.
+  - Light is the default because younger and older adults both
+    [read better with dark text on light](https://www.nngroup.com/articles/dark-mode/). The evidence for dark at night
+    is mixed. People in dim light found it more comfortable, but small text was harder to read. Our text is large.
+  - Proposed: night runs from 9:00 PM, when the first screen starts to say "night", until morning starts on Quiet's
+    page. LineageOS has this schedule (`UiModeManagerService.java`, `MODE_NIGHT_CUSTOM`) and applies it once the screen is
+    off. Changing it needs `MODIFY_DAY_NIGHT_MODE`, which the add-on can grant.
+  - Proposed: "Dark screen" under Display offers Never, At night, and Always.
+  - The first milestones build Slauncher in dark only. Its light version belongs to the settings app milestone.
 
 - Color never carries the meaning alone. A word or symbol always goes with it.
 - The approved mockups are `mockups/slauncher-and-settings.png` and, for the date in sans-serif,
@@ -69,9 +84,15 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   black. His example is the first phone's: one plant in sharp focus against a soft purple blur. Charcoal is the default,
   and the Pixel 8 trial phone uses it. "All of our backgrounds should harmonize well with our accent colors."
   Harmonize, not match: "it doesn't need to *match*."
+  - **Pairs (Geoff, 2026-12-30):** "we'll need paired backgrounds", one for light and one for dark. One picture can make
+    both: faded 75 percent toward `#151310` for dark, and 80 percent toward `#DFD9D1` for light. On the first phone's
+    picture, all text then keeps a contrast of at least 4.5. Plain charcoal pairs with plain soft gray.
+  - **Finding them:** "We may need to find pictures where this works well" (Geoff). Pictures and sounds get
+    a sitting of their own (Geoff, 2026-12-30), in the `look and sound` milestone. Look for one subject against a smooth
+    blur, and check the text on both versions of each picture.
   - **Dimming (Geoff chose it for the first phone):** Slauncher dims the whole picture evenly toward `#151310`, 75 percent
     on that one. A dim that is stronger at the top was shown and passed over.
-  - **Settings (Geoff):** plain charcoal, whatever the home screen shows.
+  - **Settings (Geoff):** plain, whatever the home screen shows: charcoal in dark, soft gray in light.
 
   Proposed rules for choosing pictures:
   - Each picture has one quiet subject, few colors, empty space behind the words, and no people, text, or logos.
