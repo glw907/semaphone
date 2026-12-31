@@ -31,20 +31,21 @@ it shows a word only when mobile data is off, airplane mode is on, or the hotspo
 | Mobile | Mobile data, hotspot, roaming, airplane mode, SIM and eSIM, data used |
 | Calls | Voicemail, blocked numbers, block unknown callers, Wi-Fi calling and its emergency address |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, dark screen (never, at night, or always, and the place that sets sunrise and sunset), magnifier, how long a press-and-hold takes, turns off after |
+| Display | Brightness, match the room, dark screen (never, at night, or always), magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
-| This phone | Update, backup, battery, storage, device info, reset |
+| This phone | Update, backup, time zone (automatic, or a chosen city), battery, storage, device info, reset |
 
 Quiet and the emergency address each open from two places, because each fits both. Quiet's page also sets when morning
 is, which starts at 7:00.
 
 The hotspot's page holds on or off, name, password, and devices connected.
 
-Four lines under "This phone" open pages with more on them:
+Five lines under "This phone" open pages with more on them:
 
 | Page | What's on it |
 | --- | --- |
+| Time zone | Automatic, or a chosen city, which also sets sunrise and sunset |
 | Battery | Battery saver, battery health |
 | Storage | What is using space, clear history, clear text pictures |
 | Device info | Phone number, model, versions, serial number, IMEI |
@@ -90,7 +91,7 @@ No screen of ours changes these. The value is the same on every phone, except fo
 | Text size | Android's normal size | Our screens are already large. "We can just have a single size like the light phone" (Geoff, 2026-12-30) |
 | Bold text and stronger contrast | Off | Our text is large and its contrast is high (Geoff, 2026-12-30). The magnifier stays for small print in other apps |
 | Do Not Disturb | Off | Quiet replaces it, and calls must ring |
-| Date, time, and time zone | Automatic | The phone is right without being set |
+| Date and time | Automatic | The phone is right without being set. The time zone is automatic too, unless a traveler chooses a city |
 | Emergency alerts | On | Safety |
 | Touch, lock, charging, and dial sounds | Off | Calm |
 | Touch, keyboard, and charging vibration | Off | Calm |

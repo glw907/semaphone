@@ -76,11 +76,23 @@ Earlier notes are kept privately. Where they differ, this file is newer.
     Location on, which setup does.
   - **A place by hand (Geoff, 2026-12-30):** the phone picks its place by default, "but a traveling user needs to be able
     to override it."
-    - Proposed: "Dark screen" gets a line, "Place", that reads "Automatic" or the chosen city. The owner types a city's
-      name and picks it from a list kept on the phone, so it works with no signal. The city stays until the owner chooses
-      Automatic again.
-    - `MODE_NIGHT_AUTO` takes no place from outside. For a chosen city, the settings app works out the times and sets
-      them each day with `MODE_NIGHT_CUSTOM`. This hasn't run on a phone.
+    - A chosen city sets the clock too (Geoff: "Probably yes. As always, good scientifically grounded UI/UX is the
+      default."). One choice covers the time zone, sunrise, and sunset.
+    - Proposed, drawn in `docs/mockups/time-zone.png`: a line "Time zone" under "This phone" reads "Automatic" or the
+      chosen city. The owner types a city's name and picks it from a list kept on the phone, so it needs no signal. The
+      name is "Time zone" because someone with a wrong clock looks for that.
+    - The danger is forgetting to go back, because alarms would ring at the wrong hour. Two things guard against it:
+      - The first screen says "Lisbon time" under the date while a city is chosen. People slip when
+        [the system doesn't show what state it's in](https://www.nngroup.com/articles/modes/).
+      - When a new location shows the phone in another time zone, it asks once, "Still in Lisbon?", with "Use the time
+        here" and "Keep Lisbon time". Chung and Byrne's 2008 study found that a cue just before the forgotten step
+        worked and a steady cue shown earlier did not. We have that from search summaries, not the paper. It tested a
+        lab task, so applying it here is our judgment. With no location the phone can't ask, and only the first line
+        guards.
+    - For a chosen city, the settings app turns the automatic time zone off, sets the city's zone, works out sunrise and
+      sunset, and sets them each day with `MODE_NIGHT_CUSTOM`. `MODE_NIGHT_AUTO` takes no place from outside.
+      `SET_TIME_ZONE` and `MANAGE_TIME_AND_ZONE_DETECTION` are both open to a privileged app. None of this has run on a
+      phone.
   - Slauncher has both versions from the start, on plain backgrounds. `install` sets the phone to follow the sun.
 
 - Color never carries the meaning alone. A word or symbol always goes with it.
