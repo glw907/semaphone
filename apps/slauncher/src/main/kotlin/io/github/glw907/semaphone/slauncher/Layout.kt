@@ -31,7 +31,10 @@ val STARTING_LAYOUT =
         )
     )
 
-/** The layout in use. A setting that is missing or can't be read leaves the last good one. */
+/**
+ * The layout in use. A setting that is missing or can't be read leaves the last good one since
+ * Slauncher started, or [STARTING_LAYOUT] if there was none.
+ */
 class CurrentLayout(setting: LayoutSetting) {
     /** Kept outside the flow, which starts over each time someone reads it. */
     private var lastGood = STARTING_LAYOUT
@@ -47,8 +50,8 @@ class CurrentLayout(setting: LayoutSetting) {
  * Reads a layout of one instruction a line: `home PACKAGE NAME`, `name PACKAGE NAME`, or
  * `hide PACKAGE`. Blank lines don't count.
  *
- * Returns null when any line is wrong, when an app is on the first screen twice, or when the first
- * screen has no app or more than six. A damaged layout is never used in part.
+ * Returns null when any line is wrong, when an app is on the first screen twice or named twice, or
+ * when the first screen has no app or more than six. A damaged layout is never used in part.
  */
 fun parseLayout(text: String): Layout? {
     val firstScreen = mutableListOf<NamedApp>()
@@ -60,7 +63,7 @@ fun parseLayout(text: String): Layout? {
         val name = words.getOrNull(2)?.trim()?.ifEmpty { null }
         when (words[0]) {
             "home" -> firstScreen += NamedApp(packageName, name ?: return null)
-            "name" -> names[packageName] = name ?: return null
+            "name" -> if (names.put(packageName, name ?: return null) != null) return null
             "hide" -> if (name == null) hidden += packageName else return null
             else -> return null
         }

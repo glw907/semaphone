@@ -54,6 +54,12 @@ class LayoutTest {
         assertNull(parseLayout("home org.example.a One\nhome org.example.a Two"))
     }
 
+    @Test
+    fun anAppNamedTwiceIsRefused() {
+        val names = "name org.example.maps Maps\nname org.example.maps Trails"
+        assertNull(parseLayout("${layoutOf(1)}\n$names"))
+    }
+
     private fun layoutOf(apps: Int) =
         (1..apps).joinToString("\n") { "home org.example.app$it App $it" }
 }

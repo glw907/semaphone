@@ -22,7 +22,12 @@ class PhoneApps(context: Context) : Apps {
             ActivityOptions
                 .makeBasic()
                 .setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR)
-        launcherApps.startMainActivity(app.componentName, user, null, plain.toBundle())
-        return true
+        return try {
+            launcherApps.startMainActivity(app.componentName, user, null, plain.toBundle())
+            true
+        } catch (_: SecurityException) {
+            // Android refuses this way when the app was removed just after it was found above.
+            false
+        }
     }
 }
