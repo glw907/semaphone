@@ -15,6 +15,9 @@ Saved 2026-12-30. There is no spec yet. A hands-on trial on a Pixel 8 comes firs
 
 ## Next
 
+Geoff plans to restore the first phone's backup soon (2026-12-30). When he asks for it, start with the private store's
+`private-notes/first-phone-status-2026-12-29.md`. The restore is untested, and that backup is the only full copy.
+
 1. On the HP, pull the dotfiles and run `stow android`, which turns off Google's usage reporting. Then clone this repo,
    install the emulator as `phone-software-notes.md` says, and look at both apps' screens.
 2. When the Pixel 8 arrives (expected January 2 to 6, 2027), connect it to Wi-Fi with no SIM and no accounts, then run `python3 trial/phone.py ready SERIAL`
@@ -35,5 +38,6 @@ To pick up: "Read docs/STATUS.md and continue from Next."
 - An access key limited to that bucket. The laptop tool needs one, and Geoff has to create it.
 - The provisioning skill still describes mLauncher and pure black. Both change with the spec.
 - `flashing.md` covers only the Pixel 8a.
+- The add-on in `trial/addon/` isn't in Git. A copy is in the private store, under `trial-addon-2026-12-30`.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
