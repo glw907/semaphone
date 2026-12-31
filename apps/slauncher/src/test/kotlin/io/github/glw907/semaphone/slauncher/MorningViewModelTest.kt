@@ -22,12 +22,11 @@ class MorningViewModelTest {
 
     /** 6:15 in the morning in New York. */
     private var now = Instant.parse("2026-12-31T11:15:00Z")
+    private var zone = ZoneId.of("America/New_York")
     private val seven = Instant.parse("2026-12-31T12:00:00Z")
     private val morning = TestMorningStart()
     private val quiet = TestQuiet(quietParts)
-    private val viewModel by lazy {
-        MorningViewModel(morning, quiet, { now }, { ZoneId.of("America/New_York") })
-    }
+    private val viewModel by lazy { MorningViewModel(morning, quiet, { now }, { zone }) }
 
     @Before
     fun quietIsOnUntilMorning() = quiet.turnOn(QuietChoice.MORNING, seven)
@@ -89,6 +88,15 @@ class MorningViewModelTest {
         viewModel.choose(LocalTime.of(8, 0))
 
         assertOff()
+    }
+
+    @Test
+    fun aTapOnTheChosenHourDoesNotMoveTheEndInAnotherTimeZone() {
+        // It is 11:15 there, so 7:00 on this date has passed.
+        zone = ZoneId.of("Europe/London")
+        viewModel.choose(LocalTime.of(7, 0))
+
+        assertQuietUntil(seven)
     }
 
     @Test

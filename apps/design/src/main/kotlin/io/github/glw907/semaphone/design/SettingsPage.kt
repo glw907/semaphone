@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 
 /**
  * A settings page inside a [Page]: its [title], and its [groups] from the top of the list down.
@@ -32,7 +33,7 @@ fun SettingsPage(
     Box(modifier.fillMaxSize()) {
         EdgeText(
             title,
-            titleStyle(title),
+            titleStyle(titleWidth(title), TitleWidest),
             colors.mainText,
             Modifier
                 .padding(start = PageMargin, top = TitleTop, end = PageMargin)
@@ -49,13 +50,17 @@ fun SettingsPage(
     }
 }
 
-/** The smaller style for a [title] wider than [TitleWidest]. */
+/** How wide [title] is at a title's ordinary size. */
 @Composable
-private fun titleStyle(title: String): TextStyle {
+private fun titleWidth(title: String): Dp {
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    val widest = with(LocalDensity.current) { TitleWidest.roundToPx() }
-    return remember(title, measurer, widest) {
-        val width = measurer.measure(title, TitleStyle, maxLines = 1).size.width
-        if (width > widest) LongTitleStyle else TitleStyle
-    }
+    val width =
+        remember(title, measurer) {
+            measurer.measure(title, TitleStyle, maxLines = 1).size.width
+        }
+    return with(LocalDensity.current) { width.toDp() }
 }
+
+/** The ordinary style for a title up to [widest], and the smaller one for a wider title. */
+internal fun titleStyle(width: Dp, widest: Dp): TextStyle =
+    if (width > widest) LongTitleStyle else TitleStyle

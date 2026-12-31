@@ -60,13 +60,13 @@ private fun QuietLine(
         name,
         chosen = chosen != null,
         onChoose = { onChoose(choice) },
-        detail = chosen?.let { "Ends ${it.ends}" },
+        detail = chosen?.ends,
         note = note
     )
 }
 
 private val previewOn =
-    QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "7:00"), morningStarts = "7:00")
+    QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"), morningStarts = "7:00")
 
 @Composable
 private fun QuietPreviewPage(dark: Boolean, state: QuietScreenState) =

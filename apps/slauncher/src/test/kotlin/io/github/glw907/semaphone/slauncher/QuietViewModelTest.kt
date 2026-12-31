@@ -46,7 +46,7 @@ class QuietViewModelTest {
             QuietState.On(QuietChoice.HOUR, Instant.parse("2026-12-31T05:00:00Z")),
             quiet.state.value
         )
-        assertEquals(ChosenQuiet(QuietChoice.HOUR, ends = "12:00"), viewModel.state.value?.on)
+        assertEquals(ChosenQuiet(QuietChoice.HOUR, ends = "Ends 12:00"), viewModel.state.value?.on)
     }
 
     @Test
@@ -58,7 +58,10 @@ class QuietViewModelTest {
             QuietState.On(QuietChoice.MORNING, Instant.parse("2026-12-31T12:00:00Z")),
             quiet.state.value
         )
-        assertEquals(ChosenQuiet(QuietChoice.MORNING, ends = "7:00"), viewModel.state.value?.on)
+        assertEquals(
+            ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"),
+            viewModel.state.value?.on
+        )
     }
 
     @Test
@@ -72,7 +75,7 @@ class QuietViewModelTest {
             quiet.state.value
         )
         assertEquals(
-            QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "8:00"), "8:00"),
+            QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "Ends 8:00"), "8:00"),
             viewModel.state.value
         )
     }
@@ -84,7 +87,7 @@ class QuietViewModelTest {
         MorningViewModel(morning, quiet, { now }, { zone }).choose(LocalTime.of(8, 0))
 
         assertEquals(
-            QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "8:00"), "8:00"),
+            QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "Ends 8:00"), "8:00"),
             viewModel.state.value
         )
     }
@@ -105,7 +108,7 @@ class QuietViewModelTest {
         viewModel.choose(QuietChoice.MORNING)
         viewModel.choose(QuietChoice.HOUR)
 
-        assertEquals(ChosenQuiet(QuietChoice.HOUR, ends = "12:00"), viewModel.state.value?.on)
+        assertEquals(ChosenQuiet(QuietChoice.HOUR, ends = "Ends 12:00"), viewModel.state.value?.on)
     }
 
     @Test
@@ -115,7 +118,7 @@ class QuietViewModelTest {
         now = now.plusSeconds(600)
         viewModel.choose(QuietChoice.HOUR)
 
-        assertEquals(ChosenQuiet(QuietChoice.HOUR, ends = "12:00"), viewModel.state.value?.on)
+        assertEquals(ChosenQuiet(QuietChoice.HOUR, ends = "Ends 12:00"), viewModel.state.value?.on)
     }
 
     @Test
@@ -161,7 +164,7 @@ class QuietViewModelTest {
         zone = ZoneId.of("America/Chicago")
         clock.now.value = clock.now.value.minusHours(1)
 
-        assertEquals("6:00", viewModel.state.value?.on?.ends)
+        assertEquals("Ends 6:00", viewModel.state.value?.on?.ends)
     }
 
     @Test

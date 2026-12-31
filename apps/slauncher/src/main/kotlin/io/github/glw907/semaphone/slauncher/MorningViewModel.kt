@@ -27,11 +27,13 @@ class MorningViewModel(
 
     /**
      * Keeps [hour], and moves the end of a Quiet that is on until morning. If the new end has
-     * passed, Quiet ends now. It never goes on to the next day.
+     * passed, Quiet ends now. It never goes on to the next day. A tap on the hour that is already
+     * chosen changes nothing, so it can't move an end that was set in another time zone.
      */
     fun choose(hour: LocalTime) {
-        morning.choose(hour)
         viewModelScope.launch {
+            if (hour == morning.hour.first()) return@launch
+            morning.choose(hour)
             val on = quiet.state.first() as? QuietState.On ?: return@launch
             if (on.choice != QuietChoice.MORNING) return@launch
             val end = movedQuietEnd(on.until, hour, zone())
