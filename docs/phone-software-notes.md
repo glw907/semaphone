@@ -267,8 +267,21 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
   - So our software copies photos, videos, recordings, and the calendar to the same drive (proposed).
   - Our settings app gets a "Backup" line that shows the last backup's date and opens Seedvault (proposed). It would be the
     ninth line.
+  - **It must rebuild the phone (Geoff, 2026-12-30):** "we could create a new semaphone with the backup that is set up exactly
+    as theirs was." Proposed way:
+    - The drive also carries the phone's setup file, encrypted: its apps, their places and names, its background, and its
+      settings. Our software writes it at each backup.
+    - To rebuild, the laptop tool installs LineageOS and our software and applies that setup file. Then Seedvault restores
+      its part, our software copies back the photos, recordings, and calendar, and the setup file is applied again, because a
+      restore may change settings.
+    - LineageOS's own backup of its settings includes saved Wi-Fi networks (`SettingsBackupAgent.java`), and Seedvault keeps a
+      copy of each app that was added.
+    - Outside the backup: the screen lock, Bluetooth pairings, the SIM or eSIM, pictures inside texts, and the sign-ins of
+      apps that refuse backup. The person does these by hand, from a short list the laptop tool prints for that phone. Our
+      software could save the pictures inside texts too.
+    - The test: back up a phone, rebuild it on a wiped or second phone, and compare the two with the "Prove it repeats" steps.
   - **Open:** whether the photo copies are ordinary files or encrypted.
-  - To prove on the Pixel 8: a backup, then a full restore after a wipe that Geoff has approved.
+  - To prove on the Pixel 8: a backup, then that rebuild, after a wipe that Geoff has approved.
 
 ## Keyboard and trial phone, 2026-12-30
 
