@@ -673,13 +673,16 @@ Start conditions:
 
 1. This spec is approved and on `main`, and the main checkout is on `main`, clean, and level with `origin/main`.
 2. The first spec's chain has finished, with all eleven of its tasks merged.
-3. `claude-worktree-busy` on the main checkout names no other session.
+3. `claude-worktree-busy` on the main checkout names no session but `first-milestones-chain`, which runs the first
+   spec's sittings there (Geoff, 2026-12-31: "I'm just doing the sitting work now, so you might be able to start in
+   paralell."). While that session is open, the chain doesn't pull, commit, or change a file in the main checkout. It
+   commits a record from a worktree of its own and pushes to `main`. A step that needs the main checkout, the closeout
+   included, waits until that session replies to a message. No task runs `adb` or `fastboot` against a phone.
 4. The usage reading is under 85 percent.
 5. `sha256sum ~/.cache/semaphone-trial/android-system-stubs-37.0/android.jar` prints the hash `system-calls` names.
    It did on 2026-12-31.
-6. `"$(brew --prefix openjdk@21)/bin/java" -version` prints a version that starts `21`. On 2026-12-31 it printed
-   `No such file or directory`. The session with Geoff installs Homebrew's `openjdk@21` before the start, and no
-   task does.
+6. `"$(brew --prefix openjdk@21)/bin/java" -version` prints a version that starts `21`. It did on 2026-12-31, after
+   the session with Geoff installed it. No task installs it.
 
 Sittings 1 to 6 needn't have passed for the chain to start. Sitting 7 needs them.
 
