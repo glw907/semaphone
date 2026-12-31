@@ -47,6 +47,17 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 
 ### settings app
 
+- [ ] **#6** Let a traveler choose a city that sets the clock, sunrise, and sunset `#feature` `#settings` *(2026-12-31)*
+  The phone finds its place by itself, and a traveler can override it (Geoff, 2026-12-30). Without this, a phone with
+  only Wi-Fi may keep home time. The design is in `docs/phone-software-notes.md`, "A place by hand", and the drawing is
+  `docs/mockups/time-zone.png`.
+  - Read in LineageOS 24.0's source and not run: a system app may set the time zone (`SET_TIME_ZONE`) and turn automatic
+    detection off and on (`MANAGE_TIME_AND_ZONE_DETECTION`). Turning it back on restores the last zone it found.
+  - Test on a phone: a chosen city changes the clock, an alarm rings at the new local time, and light and dark follow
+    the city's sun. Automatic then brings the right zone back. The first screen names the city while one is chosen, and
+    the question after a move appears once.
+  - Open for the spec: where the offline list of cities comes from.
+  Placement: milestone settings app.
 - [ ] **#4** Retire `trial/` once the add-on installs the real apps `#improvement` `#add-on` *(2026-12-30)*
   `trial/` is throwaway code. Once this milestone's add-on puts Slauncher and the settings app on the first phone,
   nothing needs it. Left in place, a session could copy it as model code. Also remove what `CLAUDE.md`, `README.md`, and

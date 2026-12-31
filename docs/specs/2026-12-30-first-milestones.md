@@ -67,7 +67,7 @@ merges: `first setup` at sitting 5 and `slauncher` at sitting 6.
 | 1 | A fresh copy of the phone is made by hand, by `references/backup.md`. The scan's terms file is drafted from the private store. With the owner, each bank and payment app is opened and the open setup steps are finished | Nothing | The copy's counts and hashes equal the phone's. Each app's result is in the private store. `test -s ~/Backups/semaphone/scan-terms.txt` exits 0 | Nothing is installed. An app that refuses stops the plan until Geoff has read what it said | Read the terms file and add what it lacks |
 | 2 | The release key is made and saved in Proton Pass and the private store. Its SHA-256 and the phone's serial go into the setup file. Geoff reads the guard's pull request | `ground`, with `guard` ready to read | `claude-pass` reads the key back, and its hash equals the private store's copy | The key has signed nothing, so it can be thrown away and made again | Say "Merge" for the guard, or send it back |
 | 3 | Probes on the first phone: `restore-texts --probe`, the thread-list query, `check`, `restore-texts --dry-run` over the real copy, the trial's home app crashed on purpose, followed by `back`, and `cmd uimode night auto`, then `dumpsys uimode` | `install`, `restore-texts` | The probe's rows read back byte for byte and are gone afterward, and its time for each row says how long sitting 5's restore will take. The dry run's counts equal the private store's. `check` passes. The phone is on mLauncher after the crash and after `back`. `dumpsys uimode` shows a sunrise and a sunset, which means the phone found its place | The probe deletes its own rows. `back` restores mLauncher and the dark screen, and the trial app is uninstalled | Have the phone open past its lock screen, and watch the crash probe |
-| 4 | A release build is signed. `install` puts Slauncher on the first phone. A call is missed on purpose. Then `back`, and `install` again | Sitting 3 passed | `check` passes. The first screen matches `docs/mockups/slauncher-screens.png`, in light or dark by the sun. The dot shows after the missed call. `back` lands on mLauncher, and the second `install` on Slauncher with the same layout | `back`. Slauncher stays installed, and mLauncher is the home app | Sit with the owner. Arrange the missed call. Say whether the screen looks right |
+| 4 | A release build is signed. `install` puts Slauncher on the first phone. A call is missed on purpose. Then `back`, and `install` again | Sitting 3 passed | `check` passes. The first screen matches `docs/mockups/slauncher-screens.png`, in light or dark by the sun. The dot shows after the missed call. A swipe up carries "More" to the top, and a swipe down brings it back. `back` lands on mLauncher, and the second `install` on Slauncher with the same layout | `back`. Slauncher stays installed, and mLauncher is the home app | Sit with the owner. Arrange the missed call. Say whether the screen looks right |
 | 5 | `copy` makes a fresh laptop copy. With airplane mode on, `restore-texts` puts back the December 29 texts and calls | `copy`, and sitting 3 passed | The copy's counts equal the phone's. After the restore, each count is the earlier count plus the rows added, and a long text reads whole | On a mismatch the tool deletes the rows it added. No copy on the laptop is changed | Turn airplane mode on and off. Read a few threads with the owner |
 | 6 | Geoff makes the Google account for updates, and its token arrives by `secret-receive`. apkeep is installed. `update` installs Authenticator and updates the GitHub apps, then one store app that isn't a bank's | `update`, and sitting 4 passed | Each updated app opens, the phone's record names each new version, and `check` passes. Authenticator holds one test code, its password is on paper, and `copy` brings its encrypted backup file to the laptop | An update never uninstalls. A store app can't return to its older version with its data, so the first is one the owner can lose | Make the account. Pick the first store app with the owner |
 
@@ -102,7 +102,7 @@ Nothing here runs as a service. The tool runs on the laptop, beside the cable an
 | The public history already holds a term | `gate` stops with a draft pull request, and Geoff decides whether to rewrite history | |
 | A task session can't read the terms file | The same stop, at `gate` | |
 | A task session runs `adb` | The hook refuses it, and so does the tool | |
-| A task runs long | Its goal ends at twice its minutes | 90 minutes planned |
+| A task runs long | Its goal ends at twice its minutes | At most 120 minutes planned |
 
 Spend: about 12 to 25 points of the week's all-model limit for the eleven tasks. They run on Opus, so they use none
 of Fable's. That scales a reader's estimate for eight like tasks, in `research`, "Minutes". On 2026-12-30 the week
@@ -212,6 +212,10 @@ fetches no program, runs the gate bare, runs one command a call, and never searc
     a light and a dark version, on plain backgrounds, and the phone changes between them at sunrise and sunset. More
     gets its large title and wider rows, so eleven names fit where thirteen did. There is one text size, so the checks
     at double size are gone. The picture, "Approved screens", `install`, `check`, and sittings 3 and 4 follow.
+25. Changed after approval, on 2026-12-31 (Geoff: "For the swipe up from the home screen, the "more" at the bottom
+    should move up and become the "more" at the top of the apps screen."). "More" looks the same in both places (Geoff:
+    "need to look the same so that the transition works well"), so the first screen's "More" is now in the serif. The
+    swipe replaces the plain fade between the two screens. `more-page` builds it, with a goal item and 30 more minutes.
 
 ## Backlog sweep
 
@@ -245,13 +249,13 @@ The choices that didn't pass the screen are under "Choices screened out".
 | `tool-skeleton` | `gate` | `guard` | 90 | | Opus, medium |
 | `apps-skeleton` | `gate` | | 60 | | Opus, medium |
 | `first-screen` | `apps-skeleton` | | 90 | visual | Opus, medium |
-| `more-page` | `first-screen` | | 90 | visual | Opus, medium |
+| `more-page` | `first-screen` | | 120 | visual | Opus, medium |
 | `copy` | `tool-skeleton` | | 75 | | Opus, medium |
 | `restore-texts` | `tool-skeleton` | | 90 | | Opus, medium |
 | `install` | `tool-skeleton` | `more-page` | 90 | security | Opus, medium |
 | `update` | `install` | `copy`, `restore-texts` | 90 | security | Opus, medium |
 
-The eleven tasks plan 895 minutes. The longest path runs from `ground` through the apps to `update` and plans 580.
+The eleven tasks plan 925 minutes. The longest path runs from `ground` through the apps to `update` and plans 610.
 The minutes come from dubplate's measured tasks, in `research`, "Minutes", since Semaphone has none.
 
 `guard` changes a hook and a settings file, so its merge waits for Geoff. The five tool tasks wait behind it. The
@@ -386,10 +390,10 @@ Name: first-screen
 Files: `apps/slauncher/**`, `apps/design/**`, `apps/phone/**`
 Parent: apps-skeleton
 
-Slauncher's first screen, to the first two frames of `docs/mockups/slauncher-screens.png` and the measures of `research`,
-"Approved screens". It reads the layout by record 0002 and watches it for changes. A tap on a name opens the app, and
-"More" opens an empty page for now. The dot's place is drawn, and `more-page` supplies its state. The unit tests are
-those "The apps project" names for this screen.
+Slauncher's first screen, to the first two frames of `docs/mockups/slauncher-screens.png` and the measures of
+`research`, "Approved screens". It reads the layout by record 0002 and watches it for changes. A tap on a name opens
+the app, and "More" opens an empty page for now, with no movement. The dot's place is drawn, and `more-page` supplies
+its state. The unit tests are those "The apps project" names for this screen.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -408,12 +412,17 @@ also adds the listener that reports a missed call or an unread text, and the dot
 a service inside Slauncher, and the laptop tool allows it at install. The unit tests are those "The apps project" names
 for this page, and one for which notification sets which app's dot.
 
+It also builds the swipe between the two screens, by `research`, "Swiping up to More". The fifth frame shows it a third
+of the way up.
+
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | Eleven names fit | The render command of `first-screen`, with `MoreScreenKt.MorePreview` | No `apps`, exit 1 | The verifier passes it against the third frame |
 | 2 | A long list scrolls and fades | The same, with `MoreLongPreview`, which is dark | No `apps`, exit 1 | The verifier passes it against the fourth frame |
 | 3 | The logic is tested | `(cd apps && ./gradlew :slauncher:testDebugUnitTest -q)` | No `apps`, exit 1 | Exit 0, with the tests named above |
 | 4 | The listener is declared | `grep -c 'NotificationListenerService' apps/slauncher/src/main/AndroidManifest.xml` | `No such file or directory`, exit 2 | `1` or more |
+| 5 | "More" rises unchanged to become the title | The render command, with `MoreScreenKt.MoreRisingPreview` | No `apps`, exit 1 | The verifier passes it against the fifth frame |
+| 6 | The swipe's rules are tested | `(cd apps && ./gradlew :slauncher:testDebugUnitTest -q)` | No `apps`, exit 1 | Exit 0, with the tests "Swiping up to More" names |
 
 ### Task 8: `copy`
 

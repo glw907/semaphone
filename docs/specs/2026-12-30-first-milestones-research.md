@@ -78,24 +78,24 @@ is in dp on a screen 411 wide and 914 tall. Slauncher keeps this one text size w
 | Light colors | Main text `#1F1C19`, second text `#47423C`, ochre `#6A4F13` |
 | Dark colors | Main text `#D0CDCA`, second text `#AEABA6`, ochre `#D3B178` |
 | Light or dark | Slauncher follows the phone's setting. It has no switch and works out no times |
-| Type | Shippori Mincho for the time, app names, and the title of More. Zen Kaku Gothic New for the rest. Both files are in `trial/look/src/main/res/font/` |
-| Left edge | Left 32 is where the visible edge of the first letter or digit falls, on every line in the serif and on "More" |
+| Type | Shippori Mincho for the time, app names, and "More" on both screens. Zen Kaku Gothic New for the rest. Both files are in `trial/look/src/main/res/font/` |
+| Left edge | Left 32 is where the visible edge of the first letter or digit falls, on every line in the serif |
 | Bars | Status bar hidden. Navigation bar see-through, with contrast enforcement off. Its buttons are dark in light and light in dark. Bottom padding comes from the real inset |
 | Time | No AM or PM. Serif 144, left 32, top 72, letter spacing -0.02em. The colon is raised 0.125em, to sit level with the digits. It shrinks to fit the width |
 | Date | Sans 25, line height 35, left 32, top 228. Two lines: `Wednesday afternoon`, then `December 30` |
 | Part of the day | Morning until noon, afternoon until 5 PM, evening until 9 PM, night until midnight |
 | Battery | Sans 20, right 32, top 16 |
 | First screen's apps | Serif 48 in rows of 72, left 32. At most six. One line each, cut with an ellipsis |
-| "More" on the first screen | Sans 28 in a row of 60, after a gap of 12. The block's bottom edge sits 56 above the bottom |
+| "More" on the first screen | Serif 48 on a line of 57, main text color, the same as More's title. It is centered in a row of 72, after a gap of 20. The row's bottom edge sits 56 above the bottom |
 | Missed mark | An ochre dot 10 across, 14 after the name, on the app with a missed call or text. No count |
 | More: title | "More", serif 48 on a line of 57, main text color, left 32, top 54. No line under it |
 | More: list | From 155 to 860. Serif 38 in rows of 64, one column, A to Z. Eleven names fit |
 | More: short list | It starts at 155, under the title |
 | More: long list | It scrolls under the fixed title. Names fade over 56 at an end only when more names lie past it. The faded box starts at 135 |
 | More: what it lists | Every app that isn't on the first screen and isn't hidden |
-| More: leaving | Back and Home both return to the first screen |
+| More: leaving | Back, Home, and a swipe down all return to the first screen |
 | Touch | A row can be tapped across its whole width. It gets a faint tint when pressed, with no ripple, and acts when the finger lifts |
-| Movement | First screen and More change places with one fade of 150 ms, or none when the phone's animations are off. Lists stop at the end without stretching |
+| Movement | The first screen and More change places by "Swiping up to More", below. Lists stop at the end without stretching |
 | Opening an app | On a plain color with no logo, by `ActivityOptions.setSplashScreenStyle`. An app may not follow it, and that fails no check |
 | Not tappable | The time and the date |
 
@@ -104,6 +104,34 @@ Recorder. "Settings" joins them at milestone 4. The other names in the picture a
 
 The navigation buttons are Android's own, and their shapes in the picture are approximate. Gray ones belong to
 milestone 4. Background pictures, a light and a dark one for each, wait for milestone 6.
+
+### Swiping up to More
+
+Geoff asked for this movement on 2026-12-31. The numbers are Claude's, from the drawing he was shown.
+
+"More" is drawn once, above both screens, and never changes size, typeface, or color. One number says how far up it is:
+0 on the first screen and 1 on More. Everything else follows from that number.
+
+| Part | Rule |
+| --- | --- |
+| "More" | It travels straight up between its two places, about 740 |
+| The rest of the first screen | It moves up with "More" and fades out, gone by 0.6 |
+| The list | It comes up under "More" at its usual distance. It fades in from 0.05 and is solid at 0.45. It never shows below 860 |
+| Dragging | A swipe up that starts anywhere on the first screen moves "More" with the finger, one for one |
+| Letting go | A flick finishes in its direction. Otherwise the page changes once "More" has gone a quarter of the way, and falls back before that |
+| A tap | A tap on "More", Back, or Home runs the same movement |
+| Time | 300 ms for the whole way and less for a part of it, never under 120 ms. It starts fast and slows to a stop |
+| Going back | With the list at its top, a swipe down brings "More" back down. A list that is partway down scrolls first, and the next swipe goes back |
+| Animations off | A tap changes the screen at once. A drag still follows the finger and finishes at once |
+| Screen reader | "More" is a button on the first screen and a heading on More |
+
+`MoreRisingPreview` draws the number at one third. The unit tests cover the place of "More" at 0, a half, and 1, both
+fades at their limits, where a slow release lands on each side of a quarter, and a flick each way.
+
+Compose documents the parts: [anchored
+dragging](https://developer.android.com/develop/ui/compose/touch-input/pointer-input/migrate-swipeable) between two
+places, and [nested scrolling](https://developer.android.com/develop/ui/compose/touch-input/pointer-input/nested-scroll)
+for a list inside a page that also drags. No page was found that joins the two, so the builder proves that part.
 
 ## Calls ring
 
@@ -326,11 +354,12 @@ Kotlin is copied: the trial isn't model code.
 | `phone` | Every call to Android or LineageOS: the installed apps, the layout key, the battery, the clock, and the missed-call and text marks |
 | `slauncher` | The app. Its ID is `io.github.glw907.semaphone.slauncher`, and its debug build adds `.debug`. A screen draws what it is given and reports taps |
 
-Each screen has previews that review renders with Google's `android preview render`, 411 wide and 914 tall. No gate step
-needs that command. The previews are `FirstScreenPreview` and `FirstScreenNightPreview` in `FirstScreen.kt`, and
-`MorePreview` and `MoreLongPreview` in `MoreScreen.kt`, all in the package `io.github.glw907.semaphone.slauncher`. They
-use the names, times, and light or dark of the picture's four frames. A dark preview asks `design` for its dark colors,
-because a `*Screen.kt` file can't import `android.`. Measuring a letter's visible edge belongs in `design` too.
+Each screen has previews that review renders with Google's `android preview render`, 411 wide and 914 tall. No gate
+step needs that command. The previews are `FirstScreenPreview` and `FirstScreenNightPreview` in `FirstScreen.kt`, and
+`MorePreview`, `MoreLongPreview`, and `MoreRisingPreview` in `MoreScreen.kt`, all in the package
+`io.github.glw907.semaphone.slauncher`. They use the names, times, and light or dark of the picture's five frames. A
+dark preview asks `design` for its dark colors, because a `*Screen.kt` file can't import `android.`. Measuring a
+letter's visible edge belongs in `design` too.
 
 The first screen's logic is tested without a phone: the time with no AM or PM, the date's two lines, the part of the
 day at each boundary, and a layout of seven apps refused. More's logic is tested the same way: the list is A to Z,

@@ -38,8 +38,9 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 
 - **Geoff:** "clean, minimal, and typography forward", and as consistent across the parts "as Android will easily
   allow".
-- **Typefaces (Geoff):** Shippori Mincho for the time, app names, and page titles. Zen Kaku Gothic New for the date,
-  battery, "More", and everything else, in medium weight for small gray lines.
+- **Typefaces (Geoff):** Shippori Mincho for the time, app names, page titles, and the first screen's "More", which
+  becomes a title. Zen Kaku Gothic New for the date, battery, and everything else, in medium weight for small gray
+  lines.
 - **Colors (Geoff chose warm, with wisteria for everyday and ochre for attention).** The screen is light by day and
   dark at night. On 2026-12-30 he replaced dark as the default: "We can switch to light as default, and changing by
   time of day." He left the shades to the research: "Go with whatever the science says. Same with the dark mode."
@@ -141,7 +142,10 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
 
 **Movement**
 
-- Pages change with one fade of 150 ms, and Back does the same. A changed word, such as Off to On, fades in place.
+- Slauncher's "More" moves up and becomes the title of the page it opens (Geoff, 2026-12-31). It looks the same in both
+  places. The rules are in the first milestones' research, "Swiping up to More".
+- Every other page changes with one fade of 150 ms, and Back does the same. A changed word, such as Off to On, fades
+  in place.
 - With animations turned off in LineageOS, nothing fades. Compose reads that setting (`WindowRecomposer.android.kt`).
 - Scrolling stops at the end without stretching (`LocalOverscrollFactory` set to null).
 - Going back returns to the same place in the list.
@@ -172,7 +176,7 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
 
 - **Startup screen:** the word "Semaphone" in the serif on warm charcoal, almost still. Geoff approves a mockup.
 - **Sounds:** a small set of soft acoustic ringtones, one of them for unknown callers, and an alarm. Geoff picks by ear.
-- **Movement:** our screens fade quickly. Nothing slides or bounces.
+- **Movement:** our screens fade quickly. Nothing slides or bounces, except "More" as it rises to become a title.
 - **Shape and space:** wide margins and thin lines, with no boxes or shadows. Tighten LineageOS's rounded corners if an
   overlay can.
 - **Icons:** words first. A symbol only where it is clearer, such as Wi-Fi strength.
