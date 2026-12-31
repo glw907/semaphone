@@ -30,7 +30,15 @@ expected to happen.
 Anyone can read an issue. Leave out names, phone numbers, and the words of any message, and check that a screenshot
 doesn't show them.
 
+## Credits
+
+[Olauncher](https://github.com/tanujnotes/Olauncher) inspired the look and feel of Semaphone's home screen: a few app
+names in plain text, and nothing else asking for attention. Semaphone's code is its own.
+
 ## License
 
-Semaphone is licensed under the [GNU General Public License, version 3](LICENSE). The typefaces, Shippori Mincho and Zen
-Kaku Gothic New, are under the SIL Open Font License. Their license files are in `licenses/`.
+Semaphone is under the [MIT License](LICENSE). Two parts that came from elsewhere keep their own licenses:
+
+- The typefaces, Shippori Mincho and Zen Kaku Gothic New, are under the SIL Open Font License. Their license files are
+  in `licenses/`.
+- Google's Android skills in `.claude/skills/` are under the Apache License 2.0. Each folder holds its license.

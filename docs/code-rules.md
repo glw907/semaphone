@@ -43,29 +43,37 @@ Take the shape, and write the code for this project. Read each at the commit nam
 | A screen's state and its test | nowinandroid: `feature/settings/impl/.../SettingsViewModel.kt` and `SettingsViewModelTest.kt` | One state value made from flows, and a test that reads like the feature | Hilt |
 | A screen file | nowinandroid: `feature/foryou/impl/.../ForYouScreen.kt` | A thin outer function that collects state, an inner one that only draws, and previews | Its 606 lines, Material, and analytics |
 | The swipe to More | androidx: `compose/foundation/foundation/samples/.../AnchoredDraggableSample.kt`, the `LayoutDependentAnchors` and `Progress` samples | Anchors set from the measured size, and one progress number that drives the drawing | Its looks. It doesn't cover a scrolling list |
-| Listing and opening apps | Kvaesitso: `data/applications/.../AppRepository.kt` | Which `LauncherApps` calls and callbacks to use | Its shape: Koin, work profiles, and search |
-| Missed calls and texts | Kvaesitso: `data/notifications/.../NotificationService.kt` | Which listener calls to use, and reading the current notifications again on connect | Its shape: the static instance and the event bus |
+| Listing and opening apps | Trebuchet: `model/ModelLauncherCallbacks.kt`, and `loadAllApps` in `model/LoaderTask.java` | Which `LauncherApps` calls and callbacks to use | Its shape: the task queue, work profiles, shortcuts, and install progress |
+| Missed calls and texts | Trebuchet: `notification/NotificationListener.java` | Which listener calls to use, reading the current notifications again on connect, and which ones earn a dot | Its shape: the static instance and the message handlers |
 | Switches and sliders on LineageOS | `LineageOS/android_frameworks_base`, `lineage-24.0`, `packages/SettingsLib/Spa` | How each reports itself to a screen reader | Material |
 | Installing updates, later | `GrapheneOS/AppStore`, `core/InstallTask.kt` | Not read yet. Read it before relying on it | |
 
 - nowinandroid is `android/nowinandroid` at `2982e63cb691ad49cd009aab43dc206fee6699c2`.
 - androidx is `androidx/androidx` at `35c039a510f61d107b3d6d3abc110e730960613d`.
-- Kvaesitso is `MM2-0/Kvaesitso` at `b808b023307d8e1be10d443be830821e5346fcd3`.
+- Trebuchet is LineageOS's launcher, `LineageOS/android_packages_apps_Trebuchet` at
+  `893f247c0e6768ec09288eb95c7b700af1cbf98b`. Its paths start at `src/com/android/launcher3/`. That is the newest branch
+  on GitHub, for LineageOS 22.2.
 
 `gh api "repos/OWNER/REPO/contents/PATH?ref=COMMIT" -H "Accept: application/vnd.github.raw"` prints one file. Read it, and
 never run it. Our own merged code becomes the model once a file of that kind is in `apps/`.
 
+## Code from other projects
+
+Semaphone is under the MIT license, by Geoff's choice on 2026-12-31. That holds only while no code under the GPL gets in.
+
+- Don't copy or adapt code under the GPL or AGPL, and don't write our version with it open. Olauncher, mLauncher, and
+  Kvaesitso are GPL 3, and MindTheGapps is GPL 2.
+- Code under Apache 2.0 or MIT can carry over. The file names its source and license at the top, and the license text
+  goes in `licenses/`. The model files above are Apache 2.0, except GrapheneOS's, which is MIT.
+- A new library is under Apache 2.0, MIT, or BSD.
+
 ## Olauncher
 
-Slauncher takes no code from Olauncher as it stands. Geoff, 2026-12-31: "we need to be unafraid to re-write any parts of
-olauncher that are poorly coded."
+Olauncher inspired the look and feel, and the README credits it. Slauncher takes none of its code. Geoff, 2026-12-31: "we
+need to be unafraid to re-write any parts of olauncher that are poorly coded."
 
 - Its app list, `getAppsList` in `helper/Utils.kt`, shows why. One function reads preferences, asks Android, renames,
   filters, and sorts, and each failure is caught, printed, and ignored.
-- It is still useful for learning which Android calls a launcher needs and which cases go wrong. Write the code fresh,
-  to the rules above.
-- A file that does carry over code from another project names it at the top, with its license. Olauncher and Kvaesitso
-  are GPL 3, as this repo is, and nowinandroid and androidx are Apache 2.0.
 
 ## In a pull request
 
