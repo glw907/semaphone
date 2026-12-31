@@ -47,6 +47,16 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 
 ### settings app
 
+- [ ] **#7** Try every call the settings app needs in a small test app first `#improvement` `#settings` *(2026-12-31)*
+  The design assumes these calls work, and the test app is built when this milestone starts (Geoff, 2026-12-31: "We can
+  assume that will work, and build the test app when we get to that section of the work."). Until then they have only
+  been read in LineageOS 24.0's source, so a page could be built on a call the phone refuses.
+  - It makes each call once and records the answer: hotspot, saved Wi-Fi passwords, Bluetooth, mobile data, SIM, time
+    zone, light and dark, brightness, blocked numbers, and Quiet's rule.
+  - It goes in through the add-on, on the first phone, in a sitting. A fresh laptop copy and a tested way to remove it
+    come first.
+  - A refused call changes the page that needs it before that page is built.
+  Placement: milestone settings app.
 - [ ] **#6** Let a traveler choose a city that sets the clock, sunrise, and sunset `#feature` `#settings` *(2026-12-31)*
   The phone finds its place by itself, and a traveler can override it (Geoff, 2026-12-30). Without this, a phone with
   only Wi-Fi may keep home time. The design is in `docs/phone-software-notes.md`, "A place by hand", and the drawing is
