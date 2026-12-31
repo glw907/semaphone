@@ -199,11 +199,13 @@ What that settles:
   off the Google telemetry." The switch is `--no-metrics` in `~/.androidrc`, which `sdkmanager` also reads. On a new
   computer, put that file in place before running either one. The command doesn't replace adb, which still changes
   settings, runs shell commands, reads logs, and sideloads.
-- **Android's system definitions**, so that a system call is checked when the app is built. `trial/system-stubs.sh` fetches
+- **Android's system definitions**, so that a system call is checked when the app is built. They are
   `37.0/system/android.jar` from Google's `platform/prebuilts/sdk` at tag `android-17.0.0_r1`, the tag `lineage-24.0` names
-  in its manifest. The file must come first on Kotlin's compile path, as in `trial/settings/build.gradle.kts`. With
-  `compileOnly` alone the public class wins and the build fails. LineageOS's SetupWizard uses the same order for its
-  `framework.jar`.
+  in its manifest. `trial/system-stubs.sh` downloads the file for the trial. `apps/system-stubs.sh` copies that download to
+  `~/.cache/semaphone/` after checking its hash, and never downloads. On a new computer, run the trial's script first. A
+  module in `apps/` asks for the file with `extra["systemStubs"] = true`, and `apps/build.gradle.kts` does the rest. The
+  file must come first on Kotlin's compile path. With `compileOnly` alone the public class wins and the build fails.
+  LineageOS's SetupWizard uses the same order for its `framework.jar`.
 - **Four skills from `android/skills`** (Google, Apache-2.0), in `.claude/skills/` for this project only. `CLAUDE.md` says
   where our rules overrule them, and `.claude/vendored-skills.json` records the commit. `testing-setup` was left out. It
   adds Hilt, which code rule 6 bars, and a second picture-test tool.
@@ -260,8 +262,8 @@ and Go for the laptop tool. Both phone apps are Kotlin with Compose.
   which is right for LineageOS and wrong for our add-on.
 - **Name how the layout reaches Slauncher.** adb can't write into a finished app's private data. The trial tries a
   `Settings.Secure` key, `semaphone_layout`, which any app can read and which holds at most 32,768 characters.
-- **System calls need Android's system stubs or reflection to compile.** "Tools" above names the stubs, and the
-  trial now builds with them.
+- **System calls need Android's system stubs or reflection to compile.** "Tools" above names the stubs. The
+  trial and `apps/probe` build with them.
 - **Mark each setting fixed or starting value.** The drift check ignores a starting value the person may change, such as
   brightness.
 - **New contacts would ring as unknown.** Setting their tone was the updater's daily job, and stage 1 has no updater.
