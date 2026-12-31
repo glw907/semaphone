@@ -8,7 +8,7 @@ failure goes in the manifest, because it may hold the name of someone's file.
 import argparse
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from importlib import metadata
@@ -88,23 +88,25 @@ def _columns(adb: Adb, uri: str, *columns: str) -> list[tuple[str, ...]]:
         r"Row: \d+ "
         + ", ".join([rf"{columns[0]}=(\d+)", *(rf"{name}=(.*)" for name in columns[1:])])
     )
-    found = [row.fullmatch(line) for line in _rows(answer)]
-    if not all(found):
-        raise CopyError("the phone's list of messages couldn't be read")
-    return [match.groups() for match in found if match]
+    found = []
+    for line in _rows(answer):
+        match = row.fullmatch(line)
+        if not match:
+            raise CopyError("the phone's list of messages couldn't be read")
+        found.append(match.groups())
+    return found
 
 
-def _each[T](items: Iterable[T], copy: Callable[[T], int]) -> int:
+def _each[T](items: list[T], copy: Callable[[T], int]) -> int:
     """Copy every item, going on past one that fails, and return the total."""
-    copied, tried, reasons = 0, 0, []
+    copied, reasons = 0, []
     for item in items:
-        tried += 1
         try:
             copied += copy(item)
         except (SemaphoneError, OSError) as error:
             reasons.append(str(error))
     if reasons:
-        raise CopyError(f"{len(reasons)} of {tried} failed. The first: {reasons[0]}", copied)
+        raise CopyError(f"{len(reasons)} of {len(items)} failed. The first: {reasons[0]}", copied)
     return copied
 
 
@@ -197,7 +199,8 @@ def _authenticator(adb: Adb, folder: Path) -> int:
         adb.run("pull", "-a", path, str(backups / name), timeout=None)
         return 1
 
-    return _each(enumerate((path for path in found.split("\0") if path), start=1), copy)
+    paths = [path for path in found.split("\0") if path]
+    return _each(list(enumerate(paths, start=1)), copy)
 
 
 SOURCES = (

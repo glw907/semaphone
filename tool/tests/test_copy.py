@@ -66,6 +66,10 @@ def manifest(phone: StandIn) -> dict:
     return tomllib.loads((copied(phone) / "manifest.toml").read_text())
 
 
+def counts(phone: StandIn) -> dict[str, int]:
+    return {each["name"]: each["count"] for each in manifest(phone)["source"]}
+
+
 def failures(phone: StandIn) -> dict[str, tuple[int, str]]:
     sources = manifest(phone)["source"]
     return {each["name"]: (each["count"], each["error"]) for each in sources if "error" in each}
@@ -83,7 +87,7 @@ def test_the_manifest_counts_every_source(stand_in: Phones):
     phone = stand_in("copy/whole")
     assert phone.run("copy", "example") == 0
     written = manifest(phone)
-    assert {each["name"]: each["count"] for each in written["source"]} == COUNTS
+    assert counts(phone) == COUNTS
     assert not any("error" in each for each in written["source"])
     assert written["tool_version"] == "0.1.0"
     assert written["started"] == STARTED
@@ -125,9 +129,9 @@ def test_the_output_is_counts_and_no_row(stand_in: Phones, capsys: pytest.Captur
     phone = stand_in("copy/whole")
     phone.run("copy", "example")
     units = {source.name: source.unit for source in copy.SOURCES}
-    counts = [f"ok {name}: {count} {units[name]}" for name, count in COUNTS.items()]
+    lines = [f"ok {name}: {count} {units[name]}" for name, count in COUNTS.items()]
     out, err = capsys.readouterr()
-    assert out.splitlines() == [f"copying to {copied(phone)}", *counts]
+    assert out.splitlines() == [f"copying to {copied(phone)}", *lines]
     assert err == ""
 
 
@@ -162,8 +166,7 @@ stdout = "Row: 0 _id=1, body=Supper at six"
 stderr = "Error while accessing provider:sms\\nbody=Supper at six"
 """)
     assert phone.run("copy", "example") == 1
-    counts = {each["name"]: each["count"] for each in manifest(phone)["source"]}
-    assert counts == COUNTS | {"texts": 0}
+    assert counts(phone) == COUNTS | {"texts": 0}
     assert list(failures(phone)) == ["texts"]
 
     out, err = capsys.readouterr()
@@ -225,8 +228,7 @@ command = "shell content query --uri content://com.android.calendar/events"
 stdout = "No result found.\\n"
 """)
     assert phone.run("copy", "example") == 0
-    counts = {each["name"]: each["count"] for each in manifest(phone)["source"]}
-    assert counts["calendar events"] == 0
+    assert counts(phone)["calendar events"] == 0
 
 
 @pytest.mark.parametrize(
