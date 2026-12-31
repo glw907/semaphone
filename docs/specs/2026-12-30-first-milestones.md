@@ -64,7 +64,7 @@ merges: `first setup` at sitting 5 and `slauncher` at sitting 6.
 
 | Sitting | What happens | Merged first | It worked when | The way back | Geoff's part |
 | --- | --- | --- | --- | --- | --- |
-| 1 | With the owner: a call from a number that isn't in contacts, a text, and an alarm. Each bank and payment app is opened. Open setup steps are finished. The December 29 backup gets a second copy on another disk. A fresh copy of the phone is made by hand, by `references/backup.md`. The scan's terms file is drafted from the private store | Nothing | The call rings on the locked phone, the text arrives, and the alarm sounds. Each app's result is in the private store. The second copy's hashes equal the first's. `test -s ~/Backups/semaphone/scan-terms.txt` exits 0 | Nothing is installed. An app that refuses stops the plan until Geoff has read what it said | Arrange the call. Sit with the owner. Read the terms file and add what it lacks |
+| 1 | A fresh copy of the phone is made by hand, by `references/backup.md`. The scan's terms file is drafted from the private store. With the owner, each bank and payment app is opened and the open setup steps are finished | Nothing | The copy's counts and hashes equal the phone's. Each app's result is in the private store. `test -s ~/Backups/semaphone/scan-terms.txt` exits 0 | Nothing is installed. An app that refuses stops the plan until Geoff has read what it said | Read the terms file and add what it lacks |
 | 2 | The release key is made and saved in Proton Pass and the private store. Its SHA-256 and the phone's serial go into the setup file. Geoff reads the guard's pull request | `ground`, with `guard` ready to read | `claude-pass` reads the key back, and its hash equals the private store's copy | The key has signed nothing, so it can be thrown away and made again | Say "Merge" for the guard, or send it back |
 | 3 | Probes on the first phone: `restore-texts --probe`, the thread-list query, `check`, `restore-texts --dry-run` over the real copy, and the trial's home app crashed on purpose, followed by `back` | `install`, `restore-texts` | The probe's rows read back byte for byte and are gone afterward, and its time for each row says how long sitting 5's restore will take. The dry run's counts equal the private store's. `check` passes. The phone is on mLauncher after the crash and after `back` | The probe deletes its own rows. `back` restores mLauncher, and the trial app is uninstalled | Have the phone open past its lock screen, and watch the crash probe |
 | 4 | A release build is signed. `install` puts Slauncher on the first phone. A call is missed on purpose. Then `back`, and `install` again | Sitting 3 passed | `check` passes. The first screen matches `docs/mockups/slauncher-screens.png`. The dot shows after the missed call. `back` lands on mLauncher, and the second `install` on Slauncher with the same layout | `back`. Slauncher stays installed, and mLauncher is the home app | Sit with the owner. Arrange the missed call. Say whether the screen looks right |
@@ -205,6 +205,9 @@ fetches no program, runs the gate bare, runs one command a call, and never searc
     certificate is pinned.
 22. Restored texts and calls keep their number, date, words, direction, and read mark. Which SIM they came through is
     dropped, since the old phone's SIM numbers mean nothing on this one.
+23. Changed after approval, on 2026-12-30. The December 29 backup gets no second copy (Geoff: "You just need the
+    laptop. We don't need a second copy."), so `restore-texts` doesn't ask for one. Sitting 1 no longer tests a call, a
+    text, or an alarm (Geoff: "I think we can assume that LineageOS works.").
 
 ## Backlog sweep
 

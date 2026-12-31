@@ -126,9 +126,8 @@ calls. The MMS files stay on the laptop.
 
 The steps, from the sources above:
 
-1. Refuse to start when the private store holds this phone's restore marker, when no second copy of the backup is
-   named in the setup file, or when the phone isn't in airplane mode. A text that arrived during the run would sit
-   above the recorded `_id`, and step 8 would delete it.
+1. Refuse to start when the private store holds this phone's restore marker, or when the phone isn't in airplane mode.
+   A text that arrived during the run would sit above the recorded `_id`, and step 8 would delete it.
 2. Read the copy, never write inside it. A text's row parses by field name. Its body runs from `, body=` to
    `, service_center=`, so a body may hold commas and line breaks.
 3. Record the highest `_id` in the phone's text store and in its call list, and count both.
@@ -209,7 +208,6 @@ table for each app. The tool reads these keys and leaves every other key alone.
 | `serial` | `[phone.ID]` | No. Sitting 2 adds it |
 | `release_cert_sha256` | `[default]` | No. Sitting 2 adds it |
 | `cert_sha256`, an app's pinned certificate | `[app.NAME]` | No. Sitting 6 adds Aegis's |
-| `backup_second_copy`, the path of the backup's second copy | `[phone.ID]` | No. Sitting 1 adds it |
 
 ## Searches behind the file list
 
