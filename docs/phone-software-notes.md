@@ -61,10 +61,16 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   - Light is the default because younger and older adults both
     [read better with dark text on light](https://www.nngroup.com/articles/dark-mode/). The evidence for dark at night
     is mixed. People in dim light found it more comfortable, but small text was harder to read. Our text is large.
-  - Proposed: night runs from 9:00 PM, when the first screen starts to say "night", until morning starts on Quiet's
-    page. LineageOS has this schedule (`UiModeManagerService.java`, `MODE_NIGHT_CUSTOM`) and applies it once the screen is
-    off. Changing it needs `MODIFY_DAY_NIGHT_MODE`, which the add-on can grant.
-  - Proposed: "Dark screen" under Display offers Never, At night, and Always.
+  - **The sun sets the hours (Geoff, 2026-12-30):** "the light/dark mode should consider sunrise/sunset based on
+    location." This replaces the proposed 9:00 PM and 7:00 AM.
+    - LineageOS does this itself with `MODE_NIGHT_AUTO`. It works out sunrise and sunset on the phone from its last known
+      location (`TwilightService.java`), and applies the change once the screen is off (`UiModeManagerService.java`).
+      With no location yet, the phone keeps the mode it last had.
+    - Far north, this keeps the phone dark through most of a winter day and light late into a summer evening.
+    - `cmd uimode night auto` sets it over the cable, so it doesn't have to wait for the settings app. The settings app
+      needs `MODIFY_DAY_NIGHT_MODE` to change it. Neither has run on a phone.
+    - "Morning starts" on Quiet's page now sets only when Quiet ends.
+  - Proposed: "Dark screen" under Display offers Never, At night, and Always. "At night" is sunset to sunrise.
   - The first milestones build Slauncher in dark only. Its light version belongs to the settings app milestone.
 
 - Color never carries the meaning alone. A word or symbol always goes with it.
