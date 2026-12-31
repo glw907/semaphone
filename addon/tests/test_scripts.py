@@ -40,6 +40,11 @@ class Scripts(Phone):
         with self.assertRaisesRegex(AssertionError, "awk"):
             self.run_script(self.with_awk("font-edit.sh"), "in", "out")
 
+    def test_installer_wants_each_font_the_edit_names(self):
+        named = re.findall(r"^\w+=(\w+\.ttf)$", (ADDON / "font-edit.sh").read_text(), re.MULTILINE)
+        listed = re.search(r'^FONTS="([^"]*)"', (ADDON / "update-binary").read_text(), re.MULTILINE)
+        self.assertEqual({f"/product/fonts/{name}" for name in named}, set(listed[1].split()))
+
     def test_shared_functions_are_the_same(self):
         mine, theirs = (
             {match[1]: match[0] for match in FUNCTION.finditer((ADDON / name).read_text())}

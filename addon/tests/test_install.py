@@ -1,3 +1,4 @@
+import shutil
 import unittest
 
 from harness import (
@@ -75,20 +76,19 @@ class Install(Phone):
 
     def test_removal_gives_back_the_starting_tree(self):
         self.install()
-        status, screen = self.sideload(self.make_zip({}))
-        self.assertEqual((status, screen), (0, "ui_print Semaphone: the add-on is removed."))
+        self.remove()
         self.assertEqual(snapshot(self.root).keys(), self.start.keys())
         for path, entry in snapshot(self.root).items():
             with self.subTest(path):
                 self.assertEqual(entry, self.start[path])
 
     def test_removal_with_nothing_installed_changes_nothing(self):
-        self.assertEqual(self.sideload(self.make_zip({}))[0], 0)
+        self.remove()
         self.assertEqual(snapshot(self.root), self.start)
 
     def test_removal_clears_what_an_update_left(self):
         write(self.on_phone(UPDATE_SCRIPT), "old")
-        self.assertEqual(self.sideload(self.make_zip({}))[0], 0)
+        self.remove()
         self.assertEqual(snapshot(self.root), self.start)
 
     def test_install_over_what_an_update_left(self):
@@ -125,13 +125,10 @@ class Stops(Phone):
     def test_too_little_space(self):
         self.stand_in("df")
         # The files take 20 KB, and twice that has to be free.
-        for free, stops in ((8, True), (200, False)):
-            with self.subTest(free):
-                self.answers["FREE"] = str(free)
-                if stops:
-                    self.assert_stops("too full")
-                else:
-                    self.install()
+        self.answers["FREE"] = "8"
+        self.assert_stops("too full")
+        self.answers["FREE"] = "200"
+        self.install()
 
     def test_partition_that_will_not_mount(self):
         for name in ("product", "system"):
@@ -152,7 +149,7 @@ class Stops(Phone):
     def test_font_file_already_edited(self):
         self.install()
         edited = self.on_phone(FONT).read_text()
-        self.sideload(self.make_zip({}))
+        self.remove()
         self.on_phone(FONT).write_text(edited)
         self.assert_stops("something else edited the font file")
 
@@ -212,16 +209,17 @@ class FailedCopy(Phone):
         """Fail each copy in turn, on a fresh phone and over an earlier add-on."""
         self.stand_in("cp")
         start = snapshot(self.root)
+        fresh, installed = self.folder / "fresh", self.folder / "installed"
+        shutil.copytree(self.root, fresh)
         self.install()
+        shutil.copytree(self.root, installed)
         total = len(self.calls("cp"))
         self.assertGreater(total, len(payload()))
-        self.assertEqual(self.sideload(self.make_zip({}))[0], 0)
-        for installed in (False, True):
+        for before in (fresh, installed):
             for count in range(1, total + 1):
-                with self.subTest(copy=count, installed=installed):
-                    self.answers["FAIL_COPY"] = ""
-                    if installed:
-                        self.install()
+                with self.subTest(copy=count, before=before.name):
+                    shutil.rmtree(self.root)
+                    shutil.copytree(before, self.root)
                     self.answers["FAIL_COPY"] = str(count)
                     status, screen = self.sideload(self.make_zip(payload()))
                     self.assertEqual(status, 1)

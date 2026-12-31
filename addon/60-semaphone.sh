@@ -45,6 +45,14 @@ place() {
   echo "$new$1"
 }
 
+# right_version: succeed when this is the LineageOS the add-on was built for.
+right_version() {
+  case "$(getprop ro.lineage.version)" in
+    24*) return 0 ;;
+  esac
+  return 1
+}
+
 hash_of() {
   sha256sum < "$1" | cut -d' ' -f1
 }
@@ -114,10 +122,7 @@ put() {
 
 # check_new_build: stop unless the updated build can take the add-on.
 check_new_build() {
-  case "$(getprop ro.lineage.version)" in
-    24*) ;;
-    *) fail "this isn't LineageOS 24" ;;
-  esac
+  right_version || fail "this isn't LineageOS 24"
   # A link here leads to the running build, which this script never writes.
   [ ! -L "$new/product" ] && mountpoint -q "$new/product" && [ -w "$new/product" ] ||
     fail "the updated product partition isn't mounted for writing"
@@ -150,10 +155,10 @@ restore() {
   take_out $paths || fail "couldn't clear an earlier run"
   # The list goes first, so that a removal can clear a run that was cut off.
   put "$LIST" || fail "couldn't copy the list"
-  while read -r sum path; do
-    case "$path" in /product/*) ;; *) continue ;; esac
-    put "$path" && [ "$(hash_of "$new$path")" = "$sum" ] || fail "couldn't copy $path"
-  done < "$old$LIST"
+  for path in $paths; do
+    put "$path" && [ "$(hash_of "$new$path")" = "$(hash_of "$old$path")" ] ||
+      fail "couldn't copy $path"
+  done
   sync
   edit_font "$old$EDIT" || fail "couldn't edit the font file"
 }

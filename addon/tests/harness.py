@@ -207,6 +207,10 @@ class Phone(unittest.TestCase):
         status, screen = self.sideload(self.make_zip(files or payload()))
         self.assertEqual((status, screen), (0, "ui_print Semaphone: the add-on is installed."))
 
+    def remove(self) -> None:
+        status, screen = self.sideload(self.make_zip({}))
+        self.assertEqual((status, screen), (0, "ui_print Semaphone: the add-on is removed."))
+
     def assert_labeled(self, before: dict[str, tuple]) -> None:
         """Check that each file and folder written since `before` was given the label."""
         labeled = set()

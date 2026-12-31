@@ -29,12 +29,10 @@ LIST=/product/etc/semaphone/semaphone.files
 EDIT=/product/etc/semaphone/font-edit.sh
 ALLOWLIST=/product/etc/permissions/privapp-permissions-semaphone.xml
 UPDATE_SCRIPT=/system/addon.d/60-semaphone.sh
-# Files that are ours whoever wrote them last. After an update that dropped the
-# add-on, the update script is there and the list isn't.
-OURS="$EDIT $ALLOWLIST $UPDATE_SCRIPT"
-# The font edit names these three, so an add-on without one can't go in.
+# The fonts that font-edit.sh names. A test holds the two to each other.
 FONTS="/product/fonts/shippori_mincho.ttf /product/fonts/zen_kaku.ttf
   /product/fonts/zen_kaku_medium.ttf"
+REQUIRED="$EDIT $ALLOWLIST $UPDATE_SCRIPT $FONTS"
 
 work=""
 mounted=""
@@ -79,7 +77,10 @@ finish() {
 # place PATH: print where a path of the phone is while recovery runs. The
 # system partition holds the phone's whole root, so /system is a folder in it.
 place() {
-  echo "${work:?}$(echo "$1" | sed 's|^/system/|/system/system/|')"
+  case "$1" in
+    /system/*) echo "${work:?}/system$1" ;;
+    *) echo "${work:?}$1" ;;
+  esac
 }
 
 # packed PATH: print the zip's name for a file that goes to PATH on the phone.
@@ -105,6 +106,14 @@ read_list() {
     packed "$path" >/dev/null || return 1
     printf ' %s ' "$path"
   done < "$1"
+}
+
+# right_version: succeed when this is the LineageOS the add-on was built for.
+right_version() {
+  case "$(getprop ro.lineage.version)" in
+    24*) return 0 ;;
+  esac
+  return 1
 }
 
 hash_of() {
@@ -198,7 +207,7 @@ put() {
 # check_zip: set $paths from the zip's list, and check each file against it.
 check_zip() {
   paths="$(read_list "$zip/semaphone.files")" || fail "the zip's list can't be read"
-  for path in $OURS $FONTS; do
+  for path in $REQUIRED; do
     case "$paths" in
       *" $path "*) ;;
       *) fail "the zip lacks ${path##*/}" ;;
@@ -221,7 +230,9 @@ check_phone() {
       /system/*) system_size=$((system_size + size)) ;;
       *) product_size=$((product_size + size)) ;;
     esac
-    case " $OURS $installed " in
+    # LineageOS carries the update script by itself, so after an update that
+    # dropped the add-on it is there without a list.
+    case " $UPDATE_SCRIPT $installed " in
       *" $path "*) ;;
       *) [ ! -e "$(place "$path")" ] || fail "LineageOS has its own ${path##*/}" ;;
     esac
@@ -233,7 +244,7 @@ check_phone() {
 
 install() {
   check_phone
-  undo="$OURS $installed $paths"
+  undo="$installed $paths"
   # shellcheck disable=SC2086 # A list of paths without spaces.
   take_out $undo || fail "couldn't take out the earlier add-on"
   # The list goes first, so that a removal can clear a run that was cut off.
@@ -247,7 +258,6 @@ install() {
   if ! { edit_font "$zip/font-edit.sh" && chcon "$LABEL" "$kept" "$font"; }; then
     fail "couldn't edit the font file"
   fi
-  undo=""
   say "Semaphone: the add-on is installed."
 }
 
@@ -258,17 +268,14 @@ remove() {
     done
   fi
   # shellcheck disable=SC2086 # A list of paths without spaces.
-  take_out $OURS $installed || {
+  take_out "$UPDATE_SCRIPT" $installed || {
     say "Semaphone: some files couldn't be removed. Try this zip again."
     finish 1
   }
   say "Semaphone: the add-on is removed."
 }
 
-case "$(getprop ro.lineage.version)" in
-  24*) ;;
-  *) fail "this isn't LineageOS 24" ;;
-esac
+right_version || fail "this isn't LineageOS 24"
 slot="$(getprop ro.boot.slot_suffix)"
 case "$slot" in
   _a | _b) ;;

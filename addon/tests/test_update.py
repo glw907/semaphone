@@ -36,11 +36,10 @@ class Update(Phone):
         return self.new / path.removeprefix("/product/")
 
     def assert_restored(self) -> None:
-        old = self.partition("product")
         for path in (*payload(), LIST):
             if path != UPDATE_SCRIPT:
                 with self.subTest(path):
-                    copy, source = self.in_new(path), old / path.removeprefix("/product/")
+                    copy, source = self.in_new(path), self.on_phone(path)
                     self.assertEqual(copy.read_bytes(), source.read_bytes())
                     self.assertEqual(copy.stat().st_mode, source.stat().st_mode)
 
