@@ -69,7 +69,7 @@ class AndroidPhone(private val context: Context) : Phone {
 
     // TYPE_MOBILE is deprecated for connections. This call still takes it.
     @Suppress("DEPRECATION")
-    override fun usedMobileData(): Boolean? {
+    override fun usedMobileData(): Boolean {
         val now = System.currentTimeMillis()
         val used = service<NetworkStatsManager>().querySummaryForDevice(
             ConnectivityManager.TYPE_MOBILE,
@@ -77,7 +77,9 @@ class AndroidPhone(private val context: Context) : Phone {
             now - Duration.ofDays(30).toMillis(),
             now
         )
-        return used?.let { it.rxBytes + it.txBytes > 0 }
+        // Android's reference gives null as its answer to an app without the permission.
+        if (used == null) throw SecurityException()
+        return used.rxBytes + used.txBytes > 0
     }
 
     override fun blockedNumbers(): Int? {

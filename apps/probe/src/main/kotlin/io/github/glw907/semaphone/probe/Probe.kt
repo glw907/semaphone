@@ -19,17 +19,9 @@ fun probe(phone: Phone, calls: List<Call>, write: (String) -> Unit) {
         lines++
     }
 
-    val grants = mutableMapOf<String, Boolean>()
-    val asked = outcomeOf {
-        grants += phone.grants()
-        Ok("asked")
-    }
-    if (asked !is Ok) line("permissions", asked)
-    for ((permission, granted) in grants) {
-        val name = "permission.${permission.substringAfterLast('.')}"
-        line(name, if (granted) Ok("granted") else Refused("not-granted"))
-    }
-    for (call in calls) line(call.name, outcomeOf { call.make(phone) })
+    val grants = attempt({ phone.grants().map(::grantLine) }) { listOf("permissions" to it) }
+    for ((name, outcome) in grants) line(name, outcome)
+    for (call in calls) line(call.name, attempt({ call.make(phone) }) { it })
     write("done $lines")
 }
 
@@ -40,8 +32,13 @@ private fun wordFor(outcome: Outcome) = when (outcome) {
     is Skipped -> "skipped"
 }
 
+private fun grantLine(grant: Map.Entry<String, Boolean>): Pair<String, Outcome> {
+    val name = "permission.${grant.key.substringAfterLast('.')}"
+    return name to if (grant.value) Ok("granted") else Refused("not-granted")
+}
+
 /**
- * What came of [work], where an exception counts as an outcome.
+ * The answer of [work], or what [otherwise] makes of the exception it threw.
  *
  * This is the one place that catches every exception. How a call fails is what the run is for, and one
  * failure must not hide the calls after it. A `LinkageError` counts because a call left out of the
@@ -49,12 +46,12 @@ private fun wordFor(outcome: Outcome) = when (outcome) {
  *
  * The outcome holds the exception's class and never its message, which may name a person or a network.
  */
-private fun outcomeOf(work: () -> Outcome): Outcome = try {
+private fun <T> attempt(work: () -> T, otherwise: (Outcome) -> T): T = try {
     work()
 } catch (refusal: SecurityException) {
-    Refused(refusal.javaClass.name)
+    otherwise(Refused(refusal.javaClass.name))
 } catch (failure: Exception) {
-    Failed(failure.javaClass.name)
+    otherwise(Failed(failure.javaClass.name))
 } catch (missing: LinkageError) {
-    Failed(missing.javaClass.name)
+    otherwise(Failed(missing.javaClass.name))
 }

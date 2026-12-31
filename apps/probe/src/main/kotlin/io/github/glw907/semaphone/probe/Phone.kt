@@ -6,8 +6,8 @@ enum class NightMode { YES, NO, AUTO, CUSTOM }
 /**
  * Everything the test app asks of the phone. No other file reaches the phone.
  *
- * Each answer is a count or a state, because the answers go to the phone's log. A name, a number, an
- * address, or a password never leaves the class that reads it.
+ * Each read answers with a count or a state, because its answer goes to the phone's log. It never
+ * gives a name, a number, an address, or a password.
  *
  * Any of these may throw. A `SecurityException` means the phone refused. A null means the phone gave
  * no answer.
@@ -40,7 +40,7 @@ interface Phone {
     fun activeSims(): Int
 
     /** Whether any mobile data was used in the last 30 days. */
-    fun usedMobileData(): Boolean?
+    fun usedMobileData(): Boolean
 
     fun blockedNumbers(): Int?
 

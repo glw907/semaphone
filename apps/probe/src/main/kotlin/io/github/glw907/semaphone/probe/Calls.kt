@@ -2,7 +2,6 @@ package io.github.glw907.semaphone.probe
 
 import io.github.glw907.semaphone.probe.Outcome.Failed
 import io.github.glw907.semaphone.probe.Outcome.Ok
-import io.github.glw907.semaphone.probe.Outcome.Refused
 
 private const val NOTICED = "a person would notice"
 private const val CUTS_A_CALL = "it could cut a call"
@@ -37,10 +36,7 @@ val CALLS: List<Call> = listOf(
 
     Read("data.read") { onOrOff(it.mobileDataOn()) },
     Skip("data.switch", CUTS_A_CALL),
-    Read("data.used.read") {
-        // Android's reference gives null as the answer to an app without the permission.
-        it.usedMobileData()?.let(::someOrNone) ?: Refused("no-answer")
-    },
+    Read("data.used.read") { someOrNone(it.usedMobileData()) },
     Skip("roaming.switch", "it can cost money abroad"),
     Skip("airplane.switch", CUTS_A_CALL),
 

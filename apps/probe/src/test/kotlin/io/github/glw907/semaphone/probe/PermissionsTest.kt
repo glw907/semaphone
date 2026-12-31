@@ -1,14 +1,14 @@
 package io.github.glw907.semaphone.probe
 
-import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.w3c.dom.Element
 
 /** The list is "The test app's permissions" in the settings app's research. */
 class PermissionsTest {
-    private val asked = permissionsIn(File("src/main/AndroidManifest.xml"))
+    /** Asked for by any of the `uses-permission` tags. */
+    private val asked = manifestElements()
+        .filter { it.tagName.startsWith("uses-permission") }
+        .map { it["name"] }
 
     @Test
     fun `it asks for the 35 permissions of the research table, once each`() {
@@ -21,16 +21,6 @@ class PermissionsTest {
         val harmful = listOf("MASTER_CLEAR", "REBOOT", "CHANGE_COMPONENT_ENABLED_STATE", "INTERNET")
         assertEquals(emptyList<String>(), harmful.filter { "android.permission.$it" in asked })
     }
-}
-
-/** Every permission a manifest asks for, by any of the `uses-permission` tags. */
-private fun permissionsIn(manifest: File): List<String> {
-    val tags = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifest)
-        .getElementsByTagName("*")
-    return (0 until tags.length)
-        .map { tags.item(it) as Element }
-        .filter { it.tagName.startsWith("uses-permission") }
-        .map { it.getAttribute("android:name") }
 }
 
 private val TABLE = listOf(

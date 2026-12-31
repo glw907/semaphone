@@ -39,9 +39,7 @@ class CallsTest {
         for ((rule, names) in SKIPS) {
             for (name in names) {
                 val phone = TestPhone()
-                val lines = buildList {
-                    probe(phone, CALLS.filter { it.name == name }) { add(it) }
-                }
+                val lines = linesOf(phone, CALLS.filter { it.name == name })
                 val line = lines.single { nameIn(it) == name }
                 assertTrue("$rule: $line", line.matches(Regex("\\S+ skipped \\S.*")))
                 assertEquals(rule, listOf("grants"), phone.asked)

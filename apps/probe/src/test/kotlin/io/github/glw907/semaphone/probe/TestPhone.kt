@@ -41,7 +41,7 @@ class TestPhone(
 
     override fun activeSims() = answer("activeSims", 1)
 
-    override fun usedMobileData() = answer("usedMobileData", yes.unlessSilent())
+    override fun usedMobileData() = answer("usedMobileData", yes)
 
     override fun blockedNumbers() = answer("blockedNumbers", 4.unlessSilent())
 

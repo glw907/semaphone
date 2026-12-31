@@ -54,13 +54,12 @@ class ProbeTest {
     }
 
     @Test
-    fun `a phone that gives no answer refused the data used and failed the rest`() {
+    fun `a call that gets no answer is a failure`() {
         val lines = readLines(TestPhone(silent = true)).filter { it.endsWith("no-answer") }
         assertEquals(
             listOf(
                 "bluetooth.read failed no-answer",
                 "bluetooth.paired.read failed no-answer",
-                "data.used.read refused no-answer",
                 "blocked.read failed no-answer",
                 "dark.read failed no-answer",
                 "battery.health.read failed no-answer"
@@ -127,9 +126,7 @@ class ProbeTest {
 
     @Test
     fun `an empty run still ends`() {
-        val lines = mutableListOf<String>()
-        probe(TestPhone(grants = emptyMap()), emptyList()) { lines += it }
-        assertEquals(listOf("done 0"), lines)
+        assertEquals(listOf("done 0"), linesOf(TestPhone(grants = emptyMap()), emptyList()))
     }
 
     @Test
@@ -158,7 +155,8 @@ private val SAFE_DETAIL = Regex(
         "java\\.lang\\.[A-Za-z]+"
 )
 
-fun linesOf(phone: Phone): List<String> = buildList { probe(phone, CALLS) { add(it) } }
+fun linesOf(phone: Phone, calls: List<Call> = CALLS): List<String> =
+    buildList { probe(phone, calls) { add(it) } }
 
 fun nameIn(line: String) = line.substringBefore(" ")
 
