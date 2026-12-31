@@ -1,6 +1,9 @@
 package io.github.glw907.semaphone.slauncher
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.glw907.semaphone.design.EdgeText
 import io.github.glw907.semaphone.design.FadingList
 import io.github.glw907.semaphone.design.ListNameStyle
-import io.github.glw907.semaphone.design.ListRowHeight
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TapRow
 import io.github.glw907.semaphone.design.colors
@@ -39,10 +41,20 @@ internal fun MoreScreen(
     scrolls: Boolean,
     modifier: Modifier = Modifier
 ) {
-    FadingList(scroll, modifier, scrolls) {
-        for (app in apps) {
-            TapRow(height = ListRowHeight, action = "open", onTap = { onOpen(app.packageName) }) {
-                EdgeText(app.name, ListNameStyle, colors.mainText)
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val fit = listFit(maxHeight, apps.size)
+        FadingList(scroll, scrolls = scrolls, top = fit.top) {
+            for (app in apps) {
+                TapRow(height = fit.row, action = "open", onTap = { onOpen(app.packageName) }) {
+                    // The text's box is a little taller than a closed-up line. Without this, the
+                    // tail of a "p" is cut off.
+                    EdgeText(
+                        app.name,
+                        ListNameStyle,
+                        colors.mainText,
+                        Modifier.wrapContentHeight(unbounded = true)
+                    )
+                }
             }
         }
     }

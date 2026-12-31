@@ -1,5 +1,11 @@
 package io.github.glw907.semaphone.slauncher
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.ListCutTop
+import io.github.glw907.semaphone.design.ListRowHeight
+import io.github.glw907.semaphone.design.ListTop
+
 // The two screens change places by one number: how far up "More" has gone, from 0 on the first
 // screen to 1 on More. Everything here follows from it. Each part of the way below was chosen in
 // "Swiping up to More", in the first milestones' research.
@@ -35,4 +41,21 @@ fun landsOnMore(fromMore: Boolean, rise: Float, velocity: Float, flick: Float): 
     velocity >= flick -> false
     fromMore -> rise > 1 - FAR_ENOUGH
     else -> rise >= FAR_ENOUGH
+}
+
+/** A line of More's list is never lower than this, so that it can still be tapped. */
+private val LeastRow = 48.dp
+
+/** Where More's list starts, and how high each of its lines is. */
+data class ListFit(val top: Dp, val row: Dp)
+
+/**
+ * Keeps a usual number of apps on one page, in a space [height] high. A short list looks as drawn. A
+ * longer one closes up its lines, then starts higher too, and past that it scrolls.
+ */
+fun listFit(height: Dp, apps: Int): ListFit {
+    val top = if ((height - ListTop) / apps < LeastRow) ListCutTop else ListTop
+    // A whole number, so that rounding each line to pixels can't push the last one off the page.
+    val row = ((height - top) / apps).value.toInt().dp
+    return ListFit(top, row.coerceIn(LeastRow, ListRowHeight))
 }

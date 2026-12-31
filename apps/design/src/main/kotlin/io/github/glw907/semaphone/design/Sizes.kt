@@ -12,10 +12,10 @@ val TitleTop = 54.dp
 val TitleLine = 57.dp
 
 /** From the top of the display to the first line of a list. */
-internal val ListTop = 155.dp
+val ListTop = 155.dp
 
 /** Where a list that has scrolled up is cut off, below the title. */
-internal val ListCutTop = 135.dp
+val ListCutTop = 135.dp
 
 /** How far a list fades at an end that has more past it. */
 internal val ListFade = 56.dp

@@ -14,6 +14,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   outside, and so does any other part of the system with real distraction in it. Disabling a system app over the cable
   is therefore enough.
 - **No Recorder (Geoff, 2026-12-31):** "we don't need Recorder. That should be hidden/off."
+- **More fits one screen (Geoff, 2026-12-31):** the number of apps on the first phone is the example of a normal
+  number, and its More page fits one screen without scrolling.
 - **Upright only (Geoff, 2026-12-31):** "The phone should be locked in the vertical position with no option to change."
   No screen of ours offers rotation, and apps that ask for landscape stay upright too.
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
