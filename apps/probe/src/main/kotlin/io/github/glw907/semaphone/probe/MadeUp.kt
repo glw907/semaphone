@@ -61,35 +61,43 @@ class MadeUp<Id : Any>(override val name: String, private val item: Item<Id>) : 
 /** Short enough for a network's name, which holds 32 bytes. Letters can't be dialed. */
 private fun randomLetters() = List(12) { ('a'..'z').random() }.joinToString("")
 
-/** Some rows of the phone's tables: those at an [address] that fit [where], or all of them there. */
-data class Rows(val address: String, val where: String?)
+/**
+ * One row of a [table], by its [id]. Some of Android's tables take the id only in the address, and
+ * some only in a `where`. A row can't be named without an id, so no delete can take a whole table.
+ */
+class Row(table: String, id: Long, byWhere: Boolean) {
+    val address = if (byWhere) table else "$table/$id"
+    val where = if (byWhere) "_id = $id" else null
+}
 
 /**
  * A row of the [table] at this address, with the made-up value in its [column] and the [others] as
- * they are. The [row] says how the table wants one row named by its id.
+ * they are. A [Row] says what [byWhere] means.
  */
 class MadeUpRow(
     private val table: String,
     private val column: String,
     private val others: Map<String, String> = emptyMap(),
-    private val row: (table: String, id: Long) -> Rows
+    private val byWhere: Boolean
 ) : Item<Long> {
-    // Android answers with the new row's address. One that failed can end in -1.
-    override fun add(phone: Phone, value: String): Long? =
-        phone.addRow(table, others + (column to value))
-            ?.removePrefix("$table/")?.toLongOrNull()?.takeIf { it > 0 }
+    override fun add(phone: Phone, value: String): Long? {
+        val address = phone.addRow(table, others + (column to value)) ?: return null
+        // An add that failed can answer with the table's address, or with one that ends in -1.
+        return address.substringAfterLast('/').toLongOrNull()
+            ?.takeIf { it > 0 && address == "$table/$it" }
+    }
 
     override fun read(phone: Phone, id: Long) =
-        phone.valuesIn(row(table, id), column).singleOrNull()
+        phone.valuesIn(Row(table, id, byWhere), column).singleOrNull()
 
-    override fun remove(phone: Phone, id: Long) = phone.deleteRows(row(table, id)) == 1
+    override fun remove(phone: Phone, id: Long) = phone.deleteRow(Row(table, id, byWhere)) == 1
 }
 
 /** Android's blocked list takes an id only in the address, with no `where`. */
 val BLOCKED_ENTRY = MadeUpRow(
     table = "content://${BlockedNumberContract.AUTHORITY}/blocked",
     column = BlockedNumbers.COLUMN_ORIGINAL_NUMBER,
-    row = { table, id -> Rows("$table/$id", where = null) }
+    byWhere = false
 )
 
 /**
@@ -106,7 +114,7 @@ val CALL_LOG_ROW = MadeUpRow(
         CallLog.Calls.NEW to "0",
         CallLog.Calls.IS_READ to "1"
     ),
-    row = { table, id -> Rows(table, where = "_id = $id") }
+    byWhere = true
 )
 
 /** A network nobody has. It is marked for use, and the phone is never asked to join it. */
@@ -147,7 +155,7 @@ class RemoveLeftRules(override val name: String) : Call {
             val left = phone.rules()
                 .filterValues { it.packageName == own && it.name.startsWith(MADE_UP) }
             val stuck = left.keys.filterNot { id ->
-                attempt { if (phone.removeRule(id)) Ok(id) else Failed(id) } is Ok
+                attempt { if (MadeUpRule.remove(phone, id)) Ok(id) else Failed(id) } is Ok
             }
             if (stuck.isEmpty()) Ok("${left.size}") else Failed("left ${stuck.joinToString(" ")}")
         }

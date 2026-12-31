@@ -7,6 +7,9 @@ val PRIVATE = listOf("Pat Example", "555-0142", "02:00:00:00:00:01", "Example Ho
 const val BLOCKED = "content://com.android.blockednumber/blocked"
 const val CALL_LOG = "content://call_log/calls"
 
+/** The address of the made-up phone's ringtone. */
+const val TONE = "content://media/internal/audio/media/42"
+
 /** The package the made-up phone gives the test app. */
 const val OWN_PACKAGE = "io.github.glw907.semaphone.probe.debug"
 
@@ -39,7 +42,7 @@ open class TestPhone(
     )
     val networks = mutableMapOf(0 to "Example Home Wi-Fi", 1 to "Example Cafe")
     val rules = mutableMapOf<String, Rule>()
-    val settings = WRITTEN_SETTINGS.withIndex().associate { (i, it) -> it to "${100 + i}" }
+    val settings = REWRITES.values.withIndex().associate { (i, it) -> it to "${100 + i}" }
         .toMutableMap()
 
     var wifi = yes
@@ -49,10 +52,13 @@ open class TestPhone(
     var night = NightMode.CUSTOM
     var hotspot = false
     val volumes = mutableMapOf(Volume.RING to 5, Volume.ALARM to 6, Volume.MUSIC to 9)
-    var tone: String? = "content://media/internal/audio/media/42"
+    var tone: String? = TONE
     var toneType: String? = "audio/ogg"
 
     private var lastId = 90
+
+    fun deletes() =
+        writes.filter { nameIn(it) in listOf("deleteRow", "removeNetwork", "removeRule") }
 
     /** Everything of the owner's that a run must leave as it was. */
     fun state() = listOf(
@@ -100,7 +106,7 @@ open class TestPhone(
 
     override fun nightMode() = answer("nightMode", night.unlessSilent())
 
-    override fun timeZoneAutomatic() = answer("timeZoneAutomatic", yes)
+    override fun timeZoneAutomatic() = answer("timeZoneAutomatic", zone.automatic)
 
     override fun usedStorage() = answer("usedStorage", yes)
 
@@ -132,20 +138,20 @@ open class TestPhone(
             "$table/$id"
         }
 
-    override fun valuesIn(rows: Rows, column: String): List<String?> = answer(
+    override fun valuesIn(row: Row, column: String): List<String?> = answer(
         "valuesIn",
-        idsOf(rows).map { (table, id) -> tables.getValue(table).getValue(id)[column] }
+        idsOf(row).map { (table, id) -> tables.getValue(table).getValue(id)[column] }
     )
 
-    override fun deleteRows(rows: Rows) = write("deleteRows", rows.address, rows.where) {
-        idsOf(rows).onEach { (table, id) -> tables.getValue(table).remove(id) }.size
+    override fun deleteRow(row: Row) = write("deleteRow", row.address, row.where) {
+        idsOf(row).onEach { (table, id) -> tables.getValue(table).remove(id) }.size
     }
 
-    /** The table and id of each row that [rows] names. It names a whole table when it has no id. */
-    private fun idsOf(rows: Rows): List<Pair<String, Long>> {
-        val table = tables.keys.single { rows.address == it || rows.address.startsWith("$it/") }
-        val inAddress = rows.address.removePrefix(table).removePrefix("/")
-        val inWhere = rows.where?.let {
+    /** The table and id of each row that [row] names. It names a whole table when it has no id. */
+    private fun idsOf(row: Row): List<Pair<String, Long>> {
+        val table = tables.keys.single { row.address == it || row.address.startsWith("$it/") }
+        val inAddress = row.address.removePrefix(table).removePrefix("/")
+        val inWhere = row.where?.let {
             checkNotNull(Regex("_id = ([0-9]+)").matchEntire(it)) { "another where: $it" }
                 .groupValues[1]
         }
@@ -224,17 +230,3 @@ open class TestPhone(
 
     private fun <T> T.unlessSilent(): T? = takeUnless { silent }
 }
-
-/** The settings the run writes, by the names in Android's `Settings.java`. */
-val WRITTEN_SETTINGS = listOf(
-    Setting(SettingTable.SYSTEM, "vibrate_when_ringing"),
-    Setting(SettingTable.SECURE, "accessibility_captioning_enabled"),
-    Setting(SettingTable.SYSTEM, "master_mono"),
-    Setting(SettingTable.SYSTEM, "screen_brightness"),
-    Setting(SettingTable.SYSTEM, "screen_brightness_mode"),
-    Setting(SettingTable.SECURE, "accessibility_display_magnification_enabled"),
-    Setting(SettingTable.SECURE, "long_press_timeout"),
-    Setting(SettingTable.SYSTEM, "screen_off_timeout"),
-    Setting(SettingTable.SECURE, "lock_screen_lock_after_timeout"),
-    Setting(SettingTable.SECURE, "emergency_gesture_enabled")
-)

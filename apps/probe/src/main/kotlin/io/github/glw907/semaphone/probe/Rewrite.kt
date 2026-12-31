@@ -18,17 +18,19 @@ class Rewrite(override val name: String, private val setting: Setting) : Call {
             val first = phone.setting(setting)
                 ?: return@attempt Skipped("it has no value yet, and a write would create one")
             try {
-                when {
-                    !phone.writeSetting(setting, first) -> Failed("not-written")
-                    phone.setting(setting) != first -> Failed("differs")
-                    else -> Ok("same")
-                }
+                write(phone, first)
             } finally {
                 restored = attempt { restore(phone, first) }
             }
         }
         line(name, written)
         restored?.let { line("$name.restore", if (it is Ok) it else Failed(it.detail)) }
+    }
+
+    private fun write(phone: Phone, first: String) = when {
+        !phone.writeSetting(setting, first) -> Failed("not-written")
+        phone.setting(setting) != first -> Failed("differs")
+        else -> Ok("same")
     }
 
     private fun restore(phone: Phone, first: String): Outcome {

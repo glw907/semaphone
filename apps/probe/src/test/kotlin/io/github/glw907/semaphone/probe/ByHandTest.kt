@@ -228,11 +228,11 @@ class ByHandTest {
         assertEquals(
             listOf(
                 "removeNetwork 91",
-                "deleteRows $BLOCKED/92 null",
+                "deleteRow $BLOCKED/92 null",
                 "removeRule rule-93",
-                "deleteRows $CALL_LOG _id = 94"
+                "deleteRow $CALL_LOG _id = 94"
             ),
-            phone.writes.filter { Regex("^(delete|remove)") in it }
+            phone.deletes()
         )
         assertEquals(before, phone.state())
         val offered = Phone::class.java.methods.map { it.name }
@@ -244,8 +244,6 @@ class ByHandTest {
 private class Expected(val reading: String, val detail: String, vararg writes: String) {
     val writes = writes.toList()
 }
-
-private const val TONE = "content://media/internal/audio/media/42"
 
 private val EXPECTED = mapOf(
     "wifi.switch" to Expected("on", "set", "setWifi true"),

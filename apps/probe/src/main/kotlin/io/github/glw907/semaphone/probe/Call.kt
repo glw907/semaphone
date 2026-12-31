@@ -42,3 +42,11 @@ class Skip(override val name: String, private val why: String) : Call {
 
 /** For an answer the phone should have given and didn't. */
 fun noAnswer() = Outcome.Failed("no-answer")
+
+/** The [answer] in a [word], or [noAnswer] when it is null. */
+fun <T : Any> inWord(answer: T?, word: (T) -> String): Outcome =
+    answer?.let { Outcome.Ok(word(it)) } ?: noAnswer()
+
+fun onOrOff(on: Boolean) = if (on) "on" else "off"
+
+fun autoOrManual(automatic: Boolean) = if (automatic) "auto" else "manual"

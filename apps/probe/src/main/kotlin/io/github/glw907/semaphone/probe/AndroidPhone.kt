@@ -181,14 +181,14 @@ class AndroidPhone(private val context: Context) : Phone {
         return context.contentResolver.insert(table.asUri(), row)?.toString()
     }
 
-    override fun valuesIn(rows: Rows, column: String): List<String?> {
+    override fun valuesIn(row: Row, column: String): List<String?> {
         val found = context.contentResolver
-            .query(rows.address.asUri(), arrayOf(column), rows.where, null, null)
+            .query(row.address.asUri(), arrayOf(column), row.where, null, null)
         return found?.use { buildList { while (it.moveToNext()) add(it.getString(0)) } }.orEmpty()
     }
 
-    override fun deleteRows(rows: Rows) =
-        context.contentResolver.delete(rows.address.asUri(), rows.where, null)
+    override fun deleteRow(row: Row) =
+        context.contentResolver.delete(row.address.asUri(), row.where, null)
 
     // Android closed these three to other apps. A system app may still call them.
     @Suppress("DEPRECATION")
@@ -247,16 +247,10 @@ class AndroidPhone(private val context: Context) : Phone {
     override fun setMobileData(on: Boolean) =
         telephony.setDataEnabledForReason(TelephonyManager.DATA_ENABLED_REASON_USER, on)
 
-    override fun volume(volume: Volume) = sound.getStreamVolume(streamOf(volume))
+    override fun volume(volume: Volume) = sound.getStreamVolume(volume.stream)
 
     override fun setVolume(volume: Volume, index: Int) =
-        sound.setStreamVolume(streamOf(volume), index, 0)
-
-    private fun streamOf(volume: Volume) = when (volume) {
-        Volume.RING -> AudioManager.STREAM_RING
-        Volume.ALARM -> AudioManager.STREAM_ALARM
-        Volume.MUSIC -> AudioManager.STREAM_MUSIC
-    }
+        sound.setStreamVolume(volume.stream, index, 0)
 
     override fun ringtone() = RingtoneManager
         .getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE)?.toString()

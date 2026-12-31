@@ -8,20 +8,21 @@ private val CALL = Rewrite("screen.off", SETTING)
 
 class RewriteTest {
     @Test
-    fun `each write of a run holds the value that was read, and each setting has one`() {
-        val phone = TestPhone()
-        val first = phone.settings.toMap()
-        linesOf(phone)
-        assertEquals(
-            WRITTEN_SETTINGS.map { "writeSetting ${it.key} ${first[it]}" },
-            phone.writes.filter { nameIn(it) == "writeSetting" }
-        )
+    fun `each call writes to its setting the value it read`() {
+        for ((name, setting) in REWRITES) {
+            val phone = TestPhone()
+            val first = phone.settings.toMap()
+            callLines(phone, name)
+            val written = "writeSetting ${setting.key} ${first.getValue(setting)}"
+            assertEquals(name, listOf(written), phone.writes)
+            assertEquals(name, first, phone.settings)
+        }
     }
 
     @Test
     fun `each setting has its line and its restore line`() {
         val lines = linesOf(TestPhone())
-        for (name in REWRITES) {
+        for (name in REWRITES.keys) {
             assertEquals(
                 listOf("$name ok same", "$name.restore ok same"),
                 lines.filter { nameIn(it) == name || nameIn(it) == "$name.restore" }
@@ -33,7 +34,7 @@ class RewriteTest {
     fun `a setting with no value is skipped and never written`() {
         val phone = TestPhone().apply { settings.clear() }
         val lines = linesOf(phone)
-        for (name in REWRITES) {
+        for (name in REWRITES.keys) {
             assertEquals(
                 listOf("$name skipped it has no value yet, and a write would create one"),
                 lines.filter { nameIn(it) == name || nameIn(it) == "$name.restore" }

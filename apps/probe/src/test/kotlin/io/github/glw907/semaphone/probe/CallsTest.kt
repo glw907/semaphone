@@ -20,7 +20,7 @@ class CallsTest {
             setOf(
                 "writeSetting",
                 "addRow",
-                "deleteRows",
+                "deleteRow",
                 "addNetwork",
                 "enableNetwork",
                 "removeNetwork",
@@ -44,7 +44,7 @@ class CallsTest {
     @Test
     fun `each call that isn't a read, a rewrite, or a made-up item is skipped`() {
         val skips = CALLS.filterIsInstance<Skip>().map { it.name }
-        assertEquals(CALLS.map { it.name } - READS.keys - REWRITES - MADE_UPS, skips)
+        assertEquals(CALLS.map { it.name } - READS.keys - REWRITES.keys - MADE_UPS, skips)
     }
 
     @Test
@@ -93,22 +93,22 @@ val READS = mapOf(
     "device.serial.read" to "serialAnswered"
 )
 
-val REWRITES = setOf(
-    "vibrate",
-    "captions",
-    "mono",
-    "brightness",
-    "brightness.auto",
-    "magnifier",
-    "press.hold",
-    "screen.off",
-    "locks.after",
-    "power.help"
+/** The setting each of these calls writes, by its name in Android's `Settings.java`. */
+val REWRITES = mapOf(
+    "vibrate" to Setting(SettingTable.SYSTEM, "vibrate_when_ringing"),
+    "captions" to Setting(SettingTable.SECURE, "accessibility_captioning_enabled"),
+    "mono" to Setting(SettingTable.SYSTEM, "master_mono"),
+    "brightness" to Setting(SettingTable.SYSTEM, "screen_brightness"),
+    "brightness.auto" to Setting(SettingTable.SYSTEM, "screen_brightness_mode"),
+    "magnifier" to Setting(SettingTable.SECURE, "accessibility_display_magnification_enabled"),
+    "press.hold" to Setting(SettingTable.SECURE, "long_press_timeout"),
+    "screen.off" to Setting(SettingTable.SYSTEM, "screen_off_timeout"),
+    "locks.after" to Setting(SettingTable.SECURE, "lock_screen_lock_after_timeout"),
+    "power.help" to Setting(SettingTable.SECURE, "emergency_gesture_enabled")
 )
 
 /** The call that clears an earlier run's rules is here because it deletes. */
-private val MADE_UPS =
-    setOf("quiet.rule.left", "wifi.madeup", "blocked.madeup", "quiet.rule", "calllog.madeup")
+private val MADE_UPS = ITEMS + "quiet.rule.left"
 
 /** The spec's list of what a run never does, in its order. */
 private val SKIPS = mapOf(

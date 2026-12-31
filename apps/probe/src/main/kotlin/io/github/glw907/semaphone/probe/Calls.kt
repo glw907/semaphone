@@ -23,7 +23,7 @@ private const val NEVER = "never on this phone"
 val CALLS: List<Call> = listOf(
     RemoveLeftRules("quiet.rule.left"),
 
-    Read("wifi.read") { onOrOff(it.wifiOn()) },
+    Read("wifi.read") { inWord(it.wifiOn(), ::onOrOff) },
     Skip("wifi.switch", NOTICED),
     Read("wifi.scan") { if (it.startWifiScan()) Ok("started") else Failed("not-started") },
     Read("wifi.scan.read") { count(it.wifiInRange()) },
@@ -31,7 +31,7 @@ val CALLS: List<Call> = listOf(
     Skip("wifi.join", "it would leave the network in use"),
     MadeUp("wifi.madeup", MadeUpNetwork),
 
-    Read("bluetooth.read") { onOrOff(it.bluetoothOn()) },
+    Read("bluetooth.read") { inWord(it.bluetoothOn(), ::onOrOff) },
     Skip("bluetooth.switch", NOTICED),
     Read("bluetooth.paired.read") { count(it.bluetoothPaired()) },
     Skip("bluetooth.search", "it can break up sound to a connected device"),
@@ -39,7 +39,7 @@ val CALLS: List<Call> = listOf(
     Skip("bluetooth.forget", NO_MADE_UP_DEVICE),
     Skip("bluetooth.rename", NO_MADE_UP_DEVICE),
 
-    Read("data.read") { onOrOff(it.mobileDataOn()) },
+    Read("data.read") { inWord(it.mobileDataOn(), ::onOrOff) },
     Skip("data.switch", CUTS_A_CALL),
     Read("data.used.read") { someOrNone(it.usedMobileData()) },
     Skip("roaming.switch", "it can cost money abroad"),
@@ -55,9 +55,9 @@ val CALLS: List<Call> = listOf(
 
     Read("blocked.read") { count(it.blockedNumbers()) },
     MadeUp("blocked.madeup", BLOCKED_ENTRY),
-    Read("blocked.unknown.read") { onOrOff(it.blocksUnknownCallers()) },
+    Read("blocked.unknown.read") { inWord(it.blocksUnknownCallers(), ::onOrOff) },
     Skip("blocked.unknown", "it would change which calls ring"),
-    Read("wificalling.read") { onOrOff(it.wifiCallingOn()) },
+    Read("wificalling.read") { inWord(it.wifiCallingOn(), ::onOrOff) },
     Skip("wificalling.switch", CUTS_A_CALL),
 
     Skip("volume.ring", CALL_COULD_RING),
@@ -72,9 +72,7 @@ val CALLS: List<Call> = listOf(
 
     Rewrite("brightness", system(Settings.System.SCREEN_BRIGHTNESS)),
     Rewrite("brightness.auto", system(Settings.System.SCREEN_BRIGHTNESS_MODE)),
-    Read("dark.read") {
-        it.nightMode()?.let { mode -> Ok(mode.word) } ?: noAnswer()
-    },
+    Read("dark.read") { inWord(it.nightMode(), NightMode::word) },
     Skip("dark", "a person would see the screen change"),
     Rewrite("magnifier", secure("accessibility_display_magnification_enabled")),
     Rewrite("press.hold", secure("long_press_timeout")),
@@ -86,7 +84,7 @@ val CALLS: List<Call> = listOf(
     Rewrite("power.help", secure("emergency_gesture_enabled")),
 
     Skip("timezone", "the clock and every alarm follow it"),
-    Read("timezone.auto.read") { Ok(if (it.timeZoneAutomatic()) "auto" else "manual") },
+    Read("timezone.auto.read") { inWord(it.timeZoneAutomatic(), ::autoOrManual) },
     Skip("timezone.auto", "the clock and every alarm follow it"),
 
     Skip("battery.saver", "it says nothing while the phone is on the cable"),
@@ -106,9 +104,7 @@ private fun system(key: String) = Setting(SettingTable.SYSTEM, key)
 
 private fun secure(key: String) = Setting(SettingTable.SECURE, key)
 
-private fun count(answer: Int?) = answer?.let { Ok("$it") } ?: noAnswer()
-
-private fun onOrOff(answer: Boolean?) = answer?.let { Ok(if (it) "on" else "off") } ?: noAnswer()
+private fun count(answer: Int?) = inWord(answer) { "$it" }
 
 private fun someOrNone(any: Boolean) = Ok(if (any) "some" else "none")
 

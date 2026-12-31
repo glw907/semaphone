@@ -14,7 +14,7 @@ class MadeUpTest {
             listOf("blocked.madeup ok added-and-removed"),
             callLines(phone, "blocked.madeup")
         )
-        assertEquals(listOf("addRow $BLOCKED", "deleteRows $BLOCKED/91 null"), phone.writes)
+        assertEquals(listOf("addRow $BLOCKED", "deleteRow $BLOCKED/91 null"), phone.writes)
         assertEquals(before, phone.state())
     }
 
@@ -26,7 +26,7 @@ class MadeUpTest {
             listOf("calllog.madeup ok added-and-removed"),
             callLines(phone, "calllog.madeup")
         )
-        assertEquals(listOf("addRow $CALL_LOG", "deleteRows $CALL_LOG _id = 91"), phone.writes)
+        assertEquals(listOf("addRow $CALL_LOG", "deleteRow $CALL_LOG _id = 91"), phone.writes)
         assertEquals(before, phone.state())
     }
 
@@ -94,17 +94,16 @@ class MadeUpTest {
 
     @Test
     fun `a network's name fits in the 32 bytes Wi-Fi allows`() {
-        lateinit var name: String
+        lateinit var given: String
         val phone = object : TestPhone() {
-            override fun addNetwork(name: String): Int? = super.addNetwork(name.also(::keep))
-
-            private fun keep(given: String) {
-                name = given
+            override fun addNetwork(name: String): Int? {
+                given = name
+                return super.addNetwork(name)
             }
         }
         callLines(phone, "wifi.madeup")
-        assertTrue(name, name.matches(MADE_UP_VALUE))
-        assertTrue(name, name.length <= 32)
+        assertTrue(given, given.matches(MADE_UP_VALUE))
+        assertTrue(given, given.length <= 32)
     }
 
     @Test
@@ -131,7 +130,8 @@ class MadeUpTest {
     @Test
     fun `an answer that holds no new id makes no delete`() {
         for (table in mapOf("blocked.madeup" to BLOCKED, "calllog.madeup" to CALL_LOG)) {
-            for (answer in listOf("/-1", "/0", "", "/", "/x", "/3/4").map { table.value + it }) {
+            val answers = listOf("/-1", "/0", "", "/", "/x", "/3/4").map { table.value + it }
+            for (answer in answers + "3" + "content://org.example.other/3") {
                 val phone = NoAddPhone { answer }
                 assertEquals(
                     answer,
@@ -156,7 +156,7 @@ class MadeUpTest {
     fun `an item that can't be read back is left alone and named by its id`() {
         for ((name, id) in ITEMS_AND_IDS) {
             val phone = object : TestPhone() {
-                override fun valuesIn(rows: Rows, column: String) = error("555-0142")
+                override fun valuesIn(row: Row, column: String) = error("555-0142")
 
                 override fun networkName(id: Int) = error("555-0142")
 
@@ -174,7 +174,7 @@ class MadeUpTest {
     fun `an item the phone won't remove is named by its id`() {
         for ((name, id) in ITEMS_AND_IDS) {
             val stuck = object : TestPhone() {
-                override fun deleteRows(rows: Rows) = 0
+                override fun deleteRow(row: Row) = 0
 
                 override fun removeNetwork(id: Int) = false
 
@@ -182,7 +182,7 @@ class MadeUpTest {
             }
             assertEquals(listOf("$name failed left $id not-removed"), callLines(stuck, name))
             val refusing = object : TestPhone() {
-                override fun deleteRows(rows: Rows) = throw SecurityException()
+                override fun deleteRow(row: Row) = throw SecurityException()
 
                 override fun removeNetwork(id: Int) = throw SecurityException()
 
@@ -253,13 +253,10 @@ private val ITEMS_AND_IDS = mapOf(
     "wifi.madeup" to "91",
     "quiet.rule" to "rule-91"
 )
-private val ITEMS = ITEMS_AND_IDS.keys
+val ITEMS = ITEMS_AND_IDS.keys
 
 private fun rule(name: String, packageName: String = OWN_PACKAGE) =
     Rule(name, packageName, Run::class.java.name, enabled = false)
-
-private fun TestPhone.deletes() =
-    writes.filter { nameIn(it) in listOf("deleteRows", "removeNetwork", "removeRule") }
 
 /** Adds nothing. An add of a row gets [answer], and any other gets no id. */
 private class NoAddPhone(private val answer: () -> String?) : TestPhone() {
@@ -272,7 +269,7 @@ private class NoAddPhone(private val answer: () -> String?) : TestPhone() {
 
 /** Has another value in each new item than the one it was given. */
 private class ChangedPhone : TestPhone() {
-    override fun valuesIn(rows: Rows, column: String) = listOf("555-0142")
+    override fun valuesIn(row: Row, column: String) = listOf("555-0142")
 
     override fun networkName(id: Int) = "Example Home Wi-Fi"
 

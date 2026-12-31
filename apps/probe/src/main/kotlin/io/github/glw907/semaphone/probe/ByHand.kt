@@ -24,7 +24,7 @@ class ByHand<T : Any>(
 ) : Call {
     override fun make(phone: Phone, line: Line) {
         var first: T? = null
-        line("$name.before", attempt { reading(read(phone).also { first = it }) })
+        line("$name.before", attempt { inWord(read(phone).also { first = it }, word) })
         val before = first ?: return
 
         var back: Outcome = Ok("same")
@@ -34,10 +34,8 @@ class ByHand<T : Any>(
             back = attempt { putBack(phone, before) }
         }
         line(name, if (changed is Ok && back !is Ok) back else changed)
-        line("$name.after", attempt { reading(read(phone)) })
+        line("$name.after", attempt { inWord(read(phone), word) })
     }
-
-    private fun reading(value: T?) = value?.let { Ok(word(it)) } ?: noAnswer()
 }
 
 /** The ten calls the shell may name. */
@@ -71,7 +69,7 @@ val BY_HAND: List<Call> = listOf(
     sameAgain(
         "timezone",
         read = { it.timeZone() },
-        word = { "${it.id},${if (it.automatic) "auto" else "manual"}" },
+        word = { "${it.id},${autoOrManual(it.automatic)}" },
         set = { phone, zone ->
             phone.setTimeZone(zone.id)
             val set = phone.setTimeZoneAutomatic(zone.automatic)
@@ -81,7 +79,7 @@ val BY_HAND: List<Call> = listOf(
     ByHand(
         "dark",
         read = { it.nightMode() },
-        word = { it.word },
+        word = NightMode::word,
         change = ::showTheOther,
         putBack = { phone, mode ->
             phone.setNightMode(mode)
@@ -164,5 +162,3 @@ private fun startHotspot(phone: Phone, on: Boolean): Outcome {
         null -> noAnswer()
     }
 }
-
-private fun onOrOff(on: Boolean) = if (on) "on" else "off"

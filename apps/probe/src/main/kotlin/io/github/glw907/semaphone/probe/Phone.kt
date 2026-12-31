@@ -1,5 +1,7 @@
 package io.github.glw907.semaphone.probe
 
+import android.media.AudioManager
+
 /** How the phone chooses between light and dark, and the [word] a line gives it. */
 enum class NightMode(val word: String) {
     YES("yes"),
@@ -11,7 +13,12 @@ enum class NightMode(val word: String) {
     BEDTIME("custom")
 }
 
-enum class Volume { RING, ALARM, MUSIC }
+/** A volume, and Android's number for its [stream]. */
+enum class Volume(val stream: Int) {
+    RING(AudioManager.STREAM_RING),
+    ALARM(AudioManager.STREAM_ALARM),
+    MUSIC(AudioManager.STREAM_MUSIC)
+}
 
 enum class HotspotAnswer { STARTED, NOT_ALLOWED, FAILED }
 
@@ -110,11 +117,11 @@ interface Phone {
     /** The new row's address, which ends in its id. */
     fun addRow(table: String, values: Map<String, String>): String?
 
-    /** What each of the [rows] has in [column]. */
-    fun valuesIn(rows: Rows, column: String): List<String?>
+    /** What the [row] has in [column]. Empty when the row is gone. */
+    fun valuesIn(row: Row, column: String): List<String?>
 
-    /** How many rows were deleted. Only [MadeUpRow] calls this, with the id of a row it added. */
-    fun deleteRows(rows: Rows): Int
+    /** How many rows went. Only [MadeUpRow] calls this, with the id of a row it added. */
+    fun deleteRow(row: Row): Int
 
     /** The new network's id. */
     fun addNetwork(name: String): Int?
