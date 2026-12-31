@@ -1,0 +1,4 @@
+Row: 0 _id=21, mid=11, ct=application/smil, text=NULL
+Row: 1 _id=22, mid=11, ct=image/png, text=NULL
+Row: 2 _id=23, mid=11, ct=text/plain, text=Look at the beans
+Row: 3 _id=24, mid=12, ct=audio/amr, text=NULL

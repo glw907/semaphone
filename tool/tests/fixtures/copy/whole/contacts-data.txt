@@ -1,0 +1,2 @@
+Row: 0 _id=1, raw_contact_id=1, data1=Pat Example
+Row: 1 _id=2, raw_contact_id=1, data1=555-0100

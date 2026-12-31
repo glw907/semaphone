@@ -1,0 +1,2 @@
+package:com.example.clock versionCode:42
+package:com.example.phone versionCode:7
