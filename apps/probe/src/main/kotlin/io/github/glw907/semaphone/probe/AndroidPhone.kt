@@ -209,8 +209,9 @@ class AndroidPhone(private val context: Context) : Phone {
     @Suppress("DEPRECATION")
     override fun removeNetwork(id: Int) = wifi.removeNetwork(id)
 
-    override fun networkName(id: Int) = wifi.privilegedConfiguredNetworks
-        .singleOrNull { it.networkId == id }?.SSID?.removeSurrounding("\"")
+    override fun networkNames(id: Int) = wifi.privilegedConfiguredNetworks
+        .filter { it.networkId == id }
+        .map { it.SSID.orEmpty().removeSurrounding("\"") }
 
     override fun ownPackage(): String = context.packageName
 

@@ -109,7 +109,9 @@ private fun <T : Any> sameAgain(
     read,
     word,
     change = set,
-    putBack = { phone, first -> if (read(phone) == first) Ok("same") else set(phone, first) }
+    putBack = { phone, first ->
+        if (holds { read(phone) == first }) Ok("same") else set(phone, first)
+    }
 )
 
 private fun volume(name: String, volume: Volume) = sameAgain(

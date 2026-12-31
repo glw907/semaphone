@@ -129,7 +129,11 @@ interface Phone {
     /** Marks a saved network for use and leaves the others alone. */
     fun enableNetwork(id: Int): Boolean
 
-    fun networkName(id: Int): String?
+    /**
+     * The name in each entry Android lists for one saved network. It lists an open network twice,
+     * once more for the encrypted kind it can move up to.
+     */
+    fun networkNames(id: Int): List<String>
 
     fun removeNetwork(id: Int): Boolean
 

@@ -23,7 +23,7 @@ interface Item<Id : Any> {
     /** Tries what else the item can show. False when the phone wouldn't. */
     fun use(phone: Phone, id: Id): Boolean = true
 
-    /** The value of the item with this [id] now, or null when there isn't exactly one. */
+    /** The value of the item with this [id] now, or null when it has none or more than one. */
     fun read(phone: Phone, id: Id): String?
 
     /** False when nothing was removed. */
@@ -123,7 +123,7 @@ object MadeUpNetwork : Item<Int> {
 
     override fun use(phone: Phone, id: Int) = phone.enableNetwork(id)
 
-    override fun read(phone: Phone, id: Int) = phone.networkName(id)
+    override fun read(phone: Phone, id: Int) = phone.networkNames(id).distinct().singleOrNull()
 
     override fun remove(phone: Phone, id: Int) = phone.removeNetwork(id)
 }

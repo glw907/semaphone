@@ -167,7 +167,9 @@ open class TestPhone(
 
     override fun enableNetwork(id: Int) = write("enableNetwork", id) { id in networks }
 
-    override fun networkName(id: Int) = answer("networkName", networks[id])
+    // Twice, as Android lists an open network.
+    override fun networkNames(id: Int) =
+        answer("networkNames", listOfNotNull(networks[id], networks[id]))
 
     override fun removeNetwork(id: Int) = write("removeNetwork", id) { networks.remove(id) != null }
 

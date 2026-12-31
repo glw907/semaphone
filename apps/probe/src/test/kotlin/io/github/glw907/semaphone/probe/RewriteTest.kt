@@ -80,6 +80,25 @@ class RewriteTest {
     }
 
     @Test
+    fun `a value that can't be read after the write gets the first reading back`() {
+        val phone = object : TestPhone() {
+            var reads = 0
+
+            // The read after the write fails, and so does the restore's first one.
+            override fun setting(setting: Setting) =
+                if (++reads in 2..3) error("555-0142") else super.setting(setting)
+        }
+        assertEquals(
+            listOf(
+                "screen.off failed java.lang.IllegalStateException",
+                "screen.off.restore ok written-back"
+            ),
+            callLines(phone, CALL)
+        )
+        assertEquals(List(2) { "writeSetting screen_off_timeout 107" }, phone.writes)
+    }
+
+    @Test
     fun `a restore that doesn't take is a failure`() {
         val phone = SpoilingPhone(spoiled = 2) { true }
         assertEquals(

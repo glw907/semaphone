@@ -34,7 +34,7 @@ class Rewrite(override val name: String, private val setting: Setting) : Call {
     }
 
     private fun restore(phone: Phone, first: String): Outcome {
-        if (phone.setting(setting) == first) return Ok("same")
+        if (holds { phone.setting(setting) == first }) return Ok("same")
         phone.writeSetting(setting, first)
         return if (phone.setting(setting) == first) Ok("written-back") else Failed("differs")
     }

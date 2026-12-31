@@ -66,6 +66,21 @@ class ByHandTest {
     }
 
     @Test
+    fun `a value that can't be read after the call is put back`() {
+        val phone = object : TestPhone() {
+            var reads = 0
+
+            override fun volume(volume: Volume) =
+                if (++reads == 2) error("555-0142") else super.volume(volume)
+        }
+        assertEquals(
+            listOf("volume.ring.before ok 5", "volume.ring ok set", "volume.ring.after ok 5"),
+            byHandLines(phone, "volume.ring").take(3)
+        )
+        assertEquals(List(2) { "setVolume RING 5" }, phone.writes)
+    }
+
+    @Test
     fun `any other name is refused, and the phone is asked nothing`() {
         val others = CALLS.map { it.name } - EXPECTED.keys +
             listOf("", " ", "wifi", "wifi.switch ", "WIFI.SWITCH", "wifi.switch,dark", "call")

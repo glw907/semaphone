@@ -153,12 +153,27 @@ class MadeUpTest {
     }
 
     @Test
+    fun `a network listed with a second name, or not at all, is left alone`() {
+        for (others in listOf(listOf("Example Home Wi-Fi"), null)) {
+            val phone = object : TestPhone() {
+                override fun networkNames(id: Int) =
+                    others?.let { super.networkNames(id) + it }.orEmpty()
+            }
+            assertEquals(
+                listOf("wifi.madeup failed left 91 value-differs"),
+                callLines(phone, "wifi.madeup")
+            )
+            assertEquals(emptyList<String>(), phone.deletes())
+        }
+    }
+
+    @Test
     fun `an item that can't be read back is left alone and named by its id`() {
         for ((name, id) in ITEMS_AND_IDS) {
             val phone = object : TestPhone() {
                 override fun valuesIn(row: Row, column: String) = error("555-0142")
 
-                override fun networkName(id: Int) = error("555-0142")
+                override fun networkNames(id: Int) = error("555-0142")
 
                 override fun rules() = error("555-0142")
             }
@@ -271,7 +286,7 @@ private class NoAddPhone(private val answer: () -> String?) : TestPhone() {
 private class ChangedPhone : TestPhone() {
     override fun valuesIn(row: Row, column: String) = listOf("555-0142")
 
-    override fun networkName(id: Int) = "Example Home Wi-Fi"
+    override fun networkNames(id: Int) = listOf("Example Home Wi-Fi")
 
     override fun rules() = super.rules().mapValues { it.value.copy(name = "Quiet") }
 }

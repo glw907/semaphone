@@ -43,6 +43,10 @@ class Skip(override val name: String, private val why: String) : Call {
 /** For an answer the phone should have given and didn't. */
 fun noAnswer() = Outcome.Failed("no-answer")
 
+/** False also when the [check] throws, so that a value nobody could check is put back. */
+fun holds(check: () -> Boolean) =
+    attempt { if (check()) Outcome.Ok("same") else Outcome.Failed("differs") } is Outcome.Ok
+
 /** The [answer] in a [word], or [noAnswer] when it is null. */
 fun <T : Any> inWord(answer: T?, word: (T) -> String): Outcome =
     answer?.let { Outcome.Ok(word(it)) } ?: noAnswer()
