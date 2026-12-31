@@ -53,7 +53,7 @@
 
   <application android:label="Semaphone probe">
     <!-- The laptop's shell holds DUMP, and Android gives it to no ordinary app, so none can start a
-         run. The app handles each change of the screen itself, because a new copy of the activity
+         run. A turn of the phone or a new look keeps the activity open, because a new copy of it
          would leave the run with no open app. -->
     <activity
         android:name=".Run"
