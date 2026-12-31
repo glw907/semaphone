@@ -17,7 +17,7 @@ class MoreViewModel(apps: Apps, currentLayout: CurrentLayout) : ViewModel() {
             .stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 }
 
-/** Every app that is neither on the first screen nor hidden, from A to Z in the phone's language. */
+/** The apps that are neither on the first screen nor hidden, A to Z in the phone's language. */
 fun moreApps(installed: List<InstalledApp>, layout: Layout): List<NamedApp> {
     val elsewhere = layout.firstScreen.map(NamedApp::packageName) + layout.hidden
     return installed
