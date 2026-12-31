@@ -230,11 +230,11 @@ def test_permissions_that_cant_be_read_are_a_failure(
         install.missing_permissions(Adb("EXAMPLE0001"))
 
 
-def test_back_makes_mlauncher_home_and_dark(stand_in: Phones):
+def test_back_makes_lineages_launcher_home_and_dark(stand_in: Phones):
     phone = stand_in("install/back")
     assert phone.run("back", "example") == 0
-    mlauncher = "app.mlauncher/com.github.codeworkscreativehub.mlauncher.MainActivity"
+    lineage = "com.android.launcher3/.uioverrides.QuickstepLauncher"
     assert [call[3] for call in phone.calls()] == [
-        f"cmd package set-home-activity {mlauncher}",
+        f"cmd package set-home-activity {lineage}",
         "cmd uimode night yes",
     ]

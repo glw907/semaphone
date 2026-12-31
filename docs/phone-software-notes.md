@@ -6,6 +6,16 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 
 ## Shape
 
+- Slauncher is the only launcher Semaphone puts on a phone, and mLauncher comes off (Geoff, 2026-12-31). LineageOS's
+  built-in launcher can't be uninstalled. It also draws the recent apps screen, and it is the way back.
+- **The calm rule (Geoff, 2026-12-31):** "Any access to anything outside the Semaphone expereince during the normal
+  course of using the phone represents a failure. But we're not trying to lock people phones. They should be able to
+  whatever they want with a cable and command line access, including removing semaphone." Android's Settings counts as
+  outside, and so does any other part of the system with real distraction in it. Disabling a system app over the cable
+  is therefore enough.
+- **No Recorder (Geoff, 2026-12-31):** "we don't need Recorder. That should be hidden/off."
+- **Upright only (Geoff, 2026-12-31):** "The phone should be locked in the vertical position with no option to change."
+  No screen of ours offers rotation, and apps that ask for landscape stay upright too.
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
   group of settings, and handle updates."
 - **Geoff:** stay on official LineageOS, with our own screens. Apps sit in fixed places set by provisioning.
@@ -55,6 +65,9 @@ Earlier notes are kept privately. Where they differ, this file is newer.
   - Light is the default because younger and older adults both
     [read better with dark text on light](https://www.nngroup.com/articles/dark-mode/). The evidence for dark at night
     is mixed. People in dim light found it more comfortable, but small text was harder to read. Our text is large.
+  - **Set hours replace the sun (Geoff, 2026-12-31):** "light mode should follow a set schedule regardless of
+    sunrise/sunset. Light 7:00, and then dark as part of winding down in the evening, starting at 8:00pm." "Those
+    should be the defaults, and the user should be able to change them." Backlog #15. The entry below no longer holds.
   - **The sun sets the hours (Geoff, 2026-12-30):** "the light/dark mode should consider sunrise/sunset based on
     location." This replaces the proposed 9:00 PM and 7:00 AM.
     - LineageOS does this itself with `MODE_NIGHT_AUTO`. It works out sunrise and sunset on the phone from its last known
@@ -268,7 +281,7 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
 | Where | What's there |
 | --- | --- |
 | First screen | Phone, Messages, Camera, More |
-| Under "More" | Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, Recorder, Settings |
+| Under "More" | Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, Settings |
 | Pull-down panel | Wi-Fi, Bluetooth, Hotspot, Mobile data, Flashlight, Airplane mode, Battery, Color correction, and the gear |
 | Out of sight | Slauncher, FUTO Keyboard, updater, link viewer, microG |
 

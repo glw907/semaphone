@@ -1,5 +1,5 @@
 [[reply]]
-command = "shell cmd package set-home-activity app.mlauncher/com.github.codeworkscreativehub.mlauncher.MainActivity"
+command = "shell cmd package set-home-activity com.android.launcher3/.uioverrides.QuickstepLauncher"
 stdout = "Success\n"
 
 [[reply]]

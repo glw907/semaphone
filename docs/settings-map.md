@@ -99,7 +99,7 @@ No screen of ours changes these. The value is the same on every phone, except fo
 | Notifications and media on the lock screen | Off | Private, and calm |
 | Always-on display, and waking for a notification, a lift, or a tap | Off | The screen lights when asked |
 | Badge dots, bubbles, and notification history | Off | Slauncher marks missed calls and texts |
-| Auto-rotate | On | Maps and pictures turn with the phone |
+| Auto-rotate | Off, upright only | Geoff, 2026-12-31: "locked in the vertical position with no option to change" |
 | Location, camera, and microphone | On | Each app's permission decides, and setup grants it |
 | Default apps and app permissions | Set at setup | They follow from the person's apps |
 | LineageOS statistics | Off | Privacy |

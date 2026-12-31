@@ -21,7 +21,7 @@ installed on the first phone, and each gets a short spec when it is next. A mile
    holds a first copy whose counts equal the phone's.
 2. `slauncher`: the laptop tool and setup file, Slauncher, and app updates over the cable.
    Done when: The laptop tool has installed signed Slauncher on the first phone from the setup file, `check` passes,
-   `back` has returned the phone to mLauncher once, and one app from Google's store has been updated through the tool.
+   `back` has returned the phone to its earlier home once, and one app from Google's store has been updated through the tool.
 3. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.
@@ -106,6 +106,13 @@ installed on the first phone, and each gets a short spec when it is next. A mile
 
 ### other settings
 
+- [ ] **#13** Brainstorm the remaining ways to distraction, and how to close them `#feature` `#settings` *(2026-12-31)*
+  By Geoff's calm rule (`docs/phone-software-notes.md`), reaching anything outside Semaphone in normal use is a failure,
+  while the cable may change or remove anything. The session lists every route and decides how each is closed. A known gap: a Slauncher installed over the cable that crashes
+  leaves a home chooser, where its owner can pick LineageOS's launcher for good (seen in sitting 3). Geoff asked for the
+  session.
+  Placement: milestone other settings.
+
 ### look and sound
 
 ### cloudflare
@@ -134,6 +141,26 @@ Each item fires when a task changes the path it names, or when the event it name
 ## Unplaced
 
 Swept first. Each sweep places these items or drops them.
+
+- [ ] **#15** Turn light and dark at set hours, which the owner can change `#feature` `#settings` *(2026-12-31)*
+  Geoff ruled that light mode follows a set schedule, not sunrise and sunset: light from 7:00 and dark from 20:00, as
+  part of winding down. Those are the defaults, and the owner can change them. Today `install` sets `night auto`,
+  `check` reads it, and `docs/design-rules.md` and `docs/settings-map.md` say sunset and sunrise, so all four change.
+  Item #6, the traveler's city, then only needs to set the clock.
+  Placement: unplaced.
+
+- [ ] **#14** Have the tool lock the phone upright `#feature` `#tool` *(2026-12-31)*
+  Geoff ruled that a phone stays upright with no option to change. The first phone was locked by hand in sitting 4 with
+  `cmd window user-rotation lock 0` and `cmd window fixed-to-user-rotation enabled`. `install` doesn't run them,
+  `check` doesn't read them, and `back` doesn't undo them, so a new or rebuilt phone rotates. Whether both hold after a
+  restart hasn't been tried.
+  Placement: unplaced.
+
+- [ ] **#12** Take mLauncher out of the provisioning steps `#improvement` `#provisioning` *(2026-12-31)*
+  `provisioning-a-phone` (`apps.md`, `hand-steps.md`, `gather.md`) still installs mLauncher and builds its file, against
+  Geoff's ruling that Slauncher is the only launcher. A phone built from those steps would get a second one. Found in
+  sitting 3.
+  Placement: unplaced.
 
 - [ ] **#5** Decide whether picture and group messages are restored `#feature` `#backup` *(2026-12-30)*
   The first restore covers plain texts and calls only. The December 29 copy has no table of who each picture or group

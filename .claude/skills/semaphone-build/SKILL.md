@@ -101,7 +101,7 @@ with `refused:` means the setup file or the build is wrong and the phone wasn't 
 phone may hold part of the install, so fix the cause and run `install` again. Each step is safe to repeat, and
 `install -r` keeps the app's data. After a change to the layout in `phones.toml`, run `install` again with the same file.
 
-To go back, run `uv run --project tool semaphone back PHONE`. mLauncher is the home app again and the phone is dark.
+To go back, run `uv run --project tool semaphone back PHONE`. LineageOS's launcher is the home app again and the phone is dark.
 Slauncher stays installed and can still read notifications, and `install` returns to it. `check` fails after `back`,
 because it looks for Slauncher.
 
