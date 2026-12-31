@@ -25,13 +25,16 @@ class QuietViewModel(
     private val instants: InstantSource,
     private val zone: () -> ZoneId
 ) : ViewModel() {
+    /** The hour the page shows and the hour Quiet ends at are this one. */
+    private val morning = STARTING_MORNING
+
     /**
      * It is null until Quiet has been read, so that the page draws once and whole. The clock is
      * here because it also reports a new time zone, which changes how the end reads.
      */
     val state: StateFlow<QuietScreenState?> =
         combine(clock.now, quiet.state) { _, quiet ->
-            QuietScreenState(chosen(quiet), morningStarts = timeText(STARTING_MORNING))
+            QuietScreenState(chosen(quiet), morningStarts = timeText(morning))
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 
     /**
@@ -43,7 +46,7 @@ class QuietViewModel(
         if (choice == null) {
             quiet.turnOff()
         } else {
-            quiet.turnOn(choice, quietEnd(instants.instant().atZone(zone()), choice))
+            quiet.turnOn(choice, quietEnd(instants.instant().atZone(zone()), choice, morning))
         }
     }
 

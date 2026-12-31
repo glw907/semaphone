@@ -3,6 +3,7 @@ package io.github.glw907.semaphone.design
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,11 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -47,34 +49,39 @@ private val ArrowGap = 10.dp
 /** From the middle of the line down to the middle of the arrow, which sits beside the word. */
 private val ArrowDrop = 10.dp
 
+/** The [lines] of a set in which one is always chosen. A screen reader hears them as one set. */
+@Composable
+fun ChoiceGroup(modifier: Modifier = Modifier, lines: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.selectableGroup(), content = lines)
+}
+
 /**
- * One line of a set in which one is always chosen, such as "Off". Put the set in a column with
- * `Modifier.selectableGroup()`.
+ * One line of a [ChoiceGroup], such as "Off".
  *
- * @param word what the line says at its right while it is chosen, and null while it isn't.
+ * @param detail what the line says at its right while it is chosen, in place of "Chosen".
  * @param note one short line under the name that explains it.
  */
 @Composable
 fun ChoiceLine(
     name: String,
-    word: String?,
+    chosen: Boolean,
     onChoose: () -> Unit,
     modifier: Modifier = Modifier,
+    detail: String? = null,
     note: String? = null
 ) {
     SettingsLine(
         name,
-        word,
-        wordColor = colors.wisteria,
-        wordWeight = FontWeight.Medium,
+        (detail ?: CHOSEN).takeIf { chosen },
+        LineWordStyle.copy(colors.wisteria, fontWeight = FontWeight.Medium),
         modifier
             .selectable(
-                selected = word != null,
+                selected = chosen,
                 interactionSource = null,
                 indication = PressTint(colors.pressTint),
                 role = Role.RadioButton,
                 onClick = onChoose
-            ).clearAndSetSemantics { speakChoice(name, word, note) },
+            ).clearAndSetSemantics { speakChoice(name, chosen, detail, note) },
         note
     )
 }
@@ -90,8 +97,7 @@ fun OpeningLine(name: String, value: String, onOpen: (() -> Unit)?, modifier: Mo
     SettingsLine(
         name,
         value,
-        wordColor = colors.secondText,
-        wordWeight = FontWeight.Normal,
+        LineWordStyle.copy(colors.secondText),
         modifier
             .then(onOpen?.let { Modifier.tappable("open", colors.pressTint, it) } ?: Modifier)
             .clearAndSetSemantics { speakValue(name, value) },
@@ -104,8 +110,7 @@ fun OpeningLine(name: String, value: String, onOpen: (() -> Unit)?, modifier: Mo
 private fun SettingsLine(
     name: String,
     word: String?,
-    wordColor: Color,
-    wordWeight: FontWeight,
+    wordStyle: TextStyle,
     modifier: Modifier = Modifier,
     note: String? = null,
     opens: Boolean = false
@@ -120,7 +125,7 @@ private fun SettingsLine(
                     Modifier.alignByBaseline().weight(1f)
                 )
                 FadingWord(word, Alignment.TopEnd, Modifier.alignByBaseline()) {
-                    BasicText(it, style = LineWordStyle.copy(wordColor, fontWeight = wordWeight))
+                    BasicText(it, style = wordStyle)
                 }
             }
             if (opens) {
@@ -152,11 +157,10 @@ private fun SettingsLine(
 private fun Arrow(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier.size(ArrowWidth, ArrowHeight)) {
         val inset = ArrowStroke.toPx() / 2
-        val point = Offset(size.width - inset, size.height / 2)
         val path =
             Path().apply {
                 moveTo(inset, inset)
-                lineTo(point.x, point.y)
+                lineTo(size.width - inset, size.height / 2)
                 lineTo(inset, size.height - inset)
             }
         drawPath(
@@ -167,22 +171,23 @@ private fun Arrow(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** What a chosen line says when it has nothing more to add. */
-const val CHOSEN = "Chosen"
+/** What a chosen line says when it has no detail to give. */
+private const val CHOSEN = "Chosen"
 
 /**
  * What a screen reader says for a line of a set. It leaves the action out for the chosen line,
  * because Compose offers no tap on a round button that is already chosen.
  */
-internal fun SemanticsPropertyReceiver.speakChoice(name: String, word: String?, note: String?) {
+internal fun SemanticsPropertyReceiver.speakChoice(
+    name: String,
+    chosen: Boolean,
+    detail: String?,
+    note: String?
+) {
     text = AnnotatedString(listOfNotNull(name, note).joinToString(". "))
     stateDescription =
-        when {
-            word == null -> "Not chosen"
-            word == CHOSEN -> CHOSEN
-            else -> "$CHOSEN, $word"
-        }
-    if (word == null) onClick(label = "choose", action = null)
+        if (chosen) listOfNotNull(CHOSEN, detail).joinToString() else "Not chosen"
+    if (!chosen) onClick(label = "choose", action = null)
 }
 
 /** What a screen reader says for a line with a value. A tap's action comes from the line itself. */

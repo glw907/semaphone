@@ -6,9 +6,8 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.github.glw907.semaphone.phone.QuietState
 import java.time.ZoneId
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
@@ -18,14 +17,11 @@ import kotlinx.coroutines.launch
  */
 class QuietTile : TileService() {
     /** Lives while the panel is open. */
-    private var listening: CoroutineScope? = null
+    private var listening: Job? = null
 
     override fun onStartListening() {
         listening?.cancel()
-        listening =
-            MainScope().also { scope ->
-                scope.launch { phoneQuiet(this@QuietTile).state.collect(::show) }
-            }
+        listening = MainScope().launch { phoneQuiet(this@QuietTile).state.collect(::show) }
     }
 
     override fun onStopListening() {

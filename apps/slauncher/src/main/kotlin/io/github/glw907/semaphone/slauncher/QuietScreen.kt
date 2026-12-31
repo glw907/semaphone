@@ -1,17 +1,12 @@
 package io.github.glw907.semaphone.slauncher
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.glw907.semaphone.design.CHOSEN
+import io.github.glw907.semaphone.design.ChoiceGroup
 import io.github.glw907.semaphone.design.ChoiceLine
-import io.github.glw907.semaphone.design.GroupGap
 import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.SettingsPage
@@ -32,12 +27,8 @@ internal fun QuietScreen(
     modifier: Modifier = Modifier
 ) {
     SettingsPage("Quiet", modifier) {
-        Column(Modifier.selectableGroup()) {
-            ChoiceLine(
-                "Off",
-                word = CHOSEN.takeIf { state.on == null },
-                onChoose = { onChoose(null) }
-            )
+        ChoiceGroup {
+            ChoiceLine("Off", chosen = state.on == null, onChoose = { onChoose(null) })
             QuietLine("For an hour", QuietChoice.HOUR, state.on, onChoose)
             QuietLine(
                 "Until morning",
@@ -47,7 +38,6 @@ internal fun QuietScreen(
                 note = "Favorites, alarms, and repeat calls ring."
             )
         }
-        Spacer(Modifier.height(GroupGap))
         // Its page, where the owner picks the hour, isn't built yet.
         OpeningLine("Morning starts", state.morningStarts, onOpen = null)
     }
@@ -64,8 +54,9 @@ private fun QuietLine(
     val chosen = on?.takeIf { it.choice == choice }
     ChoiceLine(
         name,
-        word = chosen?.let { "Ends ${it.ends}" },
+        chosen = chosen != null,
         onChoose = { onChoose(choice) },
+        detail = chosen?.let { "Ends ${it.ends}" },
         note = note
     )
 }

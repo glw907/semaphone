@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.design
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,12 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 
-/** A settings page inside a [Page]: its [title], and its [lines] from the top of the list down. */
+/**
+ * A settings page inside a [Page]: its [title], and its [groups] from the top of the list down. Each
+ * child of [groups] is one group, a single line included, and the page puts the gap between them.
+ */
 @Composable
 fun SettingsPage(
     title: String,
     modifier: Modifier = Modifier,
-    lines: @Composable ColumnScope.() -> Unit
+    groups: @Composable ColumnScope.() -> Unit
 ) {
     Box(modifier.fillMaxSize()) {
         EdgeText(
@@ -27,6 +31,10 @@ fun SettingsPage(
                 .padding(start = PageMargin, top = TitleTop, end = PageMargin)
                 .semantics { heading() }
         )
-        Column(Modifier.fillMaxWidth().padding(top = ListTop), content = lines)
+        Column(
+            Modifier.fillMaxWidth().padding(top = ListTop),
+            verticalArrangement = Arrangement.spacedBy(GroupGap),
+            content = groups
+        )
     }
 }

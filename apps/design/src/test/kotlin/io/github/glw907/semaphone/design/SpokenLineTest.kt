@@ -13,20 +13,20 @@ class SpokenLineTest {
     @Test
     fun aChosenLineSaysSoAndOffersNoTap() = assertEquals(
         Spoken("Off", state = "Chosen", tap = null),
-        spoken { speakChoice("Off", word = "Chosen", note = null) }
+        spoken { speakChoice("Off", chosen = true, detail = null, note = null) }
     )
 
     @Test
-    fun aChosenLineSaysItsWordToo() = assertEquals(
+    fun aChosenLineSaysItsDetailToo() = assertEquals(
         Spoken("For an hour", state = "Chosen, Ends 7:00", tap = null),
-        spoken { speakChoice("For an hour", word = "Ends 7:00", note = null) }
+        spoken { speakChoice("For an hour", chosen = true, detail = "Ends 7:00", note = null) }
     )
 
     @Test
     fun aLineThatIsNotChosenOffersToChooseIt() = assertEquals(
         Spoken("Until morning. Alarms ring.", state = "Not chosen", tap = "choose"),
         spoken {
-            speakChoice("Until morning", word = null, note = "Alarms ring.")
+            speakChoice("Until morning", chosen = false, detail = null, note = "Alarms ring.")
         }
     )
 

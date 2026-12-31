@@ -15,7 +15,7 @@ val TitleLine = 57.dp
 val ListTop = 155.dp
 
 /** The space between two groups of lines on a settings page. No other gap is used. */
-val GroupGap = 44.dp
+internal val GroupGap = 44.dp
 
 /** Where a list that has scrolled up is cut off, below the title. */
 val ListCutTop = 135.dp
