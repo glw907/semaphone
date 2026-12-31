@@ -52,3 +52,26 @@ def stand_in(setup: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Ph
         return StandIn(setup, log)
 
     return answer_from
+
+
+type Program = Callable[[str, str], None]
+
+
+@pytest.fixture
+def program(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Program:
+    """Write a shell script that stands in for one of the programs the tool runs."""
+
+    def write(name: str, body: str) -> None:
+        path = tmp_path / name
+        path.write_text(f"#!/bin/sh\n{body}")
+        path.chmod(0o755)
+        monkeypatch.setenv(f"SEMAPHONE_{name.upper()}", str(path))
+
+    return write
+
+
+def edit(setup: Path, old: str, new: str) -> None:
+    """Change the made-up setup file, and fail if it doesn't hold the old text."""
+    text = setup.read_text()
+    assert old in text
+    setup.write_text(text.replace(old, new))

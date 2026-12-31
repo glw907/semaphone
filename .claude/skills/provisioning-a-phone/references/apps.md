@@ -29,6 +29,7 @@ no computer. An app that needs one of those is optional.
 | Photos (Glimpse) | `org.lineageos.glimpse` | LineageOS. Immich replaces it when `photos` is `immich` |
 | Recorder | `org.lineageos.recorder` | LineageOS |
 | FUTO Keyboard | `org.futo.inputmethod.latin` | GitHub `futo-org/android-keyboard`, with the English-244 voice model. On trial |
+| Authenticator (Aegis) | `com.beemdevelopment.aegis` | GitHub `beemdevelopment/Aegis`, `aegis-v*.apk`. It has no internet permission. Left out when the person's file names a password manager. Certificate SHA-256, read from the publisher's source and not yet from a file: `C6:DB:80:A8:E1:4E:52:30:C1:DE:84:15:EF:82:0D:13:DC:90:1D:8F:E3:3C:F3:AC:B5:7B:68:62:D8:58:A8:23` |
 | Slauncher | `io.github.glw907.semaphone.slauncher`, not built yet | This repo. The laptop tool installs it over the cable and makes it the home app. mLauncher stays installed as the way back |
 | Our settings app | not built yet | This repo |
 
@@ -50,7 +51,11 @@ they own, such as bank and airline apps, are listed in the private data and neve
 | FMD | yes | `de.nulide.findmydevice` | F-Droid |
 | Proton Pass | yes | `proton.android.pass.fdroid` | F-Droid |
 
-Google catalog apps can arrive as several files. Install all of them together with `install-multiple`. For the spare
+For an app from GitHub, `uv run --project tool semaphone update PHONE` installs the newest version on a finished phone.
+A store app is updated the same way, only when the command names it: `update PHONE APP`. The tool installs all of a store
+app's files together. F-Droid and WhatsApp's site are still by hand. The `semaphone-build` skill's "Updates" has the steps.
+
+During a build, Google catalog apps can arrive as several files. Install all of them together with `install-multiple`. For the spare
 test, copy them from the phone while it still runs stock Android:
 
 ```bash
@@ -82,7 +87,8 @@ file can replace the list.
 Files, Twelve, AudioFX, Seedvault, Camelot, and SIM toolkit. Glimpse is disabled or shown, as "Photos" says.
 
 **Longer menu:** everything else. An app missing from `HIDDEN_APPS` shows here by itself. On the default phone that is
-Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, and Recorder (Geoff, 2026-12-30). Settings joins them once our
+Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, and Recorder (Geoff, 2026-12-30), and Authenticator unless
+the person has a password manager. Settings joins them once our
 settings app is built, and opens that app. Show Glimpse as "Photos".
 
 ## mLauncher file

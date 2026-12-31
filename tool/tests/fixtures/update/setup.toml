@@ -1,0 +1,33 @@
+# A made-up setup file for `update`. Clock has no pin, and Notes isn't on the phone.
+
+[phone.example]
+serial = "EXAMPLE0001"
+apps = ["Music", "Phone", "Clock", "Notes", "Bank"]
+password_manager = "none"
+
+[app.Phone]
+package = "com.example.phone"
+source = "system"
+
+[app.Clock]
+package = "com.example.clock"
+source = "github"
+repo = "example/clock"
+file = "clock-*[0-9].apk"
+
+[app.Notes]
+package = "com.example.notes"
+source = "github"
+repo = "example/notes"
+file = "notes.apk"
+cert_sha256 = "CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD:CD"
+
+[app.Music]
+package = "com.example.music"
+source = "google"
+cert_sha256 = "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+
+[app.Bank]
+package = "com.example.bank"
+source = "google"
+cert_sha256 = "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"

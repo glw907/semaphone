@@ -31,6 +31,8 @@ def test_an_app_is_read_by_name(setup: Path):
     clock, music = phone.app("Clock"), phone.app("Music")
     assert (clock.package, clock.source) == ("com.example.clock", "github")
     assert (clock.version_code, clock.version, clock.cert_sha256) == (42, None, "AA:BB:CC:DD")
+    assert (clock.repo, clock.file) == ("example/clock", "clock-*.apk")
+    assert (music.repo, music.file) == (None, None)
     assert (music.version_code, music.version, music.cert_sha256) == (None, "1.2.3", None)
 
 
