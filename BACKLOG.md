@@ -143,9 +143,9 @@ Each item fires when a task changes the path it names, or when the event it name
 Swept first. Each sweep places these items or drops them.
 
 - [ ] **#17** Consider how voicemail is handled `#feature` `#apps` *(2026-12-31)*
-  Geoff, 2026-12-31: "consider voicemail management." Slauncher marks no voicemail today (`markedPackage` in
-  `apps/phone`), and a missed call's dot clears once the call list is seen, whether or not a message was heard. Covers
-  the dot, hearing and deleting messages, and setup.
+  Geoff, 2026-12-31: "consider voicemail management." A voicemail sets the Phone app's dot since
+  bd99806, not yet tried with a real message. A missed call's own dot clears once the call list is seen. Covers hearing
+  and deleting messages, setup, and whether the dot does enough.
   Placement: unplaced.
 - [ ] **#16** Make the call screens text only `#feature` `#apps` *(2026-12-31)*
   Geoff, 2026-12-31: the stock ringing banner looks garish over the home screen, and "Dialer screen should be text only
