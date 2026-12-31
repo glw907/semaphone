@@ -1,0 +1,6 @@
+<resources>
+  <!-- Android shows this window while an app starts, before Page draws. -->
+  <style name="Semaphone" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/background</item>
+  </style>
+</resources>
