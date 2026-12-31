@@ -6,22 +6,29 @@ import io.github.glw907.semaphone.probe.Outcome.Refused
 import io.github.glw907.semaphone.probe.Outcome.Skipped
 
 /**
- * Makes each of the [calls] in order and gives [write] one line for each, as `NAME RESULT DETAIL`.
+ * Makes each of the [calls] in order and gives [write] their lines, each as `NAME RESULT DETAIL`.
  *
  * The first lines say whether the phone granted each permission. The last is `done N`, where N is the
  * count of lines before it, so the laptop tool can tell a whole run from one that stopped.
  */
-fun probe(phone: Phone, calls: List<Call>, write: (String) -> Unit) {
-    var lines = 0
+fun probe(phone: Phone, calls: List<Call>, write: (String) -> Unit) = writeLines(write) { line ->
+    val grants = attempt({ phone.grants().map(::grantLine) }) { listOf("permissions" to it) }
+    for ((name, outcome) in grants) line(name, outcome)
+    for (call in calls) call.make(phone, line)
+}
 
-    fun line(name: String, outcome: Outcome) {
+/** Makes the one call of [BY_HAND] with this [name] and nothing else. It refuses any other name. */
+fun probeByHand(phone: Phone, name: String, write: (String) -> Unit) = writeLines(write) { line ->
+    val call = BY_HAND.find { it.name == name }
+    if (call == null) line("call", Refused("unknown-name")) else call.make(phone, line)
+}
+
+private fun writeLines(write: (String) -> Unit, run: (Line) -> Unit) {
+    var lines = 0
+    run { name, outcome ->
         write("$name ${wordFor(outcome)} ${outcome.detail}")
         lines++
     }
-
-    val grants = attempt({ phone.grants().map(::grantLine) }) { listOf("permissions" to it) }
-    for ((name, outcome) in grants) line(name, outcome)
-    for (call in calls) line(call.name, attempt({ call.make(phone) }) { it })
     write("done $lines")
 }
 
@@ -55,3 +62,6 @@ private fun <T> attempt(work: () -> T, otherwise: (Outcome) -> T): T = try {
 } catch (missing: LinkageError) {
     otherwise(Failed(missing.javaClass.name))
 }
+
+/** What came of [work], or of the exception it threw. */
+fun attempt(work: () -> Outcome): Outcome = attempt(work) { it }

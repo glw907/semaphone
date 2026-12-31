@@ -11,27 +11,49 @@ class CallsTest {
         assertEquals(emptyList<String>(), CALLS.map { it.name }.filter { " " in it })
     }
 
-    /** Any function of the phone that [READS] doesn't name counts as a write, an add, or a delete. */
     @Test
-    fun `the whole run only reads`() {
+    fun `the whole run writes only to its settings and its made-up items, and leaves no trace`() {
         val phone = TestPhone()
+        val before = phone.state()
         linesOf(phone)
-        assertEquals(emptyList<String>(), phone.asked - READS.values.toSet() - "grants")
+        assertEquals(
+            setOf(
+                "writeSetting",
+                "addRow",
+                "deleteRow",
+                "addNetwork",
+                "enableNetwork",
+                "removeNetwork",
+                "addRule",
+                "removeRule"
+            ),
+            phone.writes.map(::nameIn).toSet()
+        )
+        assertEquals(before, phone.state())
     }
 
     @Test
     fun `each read makes its one call`() {
         for ((name, function) in READS) {
             val phone = TestPhone()
-            CALLS.single { it.name == name }.make(phone)
-            assertEquals(name, listOf(function), phone.asked)
+            linesOf(phone, CALLS.filter { it.name == name })
+            assertEquals(name, listOf("grants", function), phone.asked)
         }
     }
 
     @Test
-    fun `each call that isn't a read is skipped`() {
+    fun `each call that isn't a read, a rewrite, or a made-up item is skipped`() {
         val skips = CALLS.filterIsInstance<Skip>().map { it.name }
-        assertEquals(CALLS.map { it.name } - READS.keys, skips)
+        assertEquals(CALLS.map { it.name } - READS.keys - REWRITES.keys - MADE_UPS, skips)
+    }
+
+    @Test
+    fun `texts, text pictures, and paired devices have no made-up item, and the line says why`() {
+        val lines = linesOf(TestPhone())
+        for (name in listOf("clear.texts", "clear.pictures", "bluetooth.forget")) {
+            val line = lines.single { nameIn(it) == name }
+            assertTrue(line, line.matches(Regex("\\S+ skipped .*made-up .*")))
+        }
     }
 
     @Test
@@ -70,6 +92,23 @@ val READS = mapOf(
     "device.imei.read" to "imeiAnswered",
     "device.serial.read" to "serialAnswered"
 )
+
+/** The setting each of these calls writes, by its name in Android's `Settings.java`. */
+val REWRITES = mapOf(
+    "vibrate" to Setting(SettingTable.SYSTEM, "vibrate_when_ringing"),
+    "captions" to Setting(SettingTable.SECURE, "accessibility_captioning_enabled"),
+    "mono" to Setting(SettingTable.SYSTEM, "master_mono"),
+    "brightness" to Setting(SettingTable.SYSTEM, "screen_brightness"),
+    "brightness.auto" to Setting(SettingTable.SYSTEM, "screen_brightness_mode"),
+    "magnifier" to Setting(SettingTable.SECURE, "accessibility_display_magnification_enabled"),
+    "press.hold" to Setting(SettingTable.SECURE, "long_press_timeout"),
+    "screen.off" to Setting(SettingTable.SYSTEM, "screen_off_timeout"),
+    "locks.after" to Setting(SettingTable.SECURE, "lock_screen_lock_after_timeout"),
+    "power.help" to Setting(SettingTable.SECURE, "emergency_gesture_enabled")
+)
+
+/** The call that clears an earlier run's rules is here because it deletes. */
+private val MADE_UPS = ITEMS + "quiet.rule.left"
 
 /** The spec's list of what a run never does, in its order. */
 private val SKIPS = mapOf(
