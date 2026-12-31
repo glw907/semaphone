@@ -1,0 +1,4 @@
+{
+  "backlog_path": "BACKLOG.md",
+  "domains": ["slauncher", "settings", "add-on", "laptop-tool", "provisioning", "backup", "cloud", "claude"]
+}
