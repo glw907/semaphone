@@ -11,16 +11,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.glw907.semaphone.design.Page
-import io.github.glw907.semaphone.phone.Clock
+import io.github.glw907.semaphone.phone.PhoneClock
 
 class SlauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUpBars()
-        val clock = Clock(this)
+        val clock = PhoneClock(this)
         setContent {
-            val now by clock.changes.collectAsStateWithLifecycle(initialValue = clock.now())
-            Page { FirstScreen(time = timeText(now.toLocalTime())) }
+            val now by clock.now.collectAsStateWithLifecycle(initialValue = null)
+            Page { now?.let { FirstScreen(time = timeText(it.toLocalTime())) } }
         }
     }
 

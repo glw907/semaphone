@@ -12,19 +12,18 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 
 /** The phone's time to the minute, in its own time zone. */
-class Clock(private val context: Context) {
-    fun now(): LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
+interface Clock {
+    /** Sends the time at once, then at each new minute and when the time or time zone is changed. */
+    val now: Flow<LocalDateTime>
+}
 
-    /**
-     * Sends the time at once, then at each new minute and whenever the time or the time zone is
-     * changed.
-     */
-    val changes: Flow<LocalDateTime> =
+class PhoneClock(private val context: Context) : Clock {
+    override val now: Flow<LocalDateTime> =
         callbackFlow {
             val receiver =
                 object : BroadcastReceiver() {
                     override fun onReceive(context: Context, intent: Intent) {
-                        trySend(now())
+                        trySend(currentMinute())
                     }
                 }
             val events =
@@ -33,8 +32,9 @@ class Clock(private val context: Context) {
                     addAction(Intent.ACTION_TIMEZONE_CHANGED)
                 }
             context.registerReceiver(receiver, events, Context.RECEIVER_NOT_EXPORTED)
-            trySend(now())
+            trySend(currentMinute())
             awaitClose { context.unregisterReceiver(receiver) }
-        }
-            .conflate()
+        }.conflate()
+
+    private fun currentMinute() = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
 }

@@ -29,5 +29,6 @@ dependencies {
     implementation(project(":phone"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    testImplementation(testFixtures(project(":phone")))
     testImplementation(libs.junit)
 }
