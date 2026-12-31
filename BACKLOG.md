@@ -133,6 +133,13 @@ Each item fires when a task changes the path it names, or when the event it name
 
 Swept first. Each sweep places these items or drops them.
 
+- [ ] **#14** Have the tool lock the phone upright `#feature` `#tool` *(2026-12-31)*
+  Geoff ruled that a phone stays upright with no option to change. The first phone was locked by hand in sitting 4 with
+  `cmd window user-rotation lock 0` and `cmd window fixed-to-user-rotation enabled`. `install` doesn't run them,
+  `check` doesn't read them, and `back` doesn't undo them, so a new or rebuilt phone rotates. Whether both hold after a
+  restart hasn't been tried.
+  Placement: unplaced.
+
 - [ ] **#12** Take mLauncher out of the provisioning steps `#improvement` `#provisioning` *(2026-12-31)*
   `provisioning-a-phone` (`apps.md`, `hand-steps.md`, `gather.md`) still installs mLauncher and builds its file, against
   Geoff's ruling that Slauncher is the only launcher. A phone built from those steps would get a second one. Found in
