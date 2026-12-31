@@ -22,7 +22,7 @@ data class Layout(
 )
 
 /** What Slauncher shows until a layout reaches it: apps that come with LineageOS. */
-val StartingLayout =
+val STARTING_LAYOUT =
     Layout(
         listOf(
             NamedApp("com.android.dialer", "Phone"),
@@ -34,7 +34,7 @@ val StartingLayout =
 /** The layout in use. A setting that is missing or can't be read leaves the last good one. */
 class CurrentLayout(setting: LayoutSetting) {
     /** Kept outside the flow, which starts over each time someone reads it. */
-    private var lastGood = StartingLayout
+    private var lastGood = STARTING_LAYOUT
 
     val layout: Flow<Layout> =
         setting.text.map { text ->

@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -48,6 +49,20 @@ class FirstScreenViewModelTest {
     }
 
     @Test
+    fun theStateIsEmptyUntilSomeoneWatches() = assertNull(viewModel.state.value)
+
+    @Test
+    fun theBatteryFollowsThePhoneAndMayBeUnknown() = runTest {
+        watchState()
+        battery.charge.value = Charge(percent = 12, low = true)
+        assertEquals(Charge(percent = 12, low = true), viewModel.state.value?.battery)
+
+        battery.charge.value = null
+        assertEquals("2:29", viewModel.state.value?.time)
+        assertNull(viewModel.state.value?.battery)
+    }
+
+    @Test
     fun theTimeFollowsTheClock() = runTest {
         watchState()
         clock.now.value = LocalDateTime.of(2026, 12, 30, 14, 30)
@@ -78,7 +93,7 @@ class FirstScreenViewModelTest {
         layoutSetting.text.value = null
         watchState()
 
-        assertEquals(StartingLayout.firstScreen.map(NamedApp::name), names())
+        assertEquals(STARTING_LAYOUT.firstScreen.map(NamedApp::name), names())
     }
 
     private fun TestScope.watchState() {

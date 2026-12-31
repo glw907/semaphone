@@ -31,6 +31,8 @@ private const val COLON_RISE = 0.125f
 /**
  * The time in the largest type. The first digit's visible edge sits at the left of its place, and
  * the whole shrinks when it is wider than the room it has.
+ *
+ * @param text a time that starts with a digit, such as `2:29`.
  */
 @Composable
 fun LargeTime(text: String, color: Color, modifier: Modifier = Modifier) {

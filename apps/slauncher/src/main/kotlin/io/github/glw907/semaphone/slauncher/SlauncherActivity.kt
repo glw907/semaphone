@@ -48,7 +48,12 @@ class SlauncherActivity : ComponentActivity() {
                 if (moreIsOpen) {
                     MoreScreen()
                 } else {
-                    FirstScreen(firstScreen, onOpen = apps::open, onMore = { moreIsOpen = true })
+                    FirstScreen(
+                        firstScreen,
+                        // No page says yet that the phone lacks an app, so such a tap does nothing.
+                        onOpen = { apps.open(it) },
+                        onMore = { moreIsOpen = true }
+                    )
                 }
             }
         }

@@ -4,5 +4,7 @@ root = true
 ktlint_code_style = android_studio
 max_line_length = 100
 indent_size = 4
+# Compose names a function that draws like a type, such as `EdgeText`.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# `colors` reads it, so that no screen has to hand the light or dark colors down.
 compose_allowed_composition_locals = LocalColors

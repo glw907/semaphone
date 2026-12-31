@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.resolveAsTypeface
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
@@ -37,11 +38,11 @@ fun EdgeText(text: String, style: TextStyle, color: Color, modifier: Modifier = 
 /** The empty space the typeface leaves before the first letter of [text]. */
 @Composable
 internal fun spaceBefore(text: String, style: TextStyle): Dp {
-    val typeface by LocalFontFamilyResolver.current.resolve(
+    val typeface by LocalFontFamilyResolver.current.resolveAsTypeface(
         style.fontFamily,
         style.fontWeight ?: FontWeight.Normal
     )
-    val share = remember(text, typeface) { spaceBefore(text, typeface as Typeface) }
+    val share = remember(text, typeface) { spaceBefore(text, typeface) }
     return with(LocalDensity.current) { (style.fontSize * share).toDp() }
 }
 

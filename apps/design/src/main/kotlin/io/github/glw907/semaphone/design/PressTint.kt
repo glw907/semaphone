@@ -11,7 +11,7 @@ import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
 import kotlinx.coroutines.launch
 
-/** A faint tint over a row for as long as it is pressed, at once and with no ripple. */
+/** A faint tint behind a row's words for as long as it is pressed, at once and with no ripple. */
 internal data class PressTint(private val color: Color) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
         PressTintNode(interactionSource, color)

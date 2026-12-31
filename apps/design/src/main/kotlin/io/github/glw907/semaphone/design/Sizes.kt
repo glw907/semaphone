@@ -7,3 +7,20 @@ val PageMargin = 32.dp
 
 /** From the top of the display to a page's title. */
 val TitleTop = 54.dp
+
+// The first screen's measures. Each top is from the top of the display.
+val BatteryTop = 16.dp
+val TimeTop = 72.dp
+val DateTop = 228.dp
+val AppRowHeight = 72.dp
+
+/** The space between an app's name and the dot that marks something missed. */
+val MissedDotGap = 14.dp
+val MissedDotSize = 10.dp
+
+/** The space between the last app and "More". */
+val MoreGap = 12.dp
+val MoreRowHeight = 60.dp
+
+/** The space between "More" and Android's buttons. */
+val MoreBottom = 8.dp

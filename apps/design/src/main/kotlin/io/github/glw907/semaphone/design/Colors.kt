@@ -28,7 +28,7 @@ internal val DarkColors =
 
 internal val LocalColors = staticCompositionLocalOf<Colors> { error("A screen draws inside Page") }
 
-/** Laid over a row while it is pressed. */
+/** Laid behind a row's words while it is pressed. */
 internal val Colors.pressTint: Color
     get() = mainText.copy(alpha = 0.08f)
 

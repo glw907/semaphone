@@ -2,6 +2,8 @@ package io.github.glw907.semaphone.phone
 
 import android.content.Context
 import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -22,8 +24,9 @@ class PhoneLayoutSetting(private val context: Context) : LayoutSetting {
     override val text: Flow<String?> =
         callbackFlow {
             val resolver = context.contentResolver
+            // On the main thread, where readers collect, so an old value is never sent last.
             val observer =
-                object : ContentObserver(null) {
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
                     override fun onChange(selfChange: Boolean) {
                         trySend(Settings.Secure.getString(resolver, KEY))
                     }

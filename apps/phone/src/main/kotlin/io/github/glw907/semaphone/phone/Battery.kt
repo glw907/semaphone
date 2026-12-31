@@ -24,13 +24,18 @@ class PhoneBattery(context: Context) : Battery {
             .map { it?.let(::chargeIn) }
             .distinctUntilChanged()
 
-    private fun chargeIn(intent: Intent): Charge? {
-        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        if (level < 0 || scale <= 0) return null
-        return Charge(
-            percent = level * 100 / scale,
-            low = intent.getBooleanExtra(BatteryManager.EXTRA_BATTERY_LOW, false)
-        )
-    }
+    private fun chargeIn(intent: Intent) = chargeOf(
+        level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
+        scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1),
+        low = intent.getBooleanExtra(BatteryManager.EXTRA_BATTERY_LOW, false)
+    )
+}
+
+/**
+ * The charge for a [level] out of [scale]. Returns null when either is missing, which Android
+ * reports as a negative level or a scale that isn't above zero.
+ */
+internal fun chargeOf(level: Int, scale: Int, low: Boolean): Charge? {
+    if (level < 0 || scale <= 0) return null
+    return Charge(percent = level * 100 / scale, low)
 }
