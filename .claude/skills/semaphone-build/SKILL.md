@@ -105,6 +105,50 @@ To go back, run `uv run --project tool semaphone back PHONE`. mLauncher is the h
 Slauncher stays installed and can still read notifications, and `install` returns to it. `check` fails after `back`,
 because it looks for Slauncher.
 
+## Updates
+
+Only a sitting runs these, and each command is one step to ask about. `update` first brings the apps in the phone's
+`apps` list that come from GitHub up to date, then the one app from Google's store that the command names. It writes
+each installed version to the phone's record in the private store. It never uninstalls, and it never puts an older
+version over a newer one.
+
+1. Run the `export PATH` line in "Signing a release". `update` reads each file with `apksigner` and `aapt2`.
+2. Check each app's table in `phones.toml`:
+
+   | Key | Value |
+   | --- | --- |
+   | `package` | The Android package name |
+   | `source` | `"github"`, or `"google"` for an app that only Google's store has. `update` leaves any other source alone |
+   | `repo` | GitHub only. `OWNER/NAME` |
+   | `file` | GitHub only. A pattern for the one right file in a release, where `*` is any text and `[0-9]` is one digit. `com.google.android.gms-*[0-9].apk` leaves out the `-hw` file |
+   | `cert_sha256` | The certificate the file must be signed by. An app that isn't on the phone yet needs it. Without it, an app is compared with its installed copy |
+
+   Take a certificate from the publisher's own page where there is one, never only from the file you are about to
+   install.
+3. Update the GitHub apps, then check the phone:
+
+   ```bash
+   uv run --project tool semaphone update PHONE
+   uv run --project tool semaphone check PHONE
+   ```
+
+4. For a store app, add its name from `phones.toml`, one app a run: `uv run --project tool semaphone update PHONE APP`.
+   The first one is an app the owner can lose, because a store app can't return to its older version with its data.
+   Update a bank or payment app only with its owner there.
+5. Open each updated app.
+
+A store app needs `apkeep` on the path and its settings in `apkeep.ini`, in the private store, with mode 600. The file
+has a `[google]` section with the account's `email` and `aas_token`. The token arrives by `secret-receive`. Never put it
+on a command line, and never run `apkeep` with `-t` or `-e`. `update` doesn't show what `apkeep` prints, because it may
+hold the token.
+
+`update` prints a line for each app and exits 0. It stops at the first failure and names the app. The apps before it
+stay updated and recorded, so fix the cause and run it again. An app whose publisher changed its signing key is refused,
+and it stays at its version until Geoff decides.
+
+There is no way back to an older version that keeps an app's data. To hold an app where it is, take its `source` out
+of its table.
+
 ## Commits
 
 This repo is public, and its history stays public.

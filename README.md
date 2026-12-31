@@ -10,8 +10,33 @@ phone first.
 - `docs/phone-software-notes.md`: the decisions so far, and what is still unproven.
 - `docs/STATUS.md`: where the work stands.
 - `.claude/skills/provisioning-a-phone/`: how a phone is set up today, by hand and by script.
+- `tool/`: the laptop tool that installs, checks, copies, and updates a phone.
 - `trial/`: the throwaway home screen and settings app.
 - `docs/apps.md`: the apps seen working on a Semaphone.
+
+## Run the laptop tool
+
+`tool` holds a command-line program that sets up and looks after a phone over a USB cable. You need
+[uv](https://docs.astral.sh/uv/) and `adb`. `install` and `update` also need `apksigner` and `aapt2` from the Android SDK
+build tools, and Java. Run it from this folder, where `PHONE` is a phone's id in your setup file:
+
+```bash
+uv run --project tool semaphone --help
+uv run --project tool semaphone check PHONE
+```
+
+| Command | What it does |
+| --- | --- |
+| `check` | Checks the phone's setup and changes nothing |
+| `copy` | Copies what is on the phone to the laptop |
+| `restore-texts` | Puts old texts and calls back on the phone |
+| `install` | Installs the home screen, Slauncher, and makes it the home app |
+| `back` | Makes the earlier home app, mLauncher, the home app again |
+| `update` | Updates the phone's apps from GitHub, then one app from Google's store if you name it |
+
+The setup file is `~/Backups/semaphone/phones.toml`, or the one you name with `--config`.
+`tool/tests/fixtures/update/setup.toml` is a made-up example. A phone's serial and apps are private, so keep the real
+file out of this repo.
 
 ## Build the trial apps
 

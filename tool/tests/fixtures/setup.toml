@@ -27,6 +27,8 @@ source = "system"
 [app.Clock]
 package = "com.example.clock"
 source = "github"
+repo = "example/clock"
+file = "clock-*.apk"
 version_code = 42
 cert_sha256 = "AA:BB:CC:DD"
 

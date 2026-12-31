@@ -23,11 +23,17 @@ class ConfigError(SemaphoneError):
 
 @dataclass(frozen=True)
 class App:
-    """One `[app.NAME]` table."""
+    """One `[app.NAME]` table.
+
+    `source` is "github" or "google" for an app that `update` looks after. A GitHub app also has
+    `repo`, as OWNER/NAME, and `file`, a pattern for the release's one right file.
+    """
 
     name: str
     package: str
     source: str | None
+    repo: str | None
+    file: str | None
     version_code: int | None
     version: str | None
     cert_sha256: str | None
@@ -61,6 +67,8 @@ class Phone:
             name=name,
             package=_required(table, "package", where),
             source=_optional(table, "source", str, where),
+            repo=_optional(table, "repo", str, where),
+            file=_optional(table, "file", str, where),
             version_code=_optional(table, "version_code", int, where),
             version=_optional(table, "version", str, where),
             cert_sha256=_optional(table, "cert_sha256", str, where),

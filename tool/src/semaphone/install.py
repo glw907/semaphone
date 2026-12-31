@@ -79,7 +79,7 @@ def _shown(phone: Phone, name: str) -> str:
 def check_file(phone: Phone, apk: Path) -> None:
     """Refuse a file that isn't Slauncher's release build."""
     check_signer(apk, phone.release_cert_sha256 or "")
-    package = _build_tool("aapt2", "dump", "packagename", str(apk)).strip()
+    package = build_tool("aapt2", "dump", "packagename", str(apk)).strip()
     if package.endswith(".debug"):
         raise InstallError("refused: the file is a debug build")
     if package != SLAUNCHER:
@@ -88,19 +88,31 @@ def check_file(phone: Phone, apk: Path) -> None:
 
 def check_signer(apk: Path, pinned: str) -> None:
     """Refuse a file unless one key signed it, and its certificate has the pinned SHA-256."""
-    pinned = pinned.replace(":", "").lower()
-    if not re.fullmatch(r"[0-9a-f]{64}", pinned):
-        raise InstallError("refused: the certificate pinned in the setup file isn't a SHA-256")
-    # Every certificate it prints, so that a second signer's is refused too.
-    signers = re.findall(
-        r"certificate SHA-256 digest: *(\S+)",
-        _build_tool("apksigner", "verify", "--print-certs", str(apk)),
-    )
-    if set(signers) != {pinned}:
+    pinned = certificate(pinned)
+    if signers(apk) != {pinned}:
         raise InstallError("refused: the file isn't signed by the key pinned in the setup file")
 
 
-def _build_tool(name: str, *args: str) -> str:
+def certificate(pinned: str) -> str:
+    """Write a pinned certificate's SHA-256 as `apksigner` prints it, and refuse anything else."""
+    pinned = pinned.replace(":", "").lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", pinned):
+        raise InstallError("refused: the certificate pinned in the setup file isn't a SHA-256")
+    return pinned
+
+
+def signers(apk: Path, *options: str) -> set[str]:
+    """Return the SHA-256 of every certificate that signed a file, so a second signer's shows.
+
+    Google's store adds a stamp of its own to a file. Android doesn't install by it, so its
+    certificate is left out.
+    """
+    printed = build_tool("apksigner", "verify", *options, "--print-certs", str(apk))
+    lines = re.findall(r"^(.*)certificate SHA-256 digest: *(\S+)", printed, re.MULTILINE)
+    return {digest for signer, digest in lines if not signer.startswith("Source Stamp Signer")}
+
+
+def build_tool(name: str, *args: str) -> str:
     """Run one of Android's build tools, or its stand-in from `SEMAPHONE_` and the tool's name."""
     program = os.environ.get(f"SEMAPHONE_{name.upper()}") or name
     try:

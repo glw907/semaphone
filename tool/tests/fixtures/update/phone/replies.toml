@@ -1,0 +1,39 @@
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+times = 1
+stdout = "package:com.example.phone versionCode:1\npackage:com.example.clock versionCode:42\npackage:com.example.music versionCode:7\npackage:com.example.bank versionCode:3\n"
+
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+times = 1
+stdout = "package:com.example.phone versionCode:1\npackage:com.example.clock versionCode:43\npackage:com.example.music versionCode:7\npackage:com.example.bank versionCode:3\n"
+
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+times = 1
+stdout = "package:com.example.phone versionCode:1\npackage:com.example.clock versionCode:43\npackage:com.example.music versionCode:7\npackage:com.example.bank versionCode:3\npackage:com.example.notes versionCode:5\n"
+
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+stdout = "package:com.example.phone versionCode:1\npackage:com.example.clock versionCode:43\npackage:com.example.music versionCode:8\npackage:com.example.bank versionCode:3\npackage:com.example.notes versionCode:5\n"
+
+[[reply]]
+command = "shell pm path com.example.clock"
+stdout = "package:/data/app/~~a==/com.example.clock-b==/base.apk\npackage:/data/app/~~a==/com.example.clock-b==/split_config.en.apk\n"
+
+[[reply]]
+pattern = "pull /data/app/~~a==/com\\.example\\.clock-b==/base\\.apk /.*"
+puts = "clock.apk"
+
+[[reply]]
+pattern = "install -r .*com\\.example\\.clock\\.apk.*"
+stdout = "Success\n"
+
+[[reply]]
+pattern = "install -r .*com\\.example\\.notes\\.apk.*"
+stdout = "Success\n"
+
+[[reply]]
+pattern = "install-multiple -r .*com\\.example\\.music\\.1\\.apk.*"
+stdout = "Success\n"
+

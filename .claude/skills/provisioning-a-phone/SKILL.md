@@ -12,7 +12,7 @@ defect in the files. Fix the file first, then run the step from it.
 failed. The Hotspot button was added to step 6 on 2026-12-30 and hasn't run. The same day the Do Not Disturb command
 left step 6, and no real call has been tested since. In step 7, microG, the launcher, the wallpaper, and the mail,
 contacts, and calendar accounts are set up. Sending mail, the rest of step 7, steps 8 and 9, and the photo commands are
-untested.
+untested. The laptop tool now does part of steps 2, 4, and 7. Its commands haven't run on a phone.
 
 | File | Holds |
 | --- | --- |
@@ -33,7 +33,8 @@ untested.
 2. **Pass `-s "$SERIAL"` to every `adb` and `fastboot` command.** A second phone on the cable would otherwise get the
    command. Never provision a phone someone uses daily until the spare has passed "Prove it repeats".
    The first phone is the exception. It is the test phone (Geoff, 2026-12-30), so milestones go straight to it.
-3. **Install only files listed in the build record.** "Latest" differs from one day to the next.
+3. **Install only files listed in the build record.** "Latest" differs from one day to the next. The laptop tool's
+   `update` takes the newest, so it runs only on a finished phone and never in a rebuild.
 4. **Check each step before starting the next.** On a failure, stop, find the cause, correct the file, and rerun the
    step. Never work around it on the phone alone.
 5. **Keep people out of this repo.** Names, app lists by person, server addresses, serials, passwords, and build
@@ -73,7 +74,13 @@ that line.
 
 ### 2. Install LineageOS
 
-If the phone is in use, complete `references/backup.md` first. Then follow `references/flashing.md`.
+If the phone is in use, complete `references/backup.md` first. The laptop tool makes most of that copy:
+
+```bash
+uv run --project tool semaphone copy PHONE
+```
+
+`PHONE` is the phone's id in `phones.toml`, here and in every command of the tool. Run them from this repo's root. Then follow `references/flashing.md`.
 
 Check: `adb -s "$SERIAL" shell getprop ro.product.device` prints `akita`, and `getprop ro.lineage.version` starts
 with `24.0`.
@@ -104,7 +111,18 @@ adb -s "$SERIAL" install-multiple -i "$UPDATER_PACKAGE" base.apk split_*.apk
 `-i` names our updater as the installer, which is what will let it update apps silently. Leave `-i` out until the
 updater exists.
 
-Check: compare `adb -s "$SERIAL" shell pm list packages -3 --show-versioncode` with the build record. They match with
+Once the phone is finished, the laptop tool keeps its GitHub apps up to date, and adds one that the person's file names
+and the phone lacks. The `semaphone-build` skill's "Updates" says what each app's table needs, and how an app from
+Google's store is updated:
+
+```bash
+uv run --project tool semaphone update PHONE
+```
+
+`update` writes the versions to the phone's record in the private store. The build record still holds what the build
+installed.
+
+Check, during a build: compare `adb -s "$SERIAL" shell pm list packages -3 --show-versioncode` with the build record. They match with
 nothing extra and nothing missing.
 
 ### 5. Remove the browser
@@ -126,7 +144,6 @@ Check: `pm list packages -d` lists `org.lineageos.jelly` and `com.google.android
 adb -s "$SERIAL" shell cmd statusbar set-tiles wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction
 scripts/settings.sh apply "$SERIAL"
 adb -s "$SERIAL" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-adb -s "$SERIAL" shell cmd uimode night yes
 adb -s "$SERIAL" shell cmd audio set-volume 5 0
 adb -s "$SERIAL" reboot
 ```
@@ -159,6 +176,22 @@ the first system update. To undo them, run `pm enable org.lineageos.glimpse` and
 2. Work through the "To automate" table in `references/hand-steps.md` from top to bottom. On the spare, find the route
    that works and record it. Where none does yet, read the step to the person and wait for them to confirm it.
 3. The person signs in to each app, using the accounts gathered in step 1.
+4. Install Slauncher, by "Install and the way back" in the `semaphone-build` skill. It becomes the home app, and the
+   phone changes between light and dark with the sun:
+
+   ```bash
+   uv run --project tool semaphone install PHONE signed.apk
+   uv run --project tool semaphone check PHONE
+   ```
+
+   `check` exits 0 when calls ring, Slauncher is the home app with its permissions and layout, and the versions match the
+   phone's record.
+5. If the phone was in use, put its old texts and calls back. Turn on airplane mode first. `--probe` tries it with made-up
+   rows, and `--dry-run` prints the counts and changes nothing. Then run it without either:
+
+   ```bash
+   uv run --project tool semaphone restore-texts PHONE --texts FILE --calls FILE --dry-run
+   ```
 
 ### 8. Test the phone
 

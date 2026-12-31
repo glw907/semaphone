@@ -1,0 +1,17 @@
+[[reply]]
+command = "shell cmd package list packages --show-versioncode"
+stdout = "package:com.example.phone versionCode:1\npackage:com.example.clock versionCode:42\npackage:com.example.music versionCode:7\npackage:com.example.bank versionCode:3\n"
+
+[[reply]]
+command = "shell pm path com.example.clock"
+stdout = "package:/data/app/~~a==/com.example.clock-b==/base.apk\npackage:/data/app/~~a==/com.example.clock-b==/split_config.en.apk\n"
+
+[[reply]]
+pattern = "pull /data/app/~~a==/com\\.example\\.clock-b==/base\\.apk /.*"
+puts = "clock.apk"
+
+[[reply]]
+pattern = "install -r .*"
+stderr = "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]\n"
+exit = 1
+

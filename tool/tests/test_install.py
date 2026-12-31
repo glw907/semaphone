@@ -86,6 +86,15 @@ def test_an_install_runs_its_steps_in_order(stand_in: Phones, setup: Path, built
     assert record.stat().st_mode & 0o777 == 0o600
 
 
+def test_a_stores_stamp_isnt_a_signer(built: SignedBy):
+    apk = built(CERT)
+    program = apk.parent / "apksigner"
+    stamp = f"Source Stamp Signer: certificate SHA-256 digest: {'cd' * 32}"
+    program.write_text(program.read_text().replace("V2 Signer: certificate DN", f"{stamp}\nV2", 1))
+    assert stamp in program.read_text()
+    assert install.signers(apk) == {CERT}
+
+
 def test_the_record_keeps_the_phones_other_apps(stand_in: Phones, setup: Path, built: SignedBy):
     record = setup.parent / "records/example.toml"
     record.parent.mkdir()
