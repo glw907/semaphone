@@ -1,0 +1,36 @@
+# A made-up setup file. The real one is phones.toml, in the private store.
+
+[default]
+first_screen = ["Phone", "Messages", "Camera"]
+apps = ["Phone", "Messages", "Camera", "Clock"]
+release_cert_sha256 = "00:11:22:33"
+
+[phone.example]
+serial = "EXAMPLE0001"
+first_screen = ["Phone", "Messages", "Music", "Camera"]
+names = { Clock = "Alarms" }
+password_manager = "none"
+carrier = "Example Mobile"
+
+[app.Phone]
+package = "com.example.phone"
+source = "system"
+
+[app.Messages]
+package = "com.example.messages"
+source = "system"
+
+[app.Camera]
+package = "com.example.camera"
+source = "system"
+
+[app.Clock]
+package = "com.example.clock"
+source = "github"
+version_code = 42
+cert_sha256 = "AA:BB:CC:DD"
+
+[app.Music]
+package = "com.example.music"
+source = "github"
+version = "1.2.3"

@@ -1,0 +1,29 @@
+Current Notification Manager state (filtered to zen):
+
+  Zen Mode:
+    mInterruptionFilter=2
+    mZenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS
+    mConsolidatedPolicy=NotificationManager.Policy[priorityCategories=PRIORITY_CATEGORY_CALLS,PRIORITY_CATEGORY_REPEAT_CALLERS,PRIORITY_CATEGORY_ALARMS,priorityCallSenders=PRIORITY_SENDERS_STARRED,priorityMessageSenders=PRIORITY_SENDERS_STARRED,priorityConvSenders=important,suppressedVisualEffects=,hasPriorityChannels=true,allowPriorityChannels=true]
+    mConsolidatedDeviceEffects=[]
+    mConfigs[u=0]=ZenModeConfig[user=0
+hasPriorityChannels=true,
+automaticRules={
+ZenRule[id=example,state=STATE_FALSE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,pkg=com.example.clock]},
+manualRule=null,
+deletedRules={}]
+    mUser=0
+    mConfig=ZenModeConfig[user=0
+hasPriorityChannels=true,
+automaticRules={
+ZenRule[id=example,state=STATE_FALSE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,pkg=com.example.clock]},
+manualRule=null,
+deletedRules={}]
+    mSuppressedEffects=0
+    mDefaultPhoneApp=ComponentInfo{com.example.phone/com.example.phone.Main}
+    RepeatCallers.mThresholdMinutes=15
+
+  Zen Log:
+
+  Condition providers:
+
+  Group summaries:

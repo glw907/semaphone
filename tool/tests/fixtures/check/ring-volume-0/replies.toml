@@ -1,0 +1,7 @@
+[[reply]]
+command = "shell cmd audio get-stream-volume 2"
+stdout = "AudioManager.getStreamVolume(2) -> 0\n"
+
+[[reply]]
+command = "shell dumpsys notification --zen"
+stdout_file = "zen.txt"
