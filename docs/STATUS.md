@@ -9,7 +9,7 @@ The spec's sittings, in order, with the phone on the cable. `semaphone-build` sa
 
 1. Sitting 1's rest needs the phone's owner: signing in to the bank and travel apps not yet tried, and to music, and
    sending from Mail. Earlier results are in the private store, under `private-notes`.
-2. Sitting 2 makes the release key. Nothing blocks it.
+2. Sitting 2 is done (2026-12-31): the release key is in Proton Pass and the private store. Next is sitting 3.
 3. Sitting 3 runs the probes, sitting 4 installs Slauncher, and sitting 5 restores the old texts and calls.
 4. Sitting 6 updates apps. First, Geoff chooses how the Google token is made: `apkeep` makes it only from a one-use code
    on its command line, then prints it (PR #11, "For Geoff").
