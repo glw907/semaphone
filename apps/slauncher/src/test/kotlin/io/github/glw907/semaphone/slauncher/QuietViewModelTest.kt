@@ -3,10 +3,12 @@ package io.github.glw907.semaphone.slauncher
 import io.github.glw907.semaphone.phone.QuietChoice
 import io.github.glw907.semaphone.phone.QuietState
 import io.github.glw907.semaphone.phone.TestClock
+import io.github.glw907.semaphone.phone.TestMorningStart
 import io.github.glw907.semaphone.phone.TestQuiet
 import java.time.Instant
 import java.time.InstantSource
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,9 +23,12 @@ class QuietViewModelTest {
     /** 11:00 at night in New York. */
     private var now = Instant.parse("2026-12-31T04:00:00Z")
     private val clock = TestClock(LocalDateTime.of(2026, 12, 30, 23, 0))
+    private val morning = TestMorningStart()
     private val quiet = TestQuiet(quietParts)
     private var zone: ZoneId = ZoneId.of("America/New_York")
-    private val viewModel by lazy { QuietViewModel(clock, quiet, InstantSource { now }, { zone }) }
+    private val viewModel by lazy {
+        QuietViewModel(clock, morning, quiet, InstantSource { now }, { zone })
+    }
 
     @Test
     fun offIsTheChosenLineWhileQuietIsOff() = runTest {
@@ -54,6 +59,34 @@ class QuietViewModelTest {
             quiet.state.value
         )
         assertEquals(ChosenQuiet(QuietChoice.MORNING, ends = "7:00"), viewModel.state.value?.on)
+    }
+
+    @Test
+    fun untilMorningEndsAtTheHourTheOwnerChose() = runTest {
+        morning.choose(LocalTime.of(8, 0))
+        watch(viewModel.state)
+        viewModel.choose(QuietChoice.MORNING)
+
+        assertEquals(
+            QuietState.On(QuietChoice.MORNING, Instant.parse("2026-12-31T13:00:00Z")),
+            quiet.state.value
+        )
+        assertEquals(
+            QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "8:00"), "8:00"),
+            viewModel.state.value
+        )
+    }
+
+    @Test
+    fun thePageFollowsAnHourChosenWhileQuietIsOn() = runTest {
+        watch(viewModel.state)
+        viewModel.choose(QuietChoice.MORNING)
+        MorningViewModel(morning, quiet, { now }, { zone }).choose(LocalTime.of(8, 0))
+
+        assertEquals(
+            QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "8:00"), "8:00"),
+            viewModel.state.value
+        )
     }
 
     @Test

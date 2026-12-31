@@ -18,17 +18,21 @@ import androidx.compose.ui.semantics.semantics
  * A settings page inside a [Page]: its [title], and its [groups] from the top of the list down.
  * Each child of [groups] is one group, a single line included, and the page puts the gap between
  * them.
+ *
+ * @param longTitle sets the title smaller. The approved drawings do it for "Morning starts" and
+ * anything wider.
  */
 @Composable
 fun SettingsPage(
     title: String,
     modifier: Modifier = Modifier,
+    longTitle: Boolean = false,
     groups: @Composable ColumnScope.() -> Unit
 ) {
     Box(modifier.fillMaxSize()) {
         EdgeText(
             title,
-            TitleStyle,
+            if (longTitle) LongTitleStyle else TitleStyle,
             colors.mainText,
             Modifier
                 .padding(start = PageMargin, top = TitleTop, end = PageMargin)

@@ -3,10 +3,12 @@ package io.github.glw907.semaphone.slauncher
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.glw907.semaphone.phone.Clock
+import io.github.glw907.semaphone.phone.MorningStart
 import io.github.glw907.semaphone.phone.Quiet
 import io.github.glw907.semaphone.phone.QuietChoice
 import io.github.glw907.semaphone.phone.QuietState
 import java.time.InstantSource
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
@@ -23,19 +25,18 @@ data class ChosenQuiet(val choice: QuietChoice, val ends: String)
 
 class QuietViewModel(
     clock: Clock,
+    private val morning: MorningStart,
     private val quiet: Quiet,
     private val instants: InstantSource,
     private val zone: () -> ZoneId
 ) : ViewModel() {
-    /** The hour the page shows and the hour Quiet ends at are this one. */
-    private val morning = STARTING_MORNING
-
     /**
-     * It is null until Quiet has been read, so that the page draws once and whole. The clock is
-     * here because it also reports a new time zone, which changes how the end reads.
+     * It is null until Quiet and the hour have been read, so that the page draws once and
+     * whole. The clock is here because it also reports a new time zone, which changes how the
+     * end reads.
      */
     val state: StateFlow<QuietScreenState?> =
-        combine(clock.now, quiet.state) { _, quiet ->
+        combine(clock.now, morning.hour, quiet.state) { _, morning, quiet ->
             QuietScreenState(chosen(quiet), morningStarts = timeText(morning))
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 
@@ -50,7 +51,7 @@ class QuietViewModel(
             when (choice) {
                 on?.choice -> Unit
                 null -> quiet.turnOff()
-                else -> quiet.turnOn(choice, endOf(choice))
+                else -> quiet.turnOn(choice, endOf(choice, morning.hour.first()))
             }
         }
     }
@@ -63,7 +64,7 @@ class QuietViewModel(
         viewModelScope.launch { checkQuiet(quiet, instants) }
     }
 
-    private fun endOf(choice: QuietChoice) =
+    private fun endOf(choice: QuietChoice, morning: LocalTime) =
         quietEnd(instants.instant().atZone(zone()), choice, morning)
 
     private fun chosen(quiet: QuietState): ChosenQuiet? = when (quiet) {

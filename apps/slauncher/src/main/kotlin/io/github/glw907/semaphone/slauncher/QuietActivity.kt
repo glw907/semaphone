@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.slauncher
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,6 +11,7 @@ import io.github.glw907.semaphone.design.Page
 import io.github.glw907.semaphone.design.fadeInAndOut
 import io.github.glw907.semaphone.design.setUpBars
 import io.github.glw907.semaphone.phone.PhoneClock
+import io.github.glw907.semaphone.phone.PhoneMorningStart
 import java.time.InstantSource
 import java.time.ZoneId
 
@@ -23,6 +25,7 @@ class QuietActivity : ComponentActivity() {
             initializer {
                 QuietViewModel(
                     PhoneClock(applicationContext),
+                    PhoneMorningStart(applicationContext),
                     phoneQuiet(applicationContext),
                     InstantSource.system(),
                     ZoneId::systemDefault
@@ -35,11 +38,13 @@ class QuietActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setUpBars()
         fadeInAndOut()
-        setContent { Page { QuietScreen(quiet) } }
+        setContent { Page { QuietScreen(quiet, ::openMorning) } }
     }
 
     override fun onResume() {
         super.onResume()
         quiet.onShown()
     }
+
+    private fun openMorning() = startActivity(Intent(this, MorningActivity::class.java))
 }

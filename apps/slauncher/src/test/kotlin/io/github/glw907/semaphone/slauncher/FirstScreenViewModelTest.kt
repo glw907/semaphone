@@ -7,10 +7,12 @@ import io.github.glw907.semaphone.phone.TestBattery
 import io.github.glw907.semaphone.phone.TestClock
 import io.github.glw907.semaphone.phone.TestLayoutSetting
 import io.github.glw907.semaphone.phone.TestMissedMarks
+import io.github.glw907.semaphone.phone.TestMorningStart
 import io.github.glw907.semaphone.phone.TestQuiet
 import java.time.Instant
 import java.time.InstantSource
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -73,6 +75,15 @@ class FirstScreenViewModelTest {
 
         quiet.turnOff()
         assertNull(viewModel.state.value?.quiet)
+    }
+
+    @Test
+    fun theLineUnderTheDateFollowsANewHourForMorning() = runTest {
+        watch(viewModel.state)
+        quiet.turnOn(QuietChoice.MORNING, until = Instant.parse("2026-12-31T12:00:00Z"))
+        MorningViewModel(TestMorningStart(), quiet, instants, { zone }).choose(LocalTime.of(8, 0))
+
+        assertEquals("Quiet until 8:00", viewModel.state.value?.quiet)
     }
 
     @Test

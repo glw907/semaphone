@@ -45,6 +45,14 @@
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
+    <!-- The hour that ends "Until morning". Quiet's page opens it. -->
+    <activity
+        android:name=".MorningActivity"
+        android:excludeFromRecents="true"
+        android:exported="false"
+        android:label="Morning starts"
+        android:launchMode="singleTop"
+        android:screenOrientation="portrait" />
     <!-- Quiet's switch in the pull-down panel. -->
     <service
         android:name=".QuietTile"
