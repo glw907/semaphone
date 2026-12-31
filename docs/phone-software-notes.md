@@ -92,9 +92,11 @@ refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and t
   That was tested with patterns of dots, not lists. The exact sizes are our judgment.
 - Lines pass the [10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size)
   for tapping, and fall short of the 11.4 mm suggested for older adults.
-- Proposed: at larger text, every size but the title grows together. A word or slider that no longer fits drops under
-  its name. A list too long for the screen scrolls under the title, and fades over 56 at an end only when more lies
-  past it, as Slauncher's More page does.
+- **One text size (Geoff, 2026-12-30):** "We can just have a single size like the light phone." Nobody can change it on
+  the phone, on the web page, or at setup, so no screen needs a larger layout. Text inside other apps stays at Android's
+  normal size.
+- Proposed: a list too long for the screen, such as nearby networks, scrolls under the title. It fades over 56 at an
+  end only when more lies past it, as Slauncher's More page does.
 
 ## Invisible polish (proposed)
 
@@ -173,7 +175,7 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
     both accents on it.
   - The repo is public, so each picture needs a license that allows sharing, recorded beside it.
 - **Lock screen:** the time and date on charcoal, or a dimmed picture if the person wants one.
-- **Set per person in their file:** text size, bolder text, larger items, how long a press counts as a hold, extra
+- **Set per person in their file:** bolder text, larger items, how long a press counts as a hold, extra
   dimming at night, and the light version.
 - **Left alone:** touch vibration stays off. LineageOS's layouts and the insides of other apps are not restyled.
 - `DESIGN.md` will turn each of these into an exact rule, such as a fade time or a margin size.
@@ -188,7 +190,7 @@ arctecture, and great model code the is relevent to this project."
 2. A screen only draws what it is given and reports taps. A direct call to LineageOS from a screen fails the build.
 3. Each setting has one class in `phone`, with a stand-in version for tests.
 4. Colors, sizes, and type come only from `design`. A raw color or stock button in a screen fails the build.
-5. Every screen has picture tests in dark, light, and very large text.
+5. Every screen has picture tests in dark and light.
 6. Stage 1 has no database, network code, or dependency-injection framework.
 
 | Model for | Source |
@@ -214,7 +216,7 @@ check:
 
 - Anything a person taps is at least 48 by 48 dp.
 - Small text has at least 4.5 to 1 contrast and large text at least 3 to 1. The colors above are well past both.
-- Every screen works at double text size with nothing cut off.
+- Nothing is cut off at the one text size. The first milestones still check double size, as their spec says.
 - A screen reader can name every control and say whether it is on.
 - Holding or swiping is never the only way to do something.
 
@@ -307,7 +309,7 @@ and Go for the laptop tool. Both phone apps are Kotlin with Compose.
 - **System calls need Android's system stubs or reflection to compile.** "Tools" above names the stubs, and the
   trial now builds with them.
 - **Mark each setting fixed or starting value.** The drift check ignores a starting value the person may change, such as
-  text size.
+  brightness.
 - **New contacts would ring as unknown.** Setting their tone was the updater's daily job, and stage 1 has no updater.
 - **Ask for every permission from the start.** Each later addition means another trip through recovery. A privileged
   permission missing from the allowlist can stop the phone from starting, so the build must check for it.

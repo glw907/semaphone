@@ -67,7 +67,6 @@ and reach a phone over the cable. A phone keeps working if the web page is never
 | Apps | Which apps, their names and order, and which are on the first screen |
 | Look | Background, as a light and dark pair |
 | Battery | The charge limit |
-| Text | Text size, in every app. Setup chooses it until the web page exists. Geoff wasn't sure it is useful on the phone (2026-12-30) |
 | The person | Language, time format, keyboard options |
 | Ahead of time | Wi-Fi networks to save |
 | Mobile data | A warning or a limit on data used |
@@ -88,6 +87,7 @@ No screen of ours changes these. The value is the same on every phone, except fo
 | Setting | Value | Why |
 | --- | --- | --- |
 | Warm color at night | Off | Not needed on a phone that isn't for passing time (Geoff, 2026-12-30) |
+| Text size | Android's normal size | Our screens are already large. "We can just have a single size like the light phone" (Geoff, 2026-12-30) |
 | Do Not Disturb | Off | Quiet replaces it, and calls must ring |
 | Date, time, and time zone | Automatic | The phone is right without being set |
 | Emergency alerts | On | Safety |
