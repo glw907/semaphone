@@ -244,6 +244,17 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
 - Notes is Fossify Notes. Its manifest has no internet permission (read 2026-12-30). It hasn't been downloaded.
 - **To prove on the Pixel 8:** what a tap and a long press on Wi-Fi, Bluetooth, and Hotspot each open. Choosing a network or
   device should happen on our screens. Also Maps offline, and each default app with no account.
+- **No ways to customize (Geoff, 2026-12-30):** "I just want to remove the distraction that customization provides". This is
+  about calm, not security. Resets, safe mode, and installing a file are left alone, and there are no codes.
+  - Turn off LineageOS's Settings screens one by one, except its front page and those our settings app opens. 326 of its 429
+    screens can be opened by other apps (`AndroidManifest.xml`, lineage-24.0). An app holding
+    `CHANGE_COMPONENT_ENABLED_STATE`, which a privileged system app can, may turn one off. Our page answers in place of the
+    front page.
+  - Leave out the pull-down panel's edit button, the wallpaper picker, and the options behind a long press, wherever
+    LineageOS allows it.
+  - Geoff's way in: a long press on "Phone update" in our settings app opens LineageOS's full Settings (proposed).
+  - To prove on the Pixel 8: which of these can be removed, that calls, Wi-Fi sign-in, and permission prompts still work with
+    the screens off, and that the screens stay off after an update.
 - **Open:** backup. With no server or computer, a lost phone takes its contacts, photos, and notes with it.
 
 ## Keyboard and trial phone, 2026-12-30
