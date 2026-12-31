@@ -48,19 +48,29 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
     override val state: Flow<QuietState> =
         context.broadcasts(changes).map { read() }.distinctUntilChanged()
 
-    /**
-     * The order matters. A new address turns the rule off, so the state comes after it. The alarm
-     * is last, because a rule that isn't on has nothing to end.
-     */
+    /** The alarm is last, because a rule that isn't on has nothing to end. */
     override fun turnOn(choice: QuietChoice, until: Instant) {
         if (!notifications.isNotificationPolicyAccessGranted) return
-        val rule = androidRule(quietRule(choice, until, parts))
-        val id =
-            savedRule()?.also { notifications.updateAutomaticZenRule(it.id, rule) }?.id
-                ?: notifications.addAutomaticZenRule(rule)
-        setState(id, rule.conditionId, Condition.STATE_TRUE)
+        val rule = quietRule(choice, until, parts)
+        val saved = savedRule()
+        // The first screen asks for this at each return, so a rule that is already on is left alone.
+        if (saved == null || saved.quiet != quietIn(rule.address) || !isOn(saved)) {
+            save(saved, androidRule(rule))
+        }
         // The end is a moment, so a change of time zone doesn't move it.
         alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, until.toEpochMilli(), alarm())
+    }
+
+    /** A new address turns the rule off, so its state is set after it. */
+    private fun save(saved: SavedRule?, rule: AutomaticZenRule) {
+        val id =
+            if (saved == null) {
+                notifications.addAutomaticZenRule(rule)
+            } else {
+                notifications.updateAutomaticZenRule(saved.id, rule)
+                saved.id
+            }
+        setState(id, rule.conditionId, Condition.STATE_TRUE)
     }
 
     override fun turnOff() {
@@ -70,9 +80,11 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
 
     private fun read(): QuietState {
         val rule = savedRule() ?: return QuietState.Off
-        val on = notifications.getAutomaticZenRuleState(rule.id) == Condition.STATE_TRUE
-        return if (on) rule.quiet else QuietState.Off
+        return if (isOn(rule)) rule.quiet else QuietState.Off
     }
+
+    private fun isOn(rule: SavedRule) =
+        notifications.getAutomaticZenRuleState(rule.id) == Condition.STATE_TRUE
 
     /** Android refuses to list the rules of an app without do-not-disturb access. */
     private fun savedRule(): SavedRule? {
@@ -103,7 +115,7 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
         context,
         0,
         Intent(context, parts.alarm),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        PendingIntent.FLAG_IMMUTABLE
     )
 }
 

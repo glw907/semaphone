@@ -79,7 +79,7 @@ class SlauncherActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         wasCovered = false
-        firstScreen.onReturn()
+        firstScreen.onShown()
     }
 
     override fun onStop() {

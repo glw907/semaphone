@@ -60,10 +60,10 @@ class QuietTimeTest {
     @Test
     fun aChangeOfZoneDoesNotMoveTheEnd() {
         val end = quietEnd(newYork("2026-12-31T23:00"), MORNING)
-        val inDenver = ZoneId.of("America/Denver")
+        val denver = ZoneId.of("America/Denver")
 
-        assertFalse(quietIsOver(moment("2027-01-01T04:59", inDenver), end))
-        assertTrue(quietIsOver(moment("2027-01-01T05:00", inDenver), end))
+        assertFalse(quietIsOver(on("2027-01-01T04:59", denver).toInstant(), end))
+        assertTrue(quietIsOver(on("2027-01-01T05:00", denver).toInstant(), end))
     }
 
     @Test
@@ -82,15 +82,10 @@ class QuietTimeTest {
         assertTrue(quietIsOver(end, end))
     }
 
-    private fun newYork(text: String): ZonedDateTime = ZonedDateTime.of(
-        LocalDateTime.parse(text),
-        ZoneId.of("America/New_York")
-    )
+    private fun newYork(text: String): ZonedDateTime = on(text, ZoneId.of("America/New_York"))
 
     private fun at(text: String): Instant = newYork(text).toInstant()
 
-    private fun moment(text: String, zone: ZoneId): Instant = LocalDateTime
-        .parse(text)
-        .atZone(zone)
-        .toInstant()
+    private fun on(text: String, zone: ZoneId): ZonedDateTime =
+        LocalDateTime.parse(text).atZone(zone)
 }

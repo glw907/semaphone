@@ -51,14 +51,8 @@ class FirstScreenViewModel(
             )
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 
-    init {
-        checkQuietNow()
-    }
-
-    /** The first screen is in front again, so a Quiet that lost its alarm ends here. */
-    fun onReturn() = checkQuietNow()
-
-    private fun checkQuietNow() {
+    /** Slauncher has started or come back to the front, so a Quiet that lost its alarm ends here. */
+    fun onShown() {
         viewModelScope.launch { checkQuiet(quiet, instants) }
     }
 }

@@ -65,7 +65,7 @@ class FirstScreenViewModelTest {
     @Test
     fun aQuietPastItsEndIsTurnedOffWhenSlauncherStarts() {
         quiet.turnOn(QuietChoice.HOUR, until = now.minusSeconds(1))
-        viewModel
+        viewModel.onShown()
 
         assertEquals(QuietState.Off, quiet.state.value)
     }
@@ -73,21 +73,20 @@ class FirstScreenViewModelTest {
     @Test
     fun aQuietPastItsEndIsTurnedOffWhenTheFirstScreenReturns() {
         quiet.turnOn(QuietChoice.HOUR, until = now.plusSeconds(60))
-        viewModel
+        viewModel.onShown()
         assertEquals(QuietState.On(QuietChoice.HOUR, now.plusSeconds(60)), quiet.state.value)
 
         now = now.plusSeconds(60)
-        viewModel.onReturn()
+        viewModel.onShown()
         assertEquals(QuietState.Off, quiet.state.value)
     }
 
     @Test
     fun aQuietWithTimeLeftGetsItsLostAlarmBackWhenTheFirstScreenReturns() {
         val end = now.plusSeconds(60)
-        viewModel
         quiet.turnOn(QuietChoice.HOUR, end)
         quiet.alarm = null
-        viewModel.onReturn()
+        viewModel.onShown()
 
         assertEquals(end, quiet.alarm)
     }
