@@ -37,8 +37,8 @@ untested.
 4. **Check each step before starting the next.** On a failure, stop, find the cause, correct the file, and rerun the
    step. Never work around it on the phone alone.
 5. **Keep people out of this repo.** Names, app lists by person, server addresses, serials, passwords, and build
-   records go in the private store, `~/Backups/semaphone/`. A person's choices are the `[phone.ID]` table of
-   `phones.toml` there.
+   records go in the private store, `~/Backups/semaphone/`. The `[phone.ID]` table of `phones.toml` there
+   holds a person's choices, and this skill calls that table the person's file.
 6. **Collect first, then build without questions.** Once the phone is in hand, a question about a choice or a missing
    password means `references/gather.md` was incomplete. Add the item there.
 7. **Automate a step before asking a person to do it.** `references/hand-steps.md` says how, and lists the few steps
@@ -134,8 +134,8 @@ adb -s "$SERIAL" reboot
 Stream 5 is notifications. A call from any number rings, alarms sound, and other apps stay silent. Leave Do Not Disturb
 off: on the first phone this step had turned it on, and it silenced most calls.
 
-Check: after the restart, `scripts/settings.sh check "$SERIAL"` exits 0,
-`cmd audio get-stream-volume 5` ends in `0`, and Back, Home, and Recents show at the bottom of the screen. On
+Check: after the restart, `scripts/settings.sh check "$SERIAL"` exits 0, `cmd audio get-stream-volume 5` ends in `0`,
+and Back, Home, and Recents show at the bottom of the screen. On
 2026-12-29 the volume was back at 5 after this restart, so set it again and check it after the next one.
 
 If the person's file says `photos = "immich"`, make Immich the gallery and let its library into the

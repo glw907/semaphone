@@ -48,8 +48,7 @@ that reaches a phone, because Android treats a build signed by another key as a 
 (`docs/decisions/0001-package-names-and-the-signing-key.md`).
 
 The key lives in Geoff's Proton Pass, with a copy in the private store. Follow the `proton-pass` skill to save and read
-it. Its password goes in the environment variable `SEMAPHONE_KEY_PASSWORD`, never in an argument or in chat. Name the
-file `.jks`, since `.gitignore` leaves that ending out of Git.
+it. Its password goes in the environment variable `SEMAPHONE_KEY_PASSWORD`, never in an argument or in chat.
 
 These two programs aren't on the path, and `apksigner` stops with `exec: java: not found` without the first line:
 
@@ -88,5 +87,4 @@ This repo is public, and its history stays public.
 - A fix never repeats a personal detail from an issue, in its code, its commit message, or its pull request. Describe the
   fault in general words: "Keep a name with an apostrophe whole", never the name.
 - Before you post a pull request's body or an issue comment, write it to a file and run
-  `python3 scripts/scan.py --text FILE`. Post it only when that exits 0. While `scripts/scan.py` doesn't exist yet, read
-  the text against the first rule in `CLAUDE.md` instead, and say in the pull request that the scan didn't run.
+  `python3 scripts/scan.py --text FILE`. Post it only when that exits 0.

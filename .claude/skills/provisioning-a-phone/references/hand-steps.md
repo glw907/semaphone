@@ -50,7 +50,7 @@ Every route below is untested. "Source" means the command was read in LineageOS 
 
 | Step | Try first |
 | --- | --- |
-| A call from any number rings, alarms sound, and other apps stay silent. | Leave Do Not Disturb off, because it silenced most calls on the first phone. A way to let through the apps in `allow_sound` isn't settled. `BACKLOG.md` #1, Quiet, holds the approved do-not-disturb setting |
+| A call from any number rings, alarms sound, and other apps stay silent. | `SKILL.md` step 6 sets this, with Do Not Disturb off. A way to let through the apps in `allow_sound` isn't settled. `BACKLOG.md` #1, Quiet, holds the approved do-not-disturb setting |
 | Phone ringtone: the unknown-caller tone | Copy the file to the phone's Ringtones folder, then a setting row or taps |
 | Contacts ringtone on every contact, after contacts sync | `content update` on the contacts table's `custom_ringtone` column (source) |
 | Block callers who hide their number. Let every other number ring. | Taps |
