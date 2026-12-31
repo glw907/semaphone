@@ -12,6 +12,11 @@ class AdbError(SemaphoneError):
     """`adb` is refused here, couldn't run, or reported a failure."""
 
 
+def one_line(text: str) -> str:
+    """Make what a program printed safe to show, with no terminal codes."""
+    return " ".join("".join(char if char.isprintable() else " " for char in text).split())
+
+
 class Adb:
     """One phone on the cable, named by its serial in every call."""
 
@@ -63,8 +68,7 @@ class Adb:
         if said == "adb shell content":
             return "its reason isn't shown, because it may hold a row"
         reason = done.stderr.decode(errors="replace").replace(self._serial, "SERIAL")
-        reason = "".join(char if char.isprintable() else " " for char in reason)
-        return " ".join(reason.split()) or "it gave no reason"
+        return one_line(reason) or "it gave no reason"
 
     def shell(self, *words: str, timeout: float | None = 60) -> str:
         """Run one command on the phone, each word quoted for the phone's shell."""

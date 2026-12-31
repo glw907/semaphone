@@ -7,11 +7,10 @@ import argparse
 import os
 import re
 import subprocess
-import tomllib
 from pathlib import Path
 
 from semaphone import SemaphoneError, config
-from semaphone.adb import Adb
+from semaphone.adb import Adb, one_line
 from semaphone.config import Phone
 
 SLAUNCHER = "io.github.glw907.semaphone.slauncher"
@@ -78,10 +77,20 @@ def _shown(phone: Phone, name: str) -> str:
 
 
 def check_file(phone: Phone, apk: Path) -> None:
-    """Refuse a file that isn't Slauncher's release build, signed by the pinned key alone."""
-    pinned = (phone.release_cert_sha256 or "").replace(":", "").lower()
+    """Refuse a file that isn't Slauncher's release build."""
+    check_signer(apk, phone.release_cert_sha256 or "")
+    package = _build_tool("aapt2", "dump", "packagename", str(apk)).strip()
+    if package.endswith(".debug"):
+        raise InstallError("refused: the file is a debug build")
+    if package != SLAUNCHER:
+        raise InstallError("refused: the file isn't Slauncher")
+
+
+def check_signer(apk: Path, pinned: str) -> None:
+    """Refuse a file unless one key signed it, and its certificate has the pinned SHA-256."""
+    pinned = pinned.replace(":", "").lower()
     if not re.fullmatch(r"[0-9a-f]{64}", pinned):
-        raise InstallError("refused: release_cert_sha256 in the setup file isn't a SHA-256")
+        raise InstallError("refused: the certificate pinned in the setup file isn't a SHA-256")
     # Every certificate it prints, so that a second signer's is refused too.
     signers = re.findall(
         r"certificate SHA-256 digest: *(\S+)",
@@ -89,12 +98,6 @@ def check_file(phone: Phone, apk: Path) -> None:
     )
     if set(signers) != {pinned}:
         raise InstallError("refused: the file isn't signed by the key pinned in the setup file")
-
-    package = _build_tool("aapt2", "dump", "packagename", str(apk)).strip()
-    if package.endswith(".debug"):
-        raise InstallError("refused: the file is a debug build")
-    if package != SLAUNCHER:
-        raise InstallError("refused: the file isn't Slauncher")
 
 
 def _build_tool(name: str, *args: str) -> str:
@@ -115,7 +118,8 @@ def _build_tool(name: str, *args: str) -> str:
     except subprocess.TimeoutExpired:
         raise InstallError(f"{name} didn't finish in 60 seconds") from None
     if done.returncode:
-        reason = (done.stderr.strip() or "it gave no reason").splitlines()[0]
+        # A Java program follows its reason with a stack trace.
+        reason = one_line(done.stderr.strip().partition("\n")[0]) or "it gave no reason"
         raise InstallError(f"refused: {name} can't accept the file: {reason}")
     return done.stdout
 
@@ -126,9 +130,10 @@ def missing_permissions(adb: Adb) -> list[str]:
     printed = adb.shell("dumpsys", "package", SLAUNCHER)
     if f"Package [{SLAUNCHER}]" not in printed:
         raise InstallError("the phone doesn't list Slauncher as installed")
-    asked = re.search(r"^( *)requested permissions:\n((?:\1 +\S.*\n)*)", printed, re.MULTILINE)
-    granted = set(re.findall(r"^ *(\S+): granted=true", printed, re.MULTILINE))
-    return [name for name in (asked[2].split() if asked else []) if name not in granted]
+    block = re.search(r"^( *)requested permissions:\n((?:\1 +\S.*\n)*)", printed, re.MULTILINE)
+    asked = re.findall(r"^ *([\w.]+)", block[2], re.MULTILINE | re.ASCII) if block else []
+    granted = set(re.findall(r"^ *([\w.]+): granted=true", printed, re.MULTILINE | re.ASCII))
+    return [name for name in asked if name not in granted]
 
 
 def installed_versions(adb: Adb) -> dict[str, int]:
@@ -141,14 +146,9 @@ def installed_versions(adb: Adb) -> dict[str, int]:
 def read_record(phone: Phone) -> dict[str, int]:
     """Read the version code last installed for each package. A phone with no record has none."""
     path = _record_path(phone)
-    try:
-        record = tomllib.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
+    if not path.exists():
         return {}
-    except OSError as error:
-        raise InstallError(f"can't read {path}: {error.strerror}") from None
-    except ValueError:
-        raise InstallError(f"{path} isn't valid TOML") from None
+    record = config.read_toml(path, "the phone's record")
     if not all(PACKAGE.fullmatch(name) and type(code) is int for name, code in record.items()):
         raise InstallError(f"{path} must give each package one version code")
     return record

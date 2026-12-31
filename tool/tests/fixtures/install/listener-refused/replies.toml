@@ -6,7 +6,7 @@ stdout = "Performing Streamed Install\nSuccess\n"
 
 [[reply]]
 command = "shell dumpsys package io.github.glw907.semaphone.slauncher"
-stdout_file = "package.txt"
+stdout_file = "../install/package.txt"
 
 [[reply]]
 command = "shell pm grant io.github.glw907.semaphone.slauncher android.permission.CAMERA"

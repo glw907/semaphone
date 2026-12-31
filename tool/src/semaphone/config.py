@@ -18,7 +18,7 @@ type Table = Mapping[str, Any]
 
 
 class ConfigError(SemaphoneError):
-    """The setup file can't be read, or lacks something a command needs."""
+    """A file in the private store can't be read, or lacks something a command needs."""
 
 
 @dataclass(frozen=True)
@@ -67,16 +67,20 @@ class Phone:
         )
 
 
-def load(path: Path, phone_id: str) -> Phone:
-    """Read one phone from the setup file, and refuse a phone it doesn't name."""
+def read_toml(path: Path, called: str) -> dict[str, Any]:
+    """Read a TOML file. An error calls it `called`."""
     try:
-        setup = tomllib.loads(path.read_text(encoding="utf-8"))
+        return tomllib.loads(path.read_text(encoding="utf-8"))
     except OSError as error:
-        raise ConfigError(f"can't read the setup file {path}: {error.strerror}") from None
+        raise ConfigError(f"can't read {called} {path}: {error.strerror}") from None
     except ValueError as error:
         # Both a TOML error and a decoding error are ValueErrors.
-        raise ConfigError(f"the setup file {path} isn't valid TOML: {error}") from None
+        raise ConfigError(f"{called} {path} isn't valid TOML: {error}") from None
 
+
+def load(path: Path, phone_id: str) -> Phone:
+    """Read one phone from the setup file, and refuse a phone it doesn't name."""
+    setup = read_toml(path, "the setup file")
     phones = _table(setup, "phone", "the setup file", default={})
     if phone_id not in phones:
         raise ConfigError(f"the setup file {path} names no phone {phone_id!r}")
