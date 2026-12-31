@@ -88,7 +88,10 @@ short spec when it is next. A milestone's spec sweeps its items at design.
     an end and no nightly schedule.
   - Gets through: calls from favorites (starred contacts), a second call from the same number within 15 minutes, and
     alarms. A silenced call still gets the ochre dot.
-  - Shows: the first screen says "Quiet until 7:00" under the date, with the real end time. Tapping it ends Quiet.
+  - Shows: the first screen says "Quiet until 7:00" under the date, with the real end time. Tapping it opens Quiet's
+    page instead of ending Quiet (Geoff, 2026-12-31), so a stray touch at night can't end it unnoticed.
+  - Page: Off, For an hour, and Until morning, with one always chosen. The chosen line says when Quiet ends, and tapping
+    Off ends it early. Drawn in `docs/mockups/settings-pages-2.png`.
   - Mechanism, read in LineageOS 24.0's source and not run: an app that targets API 35 or later can't change the global
     policy, so the app holds an `AutomaticZenRule` with its own `ZenPolicy`. It needs policy access, which
     `cmd notification allow_dnd PACKAGE` grants. When two rules are on, the stricter one wins.
