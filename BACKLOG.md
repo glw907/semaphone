@@ -21,7 +21,7 @@ short spec when it is next. A milestone's spec sweeps its items at design.
    holds a first copy whose counts equal the phone's.
 2. `slauncher`: the laptop tool and setup file, Slauncher, and app updates over the cable.
    Done when: The laptop tool has installed signed Slauncher on the first phone from the setup file, `check` passes,
-   `back` has returned the phone to mLauncher once, and one app from Google's store has been updated through the tool.
+   `back` has returned the phone to its earlier home once, and one app from Google's store has been updated through the tool.
 3. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
    Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
    is in Geoff's Proton Pass and on paper for the owner.
@@ -96,6 +96,14 @@ short spec when it is next. A milestone's spec sweeps its items at design.
   Placement: milestone settings app.
 
 ### other settings
+
+- [ ] **#13** Brainstorm the remaining ways to distraction, and how to close them `#feature` `#settings` *(2026-12-31)*
+  Geoff's rule is that normal use of the phone can't turn off the calm setup, and that the same holds for Android's
+  Settings and any other part of the system with real distraction in it (`docs/phone-software-notes.md`). The session
+  lists every route and decides how each is closed. A known gap: a Slauncher installed over the cable that crashes
+  leaves a home chooser, where its owner can pick LineageOS's launcher for good (seen in sitting 3). Geoff asked for the
+  session.
+  Placement: milestone other settings.
 
 ### look and sound
 
