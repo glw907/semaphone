@@ -145,7 +145,8 @@ class MentionTest(GuardTest):
                    None, task_session=True)
 
     def test_a_line_that_cannot_be_read(self):
-        commands = ["echo 'adb", 'echo "adb', "echo $(adb devices"]
+        commands = ["echo 'adb", 'echo "adb', "echo $(adb devices",
+                    "n=$((adb devices) | wc -l)", "((adb devices) | wc -l)"]
         self.check(commands, guard.UNREADABLE_REASON, task_session=True)
         self.check(commands, guard.UNREADABLE_REASON)
 

@@ -236,8 +236,10 @@ class Reader:
             self.at += 1
             depth += {"(": 1, ")": -1}.get(char, 0)
             if not depth:
-                return
-        raise ValueError("no closing ))")
+                break
+        # `$((a) | b)` is a subshell in a substitution, and too rare to read.
+        if depth or not self.text.endswith("))", 0, self.at):
+            raise ValueError("no closing ))")
 
     def delimiter(self) -> tuple[str, bool]:
         """Read a here-document's delimiter, and whether a quote in it keeps the body literal."""
