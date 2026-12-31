@@ -31,12 +31,13 @@ it shows a word only when mobile data is off or airplane mode is on.
 | Mobile | Mobile data, roaming, Wi-Fi calling and its emergency address, airplane mode, SIM and eSIM, data used |
 | Calls | Blocked numbers, block unknown callers, voicemail |
 | Sound | Quiet, call, alarm, and music volume, ringtone, sound for texts, vibration, hearing aids, captions, one-ear sound |
-| Display | Brightness, match the room, text size, bold text, stronger contrast, magnifier, turns off after |
+| Display | Brightness, match the room, text size, bold text, stronger contrast, magnifier, how long a press-and-hold takes, turns off after |
 | Lock | PIN, fingerprint, locks after |
 | Emergency | Medical facts, emergency contacts, the emergency address, five presses of the power button for help |
 | This phone | Update, backup, battery, storage, device info, reset |
 
-Quiet and the emergency address each open from two places, because each fits both.
+Quiet and the emergency address each open from two places, because each fits both. Quiet's page also sets when morning
+is, which starts at 7:00.
 
 Four lines under "This phone" open pages with more on them:
 
@@ -49,7 +50,8 @@ Four lines under "This phone" open pages with more on them:
 
 The pull-down panel holds Quiet, the flashlight, color correction, the battery, and quick switches for the connections.
 
-Options for one app stay in that app. Alarm length is in Clock, and the order of names is in Contacts.
+Options for one app stay in that app. Alarm length is in Clock, the order of names is in Contacts, and offline regions
+are in Maps.
 
 ## Settings on the web page
 
@@ -60,8 +62,8 @@ reach a phone over the cable. A phone keeps working if the web page is never the
 | --- | --- |
 | Apps | Which apps, their names and order, and which are on the first screen |
 | Look | Background, light or dark |
-| The person | Language, time format, how long a press-and-hold takes, keyboard options |
-| Ahead of time | Wi-Fi networks to save, the offline map region, when Quiet's morning is |
+| The person | Language, time format, keyboard options |
+| Ahead of time | Wi-Fi networks to save |
 | Mobile data | A warning or a limit on data used |
 | Updates | Which version a phone gets |
 
