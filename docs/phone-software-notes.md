@@ -71,7 +71,13 @@ Earlier notes are kept privately. Where they differ, this file is newer.
       needs `MODIFY_DAY_NIGHT_MODE` to change it. Neither has run on a phone.
     - "Morning starts" on Quiet's page now sets only when Quiet ends.
   - Proposed: "Dark screen" under Display offers Never, At night, and Always. "At night" is sunset to sunrise.
-  - The first milestones build Slauncher in dark only. Its light version belongs to the settings app milestone.
+  - **Place (Geoff, 2026-12-30):** "sunrise/sunset are obviously different in different places", and the phone "will need
+    to be able to set location." The phone finds its place itself, and the times follow it when it travels. That needs
+    Location on, which setup does.
+  - Proposed: the owner can also pick a place by hand on the "Dark screen" page, for when the phone can't find itself.
+    `MODE_NIGHT_AUTO` takes no place from outside. For a picked place, the settings app would work out the times and set
+    them each day with `MODE_NIGHT_CUSTOM`.
+  - Slauncher has both versions from the start, on plain backgrounds. `install` sets the phone to follow the sun.
 
 - Color never carries the meaning alone. A word or symbol always goes with it.
 - The approved mockups are `mockups/slauncher-and-settings.png` and, for the date in sans-serif,
@@ -222,7 +228,7 @@ check:
 
 - Anything a person taps is at least 48 by 48 dp.
 - Small text has at least 4.5 to 1 contrast and large text at least 3 to 1. The colors above are well past both.
-- Nothing is cut off at the one text size. The first milestones still check double size, as their spec says.
+- Nothing is cut off at the one text size.
 - A screen reader can name every control and say whether it is on.
 - Holding or swiping is never the only way to do something.
 

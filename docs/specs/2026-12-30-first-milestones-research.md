@@ -23,7 +23,6 @@ Each line number was read against a copy of the file on 2026-12-30, except the r
 | The shell's `WRITE_SMS` op defaults to ignore | The settled design's source read | Not re-read |
 | Writes to the call list sit behind their own op, `OP_WRITE_CALL_LOG` | `packages/providers/ContactsProvider/src/com/android/providers/contacts/CallLogProvider.java:361` | Line read. Whether the shell holds that op is not re-read |
 | A home app that isn't a system app loses its place as home when it crashes | `frameworks/base/services/core/java/com/android/server/am/AppErrors.java:1013-1019`, `proc.clearPackagePreferredForHomeActivities();` | Lines read |
-| At double text size 48sp draws at 53.9dp, 28sp at 37.3dp, 25sp at 36.3dp, and sizes of 100sp and up don't grow | `frameworks/base/core/java/android/content/res/FontScaleConverterFactory.java:132-139`, the scale 2 table from `{8,10,12,14,18,20,24,30,100}` to `{16,20,24,26,30,34,36,38,100}` | Lines read, values worked out by straight-line steps between the table's points |
 | A system copy of an app signed with another key deletes the installed copy and its data. The same key with a higher version keeps the data | `frameworks/base/services/core/java/com/android/server/pm/InstallPackageHelper.java:4735-4756` and `4757-4773` | Lines read |
 | Permissions are granted by default only when the system's build changes, so an app installed over the cable on a phone in use gets none that way | `frameworks/base/services/core/java/com/android/server/pm/PackageManagerService.java:4578-4603` | Lines read |
 | An ordinary app may read a `Settings.Secure` key that Android doesn't define | `frameworks/base/core/java/android/provider/Settings.java:3897-3902`, "a key string that is not defined in any of the Settings.* classes will still be regarded as readable", and the server's matching check at `frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java:2573` | Lines read |
@@ -71,35 +70,40 @@ like the trial's.
 ## Approved screens
 
 The picture is `docs/mockups/slauncher-screens.png`. These are its measures. Text sizes are in sp, and everything else
-is in dp on a screen 411 wide and 914 tall. A row height is a minimum, so larger text makes a row taller.
+is in dp on a screen 411 wide and 914 tall. Slauncher keeps this one text size whatever Android's text size is.
 
 | Part | Measure |
 | --- | --- |
-| Background | `#151310`, with the phone's own wallpaper shown over it, never dimmed by Slauncher |
-| Colors | Main text `#E5E2DF`, second text `#AEABA6`, ochre `#D3B178`, the line `#6b6660` |
-| Type | Shippori Mincho for the time and app names. Zen Kaku Gothic New for the rest. Both files are in `trial/look/src/main/res/font/` |
-| Bars | Status bar hidden. Navigation bar see-through, with contrast enforcement off. Bottom padding comes from the real inset |
-| Time | No AM or PM. Serif 144, left 24, top 72, letter spacing -0.02em. It shrinks to fit the width |
-| Date | Sans 25, line height 1.4, left 32, top 228 at the default text size, and it flows under the time at larger sizes. Two lines: `Wednesday afternoon`, then `December 30` |
+| Background | One plain color, `#DFD9D1` in light and `#151310` in dark. It covers the phone's own wallpaper |
+| Light colors | Main text `#1F1C19`, second text `#47423C`, ochre `#6A4F13` |
+| Dark colors | Main text `#D0CDCA`, second text `#AEABA6`, ochre `#D3B178` |
+| Light or dark | Slauncher follows the phone's setting. It has no switch and works out no times |
+| Type | Shippori Mincho for the time, app names, and the title of More. Zen Kaku Gothic New for the rest. Both files are in `trial/look/src/main/res/font/` |
+| Left edge | Left 32 is where the visible edge of the first letter or digit falls, on every line in the serif and on "More" |
+| Bars | Status bar hidden. Navigation bar see-through, with contrast enforcement off. Its buttons are dark in light and light in dark. Bottom padding comes from the real inset |
+| Time | No AM or PM. Serif 144, left 32, top 72, letter spacing -0.02em. The colon is raised 0.125em, to sit level with the digits. It shrinks to fit the width |
+| Date | Sans 25, line height 35, left 32, top 228. Two lines: `Wednesday afternoon`, then `December 30` |
 | Part of the day | Morning until noon, afternoon until 5 PM, evening until 9 PM, night until midnight |
 | Battery | Sans 20, right 32, top 16 |
 | First screen's apps | Serif 48 in rows of 72, left 32. At most six. One line each, cut with an ellipsis |
 | "More" on the first screen | Sans 28 in a row of 60, after a gap of 12. The block's bottom edge sits 56 above the bottom |
 | Missed mark | An ochre dot 10 across, 14 after the name, on the app with a missed call or text. No count |
-| More: heading | "More", sans 28, second text color, left 32, top 78 |
-| More: line | 1.5 thick, at 118, inset 32 on each side |
-| More: list | From 130 to 858. Serif 36 in rows of 56, one column, A to Z. Thirteen names fit |
-| More: short list | It sits at the bottom of that space |
-| More: long list | It scrolls under the fixed heading. Names fade over 56 at an end only when more names lie past it |
+| More: title | "More", serif 48 on a line of 57, main text color, left 32, top 54. No line under it |
+| More: list | From 155 to 860. Serif 38 in rows of 64, one column, A to Z. Eleven names fit |
+| More: short list | It starts at 155, under the title |
+| More: long list | It scrolls under the fixed title. Names fade over 56 at an end only when more names lie past it. The faded box starts at 135 |
 | More: what it lists | Every app that isn't on the first screen and isn't hidden |
 | More: leaving | Back and Home both return to the first screen |
+| Touch | A row can be tapped across its whole width. It gets a faint tint when pressed, with no ripple, and acts when the finger lifts |
+| Movement | First screen and More change places with one fade of 150 ms, or none when the phone's animations are off. Lists stop at the end without stretching |
+| Opening an app | On a plain color with no logo, by `ActivityOptions.setSplashScreenStyle`. An app may not follow it, and that fails no check |
 | Not tappable | The time and the date |
-| Larger text | The heading, line, and list on More flow in order and hold no fixed place |
 
 The nine default names under More are Authenticator, Calculator, Calendar, Clock, Contacts, Maps, Notes, Photos, and
-Recorder. "Settings" joins them at milestone 4.
+Recorder. "Settings" joins them at milestone 4. The other names in the picture are stand-ins.
 
-The picture's fourth frame, the gray navigation buttons, belongs to milestone 4.
+The navigation buttons are Android's own, and their shapes in the picture are approximate. Gray ones belong to
+milestone 4. Background pictures, a light and a dark one for each, wait for milestone 6.
 
 ## Calls ring
 
@@ -293,7 +297,7 @@ reaches the network.
 `check` prints one line for each check, `ok` or `FAIL` with the reason, and exits 1 when any fails. The skeleton
 builds the first check, that calls ring. `install` adds the rest: Slauncher is the home app, the listener is allowed,
 the layout on the phone equals the one built from the setup file, each permission Slauncher asks for is granted, and
-each installed version equals the phone's record.
+each installed version equals the phone's record, and `cmd uimode night` reads `auto`.
 
 `install` runs these in order and stops at the first that fails:
 
@@ -304,10 +308,12 @@ each installed version equals the phone's record.
 4. Grant each permission Slauncher asks for.
 5. Write the layout with `settings put secure semaphone_layout`.
 6. Allow the listener, then make Slauncher the home app.
-7. Write the installed version to the phone's record, `records/PHONE.toml` in the private store.
+7. Set light and dark to follow the sun with `cmd uimode night auto`. LineageOS works out sunrise and sunset on the
+   phone, from the phone's own location. With no location yet, the phone keeps the mode it has.
+8. Write the installed version to the phone's record, `records/PHONE.toml` in the private store.
 
-`back` makes mLauncher the home app again with the command in `references/hand-steps.md`, and leaves Slauncher
-installed.
+`back` makes mLauncher the home app again with the command in `references/hand-steps.md`, sets the dark screen
+mLauncher was set up with (`cmd uimode night yes`), and leaves Slauncher installed.
 
 ## The apps project
 
@@ -320,10 +326,11 @@ Kotlin is copied: the trial isn't model code.
 | `phone` | Every call to Android or LineageOS: the installed apps, the layout key, the battery, the clock, and the missed-call and text marks |
 | `slauncher` | The app. Its ID is `io.github.glw907.semaphone.slauncher`, and its debug build adds `.debug`. A screen draws what it is given and reports taps |
 
-Each screen has previews that review renders with Google's `android preview render` at the default text size and at
-double size. No gate step needs that command. The previews are `FirstScreenPreview` and `FirstScreenLargePreview` in
-`FirstScreen.kt`, and `MorePreview`, `MoreLongPreview`, and `MoreLargePreview` in `MoreScreen.kt`, all in the package
-`io.github.glw907.semaphone.slauncher`. They use the stand-in names from the picture.
+Each screen has previews that review renders with Google's `android preview render`, 411 wide and 914 tall. No gate step
+needs that command. The previews are `FirstScreenPreview` and `FirstScreenNightPreview` in `FirstScreen.kt`, and
+`MorePreview` and `MoreLongPreview` in `MoreScreen.kt`, all in the package `io.github.glw907.semaphone.slauncher`. They
+use the names, times, and light or dark of the picture's four frames. A dark preview asks `design` for its dark colors,
+because a `*Screen.kt` file can't import `android.`. Measuring a letter's visible edge belongs in `design` too.
 
 The first screen's logic is tested without a phone: the time with no AM or PM, the date's two lines, the part of the
 day at each boundary, and a layout of seven apps refused. More's logic is tested the same way: the list is A to Z,
@@ -548,4 +555,5 @@ The gate's waits are short. The trial's unit tests took 9.6 seconds and its lint
 - The 32,768-character limit, in source.
 - The `conversations?simple=true` query, and a query for calendar events, which `backup.md` doesn't list.
 - That apkeep can be installed on the laptop by one of the software tiers.
-- Picture rendering at double text size with `android preview render`. One render of the trial's preview ran.
+- `cmd uimode night auto`, and whether the phone finds its place for sunrise and sunset. Both are read in source, and
+  sitting 3 tries them.

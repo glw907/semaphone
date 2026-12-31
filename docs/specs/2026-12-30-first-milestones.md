@@ -66,8 +66,8 @@ merges: `first setup` at sitting 5 and `slauncher` at sitting 6.
 | --- | --- | --- | --- | --- | --- |
 | 1 | A fresh copy of the phone is made by hand, by `references/backup.md`. The scan's terms file is drafted from the private store. With the owner, each bank and payment app is opened and the open setup steps are finished | Nothing | The copy's counts and hashes equal the phone's. Each app's result is in the private store. `test -s ~/Backups/semaphone/scan-terms.txt` exits 0 | Nothing is installed. An app that refuses stops the plan until Geoff has read what it said | Read the terms file and add what it lacks |
 | 2 | The release key is made and saved in Proton Pass and the private store. Its SHA-256 and the phone's serial go into the setup file. Geoff reads the guard's pull request | `ground`, with `guard` ready to read | `claude-pass` reads the key back, and its hash equals the private store's copy | The key has signed nothing, so it can be thrown away and made again | Say "Merge" for the guard, or send it back |
-| 3 | Probes on the first phone: `restore-texts --probe`, the thread-list query, `check`, `restore-texts --dry-run` over the real copy, and the trial's home app crashed on purpose, followed by `back` | `install`, `restore-texts` | The probe's rows read back byte for byte and are gone afterward, and its time for each row says how long sitting 5's restore will take. The dry run's counts equal the private store's. `check` passes. The phone is on mLauncher after the crash and after `back` | The probe deletes its own rows. `back` restores mLauncher, and the trial app is uninstalled | Have the phone open past its lock screen, and watch the crash probe |
-| 4 | A release build is signed. `install` puts Slauncher on the first phone. A call is missed on purpose. Then `back`, and `install` again | Sitting 3 passed | `check` passes. The first screen matches `docs/mockups/slauncher-screens.png`. The dot shows after the missed call. `back` lands on mLauncher, and the second `install` on Slauncher with the same layout | `back`. Slauncher stays installed, and mLauncher is the home app | Sit with the owner. Arrange the missed call. Say whether the screen looks right |
+| 3 | Probes on the first phone: `restore-texts --probe`, the thread-list query, `check`, `restore-texts --dry-run` over the real copy, the trial's home app crashed on purpose, followed by `back`, and `cmd uimode night auto`, then `dumpsys uimode` | `install`, `restore-texts` | The probe's rows read back byte for byte and are gone afterward, and its time for each row says how long sitting 5's restore will take. The dry run's counts equal the private store's. `check` passes. The phone is on mLauncher after the crash and after `back`. `dumpsys uimode` shows a sunrise and a sunset, which means the phone found its place | The probe deletes its own rows. `back` restores mLauncher and the dark screen, and the trial app is uninstalled | Have the phone open past its lock screen, and watch the crash probe |
+| 4 | A release build is signed. `install` puts Slauncher on the first phone. A call is missed on purpose. Then `back`, and `install` again | Sitting 3 passed | `check` passes. The first screen matches `docs/mockups/slauncher-screens.png`, in light or dark by the sun. The dot shows after the missed call. `back` lands on mLauncher, and the second `install` on Slauncher with the same layout | `back`. Slauncher stays installed, and mLauncher is the home app | Sit with the owner. Arrange the missed call. Say whether the screen looks right |
 | 5 | `copy` makes a fresh laptop copy. With airplane mode on, `restore-texts` puts back the December 29 texts and calls | `copy`, and sitting 3 passed | The copy's counts equal the phone's. After the restore, each count is the earlier count plus the rows added, and a long text reads whole | On a mismatch the tool deletes the rows it added. No copy on the laptop is changed | Turn airplane mode on and off. Read a few threads with the owner |
 | 6 | Geoff makes the Google account for updates, and its token arrives by `secret-receive`. apkeep is installed. `update` installs Authenticator and updates the GitHub apps, then one store app that isn't a bank's | `update`, and sitting 4 passed | Each updated app opens, the phone's record names each new version, and `check` passes. Authenticator holds one test code, its password is on paper, and `copy` brings its encrypted backup file to the laptop | An update never uninstalls. A store app can't return to its older version with its data, so the first is one the owner can lose | Make the account. Pick the first store app with the owner |
 
@@ -140,7 +140,7 @@ measures them.
 | Permissions over the cable | Documented in source | `PackageManagerService.java:4578-4603` |
 | Texts written with `content insert` | Assembled from documented pieces, not run | `SmsProvider.java:204` and `1085-1087`, `ContentProvider.java:1938-1945` |
 | A home app that crashes | Documented in source | `AppErrors.java:1013-1019` |
-| Sizes at double text size | Documented in source | `FontScaleConverterFactory.java:132-139` |
+| Light and dark by the sun | Documented in source, not run | `cmd uimode night auto`, by `UiModeManagerService.java` and `TwilightService.java` |
 | Reading a file's certificate | Documented | `apksigner verify --help`: "Show information about the APK's signing certificates" |
 | Store apps through apkeep | Community | `USAGE-google-play.md` in `EFForg/apkeep`. Not installed, not run |
 | Short decision records | Documented | <https://adr.github.io> |
@@ -208,6 +208,10 @@ fetches no program, runs the gate bare, runs one command a call, and never searc
 23. Changed after approval, on 2026-12-30. The December 29 backup gets no second copy (Geoff: "You just need the
     laptop. We don't need a second copy."), so `restore-texts` doesn't ask for one. Sitting 1 no longer tests a call, a
     text, or an alarm (Geoff: "I think we can assume that LineageOS works.").
+24. Changed after approval, on 2026-12-30 (Geoff: "Yes, change Slauncher's plan to match the drawings."). Slauncher has
+    a light and a dark version, on plain backgrounds, and the phone changes between them at sunrise and sunset. More
+    gets its large title and wider rows, so eleven names fit where thirteen did. There is one text size, so the checks
+    at double size are gone. The picture, "Approved screens", `install`, `check`, and sittings 3 and 4 follow.
 
 ## Backlog sweep
 
@@ -365,8 +369,9 @@ Files: `apps/**`, `scripts/gate.d/70-apps.sh`
 Parent: gate
 
 The apps project, by `research`, "The apps project": the three modules, the colors and type of "Approved screens" in
-`design`, and a Slauncher that shows the phone's wallpaper over `#151310` with the time on it. The window follows the
-"Bars" row. The session loads the `edge-to-edge` skill, and where it disagrees with `CLAUDE.md`, the project wins.
+`design`, both the light set and the dark one, and a Slauncher that shows the time on the plain background and follows
+the phone's light or dark setting. The window follows the "Bars" row. The session loads the `edge-to-edge` skill, and
+where it disagrees with `CLAUDE.md`, the project wins.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -381,7 +386,7 @@ Name: first-screen
 Files: `apps/slauncher/**`, `apps/design/**`, `apps/phone/**`
 Parent: apps-skeleton
 
-Slauncher's first screen, to the first frame of `docs/mockups/slauncher-screens.png` and the measures of `research`,
+Slauncher's first screen, to the first two frames of `docs/mockups/slauncher-screens.png` and the measures of `research`,
 "Approved screens". It reads the layout by record 0002 and watches it for changes. A tap on a name opens the app, and
 "More" opens an empty page for now. The dot's place is drawn, and `more-page` supplies its state. The unit tests are
 those "The apps project" names for this screen.
@@ -389,7 +394,7 @@ those "The apps project" names for this screen.
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | The screen matches the picture | `(cd apps && android preview render :slauncher --fqn=io.github.glw907.semaphone.slauncher.FirstScreenKt.FirstScreenPreview --output=DIR)` | No `apps`, exit 1 | A picture that `standards:visual-verifier` passes against the first frame |
-| 2 | It holds at double text size | The same, with `FirstScreenLargePreview` | No `apps`, exit 1 | The verifier finds no text cut off or overlapping, with the date under the time |
+| 2 | It has a dark version | The same, with `FirstScreenNightPreview` | No `apps`, exit 1 | The verifier passes it against the second frame |
 | 3 | The logic is tested | `(cd apps && ./gradlew :slauncher:testDebugUnitTest -q)` | No `apps`, exit 1 | Exit 0, with the tests named above |
 
 ### Task 7: `more-page`
@@ -398,15 +403,15 @@ Name: more-page
 Files: `apps/slauncher/**`, `apps/design/**`, `apps/phone/**`
 Parent: first-screen
 
-The More page, to the second and third frames of the picture and the "More" rows of "Approved screens". This task
+The More page, to the third and fourth frames of the picture and the "More" rows of "Approved screens". This task
 also adds the listener that reports a missed call or an unread text, and the dot on the first screen. The listener is
 a service inside Slauncher, and the laptop tool allows it at install. The unit tests are those "The apps project" names
 for this page, and one for which notification sets which app's dot.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | Thirteen names fit | The render command of `first-screen`, with `MoreScreenKt.MorePreview` | No `apps`, exit 1 | The verifier passes it against the second frame |
-| 2 | A long list scrolls and fades | The same, with `MoreLongPreview` and `MoreLargePreview` | No `apps`, exit 1 | The verifier passes the first against the third frame, and finds nothing cut off in the second |
+| 1 | Eleven names fit | The render command of `first-screen`, with `MoreScreenKt.MorePreview` | No `apps`, exit 1 | The verifier passes it against the third frame |
+| 2 | A long list scrolls and fades | The same, with `MoreLongPreview`, which is dark | No `apps`, exit 1 | The verifier passes it against the fourth frame |
 | 3 | The logic is tested | `(cd apps && ./gradlew :slauncher:testDebugUnitTest -q)` | No `apps`, exit 1 | Exit 0, with the tests named above |
 | 4 | The listener is declared | `grep -c 'NotificationListenerService' apps/slauncher/src/main/AndroidManifest.xml` | `No such file or directory`, exit 2 | `1` or more |
 
@@ -451,7 +456,7 @@ follows record 0002. The build skill gains "Install and the way back", which a s
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | An install runs its steps in order | `uv run --project tool pytest tool/tests/test_install.py -q` | No `tool`, exit 2 | All pass. Tests cover the seven steps in the stand-in's log, a wrong certificate, a `.debug` package, and a seventh app each refused before any `adb` call, and `back` |
+| 1 | An install runs its steps in order | `uv run --project tool pytest tool/tests/test_install.py -q` | No `tool`, exit 2 | All pass. Tests cover the eight steps in the stand-in's log, a wrong certificate, a `.debug` package, and a seventh app each refused before any `adb` call, and `back` |
 | 2 | `check` covers the install | `uv run --project tool pytest tool/tests/test_check.py -q` | No `tool`, exit 2 | All pass, with a failing fixture for each check |
 | 3 | The skill says how | `grep -c '^## Install and the way back' .claude/skills/semaphone-build/SKILL.md` | `No such file or directory`, exit 2 | `1` |
 
@@ -465,7 +470,8 @@ Hold: copy, restore-texts
 `update PHONE`, by `research`, "Updating apps". The token never appears on a command line or in output.
 
 This task closes the chain. The build skill gains "Updates". The provisioning skill and `apps.md` point at the tool
-for each step it now does, and `README.md` says how the tool is run.
+for each step it now does, its `cmd uimode night yes` line goes because `install` sets the mode, and `README.md` says
+how the tool is run.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
