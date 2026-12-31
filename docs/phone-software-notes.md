@@ -280,7 +280,8 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
       apps that refuse backup. The person does these by hand, from a short list the laptop tool prints for that phone. Our
       software could save the pictures inside texts too.
     - The test: back up a phone, rebuild it on a wiped or second phone, and compare the two with the "Prove it repeats" steps.
-  - **Open:** whether the photo copies are ordinary files or encrypted.
+  - Photos, videos, and recordings are copied as ordinary files, so any computer opens them without the recovery code. Geoff
+    left the choice to "whatever is easiest" (2026-12-30). Whoever finds the drive can see them, so setup tells the person.
   - To prove on the Pixel 8: a backup, then that rebuild, after a wipe that Geoff has approved.
 
 ## Keyboard and trial phone, 2026-12-30
