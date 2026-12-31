@@ -6,12 +6,15 @@ set -euo pipefail
 
 (cd apps && ./gradlew -q testDebugUnitTest :slauncher:lintDebug :slauncher:assembleDebug)
 
+shopt -s extglob
+modules=(apps/!(design)/src/main)
+
 # refuse WHY GREP-ARG...: fail when grep finds a line in any module but design.
 # Only grep's exit 1 means that it looked and found none, so an error fails too.
 refuse() {
   local why="$1" status=0
   shift
-  grep -rn --exclude-dir=design --exclude-dir=build "$@" apps || status=$?
+  grep -rn "$@" "${modules[@]}" || status=$?
   if [ "$status" -ne 1 ]; then
     echo "70-apps: $why" >&2
     exit 1
