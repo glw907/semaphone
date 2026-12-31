@@ -74,8 +74,8 @@ fun ChangingNumber(
 }
 
 /**
- * Gives each digit [digitWidth], the width of the widest one, so that a new digit doesn't move the others.
- * Neither typeface has a set of digits of equal width.
+ * Gives each digit [digitWidth], the width of the widest one, so that a new digit doesn't move the
+ * others. Neither typeface has a set of digits of equal width.
  */
 @Composable
 private fun EvenDigits(

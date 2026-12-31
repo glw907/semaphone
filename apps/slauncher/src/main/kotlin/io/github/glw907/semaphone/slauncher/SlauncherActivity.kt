@@ -62,9 +62,9 @@ class SlauncherActivity : ComponentActivity() {
 
     /**
      * Hides the status bar and makes the navigation bar see-through. Android restarts the activity
-     * when the phone changes between light and dark, so the buttons' color is chosen again here. The
-     * style is never [SystemBarStyle.auto], which puts a pale band behind the buttons, and puts it
-     * back after each turn of the screen.
+     * when the phone changes between light and dark, so the buttons' color is chosen again here.
+     * The style is never [SystemBarStyle.auto], which puts a pale band behind the buttons, and puts
+     * it back after each turn of the screen.
      */
     private fun setUpBars() {
         val clear = Color.TRANSPARENT

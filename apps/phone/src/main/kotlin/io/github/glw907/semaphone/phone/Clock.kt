@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 
 /** The phone's time to the minute, in its own time zone. */
 interface Clock {
-    /** Sends the time at once, then at each new minute and when the time or time zone is changed. */
+    /** Sends the time at once, then at each new minute and when the time or zone is changed. */
     val now: Flow<LocalDateTime>
 }
 
