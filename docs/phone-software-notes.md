@@ -16,6 +16,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - **No Recorder (Geoff, 2026-12-31):** "we don't need Recorder. That should be hidden/off."
 - **More fits one screen (Geoff, 2026-12-31):** the number of apps on the first phone is the example of a normal
   number, and its More page fits one screen without scrolling.
+- **A voicemail sets the dot (Geoff, 2026-12-31):** "add the voicemail dot for now." It sits beside Phone and goes
+  when Android drops its voicemail notice.
 - **No vibration (Geoff, 2026-12-31):** "Vibration should be off by default on the phone."
 - **Upright only (Geoff, 2026-12-31):** "The phone should be locked in the vertical position with no option to change."
   No screen of ours offers rotation, and apps that ask for landscape stay upright too.
