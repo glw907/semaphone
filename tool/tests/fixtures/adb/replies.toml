@@ -19,3 +19,7 @@ puts = "folder"
 pattern = "shell content insert .*"
 exit = 1
 stderr = "error: device 'EXAMPLE0001' not found\n"
+
+[[reply]]
+command = "shell content query --uri content://example"
+stderr = "Error while accessing provider:example\njava.lang.Exception: a row\n"

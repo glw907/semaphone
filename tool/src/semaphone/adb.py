@@ -53,6 +53,10 @@ class Adb:
             reason = done.stderr.decode(errors="replace").strip()
             reason = reason.replace(self._serial, "SERIAL") or "it gave no reason"
             raise AdbError(f"{said} failed with exit {done.returncode}: {reason}")
+        # Android's `content` command exits 0 even when it failed (Content.java:528-532). What
+        # follows this line may hold a row, so the error leaves it out.
+        if b"Error while accessing provider" in done.stderr:
+            raise AdbError(f"{said} failed: the phone couldn't read or change that data")
         # Decoded here because subprocess's text mode would turn a text's \r\n into \n.
         return done.stdout.decode(errors="surrogateescape")
 

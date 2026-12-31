@@ -1,12 +1,9 @@
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from conftest import StandIn
+from conftest import Phones
 
 from semaphone.adb import Adb, AdbError
-
-type Phones = Callable[[str], StandIn]
 
 
 def test_every_call_names_the_phone_and_quotes_for_its_shell(stand_in: Phones):
@@ -35,6 +32,14 @@ def test_a_failure_shows_neither_the_serial_nor_the_command(stand_in: Phones):
     assert str(failed.value) == (
         "adb shell content failed with exit 1: error: device 'SERIAL' not found"
     )
+
+
+def test_a_failed_content_command_is_a_failure_though_it_exits_0(stand_in: Phones):
+    stand_in("adb")
+    with pytest.raises(AdbError) as failed:
+        Adb("EXAMPLE0001").shell("content", "query", "--uri", "content://example")
+    assert "adb shell content failed" in str(failed.value)
+    assert "a row" not in str(failed.value)
 
 
 def test_a_command_with_no_reply_fails(stand_in: Phones):

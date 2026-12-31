@@ -31,6 +31,9 @@ class StandIn:
         return cli.main(["--config", str(self.setup), *args])
 
 
+type Phones = Callable[[str], StandIn]
+
+
 @pytest.fixture
 def setup(tmp_path: Path) -> Path:
     """Copy the setup file out of the repo, because the private store is the folder it sits in."""
@@ -38,9 +41,7 @@ def setup(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def stand_in(
-    setup: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Callable[[str], StandIn]:
+def stand_in(setup: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Phones:
     """Set up the stand-in to answer from the named folder of `fixtures/`."""
 
     def answer_from(folder: str) -> StandIn:

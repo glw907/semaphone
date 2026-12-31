@@ -5,12 +5,6 @@ import pytest
 from semaphone import cli
 
 
-@pytest.mark.parametrize("command", ["copy", "restore-texts", "install", "back", "update"])
-def test_a_command_not_built_yet_says_so(command: str, capsys: pytest.CaptureFixture[str]):
-    assert cli.main([command, "example"]) == 2
-    assert capsys.readouterr().out == "not built yet\n"
-
-
 def test_help_names_every_command(capsys: pytest.CaptureFixture[str]):
     with pytest.raises(SystemExit) as stopped:
         cli.main(["--help"])
