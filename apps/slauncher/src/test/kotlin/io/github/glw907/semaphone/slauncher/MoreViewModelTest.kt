@@ -3,35 +3,23 @@ package io.github.glw907.semaphone.slauncher
 import io.github.glw907.semaphone.phone.InstalledApp
 import io.github.glw907.semaphone.phone.TestApps
 import io.github.glw907.semaphone.phone.TestLayoutSetting
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class MoreViewModelTest {
+    @get:Rule
+    val mainThread = MainThread()
+
     private val apps = TestApps(listOf(app("Notes"), app("Bank"), app("Music"), app("Clock")))
     private val layoutSetting = TestLayoutSetting("home org.example.music Music")
     private val viewModel by lazy { MoreViewModel(apps, CurrentLayout(layoutSetting)) }
 
-    @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
-
     @Test
     fun theListIsAToZ() = runTest {
-        watchState()
+        watch(viewModel.state)
 
         assertEquals(listOf("Bank", "Clock", "Notes"), names())
     }
@@ -58,7 +46,7 @@ class MoreViewModelTest {
 
     @Test
     fun theFirstScreensAppsAndTheHiddenOnesAreLeftOut() = runTest {
-        watchState()
+        watch(viewModel.state)
         layoutSetting.text.value = "home org.example.bank Bank\nhide org.example.clock"
 
         assertEquals(listOf("Music", "Notes"), names())
@@ -66,7 +54,7 @@ class MoreViewModelTest {
 
     @Test
     fun aNameFromTheLayoutReplacesTheAppsOwnAndSetsItsPlace() = runTest {
-        watchState()
+        watch(viewModel.state)
         layoutSetting.text.value = "home org.example.music Music\nname org.example.bank Savings"
 
         assertEquals(listOf("Clock", "Notes", "Savings"), names())
@@ -74,7 +62,7 @@ class MoreViewModelTest {
 
     @Test
     fun theListFollowsThePhonesApps() = runTest {
-        watchState()
+        watch(viewModel.state)
         apps.installed.value += app("Maps")
         assertEquals(listOf("Bank", "Clock", "Maps", "Notes"), names())
 
@@ -84,12 +72,6 @@ class MoreViewModelTest {
 
     @Test
     fun theStateIsEmptyUntilSomeoneWatches() = assertNull(viewModel.state.value)
-
-    private fun TestScope.watchState() {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.state.collect {}
-        }
-    }
 
     private fun names() = viewModel.state.value?.map(NamedApp::name)
 

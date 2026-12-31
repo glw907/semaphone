@@ -1,8 +1,6 @@
 package io.github.glw907.semaphone.slauncher
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,10 +12,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.glw907.semaphone.design.EdgeText
 import io.github.glw907.semaphone.design.FadingList
-import io.github.glw907.semaphone.design.ListCutTop
 import io.github.glw907.semaphone.design.ListNameStyle
 import io.github.glw907.semaphone.design.ListRowHeight
-import io.github.glw907.semaphone.design.ListTop
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TapRow
 import io.github.glw907.semaphone.design.colors
@@ -43,12 +39,7 @@ internal fun MoreScreen(
     scrolls: Boolean,
     modifier: Modifier = Modifier
 ) {
-    FadingList(
-        scroll,
-        spaceAbove = ListTop - ListCutTop,
-        modifier.padding(top = ListCutTop).fillMaxHeight(),
-        scrolls
-    ) {
+    FadingList(scroll, modifier, scrolls) {
         for (app in apps) {
             TapRow(height = ListRowHeight, action = "open", onTap = { onOpen(app.packageName) }) {
                 EdgeText(app.name, ListNameStyle, colors.mainText)

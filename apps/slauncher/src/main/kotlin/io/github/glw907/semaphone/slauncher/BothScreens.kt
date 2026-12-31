@@ -59,6 +59,8 @@ internal fun BothScreens(
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val travel = LocalDensity.current.moreTravel(constraints.maxHeight)
+        // The first screen moves with "More", as one page.
+        val lift = { moreDrop(rise(), travel) - travel }
         val firstScreenShows by remember(rise) {
             derivedStateOf { firstScreenAlpha(rise()) > 0f }
         }
@@ -66,7 +68,7 @@ internal fun BothScreens(
             Modifier
                 .placedWhile { firstScreenShows }
                 .graphicsLayer {
-                    translationY = moreDrop(rise(), travel) - travel
+                    translationY = lift()
                     alpha = firstScreenAlpha(rise())
                 }
         ) { firstScreen() }
@@ -84,7 +86,7 @@ internal fun BothScreens(
             Modifier
                 .align(Alignment.BottomStart)
                 .padding(bottom = MoreBottom)
-                .graphicsLayer { translationY = moreDrop(rise(), travel) - travel }
+                .graphicsLayer { translationY = lift() }
         )
     }
 }

@@ -38,7 +38,7 @@ fun TapRow(
     )
 }
 
-/** Makes the whole of a line one button, which darkens while it is pressed. */
+/** Makes the whole of a line one button, which is faintly tinted while it is pressed. */
 internal fun Modifier.tappable(action: String, tint: Color, onTap: () -> Unit) = clickable(
     interactionSource = null,
     indication = PressTint(tint),

@@ -12,13 +12,13 @@ val TitleTop = 54.dp
 val TitleLine = 57.dp
 
 /** From the top of the display to the first line of a list. */
-val ListTop = 155.dp
+internal val ListTop = 155.dp
 
 /** Where a list that has scrolled up is cut off, below the title. */
-val ListCutTop = 135.dp
+internal val ListCutTop = 135.dp
 
 /** How far a list fades at an end that has more past it. */
-val ListFade = 56.dp
+internal val ListFade = 56.dp
 
 /** A name in Slauncher's list, and a line on a settings page. */
 val ListRowHeight = 64.dp

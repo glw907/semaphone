@@ -1,9 +1,9 @@
 package io.github.glw907.semaphone.slauncher
 
 // The two screens change places by one number: how far up "More" has gone, from 0 on the first
-// screen to 1 on More. Everything here follows from it.
+// screen to 1 on More. Everything here follows from it. Each part of the way below was chosen in
+// "Swiping up to More", in the first milestones' research.
 
-/** The first screen is gone by here. */
 private const val FIRST_SCREEN_GONE = 0.6f
 
 /** The list starts to show here, and is solid by the second number. */
@@ -19,7 +19,6 @@ fun moreDrop(rise: Float, travel: Float): Float = travel * (1 - rise)
 /** How solid the first screen is, without "More", which never fades. */
 fun firstScreenAlpha(rise: Float): Float = (1 - rise / FIRST_SCREEN_GONE).coerceIn(0f, 1f)
 
-/** How solid the list is. */
 fun listAlpha(rise: Float): Float =
     ((rise - LIST_STARTS) / (LIST_SOLID - LIST_STARTS)).coerceIn(0f, 1f)
 

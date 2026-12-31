@@ -6,22 +6,16 @@ import io.github.glw907.semaphone.phone.TestClock
 import io.github.glw907.semaphone.phone.TestLayoutSetting
 import io.github.glw907.semaphone.phone.TestMissedMarks
 import java.time.LocalDateTime
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class FirstScreenViewModelTest {
+    @get:Rule
+    val mainThread = MainThread()
+
     private val clock = TestClock(LocalDateTime.of(2026, 12, 30, 14, 29))
     private val battery = TestBattery(Charge(percent = 62, low = false))
     private val layoutSetting = TestLayoutSetting("home org.example.music Music")
@@ -29,15 +23,9 @@ class FirstScreenViewModelTest {
     private val marks = TestMissedMarks()
     private val viewModel by lazy { FirstScreenViewModel(clock, battery, layout, marks) }
 
-    @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
-
     @Test
     fun theStateHoldsEveryPartOfTheScreen() = runTest {
-        watchState()
+        watch(viewModel.state)
 
         assertEquals(
             FirstScreenState(
@@ -55,7 +43,7 @@ class FirstScreenViewModelTest {
 
     @Test
     fun theBatteryFollowsThePhoneAndMayBeUnknown() = runTest {
-        watchState()
+        watch(viewModel.state)
         battery.charge.value = Charge(percent = 12, low = true)
         assertEquals(Charge(percent = 12, low = true), viewModel.state.value?.battery)
 
@@ -66,7 +54,7 @@ class FirstScreenViewModelTest {
 
     @Test
     fun theTimeFollowsTheClock() = runTest {
-        watchState()
+        watch(viewModel.state)
         clock.now.value = LocalDateTime.of(2026, 12, 30, 14, 30)
 
         assertEquals("2:30", viewModel.state.value?.time)
@@ -74,7 +62,7 @@ class FirstScreenViewModelTest {
 
     @Test
     fun aNewLayoutReplacesTheLastOne() = runTest {
-        watchState()
+        watch(viewModel.state)
         layoutSetting.text.value = "home org.example.maps Maps"
 
         assertEquals(listOf("Maps"), names())
@@ -82,7 +70,7 @@ class FirstScreenViewModelTest {
 
     @Test
     fun aDamagedOrMissingLayoutChangesNothing() = runTest {
-        watchState()
+        watch(viewModel.state)
         layoutSetting.text.value = "home"
         assertEquals(listOf("Music"), names())
 
@@ -93,7 +81,7 @@ class FirstScreenViewModelTest {
     @Test
     fun theStartingLayoutShowsBeforeAnyIsSent() = runTest {
         layoutSetting.text.value = null
-        watchState()
+        watch(viewModel.state)
 
         assertEquals(STARTING_LAYOUT.firstScreen.map(NamedApp::name), names())
     }
@@ -102,18 +90,12 @@ class FirstScreenViewModelTest {
     fun theDotFollowsTheAppWithAMissedCallOrText() = runTest {
         layoutSetting.text.value =
             "home org.example.phone Phone\nhome org.example.texts Messages"
-        watchState()
+        watch(viewModel.state)
         marks.packages.value = setOf("org.example.texts", "org.example.mail")
         assertEquals(listOf("Messages"), missed())
 
         marks.packages.value = emptySet()
         assertEquals(emptyList<String>(), missed())
-    }
-
-    private fun TestScope.watchState() {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.state.collect {}
-        }
     }
 
     private fun missed() =

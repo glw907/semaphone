@@ -46,9 +46,17 @@ class MissedDotTest {
     fun aPhoneWithNoAppForCallsOrTextsMarksNothing() {
         val notice = Notice("com.android.server.telecom", "TelecomMissedCalls", category = null)
 
-        assertNull(markedPackage(notice, callApp = null, textApp = null))
+        assertNull(markedPackage(notice, callApp = { null }, textApp = { null }))
+    }
+
+    @Test
+    fun anOrdinaryNotificationAsksAndroidNothing() {
+        val notice = Notice(CALLS, channel = "downloads", category = "progress")
+        val asks = { error("asked which app it is") }
+
+        assertNull(markedPackage(notice, callApp = asks, textApp = asks))
     }
 
     private fun marked(from: String, channel: String? = null, category: String? = null) =
-        markedPackage(Notice(from, channel, category), CALLS, TEXTS)
+        markedPackage(Notice(from, channel, category), { CALLS }, { TEXTS })
 }

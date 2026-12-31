@@ -8,7 +8,9 @@ import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.gestures.snapTo
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -25,14 +27,10 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.FlickSpeed
 import io.github.glw907.semaphone.design.movement
-import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-
-/** Compose's own speed for a flick, per second. */
-private val FlickSpeed = 125.dp
 
 /**
  * The swipe between the first screen and More. A finger can move the page itself, or the list on
@@ -51,10 +49,9 @@ class MoreSwipe(
     /** How far up "More" is: 0 on the first screen, 1 on More. */
     val rise: Float
         get() {
-            val travel = page.anchors.positionOf(false)
-            // Neither is known until the page has been measured.
-            if (page.offset.isNaN() || travel.isNaN()) return if (page.currentValue) 1f else 0f
-            return 1 - page.offset / travel
+            // Compose calls the progress 1 on either screen until the page has been measured.
+            if (page.offset.isNaN()) return if (page.currentValue) 1f else 0f
+            return page.progress(from = false, to = true)
         }
 
     /** Whether the page rests on More, and not on its way there. */
@@ -72,11 +69,8 @@ class MoreSwipe(
 
     /** Moves to More or to the first screen, from wherever the page is. */
     fun moveTo(more: Boolean) {
-        scope.launch {
-            page.anchoredDrag(more) { places, target ->
-                slide(page.offset, places.positionOf(target)) { dragTo(it) }
-            }
-        }
+        // With animations off in Android, this goes to its end at once.
+        scope.launch { page.animateTo(more, movement(partLeft(more))) }
     }
 
     /** Shows the first screen with no movement, for a page nobody was looking at. */
@@ -106,17 +100,18 @@ class MoreSwipe(
     private fun landing(velocity: Float) =
         landsOnMore(fromMore = page.settledValue, rise, velocity, flick)
 
-    private suspend fun slide(from: Float, to: Float, onMove: (Float) -> Unit) {
-        val part = abs(to - from) / page.anchors.positionOf(false)
-        // With animations off in Android, this goes to its end at once.
-        animate(from, to, animationSpec = movement(part)) { value, _ -> onMove(value) }
-    }
+    /** How much of the way between the two screens is still to go. */
+    private fun partLeft(more: Boolean) = if (more) 1 - rise else rise
 
+    /** Compose's own takes one time for every movement, and ours is shorter for a part. */
     private val release =
         object : FlingBehavior {
             override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-                val end = page.anchors.positionOf(landing(initialVelocity))
-                slide(page.offset, end) { scrollBy(it - page.offset) }
+                val more = landing(initialVelocity)
+                val end = page.anchors.positionOf(more)
+                animate(page.offset, end, animationSpec = movement(partLeft(more))) { at, _ ->
+                    scrollBy(at - page.offset)
+                }
                 return 0f
             }
         }
@@ -158,7 +153,8 @@ class MoreSwipe(
 
 /** A [MoreSwipe] that starts on the first screen, and stays put when the phone turns dark. */
 @Composable
-fun rememberMoreSwipe(list: ScrollState): MoreSwipe {
+fun rememberMoreSwipe(): MoreSwipe {
+    val list = rememberScrollState()
     val page =
         rememberSaveable(saver = AnchoredDraggableState.Saver()) { AnchoredDraggableState(false) }
     val scope = rememberCoroutineScope()

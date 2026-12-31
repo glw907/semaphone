@@ -28,26 +28,42 @@ data class Notice(val packageName: String, val channel: String?, val category: S
  * The app that [notice] marks, or null when it is no missed call or text. A mail, a voicemail, or a
  * message in another chat app marks nothing.
  *
- * @param callApp the package that handles calls, null on a phone with none.
- * @param textApp the package that handles texts, null on a phone with none.
+ * The two apps are looked up only for a notification that could be one, because Android takes about
+ * ten calls to find them and other apps post often.
+ *
+ * @param callApp finds the package that handles calls, null on a phone with none.
+ * @param textApp finds the package that handles texts, null on a phone with none.
  */
-fun markedPackage(notice: Notice, callApp: String?, textApp: String?): String? {
-    val missedCall =
-        when (notice.packageName) {
-            callApp ->
-                notice.category == Notification.CATEGORY_MISSED_CALL ||
-                    notice.channel == LINEAGE_MISSED_CALLS
+fun markedPackage(notice: Notice, callApp: () -> String?, textApp: () -> String?): String? = when {
+    notice.packageName == ANDROID_CALLS ->
+        if (notice.channel == ANDROID_MISSED_CALLS) callApp() else null
 
-            ANDROID_CALLS -> notice.channel == ANDROID_MISSED_CALLS
+    notice.category == Notification.CATEGORY_MESSAGE ->
+        notice.packageName.takeIf { it == textApp() }
 
-            else -> false
-        }
-    val text = notice.packageName == textApp && notice.category == Notification.CATEGORY_MESSAGE
-    return when {
-        missedCall -> callApp
-        text -> textApp
-        else -> null
+    notice.category == Notification.CATEGORY_MISSED_CALL ||
+        notice.channel == LINEAGE_MISSED_CALLS -> notice.packageName.takeIf { it == callApp() }
+
+    else -> null
+}
+
+/** The app each notification marks, by the notification's key. */
+internal class MarksByKey {
+    private val marks = mutableMapOf<String, String>()
+
+    /** The marked apps. Two notifications can mark one app, and it stays until both have gone. */
+    val packages: Set<String> get() = marks.values.toSet()
+
+    /** Takes the place of the last one with this [key], which can lose its mark by it. */
+    fun post(key: String, marked: String?) {
+        if (marked == null) marks.remove(key) else marks[key] = marked
     }
+
+    fun remove(key: String) {
+        marks.remove(key)
+    }
+
+    fun clear() = marks.clear()
 }
 
 /** LineageOS's Phone app sets no category, so its channel is the only sign of a missed call. */

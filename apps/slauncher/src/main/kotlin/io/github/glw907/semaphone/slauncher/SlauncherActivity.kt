@@ -11,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -30,19 +29,18 @@ class SlauncherActivity : ComponentActivity() {
     private val models =
         viewModelFactory {
             // They outlast this activity, so they hold the application and never the activity.
+            // One layout serves both, so that an app is always on one screen or the other.
+            val layout by lazy { CurrentLayout(PhoneLayoutSetting(applicationContext)) }
             initializer {
                 FirstScreenViewModel(
                     PhoneClock(applicationContext),
                     PhoneBattery(applicationContext),
-                    CurrentLayout(PhoneLayoutSetting(applicationContext)),
+                    layout,
                     PhoneMissedMarks()
                 )
             }
             initializer {
-                MoreViewModel(
-                    PhoneApps(applicationContext),
-                    CurrentLayout(PhoneLayoutSetting(applicationContext))
-                )
+                MoreViewModel(PhoneApps(applicationContext), layout)
             }
         }
     private val firstScreen: FirstScreenViewModel by viewModels { models }
@@ -57,7 +55,7 @@ class SlauncherActivity : ComponentActivity() {
         val apps = PhoneApps(this)
         setContent {
             Page {
-                val swipe = rememberMoreSwipe(rememberScrollState())
+                val swipe = rememberMoreSwipe()
                 // Always on, because Back on the first screen has nowhere to go.
                 BackHandler { swipe.moveTo(more = false) }
                 OnHome {
@@ -65,10 +63,7 @@ class SlauncherActivity : ComponentActivity() {
                     if (wasCovered) swipe.jumpToFirstScreen() else swipe.moveTo(more = false)
                 }
                 // No page says yet that the phone lacks an app, so such a tap does nothing.
-                val open = { packageName: String ->
-                    apps.open(packageName)
-                    Unit
-                }
+                val open: (packageName: String) -> Unit = { apps.open(it) }
                 BothScreens(
                     swipe,
                     firstScreen = { FirstScreen(firstScreen, open) },

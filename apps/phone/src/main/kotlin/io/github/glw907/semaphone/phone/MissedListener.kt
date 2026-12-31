@@ -13,16 +13,18 @@ import android.telecom.TelecomManager
  * A group's summary counts like any other notification. Android shows one alone when the
  * notifications under it are gone, so the mark and the notification shade still agree.
  *
+ * An app whose notification dots are turned off in Android is marked too, because Semaphone has no
+ * page that would turn them on again.
+ *
  * Android calls all of these on the main thread.
  */
 class MissedListener : NotificationListenerService() {
-    /** The package each notification marks, by the notification's key. */
-    private val marks = mutableMapOf<String, String>()
+    private val marks = MarksByKey()
 
     /** Notifications that came while nothing was listening are only found by reading them again. */
     override fun onListenerConnected() {
         marks.clear()
-        activeNotifications.orEmpty().forEach(::read)
+        current().forEach(::read)
         send()
     }
 
@@ -41,6 +43,13 @@ class MissedListener : NotificationListenerService() {
         send()
     }
 
+    private fun current(): List<StatusBarNotification> = try {
+        activeNotifications.orEmpty().toList()
+    } catch (_: SecurityException) {
+        // Android refuses this way when the permission was taken back while it was connecting.
+        emptyList()
+    }
+
     private fun read(posted: StatusBarNotification) {
         val notice =
             Notice(
@@ -48,13 +57,16 @@ class MissedListener : NotificationListenerService() {
                 posted.notification.channelId,
                 posted.notification.category
             )
-        val callApp = getSystemService(TelecomManager::class.java).defaultDialerPackage
-        val marked = markedPackage(notice, callApp, Telephony.Sms.getDefaultSmsPackage(this))
-        // An app can post again under the same key, so a notification can also lose its mark.
-        if (marked == null) marks.remove(posted.key) else marks[posted.key] = marked
+        val marked =
+            markedPackage(
+                notice,
+                callApp = { getSystemService(TelecomManager::class.java).defaultDialerPackage },
+                textApp = { Telephony.Sms.getDefaultSmsPackage(this) }
+            )
+        marks.post(posted.key, marked)
     }
 
     private fun send() {
-        markedPackages.value = marks.values.toSet()
+        markedPackages.value = marks.packages
     }
 }

@@ -2,7 +2,6 @@ package io.github.glw907.semaphone.phone
 
 import android.app.ActivityOptions
 import android.content.Context
-import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.os.Handler
 import android.os.Looper
@@ -47,7 +46,10 @@ class PhoneApps(context: Context) : Apps {
             .distinctUntilChanged()
 
     override fun open(packageName: String): Boolean {
-        val app = activities(packageName).firstOrNull() ?: return false
+        val app =
+            launcherApps.getActivityList(packageName, user).firstOrNull {
+                it.componentName.className != APP_DETAILS
+            } ?: return false
         val plain =
             ActivityOptions
                 .makeBasic()
@@ -61,17 +63,25 @@ class PhoneApps(context: Context) : Apps {
         }
     }
 
-    /** A package with two icons is listed once, by the one that [open] opens. */
-    private fun readInstalled() = activities(packageName = null)
-        .distinctBy { it.componentName.packageName }
-        .map { InstalledApp(it.componentName.packageName, it.label.toString()) }
-
-    /** The activities that open an app, or every app when [packageName] is null. */
-    private fun activities(packageName: String?): List<LauncherActivityInfo> =
-        launcherApps.getActivityList(packageName, user).filter {
-            it.componentName.className != APP_DETAILS
+    private fun readInstalled() = installedApps(
+        launcherApps.getActivityList(null, user).map {
+            AppIcon(
+                it.componentName.packageName,
+                it.componentName.className,
+                it.label.toString()
+            )
         }
+    )
 }
+
+/** One icon that Android has for a launcher to show. */
+internal data class AppIcon(val packageName: String, val className: String, val name: String)
+
+/** The apps behind [icons]. A package with two is listed once, by the one [Apps.open] opens. */
+internal fun installedApps(icons: List<AppIcon>): List<InstalledApp> = icons
+    .filter { it.className != APP_DETAILS }
+    .distinctBy(AppIcon::packageName)
+    .map { InstalledApp(it.packageName, it.name) }
 
 /**
  * What Android gives as the way into an app that has turned its own icon off. It opens Android's
@@ -94,9 +104,12 @@ private class AppsChanged(private val onChange: () -> Unit) : LauncherApps.Callb
         replacing: Boolean
     ) = onChange()
 
+    /** An app that is being replaced is back in a moment, and keeps its place until then. */
     override fun onPackagesUnavailable(
         packageNames: Array<out String>,
         user: UserHandle,
         replacing: Boolean
-    ) = onChange()
+    ) {
+        if (!replacing) onChange()
+    }
 }
