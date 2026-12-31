@@ -66,7 +66,8 @@ class MoreSwipe(
     val isOnFirstScreen by derivedStateOf { rise == 0f }
 
     /** A finger is on the page. A screen reader scrolls the list with none. */
-    internal var fingerIsDown = false
+    private var fingerIsDown = false
+    private var touches = 0
 
     /** A finger on the list is moving it, or moving the page by it. */
     private var listIsHeld by mutableStateOf(false)
@@ -115,14 +116,29 @@ class MoreSwipe(
     /** Looks at each touch before the list does, and takes none of them. */
     private suspend fun PointerInputScope.watchFinger() = awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
-        fingerIsDown = true
+        fingerDown()
         try {
             do {
                 val touch = awaitPointerEvent(PointerEventPass.Initial)
             } while (touch.changes.any { it.pressed })
         } finally {
-            fingerIsDown = false
+            fingerUp()
         }
+    }
+
+    internal fun fingerDown() {
+        touches++
+        fingerIsDown = true
+    }
+
+    /**
+     * Compose queues a finger's movements, so the last of a quick flick reach the list after the
+     * finger has left. This takes its turn behind them, on the same thread, and leaves a newer
+     * touch alone.
+     */
+    internal fun fingerUp() {
+        val touch = touches
+        scope.launch { if (touch == touches) fingerIsDown = false }
     }
 
     private fun landing(velocity: Float) =

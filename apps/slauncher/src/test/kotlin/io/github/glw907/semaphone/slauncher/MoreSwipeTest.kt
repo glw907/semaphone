@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -119,6 +120,9 @@ class MoreSwipeTest {
     @Test
     fun aScreenReaderScrollsTheListAndNeverThePage() = runTest {
         val swipe = swipe(onMore = true)
+        swipe.fingerDown()
+        swipe.fingerUp()
+        testScheduler.runCurrent()
 
         swipe.scroll(-300f)
         swipe.scroll(700f)
@@ -130,6 +134,33 @@ class MoreSwipeTest {
     }
 
     @Test
+    fun aFlickSoQuickThatItsMovementComesAfterTheFingerLeftStillGoesBack() = runTest {
+        val swipe = swipe(onMore = true)
+        swipe.fingerDown()
+        launch {
+            swipe.scroll(60f)
+            swipe.followList.onPreFling(Velocity(0f, 500f))
+        }
+        swipe.fingerUp()
+        advanceUntilIdle()
+
+        assertTrue(swipe.isOnFirstScreen)
+    }
+
+    @Test
+    fun aFingerThatComesDownAtOnceIsNotTakenForTheOneThatLeft() = runTest {
+        val swipe = swipe(onMore = true)
+        swipe.fingerDown()
+        swipe.fingerUp()
+        swipe.fingerDown()
+        testScheduler.runCurrent()
+
+        swipe.scroll(300f)
+
+        assertEquals(0.7f, swipe.rise, 0.001f)
+    }
+
+    @Test
     fun aSwipeOnTheTitleGoesBackOnlyWithTheListAtItsTop() = runTest {
         assertTrue(swipe(onMore = true, ScrollState(50)).listIsPartwayDown)
         assertFalse(swipe(onMore = true).listIsPartwayDown)
@@ -137,7 +168,7 @@ class MoreSwipeTest {
 
     /** One movement of a finger that the list has no use for. */
     private fun MoreSwipe.drag(by: Float) {
-        fingerIsDown = true
+        fingerDown()
         scroll(by)
     }
 
@@ -148,7 +179,7 @@ class MoreSwipeTest {
     }
 
     private suspend fun MoreSwipe.letGo(velocity: Float = 0f) {
-        fingerIsDown = false
+        fingerUp()
         followList.onPreFling(Velocity(0f, velocity))
     }
 
