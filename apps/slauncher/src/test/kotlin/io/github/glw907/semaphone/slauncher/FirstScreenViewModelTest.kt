@@ -1,10 +1,15 @@
 package io.github.glw907.semaphone.slauncher
 
 import io.github.glw907.semaphone.phone.Charge
+import io.github.glw907.semaphone.phone.QuietChoice
+import io.github.glw907.semaphone.phone.QuietState
 import io.github.glw907.semaphone.phone.TestBattery
 import io.github.glw907.semaphone.phone.TestClock
 import io.github.glw907.semaphone.phone.TestLayoutSetting
 import io.github.glw907.semaphone.phone.TestMissedMarks
+import io.github.glw907.semaphone.phone.TestQuiet
+import java.time.Instant
+import java.time.InstantSource
 import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,7 +26,12 @@ class FirstScreenViewModelTest {
     private val layoutSetting = TestLayoutSetting("home org.example.music Music")
     private val layout = CurrentLayout(layoutSetting)
     private val marks = TestMissedMarks()
-    private val viewModel by lazy { FirstScreenViewModel(clock, battery, layout, marks) }
+    private val quiet = TestQuiet(quietParts)
+    private val instants = InstantSource { now }
+    private val viewModel by lazy {
+        FirstScreenViewModel(clock, battery, layout, marks, quiet, instants)
+    }
+    private var now = Instant.parse("2026-12-31T04:00:00Z")
 
     @Test
     fun theStateHoldsEveryPartOfTheScreen() = runTest {
@@ -50,6 +60,35 @@ class FirstScreenViewModelTest {
         battery.charge.value = null
         assertEquals("2:29", viewModel.state.value?.time)
         assertNull(viewModel.state.value?.battery)
+    }
+
+    @Test
+    fun aQuietPastItsEndIsTurnedOffWhenSlauncherStarts() {
+        quiet.turnOn(QuietChoice.HOUR, until = now.minusSeconds(1))
+        viewModel.onShown()
+
+        assertEquals(QuietState.Off, quiet.state.value)
+    }
+
+    @Test
+    fun aQuietPastItsEndIsTurnedOffWhenTheFirstScreenReturns() {
+        quiet.turnOn(QuietChoice.HOUR, until = now.plusSeconds(60))
+        viewModel.onShown()
+        assertEquals(QuietState.On(QuietChoice.HOUR, now.plusSeconds(60)), quiet.state.value)
+
+        now = now.plusSeconds(60)
+        viewModel.onShown()
+        assertEquals(QuietState.Off, quiet.state.value)
+    }
+
+    @Test
+    fun aQuietWithTimeLeftGetsItsLostAlarmBackWhenTheFirstScreenReturns() {
+        val end = now.plusSeconds(60)
+        quiet.turnOn(QuietChoice.HOUR, end)
+        quiet.alarm = null
+        viewModel.onShown()
+
+        assertEquals(end, quiet.alarm)
     }
 
     @Test

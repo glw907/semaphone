@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Quiet's do-not-disturb rule. The laptop tool allows it. -->
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+  <!-- Quiet's end, and setting it again when the phone starts. -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <application android:label="Slauncher" android:theme="@style/Semaphone">
     <activity
         android:name=".SlauncherActivity"
@@ -25,5 +30,24 @@
         <action android:name="android.service.notification.NotificationListenerService" />
       </intent-filter>
     </service>
+    <!-- LineageOS runs its page for the rule as the system, so it can open this unexported. -->
+    <activity
+        android:name=".QuietActivity"
+        android:exported="false"
+        android:screenOrientation="portrait" />
+    <!-- Both run before the first unlock, so that a restart in the night doesn't strand Quiet. -->
+    <receiver
+        android:name=".QuietAlarm"
+        android:directBootAware="true"
+        android:exported="false" />
+    <receiver
+        android:name=".QuietAtStart"
+        android:directBootAware="true"
+        android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>
