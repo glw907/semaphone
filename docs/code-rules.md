@@ -10,17 +10,21 @@ abstract standards." A rule marked "build" fails the gate when it is broken. A r
 ## Structure of the apps
 
 1. Two apps, Slauncher and settings, share two libraries. `design` holds the look, and `phone` holds every call to
-   Android or LineageOS.
+   Android or LineageOS. `apps/probe` and `apps/report` are two more apps. `apps/probe` is the test app. It uses neither
+   library, and it is thrown away after part two. `apps/report` uses `design` and not `phone`, so that none of `phone`'s
+   permissions reach its manifest.
 2. A screen draws what it is given and reports taps. A `*Screen.kt` file never imports `android.` (build).
 3. Colors, sizes, and type come only from `design` (build, for raw colors and stock Material parts).
 4. A piece that two screens share is built once, in `design`. `design-rules.md` lists them.
 5. Each thing read from the phone is one interface in `phone`, with one real class and one stand-in for tests. The clock,
-   the battery, the app list, and each setting are examples.
+   the battery, the app list, and each setting are examples. `apps/probe` and `apps/report` each keep what they read
+   from the phone behind one interface of their own, with a stand-in, and not in `phone`.
 6. A value that changes is a `Flow`. It sends the current value at once, then each change, and it stops listening when
    nobody is reading.
 7. Decisions live in plain Kotlin that a test can call without a phone. Each has a test for its ordinary case and its
    edges.
-8. The first stage has no database, network code, or dependency-injection framework.
+8. The first stage has no database, network code, or dependency-injection framework. The one exception is
+   `apps/report`, which sends a report to GitHub with the platform's own connection class.
 9. The version list names only what a module uses.
 
 ## Style
@@ -47,6 +51,10 @@ Take the shape, and write the code for this project. Read each at the commit nam
 | Missed calls and texts | Trebuchet: `notification/NotificationListener.java` | Which listener calls to use, reading the current notifications again on connect, and which ones earn a dot | Its shape: the static instance and the message handlers |
 | Switches and sliders on LineageOS | `LineageOS/android_frameworks_base`, `lineage-24.0`, `packages/SettingsLib/Spa` | How each reports itself to a screen reader | Material |
 | Installing updates, later | `GrapheneOS/AppStore`, `core/InstallTask.kt` | Not read yet. Read it before relying on it | |
+| The add-on's scripts | `LineageOS/android_vendor_lineage` at `b160d7818d890f7737cfa8f5e64bbc8b47cd6da4`: `prebuilt/common/bin/backuptool_ab.sh`, `backuptool_ab.functions`, and `50-lineage.sh` | The stages a script is called with, where the new slot is mounted, and how the product block is found and made writable | Its handling of older script versions |
+| What recovery gives a zip | `LineageOS/android_bootable_recovery` at `c0d862b4094df9890755dee23f05617d5bd37132`: `install/install.cpp:340-375` | The three arguments, and the pipe for messages | |
+| A line with a state word, and a line that is one of a set | `LineageOS/android_frameworks_base` at `a13cf5bff16adc794aabde96c1855f2851fcbd4f`: `packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/preference/SwitchPreference.kt` and `RadioPreferences.kt` | The role, state, and label each gives a screen reader | Material, and the switch and the round mark: ours are words |
+| An alarm that survives a restart | `LineageOS/android_packages_apps_DeskClock` at `3061ca2ac906e84a4bb53cf900efca96a2c2c09d`: `src/com/android/deskclock/AlarmInitReceiver.java` | Which broadcasts to answer, and setting the alarm again from saved state | Its wake lock and its database |
 
 - nowinandroid is `android/nowinandroid` at `2982e63cb691ad49cd009aab43dc206fee6699c2`.
 - androidx is `androidx/androidx` at `35c039a510f61d107b3d6d3abc110e730960613d`.
