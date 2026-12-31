@@ -6,8 +6,8 @@ Accepted
 
 ## Context
 
-Android ties an app's data to its package name and its signing certificate. Milestone 4 moves Slauncher into the
-add-on, and a system copy signed with another key deletes the installed copy and its data
+Android ties an app's data to its package name and its signing certificate. Milestone `settings app` moves
+Slauncher into the add-on, and a system copy signed with another key deletes the installed copy and its data
 (`InstallPackageHelper.java:4735-4756`). The options were a prefix under a domain, the trial's `com.semaphone`, and
 `io.github.glw907.semaphone`. The plainest option is a domain the project owns, but it owns none.
 

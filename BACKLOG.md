@@ -12,8 +12,8 @@
 
 ## Milestones
 
-In the order they run (Geoff, 2026-12-30). Each one is installed on the first phone, and each gets a
-short spec when it is next. A milestone's spec sweeps its items at design.
+In the order they run (Geoff, 2026-12-30, with `settings app` moved ahead of `full backup` on 2026-12-31). Each one is
+installed on the first phone, and each gets a short spec when it is next. A milestone's spec sweeps its items at design.
 
 1. `first setup`: the phone's setup finished, its texts and calls restored, and a first copy on the laptop.
    Done when: A call from a number that isn't in contacts rings on the locked phone, each bank and payment app has
@@ -22,12 +22,17 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 2. `slauncher`: the laptop tool and setup file, Slauncher, and app updates over the cable.
    Done when: The laptop tool has installed signed Slauncher on the first phone from the setup file, `check` passes,
    `back` has returned the phone to mLauncher once, and one app from Google's store has been updated through the tool.
-3. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
-   Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
-   is in Geoff's Proton Pass and on paper for the owner.
-4. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
+3. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.
+   Part one builds the add-on, carrying only the test app (#7) and the typefaces, and the laptop commands that install,
+   remove, and check it. It also builds Quiet (#1), "Report a problem", and picture tests (#2). Its spec is
+   `docs/specs/2026-12-31-settings-app.md`. Part two is a second spec, written once a phone has run the test app. It
+   builds the settings app with its main list and its other pages, the city chooser (#6), and the gray navigation
+   buttons, moves Slauncher into the add-on, and retires `trial/` (#4). The milestone closes with part two.
+4. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
+   Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
+   is in Geoff's Proton Pass and on paper for the owner.
 5. `other settings`: the settings still missing, with LineageOS's own screens turned off.
    Done when: The owner can change every setting they need in our app, and LineageOS's own settings screens are turned
    off.
@@ -42,8 +47,6 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 ### first setup
 
 ### slauncher
-
-### full backup
 
 ### settings app
 
@@ -92,8 +95,14 @@ short spec when it is next. A milestone's spec sweeps its items at design.
     policy, so the app holds an `AutomaticZenRule` with its own `ZenPolicy`. It needs policy access, which
     `cmd notification allow_dnd PACKAGE` grants. When two rules are on, the stricter one wins.
   - Prove first: Quiet still ends on time after a restart and after the app is stopped.
-  - Open for the spec: when morning is, and how someone adds a favorite.
+  - Morning starts at 7:00 until the owner picks another hour, from 5:00 to 9:30 by half hours. A change while Quiet is
+    on until morning moves its end on that same morning, and ends Quiet if the new hour has passed. Geoff, 2026-12-31:
+    "7:00 can be the default, but a use should be able to change that."
+  - A favorite is a contact starred in the phone's Contacts app, and starring one there is how someone adds one. With
+    nobody starred, only a repeat caller rings (accepted by Geoff, 2026-12-31).
   Placement: milestone settings app.
+
+### full backup
 
 ### other settings
 
