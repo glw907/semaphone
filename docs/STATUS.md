@@ -42,3 +42,5 @@ The spec's sittings, in order, with the phone on the cable. `semaphone-build` sa
 - `flashing.md` covers only the Pixel 8a.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
+
+- The chain of `docs/specs/2026-12-30-first-milestones.md` is done: all 11 tasks merged by 2026-12-31.
