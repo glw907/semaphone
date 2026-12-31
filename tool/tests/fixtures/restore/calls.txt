@@ -1,0 +1,3 @@
+Row: 0 _id=3, number=+15550102, presentation=1, post_dial_digits=, date=1700000006000, duration=0, type=3, name=Pat, Example, subscription_id=1, new=1, is_read=0, geocoded_location=Anchorage, AK, countryiso=US
+Row: 1 _id=2, number=, presentation=2, post_dial_digits=, date=1700000005000, duration=61, type=1, name=Pat, Example, subscription_id=1, new=0, is_read=NULL, geocoded_location=Anchorage, AK, countryiso=US
+Row: 2 _id=1, number=+15550101, presentation=1, post_dial_digits=, date=1700000000500, duration=5, type=2, name=Pat, Example, subscription_id=1, new=0, is_read=1, geocoded_location=Anchorage, AK, countryiso=US
