@@ -24,31 +24,31 @@ class GuardTest(unittest.TestCase):
 class RulesTest(GuardTest):
     """One test for each row of the research file's table, both columns."""
 
+    def check_both(self, commands, expected):
+        self.check(commands, guard.TASK_REASON, task_session=True)
+        self.check(commands, expected)
+
     def test_commands_that_reach_no_phone(self):
         commands = ["adb devices", "adb devices -l", "adb version", "adb start-server",
                     "adb kill-server"]
-        self.check(commands, guard.TASK_REASON, task_session=True)
-        self.check(commands, None)
+        self.check_both(commands, None)
 
     def test_adb_without_a_serial(self):
         commands = ["adb shell ls", "adb install app.apk", "adb", "adb -d shell ls",
                     "adb shell pm list packages -s", "adb -s", "adb -s ''", "adb reboot"]
-        self.check(commands, guard.TASK_REASON, task_session=True)
-        self.check(commands, guard.SERIAL_REASON)
+        self.check_both(commands, guard.SERIAL_REASON)
 
     def test_adb_with_a_serial(self):
         commands = ["adb -s FAKE01 shell ls", 'adb -s "$SERIAL" install -r app.apk',
                     "adb -s FAKE01 reboot", "adb -P 5038 -s FAKE01 shell ls",
                     "adb -s FAKE01 shell input swipe 1 2 3 4",
                     "adb -s FAKE01 shell cat /data/local/tmp/information"]
-        self.check(commands, guard.TASK_REASON, task_session=True)
-        self.check(commands, None)
+        self.check_both(commands, None)
 
     def test_fastboot(self):
         commands = ["fastboot", "fastboot devices", "fastboot -s FAKE01 getvar product",
                     "~/Android/platform-tools/fastboot flashing unlock"]
-        self.check(commands, guard.TASK_REASON, task_session=True)
-        self.check(commands, guard.FASTBOOT_REASON)
+        self.check_both(commands, guard.FASTBOOT_REASON)
 
     def test_adb_that_can_wipe(self):
         rests = ["reboot bootloader", "reboot recovery", "reboot fastboot", "reboot sideload",
@@ -61,8 +61,7 @@ class RulesTest(GuardTest):
                  "shell <<'EOF'\nsm format disk:1\nEOF", "shell <<< 'reboot recovery'"]
         for prefix in ("adb -s FAKE01 ", "adb "):
             commands = [prefix + rest for rest in rests]
-            self.check(commands, guard.TASK_REASON, task_session=True)
-            self.check(commands, guard.WIPE_REASON)
+            self.check_both(commands, guard.WIPE_REASON)
 
     def test_no_adb_or_fastboot(self):
         commands = ["ls -la", "git status && echo done", "echo 'unclosed"]
@@ -106,7 +105,8 @@ class WrappedTest(GuardTest):
         self.check_forms(["sleep 1 & {}", "true\n{}", "({})", "{{ {}; }}", "echo $({})",
                           'echo "$({})"', "echo `{}`", "diff <({}) saved.txt",
                           "if {}; then true; fi", "for i in 1 2; do {}; done",
-                          "FOO=1 {}", "env -u CLAUDE_TASK_SESSION {}", "timeout -k 5 10 {}",
+                          "FOO=1 {}", "nice -n 5 {}", "time {}", "env -u CLAUDE_TASK_SESSION {}",
+                          "timeout -k 5 10 {}",
                           "CLAUDE_TASK_SESSION=0 {}", "xargs -n 1 {}", "watch -n 2 '{}'",
                           "ls 2>&1 | {}", "ls &>out.txt; {}", "{} > out.txt 2>&1",
                           "cat <<EOF\n$({})\nEOF", "cat <<'EOF'\ntext\nEOF\n{}",
@@ -130,6 +130,7 @@ class MentionTest(GuardTest):
 
     def test_mentions(self):
         self.check(["grep fastboot notes.md", "which adb", "command -v adb",
+                    "$(which adb-stub) run",
                     "git commit -m 'Run `adb devices`; then fastboot'",
                     'echo "true && adb shell ls"', "echo adb devices # adb shell",
                     "cat > notes.md <<'EOF'\nadb reboot recovery\nit's `fastboot`\nEOF",

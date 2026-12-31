@@ -33,20 +33,17 @@ ADB_VALUE_OPTIONS = {"-s", "-t", "-H", "-P", "-L", "--one-device"}
 
 ASSIGNMENT = re.compile(r"([A-Za-z_]\w*)\+?=")
 VARIABLE = re.compile(r"\$(\w+)|\$\{(\w+)\}")
-KEYWORDS = {"!", "{", "if", "then", "elif", "else", "while", "until", "do", "time", "coproc"}
+KEYWORDS = {"!", "{", "if", "then", "elif", "else", "while", "until", "do", "coproc"}
 SHELLS = {"bash", "sh", "dash", "zsh", "ksh"}
 SHELL_VALUE_OPTIONS = {"-o", "+o", "-O", "+O", "--rcfile", "--init-file"}
 # Each program that runs the command after it, with its short options that take a value.
 WRAPPERS = {
-    "sudo": "CDRTUghprtu", "env": "Cu", "timeout": "ks", "nice": "n", "ionice": "cnp",
-    "xargs": "EILPadns", "stdbuf": "eio", "watch": "nq", "exec": "a", "time": "fo",
-    "nohup": "", "setsid": "", "command": "", "builtin": "",
+    "sudo": "CDRTUghprtu", "env": "Cu", "timeout": "ks", "nice": "n", "xargs": "EILPadns",
+    "watch": "nq", "exec": "a", "time": "fo", "nohup": "", "setsid": "", "command": "",
 }
 WRAPPER_LONG_VALUES = {
-    "--adjustment", "--arg-file", "--chdir", "--class", "--classdata", "--close-from",
-    "--delimiter", "--error", "--format", "--group", "--host", "--input", "--interval",
-    "--kill-after", "--max-args", "--max-chars", "--max-procs", "--output", "--prompt",
-    "--signal", "--unset", "--user",
+    "--adjustment", "--arg-file", "--chdir", "--delimiter", "--group", "--interval",
+    "--kill-after", "--max-args", "--max-procs", "--signal", "--unset", "--user",
 }
 
 TASK_REASON = (
@@ -101,6 +98,10 @@ class Reader:
         redirect = ""
         heredocs: list[tuple[Command, str, bool, bool]] = []
 
+        def add(more: str) -> None:
+            nonlocal word
+            word = (word or "") + more
+
         def end_word() -> None:
             nonlocal word, redirect
             if word is None:
@@ -129,17 +130,17 @@ class Reader:
             if pair == "\\\n":
                 self.at += 2
             elif char == "\\":
-                word = (word or "") + pair[1:]
+                add(pair[1:])
                 self.at += 2
             elif char == "'":
                 end = text.index("'", self.at + 1)
-                word = (word or "") + text[self.at + 1:end]
+                add(text[self.at + 1:end])
                 self.at = end + 1
             elif char == '"':
                 self.at += 1
-                word = (word or "") + self.quoted('"')
+                add(self.quoted('"'))
             elif pair == "$(" or char == "`":
-                word = (word or "") + self.substitution()
+                add(self.substitution())
             elif pair in ("<(", ">("):
                 end_word()
                 word = self.substitution()
@@ -177,7 +178,7 @@ class Reader:
                 end_word()
                 self.at += 1
             else:
-                word = (word or "") + char
+                add(char)
                 self.at += 1
         if closer:
             raise ValueError(f"no closing {closer}")
@@ -236,11 +237,12 @@ class Reader:
         """Read a here-document's body, and the substitutions in one that isn't quoted."""
         body = ""
         while self.at < len(self.text):
-            line, newline, _ = self.text[self.at:].partition("\n")
-            self.at += len(line) + len(newline)
-            if (line.lstrip("\t") if tabs else line) == delimiter:
+            end = self.text.find("\n", self.at) + 1 or len(self.text)
+            line = self.text[self.at:end]
+            self.at = end
+            if (line.lstrip("\t") if tabs else line).rstrip("\n") == delimiter:
                 break
-            body += line + newline
+            body += line
         if not quoted:
             inner = Reader(body)
             inner.quoted()
@@ -273,8 +275,9 @@ def programs(text: str) -> Iterator[Command]:
         elif name == "eval":
             yield from programs(" ".join(words[1:]))
         else:
-            # `watch` and `sudo -s` take a whole command as one quoted word.
-            if len(words) < len(command.words) and " " in words[0]:
+            # `watch` takes a whole command as one quoted word. A substitution standing alone
+            # comes back as the same text, and its commands are already in `found`.
+            if " " in words[0] and words[0] != text:
                 yield from programs(words[0])
             yield Command([name, *words[1:]], command.stdin)
 
@@ -284,7 +287,7 @@ def unwrapped(words: list[str]) -> list[str]:
     words = list(words)
     while words:
         name = os.path.basename(words[0])
-        if ASSIGNMENT.match(words[0]) or (words[0] in KEYWORDS and name not in WRAPPERS):
+        if ASSIGNMENT.match(words[0]) or words[0] in KEYWORDS:
             del words[0]
             continue
         if name not in WRAPPERS:
@@ -309,7 +312,7 @@ def unwrapped(words: list[str]) -> list[str]:
 def shell_script(args: list[str], stdin: str) -> str:
     """Return the script a shell is handed by `-c` or on its standard input, or an empty one."""
     args = list(args)
-    inline = from_stdin = False
+    inline = False
     while args and args[0][:1] in ("-", "+"):
         option = args.pop(0)
         if option in SHELL_VALUE_OPTIONS:
@@ -318,10 +321,9 @@ def shell_script(args: list[str], stdin: str) -> str:
             break
         elif not option.startswith("--"):
             inline = inline or "c" in option
-            from_stdin = from_stdin or "s" in option
     if inline:
         return args[0] if args else ""
-    return stdin if from_stdin or not args else ""
+    return "" if args else stdin
 
 
 def adb_reason(args: list[str], stdin: str) -> str | None:
