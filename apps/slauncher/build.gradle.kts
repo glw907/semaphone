@@ -1,33 +1,33 @@
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "io.github.glw907.semaphone.slauncher"
-  compileSdk = 37
-  defaultConfig {
-    applicationId = "io.github.glw907.semaphone.slauncher"
-    minSdk = 37
-    targetSdk = 37
-    versionCode = 1
-    versionName = "0.1"
-  }
-  buildTypes {
-    debug {
-      applicationIdSuffix = ".debug" // io.github.glw907.semaphone.slauncher.debug
+    namespace = "io.github.glw907.semaphone.slauncher"
+    compileSdk = 37
+    defaultConfig {
+        applicationId = "io.github.glw907.semaphone.slauncher"
+        minSdk = 37
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1"
     }
-  }
-  buildFeatures { compose = true }
-  lint { checkDependencies = true }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug" // io.github.glw907.semaphone.slauncher.debug
+        }
+    }
+    buildFeatures { compose = true }
+    lint { checkDependencies = true }
 }
 
 kotlin { jvmToolchain(17) }
 
 dependencies {
-  implementation(project(":design"))
-  implementation(project(":phone"))
-  implementation(libs.androidx.activity.compose)
-  implementation(libs.androidx.lifecycle.runtime.compose)
-  testImplementation(libs.junit)
+    implementation(project(":design"))
+    implementation(project(":phone"))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    testImplementation(libs.junit)
 }

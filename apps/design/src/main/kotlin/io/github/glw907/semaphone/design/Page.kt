@@ -13,19 +13,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 
 /**
- * The page every screen sits in. It fills the display with the background, keeps [content] above the navigation bar,
- * and holds text at one size whatever Android's text size is.
+ * The page every screen sits in. It fills the display with the background, keeps [content] above
+ * the navigation bar, and holds text at one size whatever Android's text size is.
  *
- * It adds no side margin, because a row can be tapped across the whole width. A screen insets its text by [PageMargin].
+ * It adds no side margin, because a row can be tapped across the whole width. A screen insets its
+ * text by [PageMargin].
  *
  * @param dark follows the phone. Only a preview sets it.
  */
 @Composable
-fun Page(dark: Boolean = isSystemInDarkTheme(), content: @Composable BoxScope.() -> Unit) {
-  CompositionLocalProvider(
-    LocalColors provides if (dark) DarkColors else LightColors,
-    LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
-  ) {
-    Box(Modifier.fillMaxSize().background(colors.background).navigationBarsPadding(), content = content)
-  }
+fun Page(
+    modifier: Modifier = Modifier,
+    dark: Boolean = isSystemInDarkTheme(),
+    content: @Composable BoxScope.() -> Unit
+) {
+    CompositionLocalProvider(
+        LocalColors provides if (dark) DarkColors else LightColors,
+        LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)
+    ) {
+        Box(
+            modifier.fillMaxSize().background(colors.background).navigationBarsPadding(),
+            content = content
+        )
+    }
 }

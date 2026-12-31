@@ -14,30 +14,32 @@ import io.github.glw907.semaphone.design.Page
 import io.github.glw907.semaphone.phone.Clock
 
 class SlauncherActivity : ComponentActivity() {
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    setUpBars()
-    val clock = Clock(this)
-    setContent {
-      val now by clock.changes.collectAsStateWithLifecycle(initialValue = clock.now())
-      Page { FirstScreen(time = timeText(now.toLocalTime())) }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setUpBars()
+        val clock = Clock(this)
+        setContent {
+            val now by clock.changes.collectAsStateWithLifecycle(initialValue = clock.now())
+            Page { FirstScreen(time = timeText(now.toLocalTime())) }
+        }
     }
-  }
 
-  /**
-   * Hides the status bar and makes the navigation bar see-through. Android restarts the activity when the phone changes
-   * between light and dark, so the buttons' color is chosen again here. The style is never [SystemBarStyle.auto], which
-   * puts a pale band behind the buttons, and puts it back after each turn of the screen.
-   */
-  private fun setUpBars() {
-    val clear = Color.TRANSPARENT
-    val dark = resources.configuration.isNightModeActive
-    enableEdgeToEdge(
-      navigationBarStyle = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
-    )
-    window.insetsController?.run {
-      hide(WindowInsets.Type.statusBars())
-      systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    /**
+     * Hides the status bar and makes the navigation bar see-through. Android restarts the activity
+     * when the phone changes between light and dark, so the buttons' color is chosen again here. The
+     * style is never [SystemBarStyle.auto], which puts a pale band behind the buttons, and puts it
+     * back after each turn of the screen.
+     */
+    private fun setUpBars() {
+        val clear = Color.TRANSPARENT
+        val dark = resources.configuration.isNightModeActive
+        enableEdgeToEdge(
+            navigationBarStyle =
+                if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+        )
+        window.insetsController?.run {
+            hide(WindowInsets.Type.statusBars())
+            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
     }
-  }
 }

@@ -8,26 +8,27 @@ import androidx.compose.ui.graphics.Color
 /** One version of the look, light or dark. [ochre] marks what needs attention. */
 class Colors(val background: Color, val mainText: Color, val secondText: Color, val ochre: Color)
 
-/** [Colors.background] is also in `res/values/colors.xml`, which Android reads before Compose draws. */
+/** [Colors.background] is also in `res/values/colors.xml`, which Android reads at launch. */
 internal val LightColors =
-  Colors(
-    background = Color(0xFFDFD9D1),
-    mainText = Color(0xFF1F1C19),
-    secondText = Color(0xFF47423C),
-    ochre = Color(0xFF6A4F13),
-  )
+    Colors(
+        background = Color(0xFFDFD9D1),
+        mainText = Color(0xFF1F1C19),
+        secondText = Color(0xFF47423C),
+        ochre = Color(0xFF6A4F13)
+    )
 
 /** [Colors.background] is also in `res/values-night/colors.xml`. */
 internal val DarkColors =
-  Colors(
-    background = Color(0xFF151310),
-    mainText = Color(0xFFD0CDCA),
-    secondText = Color(0xFFAEABA6),
-    ochre = Color(0xFFD3B178),
-  )
+    Colors(
+        background = Color(0xFF151310),
+        mainText = Color(0xFFD0CDCA),
+        secondText = Color(0xFFAEABA6),
+        ochre = Color(0xFFD3B178)
+    )
 
 internal val LocalColors = staticCompositionLocalOf<Colors> { error("A screen draws inside Page") }
 
 /** The colors of the [Page] being drawn. */
 val colors: Colors
-  @Composable @ReadOnlyComposable get() = LocalColors.current
+    @Composable @ReadOnlyComposable
+    get() = LocalColors.current

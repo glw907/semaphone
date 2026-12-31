@@ -12,13 +12,13 @@ import io.github.glw907.semaphone.design.TimeStyle
 import io.github.glw907.semaphone.design.colors
 
 @Composable
-fun FirstScreen(time: String) {
-  BasicText(
-    time,
-    Modifier.padding(start = PageMargin, top = 72.dp),
-    style = TimeStyle.copy(color = colors.mainText),
-    softWrap = false,
-  )
+fun FirstScreen(time: String, modifier: Modifier = Modifier) {
+    BasicText(
+        time,
+        modifier.padding(start = PageMargin, top = 72.dp),
+        style = TimeStyle.copy(color = colors.mainText),
+        softWrap = false
+    )
 }
 
 @Preview(widthDp = 411, heightDp = 914)

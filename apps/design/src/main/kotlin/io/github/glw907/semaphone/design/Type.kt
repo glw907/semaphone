@@ -11,7 +11,8 @@ import androidx.compose.ui.unit.sp
 private val Serif = FontFamily(Font(R.font.shippori_mincho))
 
 /** Zen Kaku Gothic New, for everything else. */
-private val Sans = FontFamily(Font(R.font.zen_kaku), Font(R.font.zen_kaku_medium, FontWeight.Medium))
+private val Sans =
+    FontFamily(Font(R.font.zen_kaku), Font(R.font.zen_kaku_medium, FontWeight.Medium))
 
 val TimeStyle = TextStyle(fontFamily = Serif, fontSize = 144.sp, letterSpacing = (-0.02).em)
 val DateStyle = TextStyle(fontFamily = Sans, fontSize = 25.sp, lineHeight = 35.sp)

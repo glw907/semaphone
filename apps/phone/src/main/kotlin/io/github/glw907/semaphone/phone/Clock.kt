@@ -13,25 +13,28 @@ import kotlinx.coroutines.flow.conflate
 
 /** The phone's time to the minute, in its own time zone. */
 class Clock(private val context: Context) {
-  fun now(): LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
+    fun now(): LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
 
-  /** Sends the time at once, then at each new minute and whenever the time or the time zone is changed. */
-  val changes: Flow<LocalDateTime> =
-    callbackFlow {
-        val receiver =
-          object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-              trySend(now())
-            }
-          }
-        val events =
-          IntentFilter(Intent.ACTION_TIME_TICK).apply {
-            addAction(Intent.ACTION_TIME_CHANGED)
-            addAction(Intent.ACTION_TIMEZONE_CHANGED)
-          }
-        context.registerReceiver(receiver, events, Context.RECEIVER_NOT_EXPORTED)
-        trySend(now())
-        awaitClose { context.unregisterReceiver(receiver) }
-      }
-      .conflate()
+    /**
+     * Sends the time at once, then at each new minute and whenever the time or the time zone is
+     * changed.
+     */
+    val changes: Flow<LocalDateTime> =
+        callbackFlow {
+            val receiver =
+                object : BroadcastReceiver() {
+                    override fun onReceive(context: Context, intent: Intent) {
+                        trySend(now())
+                    }
+                }
+            val events =
+                IntentFilter(Intent.ACTION_TIME_TICK).apply {
+                    addAction(Intent.ACTION_TIME_CHANGED)
+                    addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                }
+            context.registerReceiver(receiver, events, Context.RECEIVER_NOT_EXPORTED)
+            trySend(now())
+            awaitClose { context.unregisterReceiver(receiver) }
+        }
+            .conflate()
 }
