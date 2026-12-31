@@ -1,0 +1,31 @@
+package io.github.glw907.semaphone.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+
+/**
+ * The page every screen sits in. It fills the display with the background, keeps [content] above the navigation bar,
+ * and holds text at one size whatever Android's text size is.
+ *
+ * It adds no side margin, because a row can be tapped across the whole width. A screen insets its text by [PageMargin].
+ *
+ * @param dark follows the phone. Only a preview sets it.
+ */
+@Composable
+fun Page(dark: Boolean = isSystemInDarkTheme(), content: @Composable BoxScope.() -> Unit) {
+  CompositionLocalProvider(
+    LocalColors provides if (dark) DarkColors else LightColors,
+    LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
+  ) {
+    Box(Modifier.fillMaxSize().background(colors.background).navigationBarsPadding(), content = content)
+  }
+}
