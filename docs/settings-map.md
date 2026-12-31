@@ -95,6 +95,7 @@ No screen of ours changes these. The value is the same on every phone, except fo
 | Date and time | Automatic | The phone is right without being set. The time zone is automatic too, unless a traveler chooses a city |
 | Emergency alerts | On | Safety |
 | Touch, lock, charging, and dial sounds | Off | Calm |
+| Vibration, all of it | Off, and the owner can turn it on | "Vibration should be off by default on the phone" (Geoff, 2026-12-31) |
 | Touch, keyboard, and charging vibration | Off | Calm |
 | Notifications and media on the lock screen | Off | Private, and calm |
 | Always-on display, and waking for a notification, a lift, or a tap | Off | The screen lights when asked |

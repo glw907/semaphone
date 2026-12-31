@@ -4,7 +4,7 @@ import android.app.Notification
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Which apps have a missed call or an unread text. */
+/** Which apps have a missed call, a voicemail, or an unread text. */
 interface MissedMarks {
     /** Sends the marked packages at once, then again each time one gains or loses its mark. */
     val packages: Flow<Set<String>>
@@ -25,8 +25,8 @@ internal val markedPackages = MutableStateFlow(emptySet<String>())
 data class Notice(val packageName: String, val channel: String?, val category: String?)
 
 /**
- * The app that [notice] marks, or null when it is no missed call or text. A mail, a voicemail, or a
- * message in another chat app marks nothing.
+ * The app that [notice] marks, or null when it is no missed call, voicemail, or text. A mail or a
+ * message in another chat app marks nothing. A voicemail marks the app that handles calls.
  *
  * The two apps are looked up only for a notification that could be one, because Android takes about
  * ten calls to find them and other apps post often.
@@ -38,11 +38,16 @@ fun markedPackage(notice: Notice, callApp: () -> String?, textApp: () -> String?
     notice.packageName == ANDROID_CALLS ->
         if (notice.channel == ANDROID_MISSED_CALLS) callApp() else null
 
+    notice.packageName == ANDROID_PHONE ->
+        if (notice.channel == ANDROID_VOICEMAIL) callApp() else null
+
     notice.category == Notification.CATEGORY_MESSAGE ->
         notice.packageName.takeIf { it == textApp() }
 
     notice.category == Notification.CATEGORY_MISSED_CALL ||
-        notice.channel == LINEAGE_MISSED_CALLS -> notice.packageName.takeIf { it == callApp() }
+        notice.channel == LINEAGE_MISSED_CALLS ||
+        notice.channel?.startsWith(LINEAGE_VOICEMAIL) == true ->
+        notice.packageName.takeIf { it == callApp() }
 
     else -> null
 }
@@ -72,3 +77,10 @@ private const val LINEAGE_MISSED_CALLS = "phone_missed_call"
 /** The part of Android that reports a missed call itself when the Phone app doesn't. */
 private const val ANDROID_CALLS = "com.android.server.telecom"
 private const val ANDROID_MISSED_CALLS = "TelecomMissedCalls"
+
+/** LineageOS's Phone app has a voicemail channel for each line, all starting like this. */
+private const val LINEAGE_VOICEMAIL = "phone_voicemail"
+
+/** The part of Android that reports a voicemail itself when the Phone app doesn't. */
+private const val ANDROID_PHONE = "com.android.phone"
+private const val ANDROID_VOICEMAIL = "voiceMail"

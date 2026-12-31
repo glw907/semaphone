@@ -23,11 +23,18 @@ class MissedDotTest {
         assertEquals(CALLS, marked("com.android.server.telecom", channel = "TelecomMissedCalls"))
 
     @Test
+    fun aVoicemailMarksThePhoneApp() {
+        assertEquals(CALLS, marked(CALLS, channel = "phone_voicemail_account_:1"))
+        assertEquals(CALLS, marked("com.android.phone", channel = "voiceMail"))
+        assertNull(marked("com.android.phone", channel = "sim"))
+        assertNull(marked("org.example.chat", channel = "phone_voicemail"))
+    }
+
+    @Test
     fun aTextMarksTheTextApp() = assertEquals(TEXTS, marked(TEXTS, category = "msg"))
 
     @Test
     fun otherNotificationsFromTheSameAppsMarkNothing() {
-        assertNull(marked(CALLS, channel = "phone_voicemail"))
         assertNull(marked(CALLS, category = "call"))
         assertNull(marked(CALLS, category = "msg"))
         assertNull(marked(TEXTS, category = "err"))

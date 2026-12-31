@@ -6,6 +6,7 @@ android	system	lockscreen_sounds_enabled	0	source	No lock or unlock sound
 android	secure	charging_sounds_enabled	0	source	No charging sound
 android	global	dock_sounds_enabled	0	source	No dock sound
 android	global	power_sounds_enabled	0	source	No low battery sound
+android	system	vibrate_on	0	source	No vibration at all, calls and alarms included
 android	system	haptic_feedback_enabled	0	source	No touch vibration
 android	system	keyboard_vibration_enabled	0	source	No keyboard vibration
 android	secure	charging_vibration_enabled	0	source	No charging vibration

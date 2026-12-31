@@ -55,4 +55,4 @@ internal val MoreStyle =
 val TitleStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp, lineHeight = 57.sp)
 
 /** An app's name in the list under More. */
-val ListNameStyle = TextStyle(fontFamily = Serif, fontSize = 38.sp)
+val ListNameStyle = TextStyle(fontFamily = Serif, fontSize = 30.sp)
