@@ -39,7 +39,8 @@ for this repo and milestones 1 and 2. Its chain is running, in the tab `first-mi
 ## Open, for later milestones
 
 - How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 7).
-- Quiet's morning hour, and how someone adds a favorite (milestone 4, `BACKLOG.md` #1).
+- Part one of the settings app is proposed in `docs/specs/2026-12-31-settings-app.md` and waits for Geoff's approval. It
+  proposes Quiet's morning hour and how someone adds a favorite (milestone 4, `BACKLOG.md` #1).
 - `flashing.md` covers only the Pixel 8a.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
