@@ -18,7 +18,8 @@ phone first.
 
 `tool` holds a command-line program that sets up and looks after a phone over a USB cable. You need
 [uv](https://docs.astral.sh/uv/) and `adb`. `install` and `update` also need `apksigner` and `aapt2` from the Android SDK
-build tools, and Java. Run it from this folder, where `PHONE` is a phone's id in your setup file:
+build tools, and Java. An app from Google's store also needs
+[apkeep](https://github.com/EFForg/apkeep). Run it from this folder, where `PHONE` is a phone's id in your setup file:
 
 ```bash
 uv run --project tool semaphone --help

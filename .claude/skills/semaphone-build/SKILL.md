@@ -142,9 +142,19 @@ has a `[google]` section with the account's `email` and `aas_token`. The token a
 on a command line, and never run `apkeep` with `-t` or `-e`. `update` doesn't show what `apkeep` prints, because it may
 hold the token.
 
+A new Google account downloads nothing until Google Play's terms are accepted, and `update` can't say that this is the
+cause. Geoff reads <https://play.google.com/about/play-terms/index.html>, and on a yes this accepts them once, where
+`PACKAGE` is any free app. It prints 0 when they are accepted:
+
+```bash
+apkeep -a PACKAGE -d google-play --accept-tos -i "$HOME/Backups/semaphone/apkeep.ini" "$(mktemp -d)" >/dev/null 2>&1
+echo $?
+```
+
 `update` prints a line for each app and exits 0. It stops at the first failure and names the app. The apps before it
 stay updated and recorded, so fix the cause and run it again. An app whose publisher changed its signing key is refused,
-and it stays at its version until Geoff decides.
+and it stays at its version until Geoff decides. That holds for a rotated key too, because the file then shows the old
+certificate and the new one. Don't remove a pin to get past a refusal.
 
 There is no way back to an older version that keeps an app's data. To hold an app where it is, take its `source` out
 of its table.

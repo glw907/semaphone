@@ -1,6 +1,8 @@
 import io
 import json
 import shutil
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -27,7 +29,9 @@ echo "package: name='$package' versionCode='$version' versionName='1'"
 
 @pytest.fixture
 def setup(tmp_path: Path) -> Path:
-    (tmp_path / "apkeep.ini").write_text(f"[google]\naas_token = {TOKEN}\n")
+    settings = tmp_path / "apkeep.ini"
+    settings.write_text(f"[google]\naas_token = {TOKEN}\n")
+    settings.chmod(0o600)
     return Path(shutil.copy(FIXTURES / "update/setup.toml", tmp_path))
 
 
@@ -272,6 +276,16 @@ def test_a_store_app_needs_apkeeps_settings(
     assert phone.calls() == []
 
 
+def test_a_token_others_can_read_is_refused(
+    stand_in: Phones, setup: Path, capsys: pytest.CaptureFixture[str]
+):
+    (setup.parent / "apkeep.ini").chmod(0o640)
+    phone = stand_in("update/phone")
+    assert phone.run("update", "example", "Music") == 2
+    assert "set its mode to 600" in capsys.readouterr().err
+    assert phone.calls() == []
+
+
 @pytest.mark.parametrize(
     ("manager", "wanted"), [("none", [CLOCK_INSTALL, NOTES_INSTALL]), ("Vault", [CLOCK_INSTALL])]
 )
@@ -340,7 +354,37 @@ def test_a_release_that_cant_give_one_file_is_refused(github: GitHub, setup: Pat
         newest_file(github, setup, away)
 
 
-@pytest.mark.parametrize("page", [b"{", b'{"message": "no"}', b'[{"draft": false}]'])
+@pytest.mark.parametrize("up", ["..", "%2e%2E", "%2E."])
+def test_an_address_that_climbs_out_of_the_repo_is_refused(github: GitHub, setup: Path, up: str):
+    climbs = github.release("clock", f"{up}/{up}/{up}/{up}/x/x", ("clock-1.apk", ""))
+    with pytest.raises(update.UpdateError, match="isn't in the app's own repo"):
+        newest_file(github, setup, climbs)
+
+
+def test_only_an_https_redirect_is_followed():
+    asked = urllib.request.Request("https://github.com/example/clock")
+    handler = update.HttpsOnly()
+    followed = handler.redirect_request(asked, None, 302, "", {}, "https://example.com/x.apk")
+    assert followed.full_url == "https://example.com/x.apk"
+    with pytest.raises(urllib.error.URLError, match="isn't https"):
+        handler.redirect_request(asked, None, 302, "", {}, "http://example.com/x.apk")
+
+
+NUMBER_FOR_ADDRESS = json.dumps(
+    [
+        {
+            "draft": False,
+            "prerelease": False,
+            "published_at": "2026-01-01",
+            "assets": [{"name": "clock-1.apk", "browser_download_url": 1}],
+        }
+    ]
+).encode()
+
+
+@pytest.mark.parametrize(
+    "page", [b"{", b'{"message": "no"}', b'[{"draft": false}]', NUMBER_FOR_ADDRESS]
+)
 def test_a_list_github_garbles_is_a_failure(
     stand_in: Phones, github: GitHub, capsys: pytest.CaptureFixture[str], page: bytes
 ):

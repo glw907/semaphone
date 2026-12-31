@@ -11,6 +11,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import urllib.error
+import urllib.parse
 import urllib.request
 from fnmatch import fnmatchcase
 from http.client import HTTPException
@@ -73,8 +75,11 @@ def _chosen(phone: Phone, named: str | None) -> list[App]:
         store = [app for app in apps if app.name == named and app.source == "google"]
         if not store:
             raise UpdateError(f"refused: {named!r} isn't one of this phone's store apps")
-        if not (phone.store / APKEEP_SETTINGS).is_file():
+        settings = phone.store / APKEEP_SETTINGS
+        if not settings.is_file():
             raise UpdateError(f"refused: the private store has no {APKEEP_SETTINGS}")
+        if settings.stat().st_mode & 0o077:
+            raise UpdateError(f"refused: {APKEEP_SETTINGS} holds a token, so set its mode to 600")
         chosen += store
 
     for app in chosen:
@@ -159,9 +164,18 @@ def _installed_signers(app: App, adb: Adb, folder: Path) -> set[str]:
     return found
 
 
+class HttpsOnly(urllib.request.HTTPRedirectHandler):
+    """Refuse a redirect to an address that anyone on the network could answer for."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise urllib.error.URLError("it redirects to an address that isn't https")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def open_url(url: str) -> IO[bytes]:
     """Open a page on GitHub. Everything here that uses the network goes through this function."""
-    return urllib.request.urlopen(url, timeout=60)
+    return urllib.request.build_opener(HttpsOnly).open(url, timeout=60)
 
 
 def _from_github(app: App, folder: Path) -> list[Path]:
@@ -173,7 +187,7 @@ def _from_github(app: App, folder: Path) -> list[Path]:
             shutil.copyfileobj(sent, saved)
     except (OSError, HTTPException) as error:
         raise UpdateError(f"GitHub didn't send the file: {one_line(str(error))}") from None
-    except (KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, TypeError, ValueError):
         raise UpdateError("GitHub's list of releases can't be read") from None
     return [file]
 
@@ -199,7 +213,9 @@ def _newest_file(app: App, releases: list[dict]) -> str:
     _, urls = max(matching)
     if len(urls) > 1:
         raise UpdateError(f"refused: {len(urls)} files in the newest release match {app.file!r}")
-    if not urls[0].lower().startswith(f"https://github.com/{app.repo}/releases/download/".lower()):
+    folder = f"https://github.com/{app.repo}/releases/download/".lower()
+    climbs = ".." in urllib.parse.unquote(urls[0]).split("/")
+    if climbs or not urls[0].lower().startswith(folder):
         raise UpdateError("refused: the file's address isn't in the app's own repo")
     return urls[0]
 
