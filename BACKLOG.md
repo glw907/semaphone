@@ -98,9 +98,8 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 ### other settings
 
 - [ ] **#13** Brainstorm the remaining ways to distraction, and how to close them `#feature` `#settings` *(2026-12-31)*
-  Geoff's rule is that normal use of the phone can't turn off the calm setup, and that the same holds for Android's
-  Settings and any other part of the system with real distraction in it (`docs/phone-software-notes.md`). The session
-  lists every route and decides how each is closed. A known gap: a Slauncher installed over the cable that crashes
+  By Geoff's calm rule (`docs/phone-software-notes.md`), reaching anything outside Semaphone in normal use is a failure,
+  while the cable may change or remove anything. The session lists every route and decides how each is closed. A known gap: a Slauncher installed over the cable that crashes
   leaves a home chooser, where its owner can pick LineageOS's launcher for good (seen in sitting 3). Geoff asked for the
   session.
   Placement: milestone other settings.

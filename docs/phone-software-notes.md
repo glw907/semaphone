@@ -8,10 +8,11 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 
 - Slauncher is the only launcher Semaphone puts on a phone, and mLauncher comes off (Geoff, 2026-12-31). LineageOS's
   built-in launcher can't be uninstalled. It also draws the recent apps screen, and it is the way back.
-- The goal is an intentional experience that normal use of the phone can't turn off (Geoff, 2026-12-31). Blocking adb
-  isn't a goal, so disabling a system app over the cable is enough.
-  The same goes for Android's Settings and any other part of the system that can bring in serious distraction (Geoff,
-  2026-12-31).
+- **The calm rule (Geoff, 2026-12-31):** "Any access to anything outside the Semaphone expereince during the normal
+  course of using the phone represents a failure. But we're not trying to lock people phones. They should be able to
+  whatever they want with a cable and command line access, including removing semaphone." Android's Settings counts as
+  outside, and so does any other part of the system with real distraction in it. Disabling a system app over the cable
+  is therefore enough.
 - **Geoff:** the software should "provision the phone, form the backbone if the user experience, manage a controlled
   group of settings, and handle updates."
 - **Geoff:** stay on official LineageOS, with our own screens. Apps sit in fixed places set by provisioning.
