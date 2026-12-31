@@ -21,6 +21,9 @@ The first spec's sittings, in order, with the phone on the cable. `semaphone-bui
 4. Sitting 6 updates apps. First, Geoff chooses how the Google token is made: `apkeep` makes it only from a one-use code
    on its command line, then prints it (PR #11, "For Geoff").
 
+While in development, the first phone stays awake on USB, so it doesn't lock. Before it goes back to daily use, run
+`adb -s "$SERIAL" shell settings put global stay_on_while_plugged_in 0`.
+
 ## The phones
 
 - **First phone (Pixel 8a, LineageOS 24.0):** used every day, and the test phone for each milestone. Setup is unfinished.
