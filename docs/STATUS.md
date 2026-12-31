@@ -21,7 +21,7 @@ Saved 2026-12-30. There is no spec yet. A hands-on trial on a Pixel 8 comes firs
    at once, while it can still be returned.
 3. Ask Geoff before the wipe. Then install LineageOS by its own Pixel 8 page,
    <https://wiki.lineageos.org/devices/shiba/install/>, and the add-on. Prove the list in `phone-software-notes.md`.
-4. Settle backup for a phone with no server ("The default phone" in that file). Then bring Geoff the questions at the end of that file's "Findings of the second design read", one at a time, and draw the
+4. Ask Geoff whether the photo copies on the backup drive are ordinary files or encrypted ("The default phone" in that file). Then bring him the questions at the end of that file's "Findings of the second design read", one at a time, and draw the
    missing mockups for his approval. Also bring him a first set of background pictures, by "Backgrounds" in that file.
 5. Write the spec through `building-from-specs`. The brainstorm is finished except for step 4, and both of its Fable reads
    are used. The spec writer is Opus at high.

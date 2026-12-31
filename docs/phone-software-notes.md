@@ -256,7 +256,19 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
     LineageOS's full Settings. They turn off again at the next restart (proposed).
   - To prove on the Pixel 8: which of these can be removed, that calls, Wi-Fi sign-in, and permission prompts still work with
     the screens off, and that the screens stay off after an update.
-- **Open:** backup. With no server or computer, a lost phone takes its contacts, photos, and notes with it.
+- **Backup: a USB drive is the default (Geoff, 2026-12-30).** Each phone comes with a USB-C drive. LineageOS's included app,
+  Seedvault, makes an encrypted copy that a 12-word recovery code opens. Read in its lineage-24.0 source, not yet run:
+  - Plugging in the drive chosen at setup starts a backup by itself when the last one is over a day old
+    (`UsbIntentReceiver.kt`).
+  - It covers contacts kept on the phone, texts, and the data of apps that allow backup. Fossify Notes allows it.
+  - It doesn't cover the calendar (`allowBackup="false"` in CalendarProvider) or pictures inside texts
+    (`TelephonyBackupAgent.java`).
+  - Its photo and file backup is marked beta: "Do not rely on it for important data." Leave it off.
+  - So our software copies photos, videos, recordings, and the calendar to the same drive (proposed).
+  - Our settings app gets a "Backup" line that shows the last backup's date and opens Seedvault (proposed). It would be the
+    ninth line.
+  - **Open:** whether the photo copies are ordinary files or encrypted.
+  - To prove on the Pixel 8: a backup, then a full restore after a wipe that Geoff has approved.
 
 ## Keyboard and trial phone, 2026-12-30
 
