@@ -8,7 +8,8 @@ import java.time.temporal.ChronoUnit
 
 /**
  * When a Quiet turned on at [now] ends. "For an hour" is 60 minutes, whatever the clocks do. "Until
- * morning" is the next time the clock reads [morning]. It is in whole seconds, as the rule keeps it.
+ * morning" is the next time the clock reads [morning]. The end is in whole seconds, as the rule
+ * keeps it.
  */
 fun quietEnd(
     now: ZonedDateTime,

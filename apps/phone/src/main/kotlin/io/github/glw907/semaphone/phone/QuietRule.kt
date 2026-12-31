@@ -24,13 +24,25 @@ enum class Sound { STARRED_CALLERS, REPEAT_CALLERS, ALARMS, MEDIA, TEXTS }
 /** What Quiet tells Android: the name of the class of its page, its address, and its sounds. */
 data class QuietRule(val page: String, val address: String, val letsThrough: Set<Sound>)
 
-/** The address keeps the choice, because at 6:00 both choices can end at 7:00. */
-fun quietRule(choice: QuietChoice, until: Instant, parts: QuietParts) = QuietRule(
-    page = parts.page.name,
+/**
+ * The rule that names [page], the class of Quiet's page. The address keeps the choice, because at
+ * 6:00 both choices end at 7:00. Media passes, because blocking it silences the music or video that
+ * the owner starts.
+ */
+fun quietRule(choice: QuietChoice, until: Instant, page: String) = QuietRule(
+    page = page,
     address = "$ADDRESS${choice.word}/${until.epochSecond}",
     letsThrough =
         setOf(Sound.STARRED_CALLERS, Sound.REPEAT_CALLERS, Sound.ALARMS, Sound.MEDIA)
 )
+
+/**
+ * Whether [state] is already what [rule] asks for. Such a rule is left alone. The first screen asks
+ * at each return, and so does a phone that is still locked, where Android can't find Quiet's page
+ * and would refuse the rule.
+ */
+internal fun isAlreadyOn(rule: QuietRule, state: QuietState): Boolean =
+    state == quietIn(rule.address)
 
 /** The choice and the end in a rule's [address], or null when the rule isn't Quiet's. */
 fun quietIn(address: String): QuietState.On? {

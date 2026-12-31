@@ -36,6 +36,10 @@ interface Quiet {
 /**
  * Keeps Quiet in one do-not-disturb rule of Android's, which holds the choice and the end too.
  * Nothing is kept in a file, so all of it can be read before the phone is first unlocked.
+ *
+ * The app's manifest needs `ACCESS_NOTIFICATION_POLICY`, `USE_EXACT_ALARM`, and both of [parts],
+ * the receiver with `directBootAware`. They aren't in this library's manifest, because another app
+ * that uses the library has no Quiet.
  */
 class PhoneQuiet(private val context: Context, private val parts: QuietParts) : Quiet {
     private val notifications = context.getSystemService(NotificationManager::class.java)
@@ -48,29 +52,16 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
     override val state: Flow<QuietState> =
         context.broadcasts(changes).map { read() }.distinctUntilChanged()
 
-    /** The alarm is last, because a rule that isn't on has nothing to end. */
+    /**
+     * The alarm is last, so that a failure before it can't move the alarm of a rule that kept its
+     * old end. A rule left with no alarm ends when the first screen next shows.
+     */
     override fun turnOn(choice: QuietChoice, until: Instant) {
         if (!notifications.isNotificationPolicyAccessGranted) return
-        val rule = quietRule(choice, until, parts)
-        val saved = savedRule()
-        // The first screen asks for this at each return, so a rule that is already on is left alone.
-        if (saved == null || saved.quiet != quietIn(rule.address) || !isOn(saved)) {
-            save(saved, androidRule(rule))
-        }
+        val rule = quietRule(choice, until, parts.page.name)
+        if (!isAlreadyOn(rule, read())) save(androidRule(rule))
         // The end is a moment, so a change of time zone doesn't move it.
         alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, until.toEpochMilli(), alarm())
-    }
-
-    /** A new address turns the rule off, so its state is set after it. */
-    private fun save(saved: SavedRule?, rule: AutomaticZenRule) {
-        val id =
-            if (saved == null) {
-                notifications.addAutomaticZenRule(rule)
-            } else {
-                notifications.updateAutomaticZenRule(saved.id, rule)
-                saved.id
-            }
-        setState(id, rule.conditionId, Condition.STATE_TRUE)
     }
 
     override fun turnOff() {
@@ -80,11 +71,23 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
 
     private fun read(): QuietState {
         val rule = savedRule() ?: return QuietState.Off
-        return if (isOn(rule)) rule.quiet else QuietState.Off
+        val on = notifications.getAutomaticZenRuleState(rule.id) == Condition.STATE_TRUE
+        return if (on) rule.quiet else QuietState.Off
     }
 
-    private fun isOn(rule: SavedRule) =
-        notifications.getAutomaticZenRuleState(rule.id) == Condition.STATE_TRUE
+    /** A new address turns the rule off, so its state is set after it. */
+    private fun save(rule: AutomaticZenRule) {
+        val saved = savedRule()
+        val id =
+            if (saved == null) {
+                notifications.addAutomaticZenRule(rule)
+            } else {
+                // False means that Android can't store its own settings. Nothing here can mend it.
+                notifications.updateAutomaticZenRule(saved.id, rule)
+                saved.id
+            }
+        setState(id, rule.conditionId, Condition.STATE_TRUE)
+    }
 
     /** Android refuses to list the rules of an app without do-not-disturb access. */
     private fun savedRule(): SavedRule? {
@@ -114,7 +117,7 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
     private fun alarm(): PendingIntent = PendingIntent.getBroadcast(
         context,
         0,
-        Intent(context, parts.alarm),
+        Intent(context, parts.alarmReceiver),
         PendingIntent.FLAG_IMMUTABLE
     )
 }
@@ -122,7 +125,10 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
 /** Quiet's rule as Android holds it. */
 private class SavedRule(val id: String, val address: Uri, val quiet: QuietState.On)
 
-/** Sets every kind of sound, because Android fills one left out from the phone's own setting. */
+/**
+ * Sets every kind of sound, because Android fills one left out from its own defaults, or from what
+ * the rule said before.
+ */
 private fun androidPolicy(letsThrough: Set<Sound>) = ZenPolicy
     .Builder()
     .disallowAllSounds()
@@ -138,4 +144,4 @@ private fun androidPolicy(letsThrough: Set<Sound>) = ZenPolicy
 private fun people(allowed: Boolean, who: Int) = if (allowed) who else ZenPolicy.PEOPLE_TYPE_NONE
 
 /** The parts of an app that Quiet's rule and alarm name: its page, and what the alarm wakes. */
-class QuietParts(val page: Class<out Activity>, val alarm: Class<out BroadcastReceiver>)
+class QuietParts(val page: Class<out Activity>, val alarmReceiver: Class<out BroadcastReceiver>)

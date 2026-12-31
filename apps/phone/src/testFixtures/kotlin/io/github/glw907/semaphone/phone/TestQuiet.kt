@@ -12,7 +12,7 @@ class TestQuiet(private val parts: QuietParts) : Quiet {
 
     /** The state is read back from the rule's address, as on a phone. */
     override fun turnOn(choice: QuietChoice, until: Instant) {
-        val given = quietRule(choice, until, parts)
+        val given = quietRule(choice, until, parts.page.name)
         rule = given
         state.value = checkNotNull(quietIn(given.address))
         alarm = until

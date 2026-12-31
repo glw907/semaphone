@@ -35,7 +35,7 @@ class QuietManifestTest {
 
     @Test
     fun theAlarmReachesItsReceiverBeforeTheFirstUnlock() =
-        assertWorksLocked(part("receiver", quietParts.alarm.name))
+        assertWorksLocked(part("receiver", quietParts.alarmReceiver.name))
 
     @Test
     fun thePhonesStartReachesItsReceiverBeforeAndAfterTheFirstUnlock() {

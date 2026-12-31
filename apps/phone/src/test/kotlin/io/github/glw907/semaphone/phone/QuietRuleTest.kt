@@ -1,20 +1,18 @@
 package io.github.glw907.semaphone.phone
 
-import android.app.Activity
-import android.content.BroadcastReceiver
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuietRuleTest {
-    private val parts = QuietParts(Activity::class.java, BroadcastReceiver::class.java)
     private val end = Instant.ofEpochSecond(1_798_718_400)
 
     @Test
-    fun starredCallersRepeatCallersAndAlarmsPassAndTextsDoNot() {
-        val passes = quietRule(QuietChoice.HOUR, end, parts).letsThrough
+    fun starredCallersRepeatCallersAlarmsAndMediaPassAndTextsDoNot() {
+        val passes = quietRule(QuietChoice.HOUR, end, "QuietPage").letsThrough
 
         assertEquals(
             setOf(Sound.STARRED_CALLERS, Sound.REPEAT_CALLERS, Sound.ALARMS, Sound.MEDIA),
@@ -46,5 +44,22 @@ class QuietRuleTest {
         "semaphone://quiet/week/1798718400"
     ).forEach { assertNull(it, quietIn(it)) }
 
-    private fun address(choice: QuietChoice) = quietRule(choice, end, parts).address
+    @Test
+    fun onlyTheSameChoiceAndEndAreAlreadyOn() {
+        val rule = quietRule(QuietChoice.HOUR, end, "QuietPage")
+
+        assertTrue(isAlreadyOn(rule, QuietState.On(QuietChoice.HOUR, end)))
+        assertFalse(isAlreadyOn(rule, QuietState.Off))
+        assertFalse(isAlreadyOn(rule, QuietState.On(QuietChoice.MORNING, end)))
+        assertFalse(isAlreadyOn(rule, QuietState.On(QuietChoice.HOUR, end.plusSeconds(1))))
+    }
+
+    @Test
+    fun aPartOfASecondInTheEndIsNotADifference() {
+        val rule = quietRule(QuietChoice.HOUR, end.plusMillis(900), "QuietPage")
+
+        assertTrue(isAlreadyOn(rule, QuietState.On(QuietChoice.HOUR, end)))
+    }
+
+    private fun address(choice: QuietChoice) = quietRule(choice, end, "QuietPage").address
 }
