@@ -43,10 +43,6 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 
 ### slauncher
 
-- [ ] **#3** Add ktlint with compose-rules to the gate `#improvement` `#slauncher` *(2026-12-30)*
-  The task `first-screen` of `docs/specs/2026-12-30-first-milestones.md` builds it, by that spec's call 27.
-  Placement: milestone slauncher.
-
 ### full backup
 
 ### settings app
@@ -110,6 +106,21 @@ short spec when it is next. A milestone's spec sweeps its items at design.
 ## On touch
 
 Each item fires when a task changes the path it names, or when the event it names happens.
+
+- [ ] **#11** Make the gate fail on a Kotlin comment over 100 columns `#improvement` `#slauncher` *(2026-12-31)*
+  `ktlint` passes such a comment, though `docs/code-rules.md` sets the limit, so a long one can merge unseen. No comment
+  is over it now. Found by PR #8.
+  Placement: on touch `scripts/gate.d/70-apps.sh`.
+- [ ] **#10** Give the `adb` wrapper a method that returns bytes `#improvement` `#tool` *(2026-12-31)*
+  `tool/src/semaphone/adb.py` returns only text, so `copy` turns it back into bytes to save a file. Found by PR #6.
+  Placement: on touch `tool/src/semaphone/adb.py`.
+- [ ] **#9** Keep `apkeep.ini` and `*.p12` out of Git `#improvement` `#tool` *(2026-12-31)*
+  `.gitignore` covers neither. `apkeep.ini` holds the update account's token and this repo is public, so a copy made
+  inside it could be committed. Found by PRs #1 and #11.
+  Placement: on touch `.gitignore`.
+- [ ] **#8** Drop the README line that says the design isn't written `#improvement` `#docs` *(2026-12-31)*
+  The first spec is built, so the line misleads a reader. Found by PR #1.
+  Placement: on touch `README.md`.
 
 ## Unplaced
 

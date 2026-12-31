@@ -1,21 +1,18 @@
 # Semaphone status
 
-Saved 2026-12-30. Geoff approved the first spec, `docs/specs/2026-12-30-first-milestones.md`. It covers Claude's setup
-for this repo and milestones 1 and 2. Its chain is running, in the tab `first-milestones-chain`. `BACKLOG.md` lists all eight milestones.
+Saved 2026-12-31. The first spec, `docs/specs/2026-12-30-first-milestones.md`, is done: all 11 tasks are merged. Slauncher
+and the laptop tool are built and tested on the laptop. Neither has run on a phone. `BACKLOG.md` lists all eight milestones.
 
 ## Next
 
-1. Geoff reads `~/Backups/semaphone/scan-terms.txt`, the private list of names that must stay out of this repo, and adds
-   what it lacks. Claude drafted it on 2026-12-30.
-2. The chain is running. If its tab is lost, enter this line in a session in the main checkout:
+The spec's sittings, in order, with the phone on the cable. `semaphone-build` says how to run one.
 
-   ```text
-   Start the chain for docs/specs/2026-12-30-first-milestones.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2026-12-30-first-milestones.md, by building-from-specs "Chains".`
-   ```
-
-   It stops once, at the `guard` task, for Geoff to say "Merge".
-3. Sitting 1 ran on 2026-12-30, except the part that needs the phone's owner: signing in to the bank and travel apps
-   not yet tried, and to music, and sending from Mail. Its results are in the private store, under `private-notes`.
+1. Sitting 1's rest needs the phone's owner: signing in to the bank and travel apps not yet tried, and to music, and
+   sending from Mail. Earlier results are in the private store, under `private-notes`.
+2. Sitting 2 makes the release key. Nothing blocks it.
+3. Sitting 3 runs the probes, sitting 4 installs Slauncher, and sitting 5 restores the old texts and calls.
+4. Sitting 6 updates apps. First, Geoff chooses how the Google token is made: `apkeep` makes it only from a one-use code
+   on its command line, then prints it (PR #11, "For Geoff").
 
 ## The phones
 
@@ -34,7 +31,8 @@ for this repo and milestones 1 and 2. Its chain is running, in the tab `first-mi
 - `trial/`: throwaway versions of the home screen, the settings app, and `phone.py`. None has run on a phone.
 - An add-on package that has passed its checks on the laptop only. `trial/addon/` isn't in Git, and a copy is in the
   private store under `trial-addon-2026-12-30`.
-- The provisioning skill. The spec's first task corrects what it says about mLauncher, pure black, and Do Not Disturb.
+- The provisioning skill.
+- Slauncher in `apps/` and the laptop tool in `tool/`.
 
 ## Open, for later milestones
 
@@ -44,5 +42,3 @@ for this repo and milestones 1 and 2. Its chain is running, in the tab `first-mi
 - `flashing.md` covers only the Pixel 8a.
 
 The first phone's status and the earlier design notes are in the private store, under `private-notes`.
-
-- The chain of `docs/specs/2026-12-30-first-milestones.md` is done: all 11 tasks merged by 2026-12-31.
