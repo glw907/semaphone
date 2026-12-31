@@ -14,6 +14,8 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 - The settings app is separate and opens from the quick settings gear. `settings-map.md` lists what is on the phone, what
   is on the web page, and what has no screen. It replaces the eight lines first planned here.
 - Every settings line is words only, with no switches, and page titles are in the serif (Geoff, 2026-12-30).
+- On a settings line, a word that shows something is on, connected, or chosen is wisteria in the medium weight. "Off"
+  stays gray in the regular weight (Geoff, 2026-12-30).
 - Settings also shows under "More" and opens the same app (Geoff, 2026-12-30).
 - One LineageOS add-on package installs both apps and the styling. One private TOML file holds the setup for
   every phone, with a section for the shared defaults and one for each phone.
