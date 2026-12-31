@@ -23,7 +23,8 @@ class FirstScreenViewModelTest {
     private val clock = TestClock(LocalDateTime.of(2026, 12, 30, 14, 29))
     private val battery = TestBattery(Charge(percent = 62, low = false))
     private val layoutSetting = TestLayoutSetting("home org.example.music Music")
-    private val viewModel by lazy { FirstScreenViewModel(clock, battery, layoutSetting) }
+    private val layout = CurrentLayout(layoutSetting)
+    private val viewModel by lazy { FirstScreenViewModel(clock, battery, layout) }
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

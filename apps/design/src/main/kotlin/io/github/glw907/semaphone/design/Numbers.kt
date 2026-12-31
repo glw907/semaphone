@@ -36,14 +36,16 @@ private const val COLON_RISE = 0.125f
 fun LargeTime(text: String, color: Color, modifier: Modifier = Modifier) {
     val size = with(LocalDensity.current) { TimeStyle.fontSize.toDp() }
     val first = text.take(1)
-    val besideFirst = (widestDigit(TimeStyle) - textWidth(first, TimeStyle)) / 2
+    val widths = digitWidths(TimeStyle)
+    val digitWidth = widths.max()
+    val besideFirst = (digitWidth - widths[first.toInt()]) / 2
     EvenDigits(
         text,
         TimeStyle.copy(color = color),
+        digitWidth,
         modifier
             .clearAndSetSemantics { contentDescription = text }
             .shrinkToWidth()
-            .trimLine(size)
             .trimStart(besideFirst + spaceBefore(first, TimeStyle)),
         gap = size * TIME_SPACING,
         colonRise = size * COLON_RISE
@@ -66,23 +68,24 @@ fun ChangingNumber(
     EvenDigits(
         text,
         style.copy(color = color),
+        digitWidths(style).max(),
         modifier.clearAndSetSemantics { contentDescription = spoken }
     )
 }
 
 /**
- * Gives each digit the width of the widest one, so that a new digit doesn't move the others.
+ * Gives each digit [digitWidth], the width of the widest one, so that a new digit doesn't move the others.
  * Neither typeface has a set of digits of equal width.
  */
 @Composable
 private fun EvenDigits(
     text: String,
     style: TextStyle,
+    digitWidth: Dp,
     modifier: Modifier = Modifier,
     gap: Dp = 0.dp,
     colonRise: Dp = 0.dp
 ) {
-    val digitWidth = widestDigit(style)
     val centered = style.copy(textAlign = TextAlign.Center)
     Row(modifier, Arrangement.spacedBy(gap)) {
         for (character in text) {
@@ -97,24 +100,15 @@ private fun EvenDigits(
     }
 }
 
+/** The width of each digit from 0 to 9. */
 @Composable
-private fun widestDigit(style: TextStyle): Dp = ('0'..'9').maxOf { textWidth("$it", style) }
-
-@Composable
-private fun textWidth(text: String, style: TextStyle): Dp {
+private fun digitWidths(style: TextStyle): List<Dp> {
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    val width = remember(text, style, measurer) { measurer.measure(text, style).size.width }
-    return with(LocalDensity.current) { width.toDp() }
-}
-
-/**
- * Makes a line of text [height] tall, with the text still at its middle. A line height does this
- * only for a line taller than the typeface's natural one. Below that, Compose adds the space back.
- */
-private fun Modifier.trimLine(height: Dp) = layout { measurable, constraints ->
-    val content = measurable.measure(constraints)
-    val trimmed = height.roundToPx()
-    layout(content.width, trimmed) { content.place(0, (trimmed - content.height) / 2) }
+    val widths =
+        remember(style, measurer) {
+            ('0'..'9').map { measurer.measure("$it", style).size.width }
+        }
+    return with(LocalDensity.current) { widths.map { it.toDp() } }
 }
 
 /** Draws the content smaller, from its top left corner, when it is wider than the room it has. */

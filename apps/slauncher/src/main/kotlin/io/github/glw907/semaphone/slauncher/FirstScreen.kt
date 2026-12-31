@@ -89,10 +89,10 @@ private fun BatteryLevel(charge: Charge, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun AppRow(app: FirstScreenApp, onTap: () -> Unit, modifier: Modifier = Modifier) {
+private fun AppRow(app: FirstScreenApp, onTap: () -> Unit) {
     val spoken =
         if (app.missed) Modifier.semantics { stateDescription = "Missed" } else Modifier
-    TapRow(height = 72.dp, action = "open", onTap, modifier.then(spoken)) {
+    TapRow(height = 72.dp, action = "open", onTap, spoken) {
         EdgeText(app.name, AppNameStyle, colors.mainText, Modifier.weight(1f, fill = false))
         if (app.missed) MissedMark(Modifier.padding(start = 14.dp))
     }

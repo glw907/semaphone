@@ -1,5 +1,9 @@
 package io.github.glw907.semaphone.slauncher
 
+import io.github.glw907.semaphone.phone.LayoutSetting
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
 private const val MOST_FIRST_SCREEN_APPS = 6
 
 /** An app on the first screen, with the name its owner reads there. */
@@ -26,6 +30,18 @@ val StartingLayout =
             NamedApp("org.lineageos.aperture", "Camera")
         )
     )
+
+/** The layout in use. A setting that is missing or can't be read leaves the last good one. */
+class CurrentLayout(setting: LayoutSetting) {
+    /** Kept outside the flow, which starts over each time someone reads it. */
+    private var lastGood = StartingLayout
+
+    val layout: Flow<Layout> =
+        setting.text.map { text ->
+            text?.let(::parseLayout)?.let { lastGood = it }
+            lastGood
+        }
+}
 
 /**
  * Reads a layout of one instruction a line: `home PACKAGE NAME`, `name PACKAGE NAME`, or

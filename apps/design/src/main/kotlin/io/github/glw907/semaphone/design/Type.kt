@@ -21,7 +21,15 @@ private val Centered =
 internal val TimeStyle =
     TextStyle(
         fontFamily = Serif,
-        fontSize = 144.sp
+        fontSize = 144.sp,
+        lineHeight = 144.sp,
+        // Tight, because a line shorter than the typeface's natural one is otherwise padded out.
+        lineHeightStyle =
+            LineHeightStyle(
+                LineHeightStyle.Alignment.Center,
+                LineHeightStyle.Trim.Both,
+                LineHeightStyle.Mode.Tight
+            )
     )
 val DateStyle =
     TextStyle(

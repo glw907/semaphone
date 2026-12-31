@@ -20,7 +20,7 @@ internal data class PressTint(private val color: Color) : IndicationNodeFactory 
 private class PressTintNode(private val interactions: InteractionSource, private val color: Color) :
     Modifier.Node(),
     DrawModifierNode {
-    private var press: PressInteraction.Press? = null
+    private var pressed = false
         set(value) {
             field = value
             invalidateDraw()
@@ -30,16 +30,15 @@ private class PressTintNode(private val interactions: InteractionSource, private
         coroutineScope.launch {
             interactions.interactions.collect { interaction ->
                 when (interaction) {
-                    is PressInteraction.Press -> press = interaction
-                    is PressInteraction.Release -> if (interaction.press == press) press = null
-                    is PressInteraction.Cancel -> if (interaction.press == press) press = null
+                    is PressInteraction.Press -> pressed = true
+                    is PressInteraction.Release, is PressInteraction.Cancel -> pressed = false
                 }
             }
         }
     }
 
     override fun ContentDrawScope.draw() {
-        if (press != null) drawRect(color)
+        if (pressed) drawRect(color)
         drawContent()
     }
 }

@@ -30,7 +30,7 @@ class SlauncherActivity : ComponentActivity() {
                 FirstScreenViewModel(
                     PhoneClock(applicationContext),
                     PhoneBattery(applicationContext),
-                    PhoneLayoutSetting(applicationContext)
+                    CurrentLayout(PhoneLayoutSetting(applicationContext))
                 )
             }
         }
