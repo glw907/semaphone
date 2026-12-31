@@ -335,7 +335,12 @@ def test_a_dead_cable_or_ctrl_c_still_tries_every_cleanup(
     monkeypatch.setattr(Adb, "shell", shell)
     stand_in = phone.holding(*before_and_after())
     assert stand_in.run("restore-texts", "example", *COPY) == 1
-    assert tried == ["insert", "delete", ("set", "com.android.shell", "WRITE_SMS", "default")]
+    assert tried == [
+        "insert",
+        "delete",
+        "delete",
+        ("set", "com.android.shell", "WRITE_SMS", "default"),
+    ]
     out = capsys.readouterr().out
     assert "may still hold rows this run added" in out
     assert "may still be allowed to change texts" in out
@@ -355,6 +360,24 @@ def test_the_counts_are_reported_when_only_the_op_is_stuck(
     assert "should hold 5 texts and holds 4" in out
     assert "every row this run added is deleted" in out
     assert "may still be allowed to change texts" in out
+
+
+def test_a_failure_in_one_list_hides_and_skips_nothing_in_the_other(
+    phone: Phone, capsys: pytest.CaptureFixture[str]
+):
+    texts, calls = before_and_after(lost=1)
+    # The second read of the calls prints something that can't be read.
+    stand_in = phone.holding(
+        texts,
+        [calls[0], "?", calls[0]],
+        first="[[reply]]\npattern = 'shell content delete --uri content://sms .*'\nexit = 1\n",
+    )
+    assert stand_in.run("restore-texts", "example", *COPY) == 1
+    out = capsys.readouterr().out
+    assert "should hold 5 texts and holds 4" in out
+    assert "calls on the phone can't be read" in out
+    assert out.count("may still hold rows this run added") == 1
+    assert len(commands(stand_in, "content", "delete")) == 2
 
 
 def test_a_marker_that_cant_be_written_is_said_plainly(
@@ -439,10 +462,21 @@ def test_the_probe_fails_when_a_row_reads_back_changed(
     assert len(commands(stand_in, "content", "delete")) == 2
 
 
+def test_a_probe_is_refused_while_an_earlier_ones_rows_remain(
+    phone: Phone, capsys: pytest.CaptureFixture[str]
+):
+    texts, calls = probe_states(restore.PROBE_TEXTS)
+    stand_in = phone.holding([texts[1]], [calls[0]])
+    assert stand_in.run("restore-texts", "example", "--probe") == 2
+    assert "from an earlier probe are still on the phone" in capsys.readouterr().err
+    assert ops(stand_in) == []
+    assert commands(stand_in, "content", "insert") == []
+
+
 def test_the_probe_reports_a_row_it_couldnt_delete(
     phone: Phone, capsys: pytest.CaptureFixture[str]
 ):
     texts, calls = probe_states(restore.PROBE_TEXTS)
     stand_in = phone.holding(texts[:2], calls)
     assert stand_in.run("restore-texts", "example", "--probe") == 1
-    assert "aren't back to what they were" in capsys.readouterr().out
+    assert "it held 1 texts before and holds 4" in capsys.readouterr().out

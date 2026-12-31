@@ -9,13 +9,14 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from semaphone import SemaphoneError, config
 from semaphone.adb import Adb
 
-# Both queries print every row a phone holds.
-QUERY_TIMEOUT = 600
+# A query prints every row a phone holds, and a delete may take out as many.
+WHOLE_LIST_TIMEOUT = 600
 
 # Column to value, without the columns that read NULL.
 type Row = dict[str, str]
@@ -194,7 +195,7 @@ def read_phone(adb: Adb, table: Table) -> list[Row]:
         table.uri,
         "--projection",
         ":".join(("_id", *table.numbers, *table.words, *table.end)),
-        timeout=QUERY_TIMEOUT,
+        timeout=WHOLE_LIST_TIMEOUT,
     )
     rows = parse(table, printed, "on the phone", ["_id"])
     return sorted(rows, key=lambda row: int(row["_id"]))
@@ -231,34 +232,6 @@ def insert(adb: Adb, table: Table, row: Row) -> None:
         raise RestoreError(f"the phone refused one of the {table.name}")
 
 
-def check_added(adb: Adb, plans: Sequence[Plan], exact: bool) -> None:
-    """Fail unless the phone holds what it held before and the planned rows.
-
-    Args:
-        adb: The phone.
-        plans: What was added.
-        exact: Whether to compare each added row, and not only the counts.
-    """
-    problems = []
-    for each in plans:
-        after = read_phone(adb, each.table)
-        expected = each.held + len(each.rows)
-        if len(after) != expected:
-            problems.append(
-                f"the phone should hold {expected} {each.table.name} and holds {len(after)}"
-            )
-        elif exact:
-            added = [
-                {column: value for column, value in row.items() if column != "_id"}
-                for row in after
-                if int(row["_id"]) > each.last_id
-            ]
-            if added != each.rows:
-                problems.append(f"the {each.table.name} didn't read back as they were sent")
-    if problems:
-        raise RestoreError(", and ".join(problems))
-
-
 def add_rows(adb: Adb, plans: Sequence[Plan], probe: bool) -> None:
     # The shell holds the permission, but this op is off by default (AppOpsManager.java:3122).
     # The call list's op is on by default.
@@ -270,28 +243,58 @@ def add_rows(adb: Adb, plans: Sequence[Plan], probe: bool) -> None:
             if probe:
                 took = time.perf_counter() - start
                 print(f"{each.table.name} {number}: {took:.2f} seconds")
-    check_added(adb, plans, exact=probe)
 
 
-def remove_rows(adb: Adb, plans: Sequence[Plan]) -> None:
-    """Delete every row above the `_id`s recorded before the first insert, and check they're gone."""
-    for each in plans:
-        where = f"_id>{each.last_id} AND {each.table.shown}"
-        adb.shell("content", "delete", "--uri", each.table.uri, "--where", where)
-    if any(len(read_phone(adb, each.table)) != each.held for each in plans):
-        raise RestoreError("the counts aren't back to what they were before this run")
+def check_added(adb: Adb, added: Plan, exact: bool) -> None:
+    """Fail unless the phone holds what it held before and the planned rows.
+
+    Args:
+        adb: The phone.
+        added: What was added to one list.
+        exact: Whether to compare each added row, and not only the counts.
+    """
+    name = added.table.name
+    after = read_phone(adb, added.table)
+    expected = added.held + len(added.rows)
+    if len(after) != expected:
+        raise RestoreError(f"the phone should hold {expected} {name} and holds {len(after)}")
+    new = [
+        {column: value for column, value in row.items() if column != "_id"}
+        for row in after
+        if int(row["_id"]) > added.last_id
+    ]
+    if exact and new != added.rows:
+        raise RestoreError(f"the {name} didn't read back as they were sent")
 
 
-def failure(step: Callable[[], object]) -> str | None:
-    """Run a step and say what stopped it, so that the cleanup after it always runs."""
-    try:
-        step()
-    except SemaphoneError as error:
-        return str(error)
-    # Whatever it is, Ctrl-C too: skipping the cleanup would leave a half-done restore.
-    except BaseException as error:  # noqa: BLE001
-        return f"stopped by {type(error).__name__}"
-    return None
+def remove_rows(adb: Adb, added: Plan) -> None:
+    """Delete every row above the `_id` recorded before the first insert, and check they're gone."""
+    adb.shell(
+        "content",
+        "delete",
+        "--uri",
+        added.table.uri,
+        "--where",
+        f"_id>{added.last_id} AND {added.table.shown}",
+        timeout=WHOLE_LIST_TIMEOUT,
+    )
+    left = len(read_phone(adb, added.table))
+    if left != added.held:
+        raise RestoreError(f"it held {added.held} {added.table.name} before and holds {left}")
+
+
+def failures(*steps: Callable[[], object]) -> list[str]:
+    """Run every step, whatever stops the ones before it, and say what stopped each."""
+    problems = []
+    for step in steps:
+        try:
+            step()
+        except SemaphoneError as error:
+            problems.append(str(error))
+        # Whatever it is, Ctrl-C too: skipping the cleanup would leave a half-done restore.
+        except BaseException as error:  # noqa: BLE001
+            problems.append(f"stopped by {type(error).__name__}")
+    return problems
 
 
 def restore(adb: Adb, plans: Sequence[Plan], probe: bool) -> list[str]:
@@ -300,19 +303,20 @@ def restore(adb: Adb, plans: Sequence[Plan], probe: bool) -> list[str]:
     Returns:
         What went wrong, first to last. Empty when all of it worked.
     """
-    problems = []
-    if problem := failure(lambda: add_rows(adb, plans, probe)):
-        problems.append(problem)
+    problems = failures(partial(add_rows, adb, plans, probe))
+    if not problems:
+        problems = failures(*(partial(check_added, adb, each, probe) for each in plans))
     if problems or probe:
-        if problem := failure(lambda: remove_rows(adb, plans)):
-            problems.append(f"the phone may still hold rows this run added: {problem}")
-        elif problems:
+        left = failures(*(partial(remove_rows, adb, each) for each in plans))
+        problems += [f"the phone may still hold rows this run added: {each}" for each in left]
+        if problems and not left:
             problems.append("every row this run added is deleted")
-    if problem := failure(
-        lambda: adb.shell("appops", "set", "com.android.shell", "WRITE_SMS", "default")
-    ):
-        problems.append(f"adb may still be allowed to change texts on the phone: {problem}")
-    return problems
+    stuck = failures(
+        partial(adb.shell, "appops", "set", "com.android.shell", "WRITE_SMS", "default")
+    )
+    return problems + [
+        f"adb may still be allowed to change texts on the phone: {each}" for each in stuck
+    ]
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
@@ -365,6 +369,11 @@ def run(args: argparse.Namespace) -> int:
         )
     if args.dry_run:
         return 0
+    if args.probe and [each.rows for each in plans] != [texts, calls]:
+        raise RestoreError(
+            "refused: made-up rows from an earlier probe are still on the phone. Delete the texts "
+            f"and the call from {PROBE_CALLS[0]['number']} there first"
+        )
 
     problems = restore(adb, plans, args.probe)
     if problems:
