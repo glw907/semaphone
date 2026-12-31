@@ -40,11 +40,12 @@ def load_terms(path: Path) -> Terms:
     return terms
 
 
-def redact(label: str, terms: Terms) -> str:
-    """Hide any term in a file's name, which a hit would otherwise print."""
-    for number, pattern in terms.items():
-        label = pattern.sub(f"[term {number}]", label)
-    return label
+def redact(text: str, terms: Terms) -> str:
+    """Hide any term in text that is about to be printed, such as a file's name."""
+    # Longest first, so that a short term can't break up a longer one that holds it.
+    for number, pattern in sorted(terms.items(), key=lambda t: len(t[1].pattern), reverse=True):
+        text = pattern.sub(f"[term {number}]", text)
+    return text
 
 
 def hits(label: str, data: bytes, terms: Terms, first: int = 1) -> Iterator[str]:
@@ -102,12 +103,17 @@ def main() -> int:
     sys.stdout.reconfigure(errors="backslashreplace")
 
     found = False
+    terms: Terms = {}
     try:
-        for hit in scan(args.text, load_terms(args.terms)):
+        terms = load_terms(args.terms)
+        for hit in scan(args.text, terms):
             found = True
             print(hit)
     except (ScanError, OSError) as error:
-        print(f"scan.py: {error}", file=sys.stderr)
+        # An OSError's own text escapes some characters in the name, which could
+        # keep a term from matching.
+        reason = f"{error.filename}: {error.strerror}" if isinstance(error, OSError) else str(error)
+        print(f"scan.py: {redact(reason, terms)}", file=sys.stderr)
         return 2
     return int(found)
 

@@ -78,6 +78,22 @@ class Scan(unittest.TestCase):
         self.track("Example0001.md", b"a.b\n")
         self.assertEqual(self.scan(), (1, "[term 4].md:0: term 4\n[term 4].md:1: term 5\n"))
 
+    def test_term_that_holds_a_shorter_term_is_hidden_whole(self):
+        self.terms.write_text("Quux\nZebulon Quux\n")
+        self.track("Zebulon Quux.md", b"")
+        self.assertEqual(self.scan(), (1, "[term 2].md:0: term 1\n[term 2].md:0: term 2\n"))
+
+    @unittest.skipIf(os.geteuid() == 0, "root can read any file")
+    def test_term_in_an_unreadable_files_name_is_hidden(self):
+        self.track("Example0001.md", b"")
+        (self.repo / "Example0001.md").chmod(0)
+        self.assertEqual(self.scan(), (2, "[term 4].md:0: term 4\n"))
+        self.assertIn("[term 4].md: Permission denied", self.stderr)
+
+    def test_term_in_a_missing_text_files_name_is_hidden(self):
+        self.assertEqual(self.scan("--text", "example0001.md"), (2, ""))
+        self.assertIn("[term 4].md", self.stderr)
+
     def test_link_is_read_as_its_target_path(self):
         (self.repo / "link").symlink_to("/nowhere/example0001")
         self.git("add", "link")
