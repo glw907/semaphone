@@ -55,7 +55,8 @@ internal val MoreStyle =
         lineHeightStyle = Centered
     )
 
-val TitleStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp, lineHeight = 57.sp)
+/** A settings page's title. [SettingsPage] sets it on its line. */
+internal val TitleStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp)
 
 /** The name of a line on a settings page. */
 internal val LineNameStyle = TextStyle(fontFamily = Sans, fontSize = 34.sp)

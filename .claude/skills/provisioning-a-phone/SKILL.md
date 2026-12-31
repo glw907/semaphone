@@ -9,10 +9,11 @@ The same files must produce the same phone every time. Anything you do to a phon
 defect in the files. Fix the file first, then run the step from it.
 
 **Status, 2026-12-29:** steps 2 to 6 have run once, on a Pixel 8a with LineageOS 24.0, and were corrected where they
-failed. The Hotspot button was added to step 6 on 2026-12-30 and Quiet's switch on 2026-12-31, and neither has run. The same day the Do Not Disturb command
-left step 6, and no real call has been tested since. In step 7, microG, the launcher, the wallpaper, and the mail,
-contacts, and calendar accounts are set up. Sending mail, the rest of step 7, steps 8 and 9, and the photo commands are
-untested. The laptop tool now does part of steps 2, 4, and 7. Its commands haven't run on a phone.
+failed. The Hotspot button was added to step 6 on 2026-12-30 and Quiet's switch on 2026-12-31, and neither has run. On
+2026-12-30 the Do Not Disturb command left step 6, and no real call has been tested since. In step 7, microG, the
+launcher, the wallpaper, and the mail, contacts, and calendar accounts are set up. Sending mail, the rest of step 7,
+steps 8 and 9, and the photo commands are untested. The laptop tool now does part of steps 2, 4, and 7. Its commands
+haven't run on a phone.
 
 | File | Holds |
 | --- | --- |

@@ -43,8 +43,8 @@ import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.phone.Charge
 
 /**
- * The time, the date, the battery, up to six apps, and when Quiet ends while it is on. [BothScreens] draws "More" below them, in
- * the room left for it here.
+ * The time, the date, the battery, up to six apps, and when Quiet ends while it is on.
+ * [BothScreens] draws "More" below them, in the room left for it here.
  */
 @Composable
 fun FirstScreen(

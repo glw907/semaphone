@@ -11,7 +11,9 @@ import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** What Quiet's page shows. [on] is null while "Off" is the chosen line. */
 data class QuietScreenState(val on: ChosenQuiet?, val morningStarts: String)
@@ -39,16 +41,30 @@ class QuietViewModel(
 
     /**
      * Turns Quiet on for [choice], or off when it is null. A tap on the line that is already
-     * chosen changes nothing, so a second tap can't move the end.
+     * chosen changes nothing, so a second tap can't move the end. Quiet is read afresh for each
+     * tap, because [state] follows a change a moment late and a quick second tap would be lost.
      */
     fun choose(choice: QuietChoice?) {
-        if (choice == state.value?.on?.choice) return
-        if (choice == null) {
-            quiet.turnOff()
-        } else {
-            quiet.turnOn(choice, quietEnd(instants.instant().atZone(zone()), choice, morning))
+        viewModelScope.launch {
+            val on = quiet.state.first() as? QuietState.On
+            when (choice) {
+                on?.choice -> Unit
+                null -> quiet.turnOff()
+                else -> quiet.turnOn(choice, endOf(choice))
+            }
         }
     }
+
+    /**
+     * Ends a Quiet that is past its time, or sets its lost alarm again. Call it each time the page
+     * shows, because the pull-down switch can open this page before the first screen has shown.
+     */
+    fun onShown() {
+        viewModelScope.launch { checkQuiet(quiet, instants) }
+    }
+
+    private fun endOf(choice: QuietChoice) =
+        quietEnd(instants.instant().atZone(zone()), choice, morning)
 
     private fun chosen(quiet: QuietState): ChosenQuiet? = when (quiet) {
         QuietState.Off -> null

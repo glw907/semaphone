@@ -37,4 +37,9 @@ class QuietActivity : ComponentActivity() {
         fadeInAndOut()
         setContent { Page { QuietScreen(quiet) } }
     }
+
+    override fun onResume() {
+        super.onResume()
+        quiet.onShown()
+    }
 }

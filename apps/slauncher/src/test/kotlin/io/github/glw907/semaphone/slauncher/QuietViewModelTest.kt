@@ -86,6 +86,42 @@ class QuietViewModelTest {
     }
 
     @Test
+    fun aTapCountsBeforeThePageHasCaughtUp() = runTest {
+        // Nothing watches the page's state here, so it never learns that Quiet is on.
+        viewModel.choose(QuietChoice.HOUR)
+        viewModel.choose(null)
+        assertEquals(QuietState.Off, quiet.state.value)
+
+        viewModel.choose(QuietChoice.HOUR)
+        assertEquals(
+            QuietState.On(QuietChoice.HOUR, Instant.parse("2026-12-31T05:00:00Z")),
+            quiet.state.value
+        )
+    }
+
+    @Test
+    fun aQuietPastItsEndIsOffOnceThePageShows() = runTest {
+        watch(viewModel.state)
+        viewModel.choose(QuietChoice.HOUR)
+        now = now.plusSeconds(3600)
+        viewModel.onShown()
+
+        assertEquals(QuietScreenState(on = null, morningStarts = "7:00"), viewModel.state.value)
+    }
+
+    @Test
+    fun aLostAlarmIsSetAgainWhenThePageShows() = runTest {
+        viewModel.choose(QuietChoice.HOUR)
+        quiet.alarm = null
+        viewModel.onShown()
+
+        assertEquals(Instant.parse("2026-12-31T05:00:00Z"), quiet.alarm)
+    }
+
+    @Test
+    fun thePageIsEmptyUntilQuietHasBeenRead() = assertNull(viewModel.state.value)
+
+    @Test
     fun theEndFollowsTheTimeZone() = runTest {
         watch(viewModel.state)
         viewModel.choose(QuietChoice.MORNING)

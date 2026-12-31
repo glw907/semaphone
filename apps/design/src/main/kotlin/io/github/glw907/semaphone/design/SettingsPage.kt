@@ -6,15 +6,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 
 /**
- * A settings page inside a [Page]: its [title], and its [groups] from the top of the list down. Each
- * child of [groups] is one group, a single line included, and the page puts the gap between them.
+ * A settings page inside a [Page]: its [title], and its [groups] from the top of the list down.
+ * Each child of [groups] is one group, a single line included, and the page puts the gap between
+ * them.
  */
 @Composable
 fun SettingsPage(
@@ -30,6 +33,9 @@ fun SettingsPage(
             Modifier
                 .padding(start = PageMargin, top = TitleTop, end = PageMargin)
                 .semantics { heading() }
+                .height(TitleLine)
+                // The typeface's natural line is taller than ours, so it spills over evenly.
+                .wrapContentHeight(unbounded = true)
         )
         Column(
             Modifier.fillMaxWidth().padding(top = ListTop),

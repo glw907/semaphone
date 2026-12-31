@@ -29,7 +29,8 @@ fun ComponentActivity.setUpBars() {
 
 /**
  * Makes this page fade in over the page it was opened from, and fade out again at Back. Android
- * skips both when animations are turned off. Call it in `onCreate`.
+ * skips both when animations are turned off. It uses its own instead when the page opens from
+ * outside the app, as from the pull-down panel. Call it in `onCreate`.
  */
 fun Activity.fadeInAndOut() {
     overrideActivityTransition(
