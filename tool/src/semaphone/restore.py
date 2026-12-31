@@ -7,7 +7,7 @@ lines cited here are from LineageOS's `lineage-24.0` branch.
 import argparse
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -231,8 +231,8 @@ def insert(adb: Adb, table: Table, row: Row) -> None:
         raise RestoreError(f"the phone refused one of the {table.name}")
 
 
-def mismatch(adb: Adb, plans: Sequence[Plan], exact: bool) -> str | None:
-    """Say how the phone differs from what the plans should have left on it.
+def check_added(adb: Adb, plans: Sequence[Plan], exact: bool) -> None:
+    """Fail unless the phone holds what it held before and the planned rows.
 
     Args:
         adb: The phone.
@@ -255,59 +255,64 @@ def mismatch(adb: Adb, plans: Sequence[Plan], exact: bool) -> str | None:
             ]
             if added != each.rows:
                 problems.append(f"the {each.table.name} didn't read back as they were sent")
-    return ", and ".join(problems) or None
+    if problems:
+        raise RestoreError(", and ".join(problems))
 
 
-def remove(adb: Adb, plans: Sequence[Plan]) -> None:
+def add_rows(adb: Adb, plans: Sequence[Plan], probe: bool) -> None:
+    # The shell holds the permission, but this op is off by default (AppOpsManager.java:3122).
+    # The call list's op is on by default.
+    adb.shell("appops", "set", "com.android.shell", "WRITE_SMS", "allow")
+    for each in plans:
+        for number, row in enumerate(each.rows, 1):
+            start = time.perf_counter()
+            insert(adb, each.table, row)
+            if probe:
+                took = time.perf_counter() - start
+                print(f"{each.table.name} {number}: {took:.2f} seconds")
+    check_added(adb, plans, exact=probe)
+
+
+def remove_rows(adb: Adb, plans: Sequence[Plan]) -> None:
     """Delete every row above the `_id`s recorded before the first insert, and check they're gone."""
+    for each in plans:
+        where = f"_id>{each.last_id} AND {each.table.shown}"
+        adb.shell("content", "delete", "--uri", each.table.uri, "--where", where)
+    if any(len(read_phone(adb, each.table)) != each.held for each in plans):
+        raise RestoreError("the counts aren't back to what they were before this run")
+
+
+def failure(step: Callable[[], object]) -> str | None:
+    """Run a step and say what stopped it, so that the cleanup after it always runs."""
     try:
-        for each in plans:
-            where = f"_id>{each.last_id} AND {each.table.shown}"
-            adb.shell("content", "delete", "--uri", each.table.uri, "--where", where)
-        left = any(len(read_phone(adb, each.table)) != each.held for each in plans)
+        step()
     except SemaphoneError as error:
-        raise RestoreError(
-            f"the phone may still hold rows this run added, because {error}"
-        ) from None
-    if left:
-        raise RestoreError("the phone's counts aren't back to what they were before this run")
+        return str(error)
+    # Whatever it is, Ctrl-C too: skipping the cleanup would leave a half-done restore.
+    except BaseException as error:  # noqa: BLE001
+        return f"stopped by {type(error).__name__}"
+    return None
 
 
-def add(adb: Adb, plans: Sequence[Plan], probe: bool) -> str | None:
-    """Add the planned rows and check them, or leave the phone as it was and say what went wrong."""
-    try:
-        # The shell holds the permission, but this op is off by default (AppOpsManager.java:3122).
-        # The call list's op is on by default.
-        adb.shell("appops", "set", "com.android.shell", "WRITE_SMS", "allow")
-        try:
-            for each in plans:
-                for number, row in enumerate(each.rows, 1):
-                    start = time.perf_counter()
-                    insert(adb, each.table, row)
-                    if probe:
-                        took = time.perf_counter() - start
-                        print(f"{each.table.name} {number}: {took:.2f} seconds")
-            problem = mismatch(adb, plans, exact=probe)
-        except BaseException:  # Ctrl-C too: a half-done restore is worse than none.
-            remove(adb, plans)
-            raise
-        if problem or probe:
-            remove(adb, plans)
-        return problem
-    finally:
-        put_op_back(adb)
+def restore(adb: Adb, plans: Sequence[Plan], probe: bool) -> list[str]:
+    """Add the planned rows, and take them out again after a failure or a probe.
 
-
-def put_op_back(adb: Adb) -> None:
-    """Take away the shell's right to write texts, without hiding an error already on its way."""
-    try:
-        adb.shell("appops", "set", "com.android.shell", "WRITE_SMS", "default")
-    except SemaphoneError as error:
-        first = error.__context__
-        said = f"{first}. Also, " if isinstance(first, SemaphoneError) else ""
-        raise RestoreError(
-            f"{said}adb may still be allowed to change texts on the phone, because {error}"
-        ) from None
+    Returns:
+        What went wrong, first to last. Empty when all of it worked.
+    """
+    problems = []
+    if problem := failure(lambda: add_rows(adb, plans, probe)):
+        problems.append(problem)
+    if problems or probe:
+        if problem := failure(lambda: remove_rows(adb, plans)):
+            problems.append(f"the phone may still hold rows this run added: {problem}")
+        elif problems:
+            problems.append("every row this run added is deleted")
+    if problem := failure(
+        lambda: adb.shell("appops", "set", "com.android.shell", "WRITE_SMS", "default")
+    ):
+        problems.append(f"adb may still be allowed to change texts on the phone: {problem}")
+    return problems
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
@@ -361,14 +366,19 @@ def run(args: argparse.Namespace) -> int:
     if args.dry_run:
         return 0
 
-    problem = add(adb, plans, args.probe)
-    if problem:
-        print(f"FAIL: {problem}. Every row this run added is deleted")
+    problems = restore(adb, plans, args.probe)
+    if problems:
+        print("\n".join(["FAIL", *problems]))
         return 1
     if args.probe:
         print("ok: every made-up row read back as it was sent, and is deleted")
         return 0
-    marker.parent.mkdir(mode=0o700, exist_ok=True)
-    marker.write_text("".join(f"{len(each.rows)} {each.table.name} added\n" for each in plans))
+    try:
+        marker.parent.mkdir(mode=0o700, exist_ok=True)
+        marker.write_text("".join(f"{len(each.rows)} {each.table.name} added\n" for each in plans))
+    except OSError as error:
+        raise RestoreError(
+            f"every row was added, but {marker} can't be written: {error.strerror}"
+        ) from None
     print("ok: every row was added")
     return 0

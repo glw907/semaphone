@@ -5,6 +5,7 @@ import pytest
 from conftest import FIXTURES, Phones, StandIn
 
 from semaphone import restore
+from semaphone.adb import Adb, AdbError
 
 TEXTS = FIXTURES / "restore" / "texts.txt"
 CALLS = FIXTURES / "restore" / "calls.txt"
@@ -278,8 +279,9 @@ def test_a_failed_insert_deletes_what_went_in_and_puts_the_op_back(
         [calls[0]],
         first="[[reply]]\npattern = 'shell content insert .*body:s:Bring.*'\nexit = 1\n",
     )
-    assert stand_in.run("restore-texts", "example", *COPY) == 2
-    assert "Bring" not in capsys.readouterr().err
+    assert stand_in.run("restore-texts", "example", *COPY) == 1
+    said = capsys.readouterr()
+    assert "Bring" not in said.out + said.err
     assert len(commands(stand_in, "content", "insert")) == 3
     assert len(commands(stand_in, "content", "delete")) == 2
     assert ops(stand_in) == ["allow", "default"]
@@ -293,24 +295,75 @@ def test_an_insert_the_phone_cant_read_is_a_failure(phone: Phone):
         [calls[0]],
         first="[[reply]]\npattern = 'shell content insert .*'\nstdout = '[ERROR] Binding'\n",
     )
-    assert stand_in.run("restore-texts", "example", *COPY) == 2
+    assert stand_in.run("restore-texts", "example", *COPY) == 1
     assert len(commands(stand_in, "content", "insert")) == 1
     assert ops(stand_in) == ["allow", "default"]
 
 
-def test_rows_left_behind_are_reported_even_when_the_op_fails_too(
+def test_every_failure_is_reported_when_the_cleanup_fails_too(
+    phone: Phone, capsys: pytest.CaptureFixture[str]
+):
+    stand_in = phone.holding(
+        *before_and_after(lost=1),
+        first="[[reply]]\npattern = 'shell (content delete|appops .* default).*'\nexit = 1\n",
+    )
+    assert stand_in.run("restore-texts", "example", *COPY) == 1
+    out = capsys.readouterr().out
+    assert "should hold 5 texts and holds 4" in out
+    assert "may still hold rows this run added" in out
+    assert "may still be allowed to change texts" in out
+    assert "is deleted" not in out
+    assert not marker(stand_in).exists()
+
+
+@pytest.mark.parametrize("stop", [AdbError("adb shell didn't finish"), KeyboardInterrupt()])
+def test_a_dead_cable_or_ctrl_c_still_tries_every_cleanup(
+    phone: Phone,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    stop: BaseException,
+):
+    answer = Adb.shell
+    tried = []
+
+    def shell(adb: Adb, *words: str, timeout: float | None = 60) -> str:
+        if tried or words[1] == "insert":
+            tried.append(words[1:] if words[0] == "appops" else words[1])
+            raise stop
+        return answer(adb, *words, timeout=timeout)
+
+    monkeypatch.setattr(Adb, "shell", shell)
+    stand_in = phone.holding(*before_and_after())
+    assert stand_in.run("restore-texts", "example", *COPY) == 1
+    assert tried == ["insert", "delete", ("set", "com.android.shell", "WRITE_SMS", "default")]
+    out = capsys.readouterr().out
+    assert "may still hold rows this run added" in out
+    assert "may still be allowed to change texts" in out
+
+
+def test_the_counts_are_reported_when_only_the_op_is_stuck(
     phone: Phone, capsys: pytest.CaptureFixture[str]
 ):
     texts, calls = before_and_after(lost=1)
     stand_in = phone.holding(
-        texts,
-        calls,
-        first="[[reply]]\npattern = 'shell (content delete|appops .* default).*'\nexit = 1\n",
+        [*texts, texts[0]],
+        [*calls, calls[0]],
+        first="[[reply]]\npattern = 'shell appops .* default'\nexit = 1\n",
     )
+    assert stand_in.run("restore-texts", "example", *COPY) == 1
+    out = capsys.readouterr().out
+    assert "should hold 5 texts and holds 4" in out
+    assert "every row this run added is deleted" in out
+    assert "may still be allowed to change texts" in out
+
+
+def test_a_marker_that_cant_be_written_is_said_plainly(
+    phone: Phone, capsys: pytest.CaptureFixture[str]
+):
+    stand_in = phone.holding(*before_and_after())
+    marker(stand_in).parent.touch()
     assert stand_in.run("restore-texts", "example", *COPY) == 2
-    error = capsys.readouterr().err
-    assert "may still hold rows this run added" in error
-    assert "may still be allowed to change texts" in error
+    assert "every row was added, but" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -391,5 +444,5 @@ def test_the_probe_reports_a_row_it_couldnt_delete(
 ):
     texts, calls = probe_states(restore.PROBE_TEXTS)
     stand_in = phone.holding(texts[:2], calls)
-    assert stand_in.run("restore-texts", "example", "--probe") == 2
-    assert "aren't back to what they were" in capsys.readouterr().err
+    assert stand_in.run("restore-texts", "example", "--probe") == 1
+    assert "aren't back to what they were" in capsys.readouterr().out
