@@ -7,6 +7,7 @@ import pytest
 from conftest import FIXTURES, Phones
 
 from semaphone import config, install
+from semaphone.adb import Adb
 
 CERT = "ab" * 32
 CAMERA = "Aunt's $(camera)"
@@ -80,7 +81,9 @@ def test_an_install_runs_its_steps_in_order(stand_in: Phones, setup: Path, built
         ["-s", "EXAMPLE0001", "install", "-r", str(apk)],
         *(["-s", "EXAMPLE0001", "shell", line] for line in shell),
     ]
-    assert (setup.parent / "records/example.toml").read_text() == f'"{slauncher}" = 3\n'
+    record = setup.parent / "records/example.toml"
+    assert record.read_text() == f'"{slauncher}" = 3\n'
+    assert record.stat().st_mode & 0o777 == 0o600
 
 
 def test_the_record_keeps_the_phones_other_apps(stand_in: Phones, setup: Path, built: SignedBy):
@@ -191,6 +194,34 @@ def test_an_install_stops_at_the_first_failure(
     assert reason in capsys.readouterr().err
     assert len(phone.calls()) == calls
     assert not (setup.parent / "records").exists()
+
+
+CUT_OFF = "*** SERVICE 'package' DUMP TIMEOUT (10000ms) EXPIRED ***"
+
+
+@pytest.mark.parametrize(
+    "printed",
+    [
+        "permissions asked for:\n      android.permission.CAMERA\n",
+        f"requested permissions:\n\n{CUT_OFF}\n",
+        f"requested permissions:\n      android.permission.CAMERA\n\n{CUT_OFF}\n",
+    ],
+)
+def test_permissions_that_cant_be_read_are_a_failure(
+    stand_in: Phones, tmp_path: Path, printed: str
+):
+    folder = tmp_path / "phone"
+    folder.mkdir()
+    (folder / "package.txt").write_text(
+        f"  Package [{install.SLAUNCHER}] (1a2b3c4):\n    {printed}"
+    )
+    (folder / "replies.toml").write_text(
+        f'[[reply]]\ncommand = "shell dumpsys package {install.SLAUNCHER}"\n'
+        'stdout_file = "package.txt"\n'
+    )
+    stand_in(str(folder))
+    with pytest.raises(install.InstallError, match="can't be read"):
+        install.missing_permissions(Adb("EXAMPLE0001"))
 
 
 def test_back_makes_mlauncher_home_and_dark(stand_in: Phones):

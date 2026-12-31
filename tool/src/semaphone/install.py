@@ -131,7 +131,10 @@ def missing_permissions(adb: Adb) -> list[str]:
     if f"Package [{SLAUNCHER}]" not in printed:
         raise InstallError("the phone doesn't list Slauncher as installed")
     block = re.search(r"^( *)requested permissions:\n((?:\1 +\S.*\n)*)", printed, re.MULTILINE)
-    asked = re.findall(r"^ *([\w.]+)", block[2], re.MULTILINE | re.ASCII) if block else []
+    # Every build asks for at least one, which AndroidX adds. `dumpsys` can also stop partway.
+    if not block or "DUMP TIMEOUT" in printed:
+        raise InstallError("the phone's list of Slauncher's permissions can't be read")
+    asked = re.findall(r"^ *([\w.]+)", block[2], re.MULTILINE | re.ASCII)
     granted = set(re.findall(r"^ *([\w.]+): granted=true", printed, re.MULTILINE | re.ASCII))
     return [name for name in asked if name not in granted]
 
@@ -139,7 +142,7 @@ def missing_permissions(adb: Adb) -> list[str]:
 def installed_versions(adb: Adb) -> dict[str, int]:
     """Read the version code of every app on the phone, by package."""
     printed = adb.shell("cmd", "package", "list", "packages", "--show-versioncode")
-    found = re.findall(r"^package:(\S+) versionCode:(\d+)$", printed, re.MULTILINE | re.ASCII)
+    found = re.findall(r"^package:(\S+) versionCode:(\d{1,19})$", printed, re.MULTILINE | re.ASCII)
     return {package: int(code) for package, code in found}
 
 
@@ -160,6 +163,7 @@ def write_record(phone: Phone, record: dict[str, int]) -> None:
     fresh = path.with_suffix(".new")
     try:
         path.parent.mkdir(mode=0o700, exist_ok=True)
+        fresh.touch(mode=0o600)
         fresh.write_text(text, encoding="utf-8")
         # In one move, so a cut-off write can't lose the versions of the phone's other apps.
         fresh.replace(path)
