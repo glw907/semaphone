@@ -216,6 +216,10 @@ fetches no program, runs the gate bare, runs one command a call, and never searc
     should move up and become the "more" at the top of the apps screen."). "More" looks the same in both places (Geoff:
     "need to look the same so that the transition works well"), so the first screen's "More" is now in the serif. The
     swipe replaces the plain fade between the two screens. `more-page` builds it, with a goal item and 30 more minutes.
+26. Changed after approval, on 2026-12-31 (Geoff: "The more seems much too prominent now. The older version looks
+    better. In this case, the title should draw less attention than the actual apps."). "More" is small, gray, and in
+    the sans in both places. This replaces the serif of call 25 and the large title of call 24, for this page only.
+    The swipe is unchanged, and so are the goal items. The picture, "Approved screens", and "Swiping up to More" follow.
 
 ## Backlog sweep
 

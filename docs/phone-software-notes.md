@@ -38,9 +38,10 @@ Earlier notes are kept privately. Where they differ, this file is newer.
 
 - **Geoff:** "clean, minimal, and typography forward", and as consistent across the parts "as Android will easily
   allow".
-- **Typefaces (Geoff):** Shippori Mincho for the time, app names, page titles, and the first screen's "More", which
-  becomes a title. Zen Kaku Gothic New for the date, battery, and everything else, in medium weight for small gray
-  lines.
+- **Typefaces (Geoff):** Shippori Mincho for the time, app names, and page titles. Zen Kaku Gothic New for the date,
+  battery, and everything else, in medium weight for small gray lines.
+- **"More" is the one title that isn't in the serif.** It is small and gray in the sans, on the first screen and on the
+  page it opens. Geoff, 2026-12-31: "In this case, the title should draw less attention than the actual apps."
 - **Colors (Geoff chose warm, with wisteria for everyday and ochre for attention).** The screen is light by day and
   dark at night. On 2026-12-30 he replaced dark as the default: "We can switch to light as default, and changing by
   time of day." He left the shades to the research: "Go with whatever the science says. Same with the dark mode."

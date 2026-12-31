@@ -78,17 +78,17 @@ is in dp on a screen 411 wide and 914 tall. Slauncher keeps this one text size w
 | Light colors | Main text `#1F1C19`, second text `#47423C`, ochre `#6A4F13` |
 | Dark colors | Main text `#D0CDCA`, second text `#AEABA6`, ochre `#D3B178` |
 | Light or dark | Slauncher follows the phone's setting. It has no switch and works out no times |
-| Type | Shippori Mincho for the time, app names, and "More" on both screens. Zen Kaku Gothic New for the rest. Both files are in `trial/look/src/main/res/font/` |
-| Left edge | Left 32 is where the visible edge of the first letter or digit falls, on every line in the serif |
+| Type | Shippori Mincho for the time and app names. Zen Kaku Gothic New for the rest, "More" included. Both files are in `trial/look/src/main/res/font/` |
+| Left edge | Left 32 is where the visible edge of the first letter or digit falls, on every line in the serif and on "More" |
 | Bars | Status bar hidden. Navigation bar see-through, with contrast enforcement off. Its buttons are dark in light and light in dark. Bottom padding comes from the real inset |
 | Time | No AM or PM. Serif 144, left 32, top 72, letter spacing -0.02em. The colon is raised 0.125em, to sit level with the digits. It shrinks to fit the width |
 | Date | Sans 25, line height 35, left 32, top 228. Two lines: `Wednesday afternoon`, then `December 30` |
 | Part of the day | Morning until noon, afternoon until 5 PM, evening until 9 PM, night until midnight |
 | Battery | Sans 20, right 32, top 16 |
 | First screen's apps | Serif 48 in rows of 72, left 32. At most six. One line each, cut with an ellipsis |
-| "More" on the first screen | Serif 48 on a line of 57, main text color, the same as More's title. It is centered in a row of 72, after a gap of 20. The row's bottom edge sits 56 above the bottom |
+| "More" on the first screen | Sans 28 on a line of 57, second text color, the same as More's title. It is centered in a row of 60, after a gap of 12. The row's bottom edge sits 56 above the bottom |
 | Missed mark | An ochre dot 10 across, 14 after the name, on the app with a missed call or text. No count |
-| More: title | "More", serif 48 on a line of 57, main text color, left 32, top 54. No line under it |
+| More: title | "More", sans 28 on a line of 57, second text color, left 32, top 54. No line under it. It draws less attention than the names, by Geoff's ruling |
 | More: list | From 155 to 860. Serif 38 in rows of 64, one column, A to Z. Eleven names fit |
 | More: short list | It starts at 155, under the title |
 | More: long list | It scrolls under the fixed title. Names fade over 56 at an end only when more names lie past it. The faded box starts at 135 |
@@ -114,7 +114,7 @@ Geoff asked for this movement on 2026-12-31. The numbers are Claude's, from the 
 
 | Part | Rule |
 | --- | --- |
-| "More" | It travels straight up between its two places, about 740 |
+| "More" | It travels straight up between its two places, about 745 |
 | The rest of the first screen | It moves up with "More" and fades out, gone by 0.6 |
 | The list | It comes up under "More" at its usual distance. It fades in from 0.05 and is solid at 0.45. It never shows below 860 |
 | Dragging | A swipe up that starts anywhere on the first screen moves "More" with the finger, one for one |
