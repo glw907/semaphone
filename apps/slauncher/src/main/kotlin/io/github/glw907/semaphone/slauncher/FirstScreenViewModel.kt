@@ -51,7 +51,10 @@ class FirstScreenViewModel(
             )
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 
-    /** Slauncher has started or come back to the front. A Quiet that lost its alarm ends here. */
+    /**
+     * Slauncher has started or come back to the front. A Quiet that lost its alarm gets it back
+     * here, or ends if its time has passed.
+     */
     fun onShown() {
         viewModelScope.launch { checkQuiet(quiet, instants) }
     }

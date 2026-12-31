@@ -53,8 +53,9 @@ class PhoneQuiet(private val context: Context, private val parts: QuietParts) : 
         context.broadcasts(changes).map { read() }.distinctUntilChanged()
 
     /**
-     * The alarm is last, so that a failure before it can't move the alarm of a rule that kept its
-     * old end. A rule left with no alarm ends when the first screen next shows.
+     * The alarm is last, so that if Android refuses the rule with an exception, a rule that kept
+     * its old end keeps its alarm too. When the first screen next shows, a rule with no alarm gets
+     * it back, or ends if its time has passed.
      */
     override fun turnOn(choice: QuietChoice, until: Instant) {
         if (!notifications.isNotificationPolicyAccessGranted) return

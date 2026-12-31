@@ -38,8 +38,8 @@ fun quietRule(choice: QuietChoice, until: Instant, page: String) = QuietRule(
 
 /**
  * Whether [state] is already what [rule] asks for. Such a rule is left alone. The first screen asks
- * at each return, and so does a phone that is still locked, where Android can't find Quiet's page
- * and would refuse the rule.
+ * at each return. The check at the phone's start asks before the first unlock, when Android may not
+ * find Quiet's page and can refuse the rule.
  */
 internal fun isAlreadyOn(rule: QuietRule, state: QuietState): Boolean =
     state == quietIn(rule.address)
