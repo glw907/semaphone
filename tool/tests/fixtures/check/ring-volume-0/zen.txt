@@ -1,0 +1,16 @@
+Current Notification Manager state (filtered to zen):
+
+  Zen Mode:
+    mInterruptionFilter=1
+    mZenMode=ZEN_MODE_OFF
+    mConsolidatedPolicy=NotificationManager.Policy[priorityCategories=PRIORITY_CATEGORY_CALLS,PRIORITY_CATEGORY_REPEAT_CALLERS,PRIORITY_CATEGORY_ALARMS,priorityCallSenders=PRIORITY_SENDERS_STARRED,priorityMessageSenders=PRIORITY_SENDERS_STARRED,priorityConvSenders=important,suppressedVisualEffects=,hasPriorityChannels=true,allowPriorityChannels=true]
+    mUser=0
+    mSuppressedEffects=0
+    mDefaultPhoneApp=ComponentInfo{com.example.phone/com.example.phone.Main}
+    RepeatCallers.mThresholdMinutes=15
+
+  Zen Log:
+
+  Condition providers:
+
+  Group summaries:

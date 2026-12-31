@@ -1,0 +1,21 @@
+[[reply]]
+command = "shell echo 'it'\"'\"'s $(here)'"
+stdout = "quoted\r\n"
+
+[[reply]]
+command = "shell count"
+times = 1
+stdout = "1"
+
+[[reply]]
+command = "shell count"
+stdout = "2"
+
+[[reply]]
+pattern = "pull -a /sdcard/folder .*"
+puts = "folder"
+
+[[reply]]
+pattern = "shell content insert .*"
+exit = 1
+stderr = "error: device 'EXAMPLE0001' not found\n"

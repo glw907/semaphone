@@ -1,0 +1,32 @@
+[project]
+name = "semaphone"
+version = "0.1.0"
+description = "Installs, checks, and copies a Semaphone phone over the cable"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+semaphone = "semaphone.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["D", "D401"]
+ignore = ["D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
