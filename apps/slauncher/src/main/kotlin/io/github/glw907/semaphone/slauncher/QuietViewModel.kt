@@ -8,7 +8,6 @@ import io.github.glw907.semaphone.phone.Quiet
 import io.github.glw907.semaphone.phone.QuietChoice
 import io.github.glw907.semaphone.phone.QuietState
 import java.time.InstantSource
-import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
@@ -48,10 +47,11 @@ class QuietViewModel(
     fun choose(choice: QuietChoice?) {
         viewModelScope.launch {
             val on = quiet.state.first() as? QuietState.On
+            val now = instants.instant().atZone(zone())
             when (choice) {
                 on?.choice -> Unit
                 null -> quiet.turnOff()
-                else -> quiet.turnOn(choice, endOf(choice, morning.hour.first()))
+                else -> quiet.turnOn(choice, quietEnd(now, choice, morning.hour.first()))
             }
         }
     }
@@ -63,9 +63,6 @@ class QuietViewModel(
     fun onShown() {
         viewModelScope.launch { checkQuiet(quiet, instants) }
     }
-
-    private fun endOf(choice: QuietChoice, morning: LocalTime) =
-        quietEnd(instants.instant().atZone(zone()), choice, morning)
 
     private fun chosen(quiet: QuietState): ChosenQuiet? = when (quiet) {
         QuietState.Off -> null

@@ -28,7 +28,7 @@ private fun nextMorning(now: ZonedDateTime, morning: LocalTime): ZonedDateTime {
  * date that [until] has in [zone], so it can be in the past.
  */
 fun movedQuietEnd(until: Instant, morning: LocalTime, zone: ZoneId): Instant =
-    until.atZone(zone).toLocalDate().atTime(morning).atZone(zone).toInstant()
+    until.atZone(zone).with(morning).toInstant()
 
 /** The end of a Quiet as the owner reads it, such as `7:00`. */
 fun quietEndText(until: Instant, zone: ZoneId): String = timeText(until.atZone(zone).toLocalTime())

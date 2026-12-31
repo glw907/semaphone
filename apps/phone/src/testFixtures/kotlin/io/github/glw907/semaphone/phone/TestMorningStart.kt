@@ -3,9 +3,9 @@ package io.github.glw907.semaphone.phone
 import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** A [MorningStart] that a test sets, or that keeps the hour a page chose. */
-class TestMorningStart(hour: LocalTime = STARTING_MORNING) : MorningStart {
-    override val hour = MutableStateFlow(hour)
+/** A [MorningStart] that keeps the chosen hour for as long as the test runs. */
+class TestMorningStart : MorningStart {
+    override val hour = MutableStateFlow(STARTING_MORNING)
 
     override fun choose(hour: LocalTime) {
         this.hour.value = hour

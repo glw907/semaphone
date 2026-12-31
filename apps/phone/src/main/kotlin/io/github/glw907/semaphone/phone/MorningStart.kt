@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import java.time.LocalTime
-import java.time.temporal.ChronoUnit
+import java.time.temporal.ChronoField
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -53,8 +53,7 @@ class PhoneMorningStart(private val saved: SharedPreferences) : MorningStart {
     }
 }
 
-private fun minutesAfterMidnight(hour: LocalTime): Int =
-    ChronoUnit.MINUTES.between(LocalTime.MIDNIGHT, hour).toInt()
+private fun minutesAfterMidnight(hour: LocalTime): Int = hour.get(ChronoField.MINUTE_OF_DAY)
 
 private const val FILE = "morning"
 

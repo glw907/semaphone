@@ -26,7 +26,7 @@ internal fun MorningScreen(
     onChoose: (LocalTime) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SettingsPage("Morning starts", modifier, longTitle = true) {
+    SettingsPage("Morning starts", modifier) {
         ChoiceGroup {
             for (hour in MORNING_HOURS) {
                 ChoiceLine(timeText(hour), hour == chosen, onChoose = { onChoose(hour) })

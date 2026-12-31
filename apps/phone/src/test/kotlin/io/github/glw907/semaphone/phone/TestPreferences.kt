@@ -10,9 +10,9 @@ class TestPreferences : SharedPreferences {
 
     override fun getInt(key: String, defValue: Int): Int = numbers[key] ?: defValue
 
-    override fun contains(key: String): Boolean = key in numbers
+    override fun contains(key: String): Boolean = TODO()
 
-    override fun getAll(): Map<String, *> = numbers.toMap()
+    override fun getAll(): Map<String, *> = TODO()
 
     override fun edit(): SharedPreferences.Editor = Editor()
 
