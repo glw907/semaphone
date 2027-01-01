@@ -10,7 +10,7 @@ def test_help_names_every_command(capsys: pytest.CaptureFixture[str]):
         cli.main(["--help"])
     assert stopped.value.code == 0
     out = capsys.readouterr().out
-    for command in ("check", "copy", "restore-texts", "install", "back", "update"):
+    for command in ("check", "copy", "restore-texts", "install", "back", "update", "report"):
         assert f"\n    {command} " in out
 
 

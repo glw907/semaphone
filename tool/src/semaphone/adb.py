@@ -29,7 +29,7 @@ class Adb:
                 "refused: a task session never runs adb. Set SEMAPHONE_ADB to a stand-in"
             )
 
-    def run(self, *args: str, timeout: float | None = 60) -> str:
+    def run(self, *args: str, timeout: float | None = 60, stdin: bytes = b"") -> str:
         """Run one `adb` command and return what it printed, unchanged.
 
         Bytes that aren't UTF-8 come back as surrogate escapes. An error names only the command's
@@ -38,6 +38,7 @@ class Adb:
         Args:
             args: The command, without the program or the serial.
             timeout: Seconds to wait, or None for a transfer whose length nobody can guess.
+            stdin: What the command reads, for a secret that no argument may hold.
         """
         said = f"adb {args[0]}"
         if args[0] == "shell":
@@ -47,8 +48,8 @@ class Adb:
                 [self._program, "-s", self._serial, *args],
                 check=False,
                 capture_output=True,
-                stdin=subprocess.DEVNULL,
                 timeout=timeout,
+                input=stdin,
             )
         except OSError as error:
             raise AdbError(f"can't run {self._program}: {error.strerror}") from None
@@ -70,6 +71,6 @@ class Adb:
         reason = done.stderr.decode(errors="replace").replace(self._serial, "SERIAL")
         return one_line(reason) or "it gave no reason"
 
-    def shell(self, *words: str, timeout: float | None = 60) -> str:
+    def shell(self, *words: str, timeout: float | None = 60, stdin: bytes = b"") -> str:
         """Run one command on the phone, each word quoted for the phone's shell."""
-        return self.run("shell", shlex.join(words), timeout=timeout)
+        return self.run("shell", shlex.join(words), timeout=timeout, stdin=stdin)

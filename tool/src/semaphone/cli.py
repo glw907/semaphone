@@ -18,11 +18,12 @@ from semaphone import (
     copy,
     install,
     probe,
+    report,
     restore,
     update,
 )
 
-MODULES = (check, copy, restore, install, update, addon_phone, probe)
+MODULES = (check, copy, restore, install, update, addon_phone, probe, report)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

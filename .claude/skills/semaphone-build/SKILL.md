@@ -369,6 +369,42 @@ Never try these there, by the test app or by hand: erasing the phone, resetting 
 texts, or text pictures. Make no by-hand call that isn't in the table above. Battery saver is left out because its call
 always fails while the phone is on the cable.
 
+## The report app
+
+Only a sitting runs these, and each command is one step to ask about. The report app files what a person types as a
+public issue in this repo. It sends with a GitHub token, which `report` puts on the phone. With no token, or an expired
+one, the app says that the phone needs the laptop and keeps what was typed.
+
+1. Geoff makes the token at <https://github.com/settings/personal-access-tokens/new>, with these values and nothing more:
+
+   | Field | Value |
+   | --- | --- |
+   | Expiration | 90 days |
+   | Repository access | Only select repositories, `glw907/semaphone` |
+   | Repository permissions | Issues, Read and write. GitHub adds Metadata, Read-only |
+
+2. Run `secret-receive SEMAPHONE_REPORT_TOKEN --hint "starts with github_pat_"`. Its dialog takes the token, which never
+   goes in chat or on a command line.
+3. Run the `export PATH` line in "Signing a release", and sign the app's release build as that section says.
+4. Install the app and give it the token:
+
+   ```bash
+   (source ~/.local/secrets && export -n SEMAPHONE_REPORT_TOKEN && printf '%s' "$SEMAPHONE_REPORT_TOKEN" |
+     uv run --project tool semaphone report PHONE --apk signed.apk)
+   ```
+
+   `export -n` keeps the token out of the environment of `adb` and the other programs the command starts.
+
+It prints one `ok` line and exits 0. An error that says `refused:` means the token, the setup file, or the build is
+wrong and the phone wasn't touched. After any other failure, fix the cause and run it again. Each step is safe to repeat.
+Nothing can read the token back from the phone, so the first report Geoff sends is the check that GitHub takes it.
+
+The token ends after 90 days. To renew it, make a new one and run steps 2 to 4 again with the same build. Then delete the
+old one on GitHub.
+
+To go back, delete the token on GitHub and run `adb -s "$SERIAL" uninstall io.github.glw907.semaphone.report`. Then take
+the app's line out of the phone's file in `records/`, in the private store, or `check` fails on "installed versions".
+
 ## Commits
 
 This repo is public, and its history stays public.

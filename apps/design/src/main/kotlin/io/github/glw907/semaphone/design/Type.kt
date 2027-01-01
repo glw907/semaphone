@@ -67,6 +67,15 @@ internal val LineNameStyle = TextStyle(fontFamily = Sans, fontSize = 34.sp)
 /** The word at the right of a line on a settings page. */
 internal val LineWordStyle = TextStyle(fontFamily = Sans, fontSize = 23.sp)
 
+/** What a person types on a settings page. */
+internal val TypedStyle =
+    TextStyle(
+        fontFamily = Sans,
+        fontSize = 28.sp,
+        lineHeight = 42.sp,
+        lineHeightStyle = Centered
+    )
+
 /** The note under a line on a settings page. */
 internal val NoteStyle = TextStyle(fontFamily = Sans, fontSize = 20.sp)
 
