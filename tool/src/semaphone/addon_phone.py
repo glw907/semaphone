@@ -276,8 +276,9 @@ def _listed_files(adb: Adb) -> dict[str, str]:
     """Read the SHA-256 of each file the phone's list names, and refuse a list that lacks one."""
     listed = {}
     for line in adb.shell("cat", FILE_LIST).splitlines():
-        # update-binary takes no other form.
-        row = re.fullmatch(r"([0-9a-f]{64})  (/(?:product|system)/[A-Za-z0-9._/-]+)", line)
+        # update-binary takes these characters and no part that starts with a dot.
+        path = r"/(?:product|system)(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)+"
+        row = re.fullmatch(rf"([0-9a-f]{{64}})  ({path})", line)
         if not row:
             raise AddonError("the add-on's list on the phone has a line that can't be read")
         listed[row[2]] = row[1]
@@ -289,6 +290,8 @@ def _listed_files(adb: Adb) -> dict[str, str]:
     missing = [path for path in required if path not in listed]
     if missing:
         raise AddonError(f"the add-on's list on the phone lacks {', '.join(missing)}")
+    if not any(path.startswith("/product/priv-app/") for path in listed):
+        raise AddonError("the add-on's list on the phone names no app")
     return listed
 
 

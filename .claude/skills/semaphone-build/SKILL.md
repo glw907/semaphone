@@ -175,11 +175,11 @@ then LineageOS as it was before the add-on.
 1. Prove the release key can be recovered. Run this as one Bash call, because a variable doesn't last into the next one.
    Put the `export PATH` line in "Signing a release" first. `READ_KEY` and `READ_PASSWORD` stand for the commands that
    print the key's backup and its password from Proton Pass, by the `proton-pass` skill. Read neither from the private
-   store. The folder is in memory, only Geoff's account can open it, and it is deleted however the call ends:
+   store. The folder is in memory, only Geoff's account can open it, and the `trap` deletes it when the call ends:
 
    ```bash
    (
-     SCRATCH=$(mktemp -d -p "$XDG_RUNTIME_DIR") || exit 1
+     SCRATCH=$(mktemp -d -p "${XDG_RUNTIME_DIR:?}") || exit 1
      trap 'rm -rf "$SCRATCH"' EXIT
      READ_KEY > "$SCRATCH/backup.jks"
      SEMAPHONE_KEY_PASSWORD=$(READ_PASSWORD) \
@@ -197,13 +197,15 @@ then LineageOS as it was before the add-on.
    ```
 
 3. Build the test app with `(cd apps && ./gradlew :probe:assembleRelease)`. Sign it by "Signing a release" and save it
-   as `Probe.apk`, alone in a new folder, `APKS`. Then build the two zips:
+   as `Probe.apk`, alone in a new folder, `APKS`. Set `SEMAPHONE_KEY_PASSWORD=$(READ_PASSWORD)` inside the signing call,
+   as in step 1, and never type the password. Then build the two zips:
 
    ```bash
    uv run --project tool semaphone addon build --apks APKS --fonts apps/design/src/main/res/font --out ZIPS
    ```
 
-4. Geoff puts the phone in recovery, by "What Geoff does in recovery". Send the add-on:
+4. Have the second way back ready before anything is sent: the build that "The ways back" names, downloaded and checked
+   by `flashing.md`. Geoff puts the phone in recovery, by "What Geoff does in recovery". Send the add-on:
 
    ```bash
    uv run --project tool semaphone addon send PHONE ZIPS/semaphone-addon.zip
@@ -218,16 +220,20 @@ then LineageOS as it was before the add-on.
    the private store.
 7. Geoff starts recovery a third time. Send `ZIPS/semaphone-addon.zip` again, and run `check PHONE --addon` again.
 8. Give the test app its permissions, then run it. It changes nothing a person would see. From `addon grant` on, if the
-   sitting stops for any reason, do step 10 before it ends:
+   sitting stops for any reason, do step 10 before it ends, and before any way back if the phone still starts. The first
+   two lines save the settings the run writes, in the private store:
 
    ```bash
+   (umask 077 && mkdir -p ~/Backups/semaphone/probes && for TABLE in system secure; do
+     adb -s SERIAL shell settings list "$TABLE" > ~/Backups/semaphone/probes/PHONE-"$TABLE".txt; done)
    uv run --project tool semaphone addon grant PHONE
    uv run --project tool semaphone probe PHONE
    ```
 
    `probe` must end with `ok probe`. It exits 1 when the run stopped partway, something wasn't put back, or a made-up
-   item is still there. Its lines are in `probes/`, in the private store. When a line says `left ID`, follow "What a run
-   can leave behind".
+   item is still there. Its lines are in `probes/`, in the private store. When a line says `left ID`, or
+   `NAME.restore failed`, follow "What a run can leave behind". When the last line isn't `done`, the app may still be
+   running. Wait five minutes, then run `probe` again before step 10.
 9. Make the by-hand calls, by "The by-hand calls".
 10. Take back the two accesses that outlast their use, then run `check PHONE --addon`:
 
@@ -237,7 +243,7 @@ then LineageOS as it was before the add-on.
 
     It refuses while the phone holds a Do Not Disturb rule of the test app's, because the app can't remove its rule
     without the access. After a refusal, run `probe PHONE`, which removes the rule, then `addon revoke` again. If
-    it refuses a second time, stop and find the cause.
+    it refuses a second time, or says the rules can't be read, stop and tell Geoff that the accesses are still there.
 
 The test app stays on the phone, so that the next LineageOS update can prove the update script.
 
@@ -257,19 +263,21 @@ The test app stays on the phone, so that the next LineageOS update can prove the
 Try them in this order, each one once. If one fails, tell Geoff what it printed, and Geoff decides on the next.
 
 1. The removal zip, sent as in step 6.
-2. LineageOS's own build for this phone. Follow only steps 2 to 6 of "Install (erases the phone)" in
-   `.claude/skills/provisioning-a-phone/references/flashing.md`. Never do its step 1, which is the wipe, or anything in
-   its sections on unlocking and flashing, because unlocking wipes too. The build rewrites the
-   product partition and keeps the owner's data. Restart recovery before any add-on goes in after it, so that recovery
-   runs from the slot that build was written to.
+2. LineageOS's own build for this phone: the build it runs now, or a newer one of LineageOS 24, never an older one. If
+   recovery says it will downgrade the system, answer **No** and stop. Follow only steps 2 to 6 of "Install (erases the
+   phone)" in `.claude/skills/provisioning-a-phone/references/flashing.md`. Never do its step 1, which is the wipe, or
+   anything in its sections on unlocking and flashing, because unlocking wipes too. The build rewrites the product
+   partition and keeps the owner's data. Restart recovery before any add-on goes in after it, so that recovery runs
+   from the slot that build was written to.
 3. A wipe. It needs Geoff's yes for that phone, by serial and owner. What survives is the copy made in step 2 of the
    sitting.
 
 ### The by-hand calls
 
-`probe PHONE --call NAME` makes one call and prints the reading before and after it. Ask before each one. It exits 1 when
-the readings differ or one is missing. Then put the setting back with the command below, run as
-`adb -s SERIAL shell "COMMAND"`, using the value printed before. Quote no reading outside the private store.
+`probe PHONE --call NAME` makes one call and prints the reading before and after it. Ask before each one. It exits 1
+when the readings differ or one is missing. Then, or when the line for NAME itself says `failed`, put the setting back
+with the command below, run as `adb -s SERIAL shell "COMMAND"`, using the value printed before. Quote no reading
+outside the private store.
 
 | NAME | What a person could see | Put back with |
 | --- | --- | --- |
@@ -313,8 +321,18 @@ adb -s SERIAL shell content query --uri content://call_log/calls --projection nu
 | --- | --- |
 | Blocked entry | `adb -s SERIAL shell content delete --uri content://com.android.blockednumber/blocked/ID` |
 | Call log row | `adb -s SERIAL shell content delete --uri content://call_log/calls --where _id=ID` |
-| Wi-Fi network | `adb -s SERIAL shell cmd wifi forget-network ID`, once `cmd wifi list-networks` shows the made-up name for that ID |
+| Wi-Fi network | `adb -s SERIAL shell cmd wifi forget-network ID`, once the command below shows that ID |
 | Do Not Disturb rule | The next `probe PHONE`. The rule is off and silences nothing |
+
+List the made-up networks with this line. Without the `grep` it prints the name of every network the phone knows:
+
+```bash
+adb -s SERIAL shell cmd wifi list-networks | grep -a semaphone-probe-
+```
+
+A line that says `NAME.restore failed` names a setting that isn't as the run found it. `Calls.kt` in `apps/probe` gives
+the table and the key for NAME. Take its value from the file saved in step 8, and use it only when it is digits. Then run
+`adb -s SERIAL shell settings put TABLE KEY VALUE`, and read it back with `settings get TABLE KEY`.
 
 ### Never on the first phone
 

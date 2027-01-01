@@ -111,7 +111,7 @@ def _run_faults(lines: list[str]) -> list[str]:
     faults = []
     count = _count(lines[-1]) if lines else None
     if count is None:
-        faults.append("the run's last line isn't `done`, so it stopped partway")
+        faults.append("the run's last line isn't `done`, so it stopped partway or is still running")
     elif count == 0:
         faults.append("the app made no call")
     elif sum(_count(line) is not None for line in lines) > 1:

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import FIXTURES, Phones
 
-from semaphone import SemaphoneError, addon_phone, check, config, install
+from semaphone import SemaphoneError, addon, addon_phone, check, config, install
 from semaphone.adb import Adb
 
 
@@ -122,6 +122,11 @@ ADDON_BAD = [
     "/product/priv-app/Probe/Probe.apk doesn't have the label u:object_r:system_file:s0",
     "the phone's font file doesn't name our fonts",
 ]
+NO_APP = [
+    *addon.SCRIPTS.values(),
+    addon.ALLOWLIST_PATH,
+    *(f"{addon.FONT_FOLDER}/{name}" for name in addon.FONTS),
+]
 NO_LIST = (
     "adb shell cat failed with exit 1: "
     "cat: /product/etc/semaphone/semaphone.files: No such file or directory"
@@ -177,6 +182,8 @@ def test_check_leaves_the_addon_alone_unless_asked(
         ("", "lacks /system/addon.d/60-semaphone.sh"),
         (f"{'ab' * 32}  /data/local/tmp/x\n", "can't be read"),
         (f"{'ab' * 32}  /product/fonts/a b.ttf\n", "can't be read"),
+        (f"{'ab' * 32}  /product/../data/x\n", "can't be read"),
+        ("".join(f"{'ab' * 32}  {path}\n" for path in NO_APP), "names no app"),
     ],
 )
 def test_check_refuses_a_list_that_proves_nothing(
