@@ -10,21 +10,24 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 
 /** Takes the token from `adb shell content write`, and answers nothing else. */
-class TokenProvider : ContentProvider() {
+open class TokenProvider : ContentProvider() {
     override fun onCreate() = true
 
     /** The file is opened for writing only, so the caller can't read it back through this. */
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         checkWrite(uri.path, mode)
-        val context = requireContext()
-        checkCaller(context.checkCallingPermission(DUMP) == PERMISSION_GRANTED)
+        checkCaller(callerHoldsDump())
         return ParcelFileDescriptor.open(
-            tokenFile(context),
+            tokenFile(requireContext()),
             ParcelFileDescriptor.MODE_WRITE_ONLY or
                 ParcelFileDescriptor.MODE_CREATE or
                 ParcelFileDescriptor.MODE_TRUNCATE
         )
     }
+
+    /** Open so that a test can stand in a caller. */
+    internal open fun callerHoldsDump() =
+        requireContext().checkCallingPermission(DUMP) == PERMISSION_GRANTED
 
     override fun getType(uri: Uri): String? = null
 

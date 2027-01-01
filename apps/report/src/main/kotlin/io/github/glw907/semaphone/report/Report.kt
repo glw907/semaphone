@@ -18,7 +18,9 @@ internal fun issue(typed: String, versions: Versions): String {
 
 private fun title(words: String): String {
     val line = words.lineSequence().first().trim()
-    return if (line.length <= LONGEST_TITLE) line else line.take(LONGEST_TITLE - 1) + "…"
+    if (line.length <= LONGEST_TITLE) return line
+    // An emoji is two characters, and the cut can fall between them.
+    return line.take(LONGEST_TITLE - 1).trimEnd(Char::isHighSurrogate) + "…"
 }
 
 /** Written here because Android's own JSON class is only an empty copy in a test. */

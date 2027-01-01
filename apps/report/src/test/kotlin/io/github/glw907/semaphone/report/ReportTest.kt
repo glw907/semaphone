@@ -23,6 +23,7 @@ class ReportTest {
     fun aTitleIsCutAtGitHubsLimitAndTheBodyIsWhole() {
         assertTitled("a".repeat(256), "a".repeat(256))
         assertTitled("a".repeat(255) + "…", "a".repeat(257))
+        assertTitled("a".repeat(254) + "…", "a".repeat(254) + "\uD83D\uDE00" + "a")
         val body = """"body":"${"a".repeat(257)}\u000a"""
         assertTrue(issue("a".repeat(257), versions).contains(body))
     }

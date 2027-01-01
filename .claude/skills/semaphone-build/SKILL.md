@@ -389,11 +389,13 @@ one, the app says that the phone needs the laptop and keeps what was typed.
 4. Install the app and give it the token:
 
    ```bash
-   (source ~/.local/secrets && printf '%s' "$SEMAPHONE_REPORT_TOKEN" |
+   (source ~/.local/secrets && export -n SEMAPHONE_REPORT_TOKEN && printf '%s' "$SEMAPHONE_REPORT_TOKEN" |
      uv run --project tool semaphone report PHONE --apk signed.apk)
    ```
 
-It prints one `ok` line and exits 0. A line that starts with `refused:` means the token, the setup file, or the build is
+   `export -n` keeps the token out of the environment of `adb` and the other programs the command starts.
+
+It prints one `ok` line and exits 0. An error that says `refused:` means the token, the setup file, or the build is
 wrong and the phone wasn't touched. After any other failure, fix the cause and run it again. Each step is safe to repeat.
 Nothing can read the token back from the phone, so the first report Geoff sends is the check that GitHub takes it.
 

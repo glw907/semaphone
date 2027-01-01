@@ -22,7 +22,12 @@ class TokenTest {
 
     @Test
     fun aCallerWithoutDumpIsRefused() {
-        assertThrows(SecurityException::class.java) { checkCaller(holdsDump = false) }
+        val provider = object : TokenProvider() {
+            override fun callerHoldsDump() = false
+        }
+        assertThrows(SecurityException::class.java) {
+            provider.openFile(TestUri("/token"), "w")
+        }
     }
 
     @Test
