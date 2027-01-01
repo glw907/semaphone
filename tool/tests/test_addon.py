@@ -297,6 +297,10 @@ def test_an_app_is_refused_before_a_zip_is_written(
             tree("uses-permission", "uses-permission-sdk-m"),
             "refused: aapt2 doesn't list what its uses-permission-sdk-m asks for",
         ),
+        (
+            tree("http://example.com/a b:uses-permission-sdk-m"),
+            "refused: aapt2 doesn't list what its uses-permission-sdk-m asks for",
+        ),
         ("", "refused: its manifest can't be read"),
     ],
 )

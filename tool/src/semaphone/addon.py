@@ -101,13 +101,13 @@ def asked_permissions(apk: Path) -> tuple[str, list[str]]:
             asked.append(name[1])
     # Android also reads uses-permission-sdk-m (ParsingPackageUtils.java:1072-1074), which
     # `dump permissions` leaves out. An unlisted privileged permission can stop the phone's start.
+    # Android ignores a tag's namespace, and a namespace can hold a space or a line's end, so this
+    # looks for the word anywhere.
     tree = build_tool("aapt2", "dump", "xmltree", "--file", "AndroidManifest.xml", str(apk))
-    tags = set(re.findall(r"^ *E: (\S+)", tree, re.MULTILINE))
-    if "manifest" not in tags:
+    if "E: manifest" not in tree:
         raise AddonError("refused: its manifest can't be read")
-    for tag in sorted(tags - {"uses-permission", "uses-permission-sdk-23"}):
-        if tag.startswith("uses-permission"):
-            raise AddonError(f"refused: aapt2 doesn't list what its {tag} asks for")
+    if "uses-permission-sdk-m" in tree:
+        raise AddonError("refused: aapt2 doesn't list what its uses-permission-sdk-m asks for")
     return package[1], asked
 
 
