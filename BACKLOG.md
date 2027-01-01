@@ -50,6 +50,12 @@ installed on the first phone, and each gets a short spec when it is next. A mile
 
 ### settings app
 
+- [ ] **#18** Let `semaphone addon build` take an app that uses AndroidX `#improvement` `#laptop-tool` *(2026-12-31)*
+  AndroidX makes an app declare and ask for its own `PACKAGE.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The table in
+  `addon/permission-levels.tsv` holds only LineageOS's permissions, so `privileged_permissions` in
+  `tool/src/semaphone/addon.py` refuses the app, as its spec says to. A debug build of Slauncher was refused this way.
+  Left alone, part two can't put Slauncher or the settings app in the add-on. Found by task `addon-build`.
+  Placement: milestone settings app.
 - [ ] **#7** Try every call the settings app needs in a small test app first `#improvement` `#settings` *(2026-12-31)*
   The design assumes these calls work, and the test app is built when this milestone starts (Geoff, 2026-12-31: "We can
   assume that will work, and build the test app when we get to that section of the work."). Until then they have only
