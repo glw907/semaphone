@@ -21,14 +21,21 @@ internal fun readToken(file: File): String? = try {
 }
 
 /**
- * Lets only the laptop write the token, and nobody read it. Android checks the permission before
- * it calls the provider, and this holds if the manifest ever loses it.
+ * Lets only the laptop write. Android checks the permission before it calls the provider, and
+ * this holds if the manifest ever loses it.
  *
  * @throws SecurityException when the caller doesn't hold `DUMP`.
+ */
+internal fun checkCaller(holdsDump: Boolean) {
+    if (!holdsDump) throw SecurityException("only the laptop can write here")
+}
+
+/**
+ * Lets the token be written, and nothing be read.
+ *
  * @throws FileNotFoundException for any path but the token's, and for any mode but `w`.
  */
-internal fun checkWrite(callerHoldsDump: Boolean, path: String?, mode: String) {
-    if (!callerHoldsDump) throw SecurityException("only the laptop can write here")
+internal fun checkWrite(path: String?, mode: String) {
     if (path != TOKEN_PATH) throw FileNotFoundException("there is nothing at this address")
     if (mode != "w") throw FileNotFoundException("the token can only be written")
 }

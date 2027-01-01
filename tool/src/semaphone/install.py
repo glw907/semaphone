@@ -80,16 +80,16 @@ def _shown(phone: Phone, name: str) -> str:
     return shown
 
 
-def check_file(phone: Phone, apk: Path) -> None:
-    """Refuse a file that isn't Slauncher's release build."""
+def check_file(phone: Phone, apk: Path, package: str, name: str) -> None:
+    """Refuse a file that isn't the release build of one of this project's apps."""
     pinned = certificate(phone.release_cert_sha256 or "")
     if signers(apk) != {pinned}:
         raise InstallError("refused: the file isn't signed by the key pinned in the setup file")
-    package = build_tool("aapt2", "dump", "packagename", str(apk)).strip()
-    if package.endswith(".debug"):
+    found = build_tool("aapt2", "dump", "packagename", str(apk)).strip()
+    if found.endswith(".debug"):
         raise InstallError("refused: the file is a debug build")
-    if package != SLAUNCHER:
-        raise InstallError("refused: the file isn't Slauncher")
+    if found != package:
+        raise InstallError(f"refused: the file isn't {name}")
 
 
 def certificate(pinned: str) -> str:
@@ -182,6 +182,15 @@ def write_record(phone: Phone, record: dict[str, int]) -> None:
         raise InstallError(f"can't write {path}: {error.strerror}") from None
 
 
+def record_version(phone: Phone, adb: Adb, record: dict[str, int], package: str, name: str) -> int:
+    """Add the version the phone now has of one of our apps to its record, and return it."""
+    version = installed_versions(adb).get(package)
+    if version is None:
+        raise InstallError(f"the phone doesn't say which version of {name} it has")
+    write_record(phone, record | {package: version})
+    return version
+
+
 def _record_path(phone: Phone) -> Path:
     return phone.store / "records" / f"{phone.id}.toml"
 
@@ -201,7 +210,7 @@ def install(args: argparse.Namespace) -> int:
     apk = args.apk.absolute()
     # Everything that can be refused comes before the first command to the phone.
     text = layout(phone)
-    check_file(phone, apk)
+    check_file(phone, apk, SLAUNCHER, "Slauncher")
     record = read_record(phone)
 
     adb = Adb(phone.serial)
@@ -215,10 +224,7 @@ def install(args: argparse.Namespace) -> int:
     adb.shell("cmd", "package", "set-home-activity", SLAUNCHER)
     adb.shell("cmd", "uimode", "night", "auto")
 
-    version = installed_versions(adb).get(SLAUNCHER)
-    if version is None:
-        raise InstallError("the phone doesn't say which version of Slauncher it has")
-    write_record(phone, record | {SLAUNCHER: version})
+    version = record_version(phone, adb, record, SLAUNCHER, "Slauncher")
     print(f"ok: Slauncher version {version} is installed and is the home app")
     return 0
 

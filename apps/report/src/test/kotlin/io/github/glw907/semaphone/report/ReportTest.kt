@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReportTest {
-    private val versions = Versions("built 2026-12-30, Android 17", "0.1 (1)")
+    private val versions = TestPhone().versions()
 
     @Test
     fun theFirstLineIsTheTitleAndOnlyTheTwoVersionsAreAdded() = assertEquals(

@@ -398,8 +398,10 @@ wrong and the phone wasn't touched. After any other failure, fix the cause and r
 Nothing can read the token back from the phone, so the first report Geoff sends is the check that GitHub takes it.
 
 The token ends after 90 days. To renew it, make a new one and run steps 2 to 4 again with the same build. Then delete the
-old one on GitHub. To go back, delete the token on GitHub and run
-`adb -s "$SERIAL" uninstall io.github.glw907.semaphone.report`.
+old one on GitHub.
+
+To go back, delete the token on GitHub and run `adb -s "$SERIAL" uninstall io.github.glw907.semaphone.report`. Then take
+the app's line out of the phone's file in `records/`, in the private store, or `check` fails on "installed versions".
 
 ## Commits
 

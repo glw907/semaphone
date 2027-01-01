@@ -16,7 +16,7 @@ FINE_GRAINED = re.compile(rb"github_pat_[A-Za-z0-9_]{1,244}")
 
 
 class ReportError(SemaphoneError):
-    """The report app or its token is refused, or the phone didn't take one of them."""
+    """The token is refused."""
 
 
 def read_token() -> bytes:
@@ -27,15 +27,6 @@ def read_token() -> bytes:
     if not FINE_GRAINED.fullmatch(typed):
         raise ReportError("refused: standard input holds no fine-grained GitHub token")
     return typed
-
-
-def check_file(pinned: str | None, apk: Path) -> None:
-    """Refuse a file that isn't the report app's release build."""
-    if install.signers(apk) != {install.certificate(pinned or "")}:
-        raise ReportError("refused: the file isn't signed by the key pinned in the setup file")
-    # A debug build has another package name, so this refuses it too.
-    if install.build_tool("aapt2", "dump", "packagename", str(apk)).strip() != REPORT:
-        raise ReportError("refused: the file isn't the report app's release build")
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
@@ -58,15 +49,12 @@ def report(args: argparse.Namespace) -> int:
     apk = args.apk.absolute()
     # Everything that can be refused comes before the first command to the phone.
     given = read_token()
-    check_file(phone.release_cert_sha256, apk)
+    install.check_file(phone, apk, REPORT, "the report app")
     record = install.read_record(phone)
 
     adb = Adb(phone.serial)
     adb.run("install", "-r", str(apk), timeout=None)
-    version = install.installed_versions(adb).get(REPORT)
-    if version is None:
-        raise ReportError("the phone doesn't say which version of the report app it has")
-    install.write_record(phone, record | {REPORT: version})
+    version = install.record_version(phone, adb, record, REPORT, "the report app")
     adb.shell("content", "write", "--uri", TOKEN_ADDRESS, stdin=given)
     print(f"ok: the report app version {version} is installed and has its token")
     return 0

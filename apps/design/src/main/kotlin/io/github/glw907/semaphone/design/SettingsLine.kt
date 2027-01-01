@@ -208,7 +208,7 @@ internal fun SemanticsPropertyReceiver.speakChoice(
     detail: String?,
     note: String?
 ) {
-    text = AnnotatedString(listOfNotNull(name, note).joinToString(". "))
+    text = named(name, note)
     stateDescription =
         if (chosen) listOfNotNull(CHOSEN, detail).joinToString() else "Not chosen"
     if (!chosen) onClick(label = "choose", action = null)
@@ -222,7 +222,11 @@ internal fun SemanticsPropertyReceiver.speakValue(name: String, value: String) {
 
 /** What a screen reader says for a line that acts. Its tap's action comes from the line itself. */
 internal fun SemanticsPropertyReceiver.speakAction(name: String, word: String?, note: String?) {
-    text = AnnotatedString(listOfNotNull(name, note).joinToString(". "))
+    text = named(name, note)
     if (word != null) stateDescription = word
     liveRegion = LiveRegionMode.Polite
 }
+
+/** A name and the note under it, with the pause between them that a screen reader needs. */
+private fun named(name: String, note: String?) =
+    AnnotatedString(listOfNotNull(name, note).joinToString(". "))

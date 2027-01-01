@@ -15,29 +15,30 @@ class TokenTest {
     val folder = TemporaryFolder()
 
     @Test
-    fun theLaptopMayWrite() = checkWrite(callerHoldsDump = true, "/token", "w")
-
-    @Test
-    fun aCallerWithoutDumpIsRefused() {
-        assertThrows(SecurityException::class.java) {
-            checkWrite(callerHoldsDump = false, "/token", "w")
-        }
+    fun theLaptopMayWrite() {
+        checkCaller(holdsDump = true)
+        checkWrite("/token", "w")
     }
 
     @Test
-    fun everyModeButWIsRefused() {
+    fun aCallerWithoutDumpIsRefused() {
+        assertThrows(SecurityException::class.java) { checkCaller(holdsDump = false) }
+    }
+
+    @Test
+    fun openFileIsRefusedForEveryModeButW() {
         for (mode in listOf("r", "rw", "wa", "rwt", "wt", "")) {
             assertThrows(mode, FileNotFoundException::class.java) {
-                checkWrite(callerHoldsDump = true, "/token", mode)
+                TokenProvider().openFile(TestUri("/token"), mode)
             }
         }
     }
 
     @Test
-    fun everyOtherPathIsRefused() {
-        for (path in listOf(null, "/", "/other", "/token/more")) {
+    fun openFileIsRefusedForEveryOtherPath() {
+        for (path in listOf("", "/", "/other", "/token/more")) {
             assertThrows(path, FileNotFoundException::class.java) {
-                checkWrite(callerHoldsDump = true, path, "w")
+                TokenProvider().openFile(TestUri(path), "w")
             }
         }
     }

@@ -136,11 +136,14 @@ def test_a_file_signed_by_another_key_is_refused_before_any_adb_call(
     assert sent.phone.calls() == []
 
 
-@pytest.mark.parametrize("package", [f"{REPORT}.debug", "com.example.other"])
+@pytest.mark.parametrize(
+    ("package", "reason"),
+    [(f"{REPORT}.debug", "is a debug build"), ("com.example.other", "isn't the report app")],
+)
 def test_another_app_is_refused_before_any_adb_call(
-    sent: Sent, program: Program, capsys: pytest.CaptureFixture[str], package: str
+    sent: Sent, program: Program, capsys: pytest.CaptureFixture[str], package: str, reason: str
 ):
     program("aapt2", f"echo {package}\n")
     assert sent.run() == 2
-    assert "isn't the report app's release build" in capsys.readouterr().err
+    assert reason in capsys.readouterr().err
     assert sent.phone.calls() == []

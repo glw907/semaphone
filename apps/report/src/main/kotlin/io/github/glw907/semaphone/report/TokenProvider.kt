@@ -15,8 +15,9 @@ class TokenProvider : ContentProvider() {
 
     /** The file is opened for writing only, so the caller can't read it back through this. */
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        checkWrite(uri.path, mode)
         val context = requireContext()
-        checkWrite(context.checkCallingPermission(DUMP) == PERMISSION_GRANTED, uri.path, mode)
+        checkCaller(context.checkCallingPermission(DUMP) == PERMISSION_GRANTED)
         return ParcelFileDescriptor.open(
             tokenFile(context),
             ParcelFileDescriptor.MODE_WRITE_ONLY or
