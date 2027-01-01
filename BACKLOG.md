@@ -14,7 +14,7 @@
 
 The end goal is a full set of Semaphone apps (Geoff, 2026-12-31: "a full complement of semaphone apps, so that a stock
 semaphone is fully clean and consistant"). That means Phone, Messages, Contacts, Settings, Clock, Calendar, Notes,
-Calculator, Photos, Music, Recorder, and Camera.
+Calculator, Photos, Music, and Camera.
 
 The milestones are in the order they run (Geoff, 2026-12-30, with `settings app` moved ahead of `full backup` and
 `component library` put ahead of both on 2026-12-31). Each one is installed on the first phone, and each gets a short

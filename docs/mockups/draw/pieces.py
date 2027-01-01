@@ -38,17 +38,25 @@ def c(text, kind=""):
     return f'<span class="{kind}">{e(text)}</span>' if text else ""
 
 
-def title(text, lines=1):
-    small = "small" if lines > 1 or len(text) > 13 else ""
-    return f'<h3 class="ti {small}">{"<br>".join(e(t) for t in text.split("|"))}</h3>'
+def wide(text):
+    """Roughly how wide a title is at 48. The page check measures the real width."""
+    return sum(14 if ch in "iljtfrI.,:;!’' ()" else 40 if ch in "mwMWGOQDH" else 27 for ch in text)
 
 
-def corner(yes="", to="", no="", back="", keys=False):
+def title(text, lines=1, to=""):
+    """The page's title. With a page to open, the whole line opens it and an arrow sits in the margin."""
+    small = "small" if lines > 1 or wide(text) > 347 else ""
+    return (f'<h3 class="ti {small}">{"<br>".join(e(t) for t in text.split("|"))}</h3>'
+            + (f'<a class="tl"{go(to)}>{OPENS}</a>' if to else ""))
+
+
+def corner(yes="", to="", no="", back="", keys=False, kind=""):
+    """The corner words. A kind of "wait" is a gray word, and "later" one that shows once it can do something."""
     y = KEYS - 42 if keys else CORNER
     s = f'<div class="co" style="top:{y-30}px">'
     if no:
-        s += f'<a class="no"{go(back)}>{e(no)}</a>'
-    return s + (f'<a class="yes"{go(to)}>{e(yes)}</a>' if yes else "") + "</div>"
+        s += f'<a class="no {kind}"{go(back)}>{e(no)}</a>'
+    return s + (f'<a class="yes {kind}"{go(to)}>{e(yes)}</a>' if yes else "") + "</div>"
 
 
 def arrow(y, up=False):
@@ -92,14 +100,21 @@ def shorter(what, time):
     return (what.split(", ", 1)[-1] if len(f"{what} {time}") > 29 else what), time
 
 
+def wrapped(name, height):
+    """The height of a line, and its name broken at each "|" when it takes two lines."""
+    return height + at(36, 42) * name.count("|"), "<br>".join(e(part) for part in name.split("|"))
+
+
 # A list: every line does the same thing.
 def one(name, right="", kind="", to="", plain=False):
-    return at(60, 72), f'<div class="en h1"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{e(name)}</b>{c(right, "ri " + kind)}</div>'
+    high, text = wrapped(name, at(60, 72))
+    return high, f'<div class="en h1" style="height:{high}px"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{text}</b>{c(right, "ri " + kind)}</div>'
 
 
 def two(name, what, time="", kind="", to="", plain=False):
     if LARGE: what, time = shorter(what, time)
-    return at(86, 102), f'<div class="en h2"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{e(name)}</b><p>{c(what, kind)}{" " if time else ""}{c(time, "tm")}</p></div>'
+    high, text = wrapped(name, at(86, 102))
+    return high, f'<div class="en h2" style="height:{high}px"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{text}</b><p>{c(what, kind)}{" " if time else ""}{c(time, "tm")}</p></div>'
 
 
 def three(name, words, time, new=False, to=""):
@@ -109,7 +124,7 @@ def three(name, words, time, new=False, to=""):
 
 
 def listing(items, top=None, stop=STOP, more=None):
-    first = {60: 30, 86: 28, 120: 31, 72: 36, 102: 33, 142: 37}[items[0][0]]
+    first = {60: 30, 86: 28, 120: 31, 72: 36, 102: 33, 142: 37, 122: 28, 144: 33}[items[0][0]]
     y = FIRST - first if top is None else top
     room, used, seen = stop - y + 4, 0, 0
     for h, _ in items:
@@ -122,11 +137,11 @@ def listing(items, top=None, stop=STOP, more=None):
 
 
 # Choices: the lines do different things, so space groups them.
-def row(name, right="", kind="", to="", note="", bars=None, flip=False):
+def row(name, right="", kind="", to="", note="", bars=None, flip=False, mark=""):
     k = kind or ("wis" if right in ("On", "Connected", "Chosen") else "")
     f = ' data-flip="1"' if right in ("On", "Off") else ""
     return (f'<div class="ro"{go(to)}{f}><b>{e(name)}</b>{c(right, "ri " + k)}{BARS(bars) if bars else ""}{OPENS if to else ""}</div>'
-            + (f'<div class="nt">{e(note)}</div>' if note else ""))
+            + (f'<div class="nt {mark}">{e(note)}</div>' if note else ""))
 
 
 def slide(name, part):
@@ -160,10 +175,13 @@ def when(t):
 
 
 def talk(body, text="", ghost="", keys=False, name="talk"):
-    y = (KEYS if keys else 862) - 70
-    t = f'{e(text)}<i class="cur"></i>' if text else f'<span class="gh">{e(ghost)}</span>'
+    """A conversation. The field grows a line at each "|", and "Send" shows once there is something to send."""
+    low = (KEYS if keys else 862) - 70
+    y = low - at(36, 42) * text.count("|")
+    t = f'{"<br>".join(e(part) for part in text.split("|"))}<i class="cur"></i>' if text else f'<span class="gh">{e(ghost)}</span>'
     return (f'<div class="cv" style="height:{y-142}px"><div>{body}</div></div>{arrow(128, True)}'
-            f'<div class="ms" style="top:{y}px">{t}</div>' + corner("Send", "sent", keys=keys).replace(f"top:{KEYS-72}px", f"top:{y-10}px").replace(f"top:{CORNER-30}px", f"top:{y-10}px")
+            f'<div class="ms{"" if keys else " wide"}" style="top:{y}px">{t}</div>'
+            + (corner("Send", "sent", keys=keys).replace(f"top:{KEYS-72}px", f"top:{low-10}px").replace(f"top:{CORNER-30}px", f"top:{low-10}px") if text else "")
             + (KEYBOARD if keys else ""))
 
 
@@ -193,8 +211,8 @@ figcaption span{font-size:16px;color:#e9e4de;display:block;line-height:1.4}.fit{
 .pg{position:absolute;inset:0}.cam{position:absolute;left:194px;top:18px;width:23px;height:23px;border-radius:50%;background:#000;z-index:3}
 .nav{position:absolute;left:0;bottom:0;fill:var(--main)}.nb{position:absolute;bottom:0;width:80px;height:48px}
 .ti{position:absolute;left:30px;top:54px;margin:0;font:400 48px/57px Mincho;white-space:nowrap}.ti.small{font-size:40px;line-height:50px;top:58px}
-.co{position:absolute;left:0;right:0;height:60px;display:flex;font:34px/60px Mincho}.co a{flex:1;padding:0 32px}.co .yes{text-align:right}.co .no{text-align:left}.co a{white-space:nowrap}
-.mo{position:absolute;left:390px}.op{position:absolute;right:13px;top:24px}.bars{margin-left:auto;align-self:center}
+.co{position:absolute;left:0;right:0;height:60px;display:flex;font:34px/60px Mincho}.co a{flex:none;min-width:50%;padding:0 32px;white-space:nowrap}.co .yes{text-align:right;margin-left:auto}.co .no{text-align:left}.co .wait{color:var(--faint)}.co .later{visibility:hidden}
+.tl{position:absolute;left:0;right:0;top:50px;height:64px}.tl .op{top:25px}.mo{position:absolute;left:390px}.op{position:absolute;right:13px;top:24px}.bars{margin-left:auto;align-self:center}
 .kb{position:absolute;left:0;right:0;height:266px;padding-top:10px;background:var(--bg);color:var(--main)}
 .kr{display:flex;justify-content:center;height:62px} .kr span{display:flex;align-items:center;justify-content:center;font:25px/62px Zen}
 .kr .ks{font-size:20px;color:var(--second)} .kr .sp{width:88%;height:1.5px;background:var(--faint)}
@@ -213,7 +231,7 @@ b{font-weight:500}.li,.ch{position:absolute;left:0;right:0}.li,.cv{overflow-y:au
 .cv{position:absolute;left:12px;right:32px;top:142px;font:23px/34px Zen;padding-left:20px}.cv>div{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end}.cv .mine{max-width:300px}
 .t{width:fit-content;max-width:292px;margin:0 0 18px -14px;background:var(--panel);border-radius:12px;padding:8px 14px 10px}.t p{margin:0}.t b{font:500 20px/28px Zen;color:var(--second)}
 .t.mine{background:none;margin-left:auto;padding:0}.when{font:20px/30px Mincho;color:var(--second);text-align:center;margin:4px 0 16px}
-.ms{position:absolute;left:32px;width:250px;height:40px;font:23px/36px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}
+.ms{position:absolute;left:32px;width:250px;min-height:40px;font:23px/36px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}.ms.wide{width:347px}
 .sb{position:absolute;left:32px;max-width:347px;font:20px/30px Zen;color:var(--second)}.big{position:absolute;left:29px;font:60px/76px Mincho;white-space:nowrap}
 .fs{position:absolute;white-space:nowrap}.ap{font:48px/72px Mincho}.key{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);left:20px;right:20px;top:230px;text-align:center;font:44px/104px Mincho}
 """
@@ -224,5 +242,5 @@ if LARGE:
 .en b,.ro b{font-size:34px;line-height:42px}.en b.snug{font-size:28px}.h1,.ro{height:72px}.h2{height:102px}.h3{height:142px}.op{top:29px}
 .ri{font-size:24px}.en p{font-size:24px;line-height:34px}.en q{font-size:27.5px;line-height:38px;overflow:hidden;text-overflow:ellipsis}
 .nt,.tn{font-size:24px;line-height:33px}.gr h4,.sb,.when{font-size:24px}.wo p{font-size:27.5px;line-height:42px}.ty{font-size:34px}
-.cv{font-size:27.5px;line-height:39px}.t{max-width:312px}.t b{font-size:24px;line-height:32px}.ms{font-size:27.5px}.kr span,.kr .ks{font-family:Zen}
+.cv{font-size:27.5px;line-height:39px}.t{max-width:312px}.t b{font-size:24px;line-height:32px}.ms{font-size:27.5px;line-height:42px}.tl .op{top:25px}.kr span,.kr .ks{font-family:Zen}
 """

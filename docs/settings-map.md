@@ -139,5 +139,5 @@ LineageOS has these, and a Semaphone leaves them as they ship or turned off.
 - That nothing else leads into LineageOS's Settings. A long press on a switch in the pull-down panel normally does.
 - The change between light and dark at 7:00 and 20:00, with the background changing too.
 - Sending an account from the web page to a phone, and which apps accept one.
-- A screen reader. A search of one phone's packages by name found none, so a person who needs one needs a separate
-  design.
+- A screen reader. A search of one phone's packages by name found none. Our apps are built so that one can read them, but
+  adding one to a phone has no design yet.

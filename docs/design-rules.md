@@ -51,8 +51,8 @@ These hold on every page. A page that breaks one teaches the person something fa
 | --- | --- |
 | Thin lines down the page | Every line here does the same kind of thing |
 | Space between groups | These lines do different things, and the ones close together belong together |
-| A small arrow in the right margin of a line | Tapping opens another page |
-| A line of choices with no arrow | Tapping changes it right here |
+| A small arrow in the right margin of a line, or beside a title | Tapping opens another page |
+| A line of choices with no arrow | Tapping changes it or does it right here |
 | A gray sentence under the title | How things stand now. Nothing to tap |
 | A serif word at the bottom right | The page's one main action, or "yes" |
 | A serif word at the bottom left | "No", or taking back what you just did |
@@ -60,7 +60,7 @@ These hold on every page. A page that breaks one teaches the person something fa
 | Ochre (yellow-brown) | This needs you |
 | A small arrow at the top or bottom of the right margin | There is more that way |
 | A pale panel | Someone else said this |
-| The title | The words you tapped to get here |
+| The title | The words you tapped, or the person, thing, or question this page is about |
 
 One full page shows at a time. Nothing slides up over part of a page, and no strip, banner, or bar stays on top of one
 (Geoff, 2026-12-31: "our interface should be more modal than mulititasking").
@@ -75,9 +75,9 @@ Answer each question for a new or changed page. Any "no" is a defect, or a rule 
 4. Is there at most one main action, in the corner, in the main color?
 5. Does every line that opens a page on a page of choices have an arrow, and no other line?
 6. Is everything in wisteria on or chosen, and everything in ochre in need of attention?
-7. Does each page that a tap opens carry the tapped words as its title, or the person, network, or question it is about?
+7. Does each page that a tap opens carry the tapped words as its title, or the person, thing, or question it is about?
 8. Is anything that can't be undone the last line, with a question page behind it?
-9. Does Back return to the same place, with no typed words lost without asking?
+9. Does Back return to the same place, with typed words kept or asked about?
 10. Is the page drawn empty, with one entry, with too many to fit, and with the longest name likely?
 11. Is it drawn when it is waiting, when it fails, and when it can't be used?
 12. Does it work at night, with animations off, and read aloud?
@@ -129,10 +129,11 @@ first, with its reason.
 | 23 | | Words to read: messages, notes, and explanations |
 | 20 | Time marks in a conversation | Second lines, words on the right, times, notes, and group headings |
 
-- Names in a list use weight 500 when a second or third line sits under them. In a list of facts they stay at 400.
-  Everything else is 400, except a word in wisteria or ochre, which is 500.
+- Names on lines are weight 500. In a list of facts they are 400, because nothing there can be tapped. Everything else
+  is 400, except a word in wisteria or ochre, which is 500.
 - Typed words are the size of what they become: 28 for a name, 23 for a message.
-- A title over 13 letters, or on two lines, is 40.
+- A title is 48 when it fits on one line at that size, and 40 when it doesn't. A number being dialed is 40 from its
+  first digit, so that it doesn't shrink as it grows.
 
 ### Larger text
 
@@ -155,7 +156,7 @@ else grows by about a fifth:
 | Widest message panel | 292 | 312 |
 
 - Gaps between groups stay at 46, and margins stay at 32.
-- A name too long for its line stays at 28.
+- A name too long for its line goes back to 28 before it wraps ([Long names](#long-names)).
 - A second line that is too long drops the words it needs least: "last" from "last today at 2:10 PM", or the day of the
   week from "Wednesday, January 20".
 - A page keeps its shape and its words. A list shows fewer lines, and choices that no longer fit scroll.
@@ -174,21 +175,26 @@ off, or all state a fact.
 | --- | --- | --- |
 | Separated by | A thin line between entries, none after the last | Space: 46 between groups, none inside one |
 | Height of a line | 60, or 86 with a second line, or 120 with a third | 60, and a note adds its height below |
-| Arrow on the right | Never, because its lines all act alike | On each line that opens a page |
+| Arrow on the right | Never, because its lines all act alike | On each line that opens a page, and on no other |
 | Group heading | Never | Only where a group needs a name, in gray sans 20 |
 | Examples | Phone, Contacts, the settings list, a person, Ringtone | Sound, Wi-Fi, Quiet, editing a person, during a call |
 
 A list may start with a line or two that open something else, such as Keypad above the names in Call. A list of facts,
 such as Device info, goes nowhere when tapped.
 
+In a list, what a tap does has to be plain from the title and the lines themselves. Older adults in [one
+study](https://ira.lib.polyu.edu.hk/bitstream/10397/105044/1/Li_Older_Adults_Use.pdf) couldn't always tell text they
+could tap from text they couldn't. Watch for it on lists of facts.
+
 Never put lines and gaps on one page. Lines looked right on pages of one kind and wrong on mixed ones, because a line
 says "the next one is like this one". Closeness makes things
 [look grouped](https://uva.theopenscholar.com/michael-kubovy/publications/lawfulness-grouping-proximity-0), which was
 tested with patterns of dots, not lists.
 
-A 60 line is about 9.3 mm high. That is a little under the
-[10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size) from
-touch research, and over Android's 48. The line's full width can be tapped, which helps.
+A 60 line is about 9.3 mm high, over Android's 48 and under what touch research asks for. The W3C's [summary of that
+research](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size) gives 10 mm as
+a minimum and lists studies that favor 20 mm or more for some people. The line's full width can be tapped, which helps,
+and Larger text makes it 72.
 
 ### Measures
 
@@ -197,23 +203,38 @@ touch research, and over Android's 48. The line's full width can be tapped, whic
 | Title | Left 32, top 54, on a line of 57. Its first letter's visible edge meets the margin. No line under it |
 | First line | Its middle is at 170 on every page. It is lower only under a gray sentence or a title on two lines |
 | Gray sentence under the title | Sans 20, its top at 114. The choices under it start at 186 |
-| End of a list | 742 above a corner word, 862 without one |
-| Corner word | On a line of 60 with its middle at 812, ending at the right margin. Half the page's width can be tapped, or all of it for a word alone |
+| End of a list | 742 above a corner word, 862 without one, 592 above the keyboard |
+| List under a typed line | Its top at 208 |
+| Arrow beside a title | In the right margin, level with the title's middle. The whole title line can be tapped |
+| Corner word | On a line of 60 with its middle at 812, ending at the right margin. It can be tapped across its half of the page and no further, even when it is alone |
 | Corner word while typing | Just above the keyboard, whose top is at 600 |
 | Arrow on a line | 8 by 14, in the right margin, so that all words end at one edge |
 | Arrow for more | 14 by 8, in the right margin, at the top and bottom of the list |
 | Word on the right | Sans 20, on the name's baseline, ending at the right margin |
 | Note | Sans 20 on 28, close under the name it explains |
 | Slider | On the name's line, 158 wide, with a track of 5 and a filled part of 7 |
+| How far along something is | A line 2 thick from margin to margin, the done part in the main color. Thinner than a slider, because a finger can't move it |
 | Other person's message | Panel up to 292 wide, rounded by 12, hung 14 to the left so that its words meet the margin |
 | Your message | Up to 300 wide, against the right margin, with no panel |
-| Keypad | Three columns with 104 a row, starting at 230 |
+| Keypad | Three columns with 104 a row, starting at 230, or lower under a number or a time. The calculator has four columns. Words on it, such as Undo, are serif 28 |
+| Chosen day | A wisteria circle 46 wide, with a line of 1.5. Today is underlined |
+| Line on the first screen | Sans 25 in the medium weight, 48 a line, starting under the date |
 
 - A list shows whole entries. It settles on one, and nothing at either end is half shown or faded.
 - A list keeps its place when Back returns to it. A conversation opens at its newest message.
 - Slauncher's first screen keeps its measures from `specs/2026-12-30-first-milestones-research.md`, "Approved screens".
   Its More page closes its lines up to as little as 48 so that a usual number of apps fits one screen, then scrolls
   (Geoff, 2026-12-31).
+
+### Long names
+
+Nobody can shorten a friend's name, so each place has one way to show a long one:
+
+- **On a line:** it wraps to a second line, which adds 36 to the height, or 42 with Larger text. Anything longer ends in
+  three dots.
+- **In a title:** 48 on one line, then 40 on one line, then 40 on up to three lines, then three dots.
+- The word at the right never wraps or shrinks. The name gives up the room.
+- The page a line opens always shows the whole name, in its title or under it.
 
 ### What goes at the right of a line
 
@@ -222,6 +243,7 @@ The right side of a line of choices holds only what a tap changes or opens.
 | What it is | Where it goes | Example |
 | --- | --- | --- |
 | A state you change by tapping | At the right, with no arrow | On, Off, Chosen |
+| The result of a tap that does something once | At the right, with no arrow, until you leave the page | Copied, Sent |
 | A value picked from a list | At the right, with an arrow | Ringtone, "Chime" |
 | A value somebody typed | In a note under the name, with an arrow | Name, "Elizabeth Montgomery-Hale" |
 | A fact about the whole page | One gray sentence under the title | "62 percent, in good health" |
@@ -238,14 +260,25 @@ long for their line end at a whole word with three dots.
 - The page's main action is one serif word in the bottom right corner: Call, Write, Add, Edit, Save, Send, Join, End.
   The thumb reaches it with one hand.
 - A question has two words, no at the left and yes at the right.
-- The bottom left corner holds only Cancel, Keep, Decline, or Undo.
-- Anything rare, or that destroys something, is the last line of the page. It has an arrow and opens a question page.
+- The bottom left corner holds only Cancel, Keep, Decline, or Undo. Cancel appears only on a question page, where it
+  means "no". Stopping something is a line of its own, such as "Stop the timer".
+- A corner word shows only when it can do something. "Send" appears with the first letter, and "Call" with the first
+  digit.
+- "Save" on a form always shows. Tapped too soon, it puts an ochre note on the line that needs something and scrolls to
+  it.
+- While its work is going on, the corner word is a gray word, such as "Sending…". If the work fails, the word comes
+  back, with an ochre note on the page.
+- Anything rare, or that destroys something, is the last line of the page. On a page of choices it has an
+  arrow. It opens a question page.
 - There is no menu bar, title-bar button, or floating button.
 
 One-handed taps while walking were [slowest at the top of the screen](https://arxiv.org/pdf/2512.16472) (0.97 seconds,
-against 0.86 at the bottom and 0.68 in the middle). In one test, [older adults rarely looked at buttons at the
-bottom](https://ira.lib.polyu.edu.hk/bitstream/10397/105044/1/Li_Older_Adults_Use.pdf). Watch whether people find the
-corner word. If they miss it, the first fix is a longer word, such as "Write a message".
+against 0.86 at the bottom and 0.68 in the middle). Another study points the other way. [Older adults rarely looked at
+buttons at the bottom](https://ira.lib.polyu.edu.hk/bitstream/10397/105044/1/Li_Older_Adults_Use.pdf), and its authors
+advise putting important buttons at the top. We chose the bottom for a phone used with one thumb, and that is a
+judgment.
+
+Watch whether people find the corner word. If they miss it, the first fix is a longer word, such as "Write a message".
 
 ## Line spacing
 
@@ -270,6 +303,7 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | Pick one of several | List line, with "Chosen" in wisteria under or beside the one | [Lists](mockups/design-lists.png) |
 | Pick any number of one kind | List lines, each with "On" in wisteria or "Off" in gray | [Clock](mockups/design-clock.png) |
 | Turn something on or off | Choice line with "On" or "Off". No switch | [Choices](mockups/design-choices.png) |
+| Do something once, right here | Choice line with no arrow. "Copied" or "Sent" shows at its right until you leave | [Conversations](mockups/design-conversations-and-the-rest.png) |
 | Set an amount | Slider on a choice line | [Choices](mockups/design-choices.png) |
 | Show a fact | Gray sentence under the title, or a note under the line it is about | [Choices](mockups/design-choices.png) |
 | Show several facts | List lines, with the fact under its name in regular weight | [Lists](mockups/design-lists.png) |
@@ -278,16 +312,19 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
 | A call or an alarm | Question page with the name or time at 60 | [Questions](mockups/design-questions.png) |
 | Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
-| Find in a long list | Typed line at the top of the list | [Typing](mockups/design-typing.png) |
-| Enter a number, a time, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
-| Fill in several things | Page of choices. A new thing has "Save" in the corner. Changes to an old one take effect line by line. A mistake is an ochre word on its line with a note | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
+| Find in a long list | Typed line at the top of the list, in Call, Write, and Contacts (proposed) | [Typing](mockups/design-typing.png) |
+| Enter a number, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
+| Pick a time | Keypad under the time, with one word, AM or PM, that turns to the other when tapped (proposed) | [Clock](mockups/design-clock.png) |
+| Fill in several things | Page of choices. A new thing has "Save" in the corner. Changes to an old one take effect line by line. A mistake gets an ochre note on its line | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Pick or look at a day | Month page, which scrolls through the months | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Read or write something long | Page of text, 23 on 36 | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Messages back and forth | Conversation | [Conversations](mockups/design-conversations-and-the-rest.png) |
 | Pictures | Grid of three across, to the edges, then a page for each photo | [Pictures](mockups/design-pictures.png) |
+| Show what is still running, or soon to start | Line on the first screen (proposed) | [The first screen](mockups/design-the-first-screen.png) |
+| Go from a conversation to its person | Arrow beside the title (proposed) | [Conversations](mockups/design-conversations-and-the-rest.png) |
 | Say that something is new | "New" in ochre before the time, or the ochre dot on the first screen | [Lists](mockups/design-lists.png) |
 | Wait, with no known end | Gray word on the line that was tapped, such as "Joining…" | [Waiting](mockups/design-waiting.png) |
-| Wait, with a known end | Words and one thin line that fills | [Waiting](mockups/design-waiting.png) |
+| Wait, with a known end | Words and one thin line that fills. "Stop the download" is a line under it | [Waiting](mockups/design-waiting.png) |
 | Say that something failed | Ochre note under the line that was tapped | [Waiting](mockups/design-waiting.png) |
 | Show what can't be used now | Lighter line, with a note that says why | [Waiting](mockups/design-waiting.png) |
 | Show that a page is empty | One sentence, such as "No texts yet." | [Conversations](mockups/design-conversations-and-the-rest.png) |
@@ -351,7 +388,8 @@ The script can't judge meaning. The page check does that.
 - One answer of several says "Chosen". One of several that can each be on says "On". "Connected" is only for a network
   or device in use.
 - Each word for removing means one thing. Delete is for something you made, such as a note or a person. Forget is for a
-  network or device. Clear is for history, or a sum. Erase is for the whole phone. Undo takes back the last digit.
+  network or device. Clear is for history, or a sum. Erase is for the whole phone. Unblock is for a number. Undo takes
+  back the last digit.
 - A name is the plain word its owner would look for. "Time zone" is one, because someone with a wrong clock looks for
   that.
 - Sentences are short, plain, and in one voice.
@@ -371,14 +409,47 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
 ### Touch
 
 - The whole width of a line can be tapped, and so can the full height of a slider's line.
-- A pressed line gets a faint tint within 85 ms, with no ripple.
-  [One thesis](https://theses.gla.ac.uk/7075) puts good visual feedback at 30 to 85 ms.
+- A pressed line gets a faint tint, with no ripple, and keeps it for at least 100 ms so that a quick tap shows. [One
+  thesis](https://theses.gla.ac.uk/7075) puts good visual feedback at 30 to 85 ms.
+- The tint is at once on a page that doesn't scroll. In a list, it comes after Android's short wait, which tells a tap
+  from the start of a scroll. Compose does this by itself.
 - A line acts when the finger lifts, and does nothing if the finger slides off first.
 - A volume slider plays its sound when released. Brightness changes during the drag.
 - A choice takes effect when it is tapped. Typed words take effect only at the corner word.
-- Back never throws typed words away without asking or keeping them.
+- Back never loses typed words. A message, a note, or a report is kept as it was. A form or a typed name asks "Leave
+  without saving?", with "Cancel" and "Leave". When nothing was typed, nothing is asked.
+- The message field grows to four lines as you type, and then scrolls inside itself. The conversation above gives up the
+  room.
 - A page that opens by itself, such as a call or an alarm, ignores taps for its first second, and so does the page that
   follows "Answer". A finger already on its way down can't answer or end a call.
+
+### Calls, alarms, and the first screen
+
+- Back and Home during a call leave the page, and the call goes on. Back does nothing while a call or an alarm is
+  ringing, because neither answer is meant. Home leaves it ringing.
+- Whatever is still going on has a line under the date on the first screen, and tapping it opens its page (proposed). In
+  order, they are a call, a reminder, a timer, music, and Quiet, and four show at most. They give an end or a name, such
+  as "Timer until 8:50 AM", and never a number that ticks.
+- A reminder makes the same sound as a text and puts its line there in ochre, such as "Dentist at 9:30 AM" (proposed).
+  It goes when it is opened or when the event ends. The ochre dot is only for calls and texts.
+- The keypad during a call sends each digit as it is tapped. Its corner word is "End", and Back returns to the call.
+
+### When ochre ends
+
+Proposed:
+
+- A missed call is ochre until Phone has been opened and left. "New" is ochre until that conversation is opened.
+- A failure or a low battery is ochre until it is dealt with.
+- After that the words stay, in gray.
+
+### Picking a day or a time
+
+- The chosen day is circled, as on a paper calendar, and today is underlined, so neither depends on color (proposed).
+- The first digit tapped replaces the time shown, and digits fill in from the right. Digits that can't come next are
+  lighter and do nothing. "Save" shows only for a whole time.
+- Words under the time say the same thing another way, such as "In the morning".
+- Moving the start of an event moves its end by the same length. A time that can't be right is refused on its own page,
+  with an ochre note such as "That's before it starts."
 
 ### Movement
 
@@ -386,7 +457,7 @@ Everything that moves does one of these. Anything else is a defect.
 
 | What happens | Movement |
 | --- | --- |
-| A finger presses | The tint, at once |
+| A finger presses | The tint |
 | A tap changes anything: a page, Back, a word, a note | One fade of 150 ms, in place |
 | A finger pushes something: a list, or More | It follows the finger, then settles within 300 ms, fast and then slowing |
 | A new message arrives in an open conversation | The conversation moves up within 300 ms |
@@ -443,9 +514,10 @@ picture test can check:
 - Anything a person taps is at least 48 by 48 dp.
 - Every text has at least 4.5 to 1 contrast.
 - **Two text sizes:** the normal one, and [Larger text](#larger-text). Every page is drawn and checked at both.
-- Nothing is cut off at either size, except the words of a message in a list. An app whose name doesn't fit gets a
-  shorter one in the setup file (Geoff, 2026-12-31).
-- A screen reader reads each line as one item: its name, its state, and what a tap does.
+- At either size, only the words of a message in a list and a name over its two lines are cut off. An app whose name
+  doesn't fit gets a shorter one in the setup file (Geoff, 2026-12-31).
+- A screen reader reads each line as one item: its name, its state, and what a tap does. A photo is read by its date,
+  such as "Photo, Sunday at 2:10 PM".
 - Status bar symbols match light or dark. Nothing sits under the camera or the navigation buttons.
 - Holding or swiping is never the only way to do something.
 
@@ -480,6 +552,8 @@ and Decline should use the whole bottom corner as their tap area.
 | Slauncher's lists have no thin lines | The large serif names stand apart without them |
 | "More" moves, though other titles don't | Geoff asked for it, and it shows where the page came from |
 | Photos reach the edges of the screen | A picture needs no margin |
+| The camera and the calculator have no title | The picture or the number needs the room, and says what the page is |
+| Android's cut, copy, and paste bar appears over selected words (proposed) | Android draws it, and people already know it |
 
 ## When a rule doesn't fit
 
