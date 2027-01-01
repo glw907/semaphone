@@ -33,10 +33,10 @@ FONTS = ("shippori_mincho.ttf", "zen_kaku.ttf", "zen_kaku_medium.ttf")
 # A file's name becomes part of a path on the phone, and update-binary takes no other characters.
 SAFE_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", re.ASCII)
 
-# Any app may hold the first two. `system` is Android's older word for `privileged`
-# (attrs_manifest.xml:241-243). Any other level takes the system's own key or a role.
+# Any app may hold the first two. `system` and `signatureOrSystem` are older words for `privileged`
+# and `signature|privileged` (attrs_manifest.xml). Any other level takes the system's key or a role.
 ORDINARY = {"normal", "dangerous"}
-PRIVILEGED = {"privileged", "system"}
+PRIVILEGED = {"privileged", "system", "signatureOrSystem"}
 HOLDABLE = ORDINARY | PRIVILEGED | {"preinstalled"}
 
 # The oldest time a zip can hold. A fixed one gives the same bytes at each build.
@@ -99,6 +99,15 @@ def asked_permissions(apk: Path) -> tuple[str, list[str]]:
             if not name:
                 raise AddonError("refused: its list of permissions can't be read")
             asked.append(name[1])
+    # Android also reads uses-permission-sdk-m (ParsingPackageUtils.java:1072-1074), which
+    # `dump permissions` leaves out. An unlisted privileged permission can stop the phone's start.
+    tree = build_tool("aapt2", "dump", "xmltree", "--file", "AndroidManifest.xml", str(apk))
+    tags = set(re.findall(r"^ *E: (\S+)", tree, re.MULTILINE))
+    if "manifest" not in tags:
+        raise AddonError("refused: its manifest can't be read")
+    for tag in sorted(tags - {"uses-permission", "uses-permission-sdk-23"}):
+        if tag.startswith("uses-permission"):
+            raise AddonError(f"refused: aapt2 doesn't list what its {tag} asks for")
     return package[1], asked
 
 

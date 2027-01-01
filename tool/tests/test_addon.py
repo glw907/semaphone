@@ -35,7 +35,12 @@ def add_app(tmp_path: Path, program: Program) -> AddApp:
         'for apk in "$@"; do :; done\ncat "$apk.{0}" || {{ echo "DOES NOT VERIFY" >&2; exit 1; }}'
     )
     program(
-        "aapt2", f'[ "$1 $2 $#" = "dump permissions 3" ] || exit 99\n{answer.format("aapt2")}\n'
+        "aapt2",
+        'case "$1 $2 $#" in\n'
+        f'"dump permissions 3") {answer.format("aapt2")} ;;\n'
+        f'"dump xmltree 5") [ "$3 $4" = "--file AndroidManifest.xml" ] || exit 99\n'
+        f"{answer.format('tree')} ;;\n"
+        "*) exit 99 ;;\nesac\n",
     )
     program("apksigner", f'[ "$1" = verify ] || exit 99\n{answer.format("signer")}\n')
 
@@ -43,6 +48,7 @@ def add_app(tmp_path: Path, program: Program) -> AddApp:
         apk = apks / f"{name}.apk"
         apk.write_bytes(f"made-up app {name}".encode() * 900)
         Path(f"{apk}.aapt2").write_text(printed)
+        Path(f"{apk}.tree").write_text(tree("uses-permission", "uses-permission-sdk-23"))
         if signed:
             line = f"V2 Signer: certificate SHA-256 digest: {DIGEST}\n"
             Path(f"{apk}.signer").write_text(line)
@@ -71,6 +77,11 @@ def asks(package: str, *permissions: str) -> str:
     """Print an app's permissions as aapt2 37.0.0 does."""
     lines = (f"uses-permission: name='android.permission.{name}'\n" for name in permissions)
     return f"package: {package}\n{''.join(lines)}"
+
+
+def tree(*tags: str) -> str:
+    """Print a manifest's elements as aapt2 37.0.0 does."""
+    return "  E: manifest (line=2)\n" + "".join(f"      E: {tag} (line=3)\n" for tag in tags)
 
 
 def probe() -> str:
@@ -137,11 +148,12 @@ def test_the_removal_zip_has_the_script_and_no_payload(
 def test_each_app_gets_a_line_for_each_privileged_permission(
     tmp_path: Path, add_app: AddApp, build: Build
 ):
-    # SYSTEM_CAMERA's level is `system`, the older word. EXECUTE_APP_FUNCTIONS has two levels, and
-    # one is privileged.
+    # SYSTEM_CAMERA's level is `system`, and ACCESS_LAUNCHER_DATA's is `signatureOrSystem`, both older
+    # words. EXECUTE_APP_FUNCTIONS has two levels, and one is privileged.
     add_app("Zoom", asks("com.example.zoom", "SYSTEM_CAMERA", "EXECUTE_APP_FUNCTIONS", "CAMERA"))
     later = "uses-permission-sdk-23: name='android.permission.BATTERY_STATS' maxSdkVersion='40'\n"
     add_app("Clock", f"{asks('com.example.clock', 'POWER_SAVER', 'POWER_SAVER')}{later}")
+    add_app("Home", asks("com.example.home", "ACCESS_LAUNCHER_DATA"))
     add_app("Plain", asks("com.example.plain", "INTERNET", "WRITE_SETTINGS"))
     assert build() == 0
     assert allowed(tmp_path / "out/semaphone-addon.zip") == {
@@ -149,6 +161,7 @@ def test_each_app_gets_a_line_for_each_privileged_permission(
             "android.permission.BATTERY_STATS",
             "android.permission.POWER_SAVER",
         ],
+        "com.example.home": ["android.permission.ACCESS_LAUNCHER_DATA"],
         "com.example.zoom": [
             "android.permission.EXECUTE_APP_FUNCTIONS",
             "android.permission.SYSTEM_CAMERA",
@@ -274,6 +287,31 @@ def test_an_app_is_refused_before_a_zip_is_written(
     said = capsys.readouterr().err
     assert said.startswith("semaphone: stopped at Bad.apk: ")
     assert reason in said
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    ("printed", "reason"),
+    [
+        (
+            tree("uses-permission", "uses-permission-sdk-m"),
+            "refused: aapt2 doesn't list what its uses-permission-sdk-m asks for",
+        ),
+        ("", "refused: its manifest can't be read"),
+    ],
+)
+def test_a_request_aapt2_leaves_out_is_refused(
+    printed: str,
+    reason: str,
+    tmp_path: Path,
+    add_app: AddApp,
+    build: Build,
+    capsys: pytest.CaptureFixture[str],
+):
+    apk = add_app("Bad", asks("com.example.bad", "POWER_SAVER"))
+    Path(f"{apk}.tree").write_text(printed)
+    assert build() == 2
+    assert reason in capsys.readouterr().err
     assert not (tmp_path / "out").exists()
 
 
