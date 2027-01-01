@@ -2,7 +2,6 @@
 
 import argparse
 import re
-from collections.abc import Callable
 
 from semaphone import SemaphoneError, addon_phone, config, install
 from semaphone.adb import Adb
@@ -93,7 +92,7 @@ def night_follows_the_sun(phone: Phone, adb: Adb) -> str | None:
 
 
 # Each check returns None when it passes, or the reason it failed.
-CHECKS: dict[str, Callable[[Phone, Adb], str | None]] = {
+CHECKS: dict[str, addon_phone.Check] = {
     "calls ring": calls_ring,
     "Slauncher is the home app": slauncher_is_home,
     "listener allowed": listener_is_allowed,
@@ -114,20 +113,26 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
 def run(args: argparse.Namespace) -> int:
     phone = config.load(args.config, args.phone)
     adb = Adb(phone.serial)
-    passed = True
-    for name, check in CHECKS.items():
-        try:
-            reason = check(phone, adb)
-        except (ConfigError, install.InstallError) as error:
-            reason = str(error)
-        print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
-        passed = passed and reason is None
-    for name, check in addon_phone.CHECKS.items() if args.addon else ():
-        try:
-            reason = check(phone, adb)
-        except SemaphoneError as error:
-            # A missing file makes `adb` fail, and that is a finding here.
-            reason = str(error)
-        print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
-        passed = passed and reason is None
+    passed = _report(CHECKS, phone, adb, (ConfigError, install.InstallError))
+    if args.addon:
+        # A missing file makes `adb` fail, and that is a finding here.
+        passed = _report(addon_phone.CHECKS, phone, adb, SemaphoneError) and passed
     return 0 if passed else 1
+
+
+def _report(
+    checks: dict[str, addon_phone.Check],
+    phone: Phone,
+    adb: Adb,
+    findings: type[SemaphoneError] | tuple[type[SemaphoneError], ...],
+) -> bool:
+    """Print a line for each check. An error that isn't one of `findings` ends the command."""
+    passed = True
+    for name, check in checks.items():
+        try:
+            reason = check(phone, adb)
+        except findings as error:
+            reason = str(error)
+        print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
+        passed = passed and reason is None
+    return passed

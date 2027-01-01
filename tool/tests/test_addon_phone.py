@@ -1,5 +1,4 @@
 import hashlib
-import json
 import subprocess
 import sys
 from collections.abc import Callable
@@ -7,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import FIXTURES, Phones, StandIn
+from conftest import FIXTURES, Phones, StandIn, write_replies
 
 from semaphone import probe
 
@@ -30,16 +29,14 @@ type Answer = Callable[..., StandIn]
 @pytest.fixture
 def answer(stand_in: Phones, tmp_path: Path) -> Answer:
     """Set up a phone that gives these answers, and refuses anything else."""
-    folder = tmp_path / "phone"
-    folder.mkdir()
 
     def write(answers: dict[str, str | dict[str, Any]]) -> StandIn:
-        rows = []
-        for pattern, reply in answers.items():
-            row = {"pattern": pattern, **(reply if isinstance(reply, dict) else {"stdout": reply})}
-            rows.append("[[reply]]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k, v in row.items()))
-        (folder / "replies.toml").write_text("\n".join(rows))
-        return stand_in(str(folder))
+        rows = [
+            {"pattern": pattern, **(reply if isinstance(reply, dict) else {"stdout": reply})}
+            for pattern, reply in answers.items()
+        ]
+        write_replies(tmp_path / "phone", rows)
+        return stand_in(str(tmp_path / "phone"))
 
     return write
 
@@ -49,6 +46,7 @@ def phone_to_ready(answer: Answer, tmp_path: Path) -> Callable[..., StandIn]:
     def write(
         version: str = "24.0", slot: str = "_a", free: int = 500000, font: str = ""
     ) -> StandIn:
+        (tmp_path / "phone").mkdir(exist_ok=True)
         (tmp_path / "phone/font.xml").write_text(font or harness.FONT_FILE)
         return answer(
             {

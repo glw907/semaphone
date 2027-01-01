@@ -23,8 +23,8 @@ FILE_LIST = "/product/etc/semaphone/semaphone.files"
 FONT_EDIT = addon.SCRIPTS["font-edit.sh"]
 LABEL = "u:object_r:system_file:s0"
 
-# The three fonts are 13 MB, and the rest is room for the apps. `update-binary` measures its own zip
-# before it writes, so this only finds a full partition early.
+# The three fonts are 13 MB, and the rest is room for the apps. `update-binary` wants twice the payload
+# free and measures its own zip before it writes, so `ready` only finds a full partition early.
 PAYLOAD_KILOBYTES = 20 * 1024
 
 # What font-edit.sh exits with when the file already names our fonts.
@@ -49,7 +49,7 @@ type Check = Callable[[Phone, Adb], str | None]
 def add_commands(commands: argparse._SubParsersAction) -> None:
     command = commands.add_parser("addon", help="build the add-on and look after it on a phone")
     actions = command.add_subparsers(required=True, metavar="ACTION")
-    addon.add_commands(actions)
+    addon.add_build(actions)
 
     action = actions.add_parser("ready", help="read whether a phone can take the add-on")
     action.add_argument("phone", metavar="PHONE")
@@ -201,7 +201,7 @@ def grant(args: argparse.Namespace) -> int:
 
 def revoke(args: argparse.Namespace) -> int:
     adb = Adb(config.load(args.config, args.phone).serial)
-    if _names_rule(adb.shell("dumpsys", "notification", "--zen"), probe.PACKAGE):
+    if _names_rule(adb.shell("dumpsys", "notification", "--zen")):
         # Without its access the app can't remove the rule.
         raise AddonError(
             "refused: the phone holds a Do Not Disturb rule of the test app's. "
@@ -219,11 +219,11 @@ def _set_dnd_access(adb: Adb, action: str) -> None:
         raise AddonError("the phone didn't change the test app's Do Not Disturb access")
 
 
-def _names_rule(zen: str, package: str) -> bool:
-    """Tell whether the phone's rules name a package, or refuse a listing that can't be read.
+def _names_rule(zen: str) -> bool:
+    """Tell whether the phone's rules name the test app, or refuse a listing that can't be read.
 
     An app chooses its rule's name, which can hold line breaks and forge the end of any part of the
-    listing. So the package counts wherever it is listed, a removed rule that Android keeps included.
+    listing. So the app counts wherever it is listed, a removed rule that Android keeps included.
     """
     # The log after this line repeats old configs, so a rule removed long ago still shows in it. The
     # last such line is used, because a name can hold a false one.
@@ -234,7 +234,7 @@ def _names_rule(zen: str, package: str) -> bool:
     )
     if not whole:
         raise AddonError("refused: the phone's list of Do Not Disturb rules can't be read")
-    return re.search(rf"\bpkg={re.escape(package)}(?![\w.])", whole[1]) is not None
+    return re.search(rf"\bpkg={re.escape(probe.PACKAGE)}(?![\w.])", whole[1]) is not None
 
 
 def app_is_privileged(phone: Phone, adb: Adb) -> str | None:
@@ -283,8 +283,8 @@ def _listed_files(adb: Adb) -> dict[str, str]:
         listed[row[2]] = row[1]
     required = [
         *addon.SCRIPTS.values(),
-        f"/product/etc/permissions/{addon.ALLOWLIST}",
-        *(f"/product/fonts/{name}" for name in addon.FONTS),
+        addon.ALLOWLIST_PATH,
+        *(f"{addon.FONT_FOLDER}/{name}" for name in addon.FONTS),
     ]
     missing = [path for path in required if path not in listed]
     if missing:

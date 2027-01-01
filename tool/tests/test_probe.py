@@ -1,8 +1,7 @@
-import json
 from pathlib import Path
 
 import pytest
-from conftest import Phones, StandIn
+from conftest import Phones, StandIn, write_replies
 
 from semaphone import probe
 
@@ -20,8 +19,6 @@ def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def logs(stand_in: Phones, tmp_path: Path, printed: str, call: str | None = None) -> StandIn:
     """Set up a phone whose test app logs these lines, the last of them after a wait."""
-    folder = tmp_path / "phone"
-    folder.mkdir()
     start = f"{START} --es call {call}" if call else START
     partial = DIVIDER + printed.partition("\n")[0] + "\n"
     replies = [
@@ -30,13 +27,8 @@ def logs(stand_in: Phones, tmp_path: Path, printed: str, call: str | None = None
         {"command": LOGCAT, "stdout": partial, "times": 1},
         {"command": LOGCAT, "stdout": DIVIDER + printed},
     ]
-    (folder / "replies.toml").write_text(
-        "".join(
-            "[[reply]]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in row.items())
-            for row in replies
-        )
-    )
-    return stand_in(str(folder))
+    write_replies(tmp_path / "phone", replies)
+    return stand_in(str(tmp_path / "phone"))
 
 
 def saved(phone: StandIn) -> Path:

@@ -4,6 +4,7 @@ import json
 import shutil
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -52,6 +53,17 @@ def stand_in(setup: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Ph
         return StandIn(setup, log)
 
     return answer_from
+
+
+def write_replies(folder: Path, rows: list[dict[str, Any]]) -> None:
+    """Write the answers a stand-in phone gives, for a test that makes its own."""
+    folder.mkdir(exist_ok=True)
+    (folder / "replies.toml").write_text(
+        "\n".join(
+            "[[reply]]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in row.items())
+            for row in rows
+        )
+    )
 
 
 type Program = Callable[[str, str], None]
