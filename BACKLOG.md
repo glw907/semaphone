@@ -133,8 +133,8 @@ spec when it is next. A milestone's spec sweeps its items at design.
     an end and no nightly schedule.
   - Gets through: calls from favorites (starred contacts), a second call from the same number within 15 minutes, and
     alarms. A silenced call still gets the ochre dot.
-  - Shows: the first screen says "Quiet until 7:00" under the date, with the real end time. Tapping it opens Quiet's
-    page instead of ending Quiet (Geoff, 2026-12-31), so a stray touch at night can't end it unnoticed.
+  - Shows: the first screen says "Quiet until 7:00 AM" at the bottom right, with the real end time. Tapping it opens
+    Quiet's page instead of ending Quiet (Geoff, 2026-12-31), so a stray touch at night can't end it unnoticed.
   - Page: Off, For an hour, and Until morning, with one always chosen. The chosen line says when Quiet ends, and tapping
     Off ends it early. Drawn in `docs/mockups/settings-pages-2.png`.
   - Mechanism, read in LineageOS 24.0's source and not run: an app that targets API 35 or later can't change the global
@@ -209,7 +209,8 @@ Swept first. Each sweep places these items or drops them.
 - [ ] **#29** Build our Phone, Messages, and Contacts apps `#feature` `#apps` *(2026-12-31)*
   Geoff approved their pages on 2026-12-31 (`docs/design-rules.md`, "Pages already drawn"). They use LineageOS's stores
   for calls, texts, and people, and work with any carrier. Each incoming call takes the whole page. Phone comes first,
-  after the component library, and needs a spec. It replaces #16 and covers most of #17.
+  after the component library, and needs a spec. What is known is in
+  `docs/specs/2027-01-01-phone-app-research.md`. It replaces #16 and covers most of #17.
   Placement: unplaced.
 - [ ] **#26** Quote the ringtone's put-back command in the settings app research `#bug` `#docs` *(2026-12-31)*
   `docs/specs/2026-12-31-settings-app-research.md` gives it unquoted, and the phone's shell would cut an address that
