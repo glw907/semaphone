@@ -1,8 +1,9 @@
+import re
 import shutil
 from pathlib import Path
 
 import pytest
-from conftest import FIXTURES, Phones
+from conftest import FIXTURES, Phones, write_replies
 
 from semaphone import SemaphoneError, addon, addon_phone, check, config, install
 from semaphone.adb import Adb
@@ -23,6 +24,14 @@ from semaphone.adb import Adb
         ("dnd-alarms-only", "Do Not Disturb is on and silences every call"),
         ("listener-silences-calls", "an app that reads notifications is silencing calls"),
         ("rule-name-hides-listener", "an app that reads notifications is silencing calls"),
+        ("quiet-on", None),
+        ("quiet-on-by-hand", None),
+        ("quiet-ended", "Quiet is still on after its end"),
+        ("quiet-and-another", "another Do Not Disturb rule is on besides Quiet"),
+        (
+            "another-rule",
+            "Do Not Disturb is on and lets calls through from some people only",
+        ),
         ("unreadable", "the phone's ring volume or Do Not Disturb couldn't be read"),
     ],
 )
@@ -49,6 +58,7 @@ def test_check_prints_a_line_and_names_the_phone_in_every_call(
 ):
     # Only this check, so that a new one needs no replies here.
     monkeypatch.setattr(check, "CHECKS", {"calls ring": check.calls_ring})
+    monkeypatch.setattr(check, "NOTES", {})
     phone = stand_in(f"check/{state}")
     assert phone.run("check", "example") == code
     assert capsys.readouterr().out == line
@@ -62,7 +72,7 @@ INSTALL_CHECKS = {name: run for name, run in check.CHECKS.items() if run is not 
 @pytest.mark.parametrize(
     ("state", "reasons"),
     [
-        ("check-good", [None] * 6),
+        ("check-good", [None] * 7),
         (
             "check-bad",
             [
@@ -70,6 +80,7 @@ INSTALL_CHECKS = {name: run for name, run in check.CHECKS.items() if run is not 
                 "Slauncher may not read notifications, so it can't mark a missed call",
                 "the layout on the phone isn't the one the setup file makes",
                 "Slauncher lacks android.permission.CAMERA",
+                None,
                 f"the phone's record is wrong about {install.SLAUNCHER}",
                 "light and dark don't follow the sun",
             ],
@@ -80,6 +91,7 @@ INSTALL_CHECKS = {name: run for name, run in check.CHECKS.items() if run is not 
                 "another app is the home app",
                 "Slauncher may not read notifications, so it can't mark a missed call",
                 "the layout on the phone isn't the one the setup file makes",
+                "the phone doesn't list Slauncher as installed",
                 "the phone doesn't list Slauncher as installed",
                 f"the phone's record is wrong about {install.SLAUNCHER}",
                 "light and dark don't follow the sun",
@@ -101,6 +113,7 @@ def test_what_an_install_leaves(
         f'"com.example.clock" = 42\n"{install.SLAUNCHER}" = 3\n'
     )
     monkeypatch.setattr(check, "CHECKS", INSTALL_CHECKS)
+    monkeypatch.setattr(check, "NOTES", {})
     assert stand_in(f"install/{state}").run("check", "example") == (1 if any(reasons) else 0)
     assert capsys.readouterr().out.splitlines() == [
         f"FAIL {name}: {reason}" if reason else f"ok {name}"
@@ -113,6 +126,192 @@ def test_a_phone_with_no_record_fails(stand_in: Phones, setup: Path):
     phone = config.load(setup, "example")
     assert check.versions_match(phone, Adb(phone.serial)) == (
         "the phone's record doesn't name Slauncher"
+    )
+
+
+DND_CHECKS = {
+    "calls ring": check.calls_ring,
+    "Do Not Disturb access": check.dnd_access_is_allowed,
+}
+STARRED_QUERY = (
+    "content query --uri content://com.android.contacts/contacts --projection _id --where starred=1"
+)
+NO_ACCESS = (
+    "FAIL Do Not Disturb access: Slauncher may not use Do Not Disturb, so Quiet can't change"
+)
+
+
+@pytest.mark.parametrize(
+    ("state", "lines", "code"),
+    [
+        ("quiet-on", ["ok calls ring", "ok Do Not Disturb access", "note quiet-on"], 0),
+        ("quiet-on-by-hand", ["ok calls ring", "ok Do Not Disturb access", "note quiet-on"], 0),
+        ("quiet-no-access", ["ok calls ring", NO_ACCESS, "note quiet-on"], 1),
+        (
+            "quiet-ended",
+            [
+                "FAIL calls ring: Quiet is still on after its end",
+                "ok Do Not Disturb access",
+                "note quiet-on",
+            ],
+            1,
+        ),
+        ("quiet-off", ["ok calls ring", "ok Do Not Disturb access"], 0),
+        (
+            "quiet-off-nobody-starred",
+            ["ok calls ring", "ok Do Not Disturb access", "note no-favorites"],
+            0,
+        ),
+    ],
+)
+def test_what_check_says_of_quiet(
+    stand_in: Phones,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    state: str,
+    lines: list[str],
+    code: int,
+):
+    monkeypatch.setattr(check, "CHECKS", DND_CHECKS)
+    phone = stand_in(f"check/{state}")
+    assert phone.run("check", "example") == code
+    # The whole output, so no row, name, or number is in it.
+    assert capsys.readouterr().out.splitlines() == lines
+    asked = [call[3] for call in phone.calls() if call[3].startswith("content ")]
+    assert asked == ([] if state == "quiet-no-access" else [STARRED_QUERY])
+
+
+QUIET_ZEN = (FIXTURES / "check/quiet-on/zen.txt").read_text()
+ANOTHER_ZEN = (FIXTURES / "check/another-rule/zen.txt").read_text()
+QUIETS_FIELDS = (
+    "Quiet,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,"
+    f"conditionId=semaphone://quiet/hour/1800001800,pkg={install.SLAUNCHER},component=null"
+)
+MANUAL = (
+    "ZenRule[id=MANUAL_RULE,state=STATE_TRUE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,"
+    "name=,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=null,pkg=android,type=0]"
+)
+SOME_PEOPLE = "Do Not Disturb is on and lets calls through from some people only"
+ANOTHER_TOO = "another Do Not Disturb rule is on besides Quiet"
+RULES_UNREADABLE = "the phone's list of Do Not Disturb rules can't be read"
+
+
+def zen_phone(stand_in: Phones, folder: Path, zen: str, clock: str = "1800000000\n") -> Adb:
+    write_replies(
+        folder,
+        [
+            {
+                "command": "shell cmd audio get-stream-volume 2",
+                "stdout": "AudioManager.getStreamVolume(2) -> 5\n",
+            },
+            {"command": "shell dumpsys notification --zen", "stdout": zen},
+            {"command": "shell date +%s", "stdout": clock},
+        ],
+    )
+    stand_in(str(folder))
+    return Adb("EXAMPLE0001")
+
+
+@pytest.mark.parametrize(
+    ("zen", "reason"),
+    [
+        pytest.param(
+            ANOTHER_ZEN.replace("name=Sleeping", f"name={QUIETS_FIELDS}"),
+            SOME_PEOPLE,
+            id="a name that copies Quiet's fields",
+        ),
+        pytest.param(
+            QUIET_ZEN.replace(
+                "state=STATE_FALSE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping",
+                "state=STATE_TRUE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping",
+            ).replace("name=Sleeping", "name=x]},\nmanualRule=null,\ndeletedRules={}]\n"),
+            ANOTHER_TOO,
+            id="a name that ends the list early",
+        ),
+        pytest.param(
+            QUIET_ZEN.replace("manualRule=null", f"manualRule={MANUAL}"),
+            ANOTHER_TOO,
+            id="Do Not Disturb turned on by hand",
+        ),
+        pytest.param(
+            QUIET_ZEN.replace("PRIORITY_CATEGORY_REPEAT_CALLERS,", ""),
+            SOME_PEOPLE,
+            id="no repeat callers",
+        ),
+        pytest.param(
+            QUIET_ZEN.replace(
+                "priorityCallSenders=PRIORITY_SENDERS_STARRED",
+                "priorityCallSenders=PRIORITY_SENDERS_CONTACTS",
+            ),
+            SOME_PEOPLE,
+            id="callers other than Quiet's",
+        ),
+    ],
+)
+def test_nothing_but_quiet_passes_as_quiet(
+    stand_in: Phones, setup: Path, tmp_path: Path, zen: str, reason: str
+):
+    assert zen not in (QUIET_ZEN, ANOTHER_ZEN)
+    adb = zen_phone(stand_in, tmp_path / "phone", zen)
+    assert check.calls_ring(config.load(setup, "example"), adb) == reason
+
+
+def test_quiet_fails_when_the_clock_cant_be_read(stand_in: Phones, setup: Path, tmp_path: Path):
+    adb = zen_phone(stand_in, tmp_path / "phone", QUIET_ZEN, clock="")
+    assert check.calls_ring(config.load(setup, "example"), adb) == (
+        "Quiet is on, and the phone's clock couldn't be read"
+    )
+
+
+@pytest.mark.parametrize(
+    "zen",
+    [
+        QUIET_ZEN.replace("state=STATE_TRUE,", ""),
+        QUIET_ZEN.replace("ZenRule[", "Rule["),
+        QUIET_ZEN.replace("mConfig=", "config="),
+        QUIET_ZEN + "*** SERVICE 'notification' DUMP TIMEOUT (10000ms) EXPIRED ***\n",
+        "",
+    ],
+)
+def test_rules_that_cant_be_read_never_look_off(
+    stand_in: Phones,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    zen: str,
+):
+    monkeypatch.setattr(check, "CHECKS", {})
+    monkeypatch.setattr(check, "NOTES", {"quiet-on": check.quiet_is_on})
+    zen_phone(stand_in, tmp_path / "phone", zen)
+    assert stand_in(str(tmp_path / "phone")).run("check", "example") == 1
+    assert capsys.readouterr().out == f"FAIL note quiet-on: {RULES_UNREADABLE}\n"
+
+
+def test_a_list_of_allowed_apps_that_a_name_copies_is_refused(stand_in: Phones, tmp_path: Path):
+    copied = "x\n    Allowed condition providers:\n      {} (user: 0 isPrimary: true)\n"
+    zen = (FIXTURES / "check/quiet-no-access/zen.txt").read_text()
+    zen = zen.replace("name=Quiet", f"name={copied.format(install.SLAUNCHER)}")
+    adb = zen_phone(stand_in, tmp_path / "phone", zen)
+    with pytest.raises(check.CheckError, match="can't be read"):
+        check.nobody_is_starred(adb)
+
+
+def test_favorites_that_cant_be_read_fail_and_show_nothing(
+    stand_in: Phones,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+):
+    monkeypatch.setattr(check, "CHECKS", {})
+    folder = shutil.copytree(FIXTURES / "check/quiet-off", tmp_path / "phone")
+    replies = (folder / "replies.toml").read_text()
+    changed = re.sub(r"Row: 0 _id=7", "Row: 0 display_name=Example 555-0100", replies)
+    assert changed != replies
+    (folder / "replies.toml").write_text(changed)
+    assert stand_in(str(folder)).run("check", "example") == 1
+    assert capsys.readouterr() == (
+        "FAIL note no-favorites: the phone's favorites can't be read\n",
+        "",
     )
 
 
@@ -157,6 +356,7 @@ def test_check_covers_the_addon(
     reasons: list[str | None],
 ):
     monkeypatch.setattr(check, "CHECKS", {"first": lambda phone, adb: None})
+    monkeypatch.setattr(check, "NOTES", {})
     phone = stand_in(f"check/{state}")
     assert phone.run("check", "example", "--addon") == int(any(reasons))
     lines = [
@@ -170,6 +370,7 @@ def test_check_leaves_the_addon_alone_unless_asked(
     stand_in: Phones, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
     monkeypatch.setattr(check, "CHECKS", {"first": lambda phone, adb: None})
+    monkeypatch.setattr(check, "NOTES", {})
     phone = stand_in("check/addon-bad")
     assert phone.run("check", "example") == 0
     assert capsys.readouterr().out == "ok first\n"

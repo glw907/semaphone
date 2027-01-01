@@ -1,0 +1,21 @@
+# Do Not Disturb is off, Quiet may start, and nobody is starred.
+
+[[reply]]
+command = "shell cmd audio get-stream-volume 2"
+stdout = "AudioManager.getStreamVolume(2) -> 5\n"
+
+[[reply]]
+command = "shell dumpsys notification --zen"
+stdout_file = "zen.txt"
+
+[[reply]]
+command = "shell date +%s"
+stdout = "1800000000\n"
+
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.slauncher"
+stdout_file = "../quiet-on/package.txt"
+
+[[reply]]
+command = "shell content query --uri content://com.android.contacts/contacts --projection _id --where starred=1"
+stdout = "No result found.\n"

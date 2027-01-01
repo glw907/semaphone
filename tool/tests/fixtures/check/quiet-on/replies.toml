@@ -1,0 +1,21 @@
+# Only Quiet's rule is on. It ends 30 minutes after the phone's clock.
+
+[[reply]]
+command = "shell cmd audio get-stream-volume 2"
+stdout = "AudioManager.getStreamVolume(2) -> 5\n"
+
+[[reply]]
+command = "shell dumpsys notification --zen"
+stdout_file = "zen.txt"
+
+[[reply]]
+command = "shell date +%s"
+stdout = "1800000000\n"
+
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.slauncher"
+stdout_file = "../quiet-on/package.txt"
+
+[[reply]]
+command = "shell content query --uri content://com.android.contacts/contacts --projection _id --where starred=1"
+stdout = "Row: 0 _id=7\nRow: 1 _id=12\n"

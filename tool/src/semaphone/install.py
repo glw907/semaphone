@@ -17,6 +17,7 @@ SLAUNCHER = "io.github.glw907.semaphone.slauncher"
 LISTENER = f"{SLAUNCHER}/io.github.glw907.semaphone.phone.MissedListener"
 LINEAGE_LAUNCHER = "com.android.launcher3/.uioverrides.QuickstepLauncher"
 LAYOUT_KEY = "semaphone_layout"
+DND_PERMISSION = "android.permission.ACCESS_NOTIFICATION_POLICY"
 
 MOST_FIRST_SCREEN_APPS = 6
 # Android refuses a longer setting (SettingsState.java:110, 645-655).
@@ -135,8 +136,8 @@ def build_tool(name: str, *args: str) -> str:
     return done.stdout
 
 
-def missing_permissions(adb: Adb) -> list[str]:
-    """List the permissions the installed Slauncher asks for and doesn't have."""
+def permissions(adb: Adb) -> dict[str, bool]:
+    """Read each permission the installed Slauncher asks for, and whether it has it."""
     # Settings.java:5677-5685 prints what it asks for, and :6110 and :6181 what it has.
     printed = adb.shell("dumpsys", "package", SLAUNCHER)
     if f"Package [{SLAUNCHER}]" not in printed:
@@ -147,7 +148,11 @@ def missing_permissions(adb: Adb) -> list[str]:
         raise InstallError("the phone's list of Slauncher's permissions can't be read")
     asked = re.findall(r"^ *([\w.]+)", block[2], re.MULTILINE | re.ASCII)
     granted = set(re.findall(r"^ *([\w.]+): granted=true", printed, re.MULTILINE | re.ASCII))
-    return [name for name in asked if name not in granted]
+    return {name: name in granted for name in asked}
+
+
+def missing_permissions(asked: dict[str, bool]) -> list[str]:
+    return [name for name, granted in asked.items() if not granted]
 
 
 def installed_versions(adb: Adb) -> dict[str, int]:
@@ -206,12 +211,18 @@ def install(args: argparse.Namespace) -> int:
 
     adb = Adb(phone.serial)
     adb.run("install", "-r", str(apk), timeout=None)
-    for permission in missing_permissions(adb):
+    asked = permissions(adb)
+    for permission in missing_permissions(asked):
         adb.shell("pm", "grant", SLAUNCHER, permission)
     adb.shell("settings", "put", "secure", LAYOUT_KEY, text)
     # It prints nothing when it works, and exits 0 either way (NotificationShellCmd.java:450-454).
     if adb.shell("cmd", "notification", "allow_listener", LISTENER).strip():
         raise InstallError("the phone didn't let Slauncher read notifications")
+    # Its permission only lets a build ask. This access is what lets Quiet change Do Not Disturb.
+    if DND_PERMISSION in asked and (
+        adb.shell("cmd", "notification", "allow_dnd", SLAUNCHER).strip()
+    ):
+        raise InstallError("the phone didn't let Slauncher use Do Not Disturb")
     adb.shell("cmd", "package", "set-home-activity", SLAUNCHER)
     adb.shell("cmd", "uimode", "night", "auto")
 
