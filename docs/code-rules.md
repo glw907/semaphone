@@ -48,8 +48,8 @@ Claude and new developers copy the code they see, so every example here has to b
   that state and knows nothing of the `ViewModel`.
 - Tests use stand-ins we write, not a mocking library.
 - Our apps pass dependencies by hand, which Google accepts for simple apps, so there is no Hilt.
-- Today each page is its own activity. Google recommends one activity with Navigation 3 for an app with more than one
-  screen. The component library's spec decides which one new apps use.
+- Every app moves between its pages with Navigation 3 (Geoff, 2027-01-01). Slauncher, Quiet, and "Report a problem"
+  still give each page its own activity. The component library's work changes that, so don't copy it.
 
 ## Style
 

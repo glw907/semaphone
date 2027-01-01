@@ -1,12 +1,12 @@
 # Component library: what is settled before its spec
 
 This page is for the session that writes the component library's spec. It holds the design Claude described to Geoff on
-2026-12-31, his words on it, and what was read in Google's guides and in FUTO Keyboard's source. Geoff hasn't confirmed
-the design yet, so describe it to him again before the spec is written. The look is in `docs/design-rules.md`.
+2026-12-31, his words on it, and what was read in Google's guides and in FUTO Keyboard's source. It was described to him
+again on 2027-01-01, and his one change was Navigation 3 for every app. The look is in `docs/design-rules.md`.
 
 ## What Geoff asked for
 
-All on 2026-12-31, in his words:
+On 2026-12-31, in his words:
 
 - "We need something complete, kind of like what DaisyUI is in a web-context."
 - "So that agents have a clear library of UI components to reach for, and so that we're able to update/style everthing
@@ -20,6 +20,8 @@ All on 2026-12-31, in his words:
 - "We also need to make sure that animations and transitions are consistant."
 - "As an end-goals, we'll want a full complement of semaphone apps, so that a stock semaphone is fully clean and
   consistant."
+- On 2027-01-01, when the design below was described to him with Navigation 3 for new apps only: "All apps (includign
+  the ones we just built) should use Navigation 3."
 - "I'm new to Android development, so I don't know the best/modern/idiomatic way to do that." Explain Android choices to
   him in plain words, and make them for him.
 
@@ -36,12 +38,40 @@ All on 2026-12-31, in his words:
 
 Claude's calls, for Geoff to check:
 
-- New apps use one activity with Navigation 3 (`navigation3-runtime` 1.2.2). Current apps keep one activity a page.
+- How Navigation 3 fits the apps we have is in "Navigation 3" below.
 - An app outside this repo would need a published copy of the library. That waits until someone needs it.
 - Fable at high effort writes the spec, because it settles an architecture decision.
 
 The apps the library must serve are Phone, Messages, Contacts, Settings, Clock, Calendar, Notes, Calculator, Photos,
 Music, and Camera. There is no Recorder (Geoff, 2026-12-31: "we don't need Recorder. That should be hidden/off.").
+
+## Navigation 3
+
+Geoff's ruling covers Slauncher, Quiet, and "Report a problem". The test app in `apps/probe` has no pages. The rest of
+this section is Claude's, for the spec to settle:
+
+- One shared part in `apps/design` holds Navigation 3's `NavDisplay` with our fade for forward, Back, and the preview of
+  Back. Each app passes it its pages, so the movement between pages is set in one place.
+- Slauncher keeps two activities, each with its own stack. The home activity holds one page, the first screen with More,
+  because More follows the finger and a change of page can't. Quiet's activity holds Quiet and "Morning starts", and
+  `MorningActivity` goes. Quiet is also opened from the pull-down panel and from LineageOS's page for the rule, and Back
+  must then return to what was there before. The home activity is `singleTask`, so a page inside it would go back to the
+  first screen instead.
+- "Report a problem" holds one page. It must go on dropping what the app that opened it sent along
+  (`withoutLaunchExtras` in `ReportActivity.kt`).
+
+Read in Google's pages on 2027-01-01:
+
+- `navigation3-runtime` and `navigation3-ui` are at 1.2.2, the newest stable version. 1.3.0 is an alpha.
+- A page's key is a `@Serializable` class that implements `NavKey`, which needs Kotlin's serialization plugin.
+  `rememberNavBackStack` keeps the stack when the phone turns dark and after Android ends the app
+  ([saving](https://developer.android.com/guide/navigation/navigation-3/save-state)).
+- `rememberViewModelStoreNavEntryDecorator`, in `lifecycle-viewmodel-navigation3`, gives each page its own `ViewModel`.
+  Its newest stable version is 2.11.1. It also has a 2.10.0, the version our other lifecycle library is at.
+- `NavDisplay` takes a movement each for forward, Back, and the preview of Back
+  ([animation](https://developer.android.com/guide/navigation/navigation-3/animate-destinations)).
+- Google's pages don't say what Back does with one page left, and say nothing of an app with two activities. A test has
+  to show both.
 
 ## Google's guides
 
@@ -78,10 +108,8 @@ suggested this and Geoff hasn't answered.
 These wait for a phone: letters on the keypad, the preview of where Back goes, the tap area of Answer and Decline, how
 pale letters look at night, and how the movement of More feels.
 
-## The reader call that is left
+## The reader calls
 
-Geoff allowed two reader calls for this brainstorm: "before you recommend an approach, and before you brief the spec
-writer. Each time, use the Agent tool with subagent_type general-purpose, model fable, and effort high, and a brief that
-says to edit, create, and commit nothing." He added "Make no other reader call." The first is used, and its report is in
-`docs/specs/2027-01-01-phone-app-research.md`. Fable stood at 26 percent of the week when it was checked on 2026-12-31,
-under the 85 percent at which he wants Opus instead.
+Geoff allowed two reader calls for this brainstorm and said "Make no other reader call." Both are used. The first one's
+report is in `docs/specs/2027-01-01-phone-app-research.md`. The second read this design on 2027-01-01. The readers of a
+finished draft, by `building-from-specs`, are separate.
