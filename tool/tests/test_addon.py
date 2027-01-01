@@ -7,7 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
-from conftest import FIXTURES, Program
+from conftest import Program
 
 from semaphone import addon, cli
 
@@ -74,7 +74,11 @@ def asks(package: str, *permissions: str) -> str:
 
 
 def probe() -> str:
-    return (FIXTURES / "addon/probe-permissions.txt").read_text()
+    """Print what the test app's own manifest asks for."""
+    manifest = (REPO / "apps/probe/src/main/AndroidManifest.xml").read_text()
+    asked = re.findall(r'<uses-permission\s+android:name="android\.permission\.([^"]+)"', manifest)
+    assert len(asked) == manifest.count("<uses-permission")
+    return asks(PROBE, *asked)
 
 
 def read(package: Path) -> dict[str, bytes]:
@@ -175,12 +179,6 @@ def test_the_test_app_gets_its_sixteen_lines(tmp_path: Path, add_app: AddApp, bu
         "WRITE_EMBEDDED_SUBSCRIPTIONS",
         "WRITE_SECURE_SETTINGS",
     ]
-
-
-def test_the_test_apps_fixture_is_its_manifest():
-    manifest = (REPO / "apps/probe/src/main/AndroidManifest.xml").read_text()
-    asked = re.findall(r'<uses-permission\s+android:name="([^"]+)"', manifest)
-    assert sorted(asked) == sorted(re.findall(r"name='([^']+)'", probe()))
 
 
 def test_the_same_inputs_give_the_same_bytes(tmp_path: Path, add_app: AddApp, build: Build):
