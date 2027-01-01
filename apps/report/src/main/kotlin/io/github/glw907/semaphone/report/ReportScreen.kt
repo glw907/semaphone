@@ -62,11 +62,11 @@ private fun ReportPreviewPage(dark: Boolean, modifier: Modifier = Modifier, note
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun ReportPreview() = ReportPreviewPage(dark = false)
+internal fun ReportPreview() = ReportPreviewPage(dark = false)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun ReportNightPreview() = ReportPreviewPage(dark = true)
+internal fun ReportNightPreview() = ReportPreviewPage(dark = true)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

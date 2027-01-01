@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -20,8 +21,10 @@ android {
     }
     buildFeatures { compose = true }
     lint { checkDependencies = true }
-    // The provider's tests make the real class, and Android's own constructor throws without this.
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        // The provider's tests make the real class, whose Android constructor throws without this.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin { jvmToolchain(17) }

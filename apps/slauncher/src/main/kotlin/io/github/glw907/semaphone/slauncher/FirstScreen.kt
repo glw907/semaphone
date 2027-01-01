@@ -152,10 +152,10 @@ private fun FirstScreenPreviewPage(dark: Boolean, state: FirstScreenState) = Pre
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun FirstScreenPreview() =
+internal fun FirstScreenPreview() =
     FirstScreenPreviewPage(dark = false, previewState("2:29", "afternoon"))
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun FirstScreenNightPreview() =
+internal fun FirstScreenNightPreview() =
     FirstScreenPreviewPage(dark = true, previewState("9:40", "night", quiet = "Quiet until 7:00"))

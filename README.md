@@ -4,13 +4,16 @@ Semaphone is a calm phone for friends and family. It is a Pixel running [Lineage
 home screen of a few named apps, a short settings app, and no browser, app store, or social media. One person sets up and
 looks after the phones, so nobody else has to manage theirs.
 
-It isn't ready to use. The design isn't written yet, and `trial` holds throwaway apps that test the risky parts on a real
-phone first.
+It isn't ready to use. `trial` holds throwaway apps that test the risky parts on a real phone first.
 
 - `docs/phone-software-notes.md`: the decisions so far, and what is still unproven.
 - `docs/STATUS.md`: where the work stands.
 - `.claude/skills/provisioning-a-phone/`: how a phone is set up today, by hand and by script.
 - `tool/`: the laptop tool that installs, checks, copies, and updates a phone.
+- `apps/slauncher/`: Slauncher, the home screen.
+- `apps/report/`: the app that reports a problem as a public GitHub issue.
+- `apps/probe/`: a test app that shows which system calls work on a phone.
+- `addon/`: the add-on, which puts Semaphone's parts into LineageOS and survives its updates.
 - `trial/`: the throwaway home screen and settings app.
 - `docs/apps.md`: the apps seen working on a Semaphone.
 
@@ -39,9 +42,32 @@ The setup file is `~/Backups/semaphone/phones.toml`, or the one you name with `-
 `tool/tests/fixtures/update/setup.toml` is a made-up example. A phone's serial and apps are private, so keep the real
 file out of this repo.
 
+## Test the apps
+
+You need Java 17, the Android SDK with platform 37, and `ANDROID_HOME` set to the SDK's folder. The picture tests also
+need Java 21, from Homebrew's `openjdk@21`. Gradle looks for it in the folder that `apps/gradle.properties` names, and
+never downloads one.
+
+A picture test draws a whole screen on the computer and compares it with a saved picture. The saved pictures are in
+each app's `src/test/snapshots/`. To compare them all:
+
+```bash
+cd apps
+./gradlew verifyRoborazziDebug
+```
+
+When a screen no longer matches, the test fails and saves a picture of the difference in that app's
+`build/outputs/roborazzi/`. If you meant to change the screen, renew the pictures:
+
+```bash
+./gradlew recordRoborazziDebug
+```
+
+Look at each picture that changed before you commit it.
+
 ## Build the trial apps
 
-You need Java 17, the Android SDK with platform 37, and `ANDROID_HOME` set to the SDK's folder.
+You need the same Java 17 and Android SDK as in [Test the apps](#test-the-apps).
 
 ```bash
 cd trial

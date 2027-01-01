@@ -78,8 +78,8 @@ private fun QuietOffPreview() = QuietPreviewPage(dark = false, previewOn.copy(on
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun QuietOnPreview() = QuietPreviewPage(dark = false, previewOn)
+internal fun QuietOnPreview() = QuietPreviewPage(dark = false, previewOn)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun QuietNightPreview() = QuietPreviewPage(dark = true, previewOn)
+internal fun QuietNightPreview() = QuietPreviewPage(dark = true, previewOn)

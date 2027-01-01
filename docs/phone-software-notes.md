@@ -218,10 +218,6 @@ What that settles:
 - **A Semaphone skill** holding these rules and the model files, and a reviewer that compares new code with them.
 - **A check of each system call against the LineageOS build we install.** `dexdump` prints whether an app may make a
   call. In the December 20 `shiba` build, `BluetoothDevice.removeBond()` reads `SDK`, which is allowed.
-- **ktlint 2 with `mrmans0n/compose-rules` 0.7** moved up to Slauncher's `first-screen` task on 2026-12-31. detekt is
-  dropped: its newest finished release is from February 2025, and version 2 is still alpha.
-- **Roborazzi with Robolectric 4.18.1** for picture tests of whole screens. `ricknout/lens-launcher` uses both with our
-  Android Gradle Plugin version. Pictures at API 37 are unproved.
 - **Compose behavior tests** on Robolectric, with the `v2` test rule Google now recommends.
 
 ### Limits to remember

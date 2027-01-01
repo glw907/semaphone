@@ -140,9 +140,6 @@ Each item fires when a task changes the path it names, or when the event it name
   `.gitignore` covers neither. `apkeep.ini` holds the update account's token and this repo is public, so a copy made
   inside it could be committed. Found by PRs #1 and #11.
   Placement: on touch `.gitignore`.
-- [ ] **#8** Drop the README line that says the design isn't written `#improvement` `#docs` *(2026-12-31)*
-  The first spec is built, so the line misleads a reader. Found by PR #1.
-  Placement: on touch `README.md`.
 
 ## Unplaced
 
