@@ -41,8 +41,8 @@ private fun MorningPreviewPage(dark: Boolean) =
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun MorningPreview() = MorningPreviewPage(dark = false)
+internal fun MorningPreview() = MorningPreviewPage(dark = false)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun MorningNightPreview() = MorningPreviewPage(dark = true)
+internal fun MorningNightPreview() = MorningPreviewPage(dark = true)

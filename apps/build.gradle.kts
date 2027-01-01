@@ -1,9 +1,11 @@
+import io.github.takahirom.roborazzi.RoborazziExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.compose.compiler) apply false
+    alias(libs.plugins.roborazzi) apply false
 }
 
 val ktlint: Configuration by configurations.creating
@@ -40,5 +42,22 @@ subprojects {
             // dependency they would come after it.
             libraries.from(systemStubs)
         }
+    }
+}
+
+// A module that holds picture tests applies the Roborazzi plugin.
+subprojects {
+    plugins.withId("io.github.takahirom.roborazzi") {
+        extensions.configure<RoborazziExtension> {
+            outputDir = layout.projectDirectory.dir("src/test/snapshots")
+            // Keeps the picture of a difference out of the source.
+            compare { outputDir = layout.buildDirectory.dir("outputs/roborazzi") }
+        }
+        // Robolectric draws Android 17 only on Java 21. Everything is still compiled for 17.
+        val java21 =
+            extensions.getByType<JavaToolchainService>().launcherFor {
+                languageVersion = JavaLanguageVersion.of(21)
+            }
+        tasks.withType<Test>().configureEach { javaLauncher = java21 }
     }
 }

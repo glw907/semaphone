@@ -99,11 +99,11 @@ private fun MorePreviewPage(
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun MorePreview() = MorePreviewPage(rise = 1f)
+internal fun MorePreview() = MorePreviewPage(rise = 1f)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun MoreLongPreview() =
+internal fun MoreLongPreview() =
     MorePreviewPage(rise = 1f, dark = true, longPreviewNames, scrolled = 168.dp)
 
 @Preview(widthDp = 411, heightDp = 914)

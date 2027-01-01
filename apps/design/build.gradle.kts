@@ -8,6 +8,8 @@ android {
     compileSdk = 37
     defaultConfig { minSdk = 37 }
     buildFeatures { compose = true }
+    // What the picture tests of both apps share.
+    testFixtures { enable = true }
 }
 
 kotlin { jvmToolchain(17) }
@@ -21,4 +23,12 @@ dependencies {
     api(libs.androidx.compose.ui.tooling.preview)
     debugApi(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testFixturesApi(libs.junit)
+    testFixturesApi(libs.robolectric)
+    testFixturesImplementation(libs.roborazzi.compose)
+    constraints {
+        testFixturesApi(libs.espresso.core) {
+            because("the 3.5.1 that Roborazzi asks for calls a method that Android 17 removed")
+        }
+    }
 }
