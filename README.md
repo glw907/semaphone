@@ -67,7 +67,7 @@ Look at each picture that changed before you commit it.
 
 ## Build the trial apps
 
-You need Java 17, the Android SDK with platform 37, and `ANDROID_HOME` set to the SDK's folder.
+You need the same Java 17 and Android SDK as in [Test the apps](#test-the-apps).
 
 ```bash
 cd trial

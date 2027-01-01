@@ -21,8 +21,6 @@ android {
     }
     buildFeatures { compose = true }
     lint { checkDependencies = true }
-    // The picture tests draw with the typefaces.
-    testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
 kotlin { jvmToolchain(17) }
@@ -33,7 +31,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     testImplementation(testFixtures(project(":phone")))
-    testImplementation(testFixtures(project(":design")))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

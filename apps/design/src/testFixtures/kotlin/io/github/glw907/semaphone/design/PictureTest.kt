@@ -19,5 +19,5 @@ import org.robolectric.annotation.GraphicsMode
 abstract class PictureTest {
     /** @param preview sets light or dark itself, through [PreviewPage]. */
     protected fun picture(name: String, preview: @Composable () -> Unit) =
-        captureRoboImage("src/test/snapshots/$name.png", content = preview)
+        captureRoboImage("$name.png", content = preview)
 }

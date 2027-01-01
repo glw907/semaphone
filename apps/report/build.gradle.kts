@@ -22,12 +22,8 @@ android {
     buildFeatures { compose = true }
     lint { checkDependencies = true }
     testOptions {
-        unitTests {
-            // The picture tests draw with the typefaces.
-            isIncludeAndroidResources = true
-            // The provider's tests make the real class, whose Android constructor throws without this.
-            isReturnDefaultValues = true
-        }
+        // The provider's tests make the real class, whose Android constructor throws without this.
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -42,7 +38,6 @@ dependencies {
     implementation(project(":design"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    testImplementation(testFixtures(project(":design")))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
