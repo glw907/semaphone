@@ -235,7 +235,14 @@ def test_revoke_waits_for_the_test_apps_rule_to_go(
 
 
 @pytest.mark.parametrize(
-    "zen", ["", ZEN.partition("    mConfig=")[0], ZEN.partition("    mSupp")[0]]
+    "zen",
+    [
+        "",
+        ZEN.partition("    mConfig=")[0],
+        ZEN.partition("    mSupp")[0],
+        f"{ZEN}*** SERVICE 'notification' DUMP TIMEOUT (10000ms) EXPIRED ***\n",
+    ],
+    ids=["nothing", "no rules", "cut off", "timed out"],
 )
 def test_revoke_refuses_a_listing_it_cant_read(
     answer: Answer, capsys: pytest.CaptureFixture[str], zen: str
@@ -275,6 +282,7 @@ def test_no_command_restarts_the_phone(
         {
             "get-state": "sideload\n",
             "shell dumpsys notification --zen": ZEN,
+            "shell cmd package list .*": f"package:{PROBE} uid:10234\n",
             "pull .*": {"puts": "replies.toml"},
             ".*": "",
         }

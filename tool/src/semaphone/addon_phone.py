@@ -108,7 +108,7 @@ def _slot_fault(adb: Adb) -> str | None:
 
 def _space_fault(adb: Adb) -> str | None:
     lines = adb.shell("df", "-Pk", "/product").splitlines()
-    row = re.match(r"\S+ +\d+ +\d+ +(\d+) ", lines[1], re.ASCII) if len(lines) == 2 else None
+    row = re.match(r"\S+ +\d+ +\d+ +(\d{1,12}) ", lines[1], re.ASCII) if len(lines) == 2 else None
     if not row:
         return "the product partition's free space couldn't be read"
     free, needed = int(row[1]), 2 * PAYLOAD_KILOBYTES
@@ -232,7 +232,7 @@ def _names_rule(zen: str) -> bool:
         zen,
         re.MULTILINE | re.DOTALL,
     )
-    if not whole:
+    if not whole or "DUMP TIMEOUT" in zen:
         raise AddonError("refused: the phone's list of Do Not Disturb rules can't be read")
     return re.search(rf"\bpkg={re.escape(probe.PACKAGE)}(?![\w.])", whole[1]) is not None
 

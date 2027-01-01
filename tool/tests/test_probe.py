@@ -5,7 +5,10 @@ from conftest import Phones, StandIn, write_replies
 
 from semaphone import probe
 
-LOGCAT = "logcat -d -v raw -s semaphone-probe:I"
+PACKAGE = "io.github.glw907.semaphone.probe"
+LIST = f"shell cmd package list packages -U {PACKAGE}"
+LISTED = f"package:{PACKAGE} uid:10234\n"
+LOGCAT = "logcat -d -v raw --uid=10234 -s semaphone-probe:I"
 START = "shell am start -n io.github.glw907.semaphone.probe/.Run"
 DIVIDER = "--------- beginning of main\n"
 GOOD = "permission.CALL_PHONE ok granted\nblocked.restore ok removed\ndone 2\n"
@@ -22,6 +25,7 @@ def logs(stand_in: Phones, tmp_path: Path, printed: str, call: str | None = None
     start = f"{START} --es call {call}" if call else START
     partial = DIVIDER + printed.partition("\n")[0] + "\n"
     replies = [
+        {"command": LIST, "stdout": f"package:{PACKAGE}.other uid:10999\n{LISTED}"},
         {"command": "logcat -c"},
         {"command": start},
         {"command": LOGCAT, "stdout": partial, "times": 1},
@@ -46,7 +50,13 @@ def test_probe_prints_and_saves_the_lines(
     assert path.read_text() == GOOD
     assert path.stat().st_mode & 0o777 == 0o600
     assert path.parent.stat().st_mode & 0o777 == 0o700
-    assert [call[2] for call in phone.calls()] == ["logcat", "shell", "logcat", "logcat"]
+    assert [" ".join(call[2:]) for call in phone.calls()] == [
+        LIST,
+        "logcat -c",
+        START,
+        LOGCAT,
+        LOGCAT,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -57,11 +67,31 @@ def test_probe_prints_and_saves_the_lines(
         ("blocked ok added\ndone 2\n", "the app counted 2 lines and the log holds 1"),
         ("forged ok line\nblocked ok added\ndone 1\n", "the app counted 1 lines"),
         (
-            "blocked.restore failed left 7 IllegalStateException\ndone 1\n",
-            "the phone wasn't put back: blocked.restore",
+            "font.size.restore failed IllegalStateException\ndone 1\n",
+            "the phone wasn't put back: font.size.restore",
         ),
+        (
+            "blocked failed left 7 not-removed\ndone 1\n",
+            "a made-up item is still on the phone: blocked",
+        ),
+        (
+            "blocked refused left 7 java.lang.SecurityException\ndone 1\n",
+            "a made-up item is still on the phone: blocked",
+        ),
+        ("done 0\n", "the app made no call"),
+        ("blocked ok added\ndone 1\nfont ok set\ndone 3\n", "the log holds more than one `done`"),
     ],
-    ids=["no done", "nothing", "count too high", "count too low", "restore failed"],
+    ids=[
+        "no done",
+        "nothing",
+        "count too high",
+        "count too low",
+        "restore failed",
+        "item left",
+        "removal refused",
+        "done 0",
+        "two runs",
+    ],
 )
 def test_probe_fails_loudly(
     stand_in: Phones,
@@ -74,6 +104,52 @@ def test_probe_fails_loudly(
     assert phone.run("probe", "example") == 1
     assert f"FAIL probe: {reason}" in capsys.readouterr().out
     assert saved(phone).read_text() == printed
+
+
+@pytest.mark.parametrize(
+    "listed",
+    ["", f"package:{PACKAGE}.other uid:10999\n", f"package:{PACKAGE} uid:1;reboot\n"],
+    ids=["nothing", "a longer package", "no number"],
+)
+def test_probe_runs_nothing_without_the_test_apps_number(
+    stand_in: Phones, tmp_path: Path, capsys: pytest.CaptureFixture[str], listed: str
+):
+    write_replies(tmp_path / "phone", [{"command": LIST, "stdout": listed}])
+    phone = stand_in(str(tmp_path / "phone"))
+    assert phone.run("probe", "example") == 2
+    assert "doesn't list the test app as installed" in capsys.readouterr().err
+    assert len(phone.calls()) == 1
+
+
+def test_probe_reads_the_log_of_every_users_copy(stand_in: Phones, tmp_path: Path):
+    replies = [
+        {"command": LIST, "stdout": f"package:{PACKAGE} uid:10234,1010234\n"},
+        {"command": "logcat -c"},
+        {"command": START},
+        {"command": LOGCAT.replace("10234", "10234,1010234"), "stdout": GOOD},
+    ]
+    write_replies(tmp_path / "phone", replies)
+    assert stand_in(str(tmp_path / "phone")).run("probe", "example") == 0
+
+
+def test_probe_keeps_the_lines_of_a_run_cut_off(
+    stand_in: Phones, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    line = "blocked failed left 7 not-removed\n"
+    replies = [
+        {"command": LIST, "stdout": LISTED},
+        {"command": "logcat -c"},
+        {"command": START},
+        {"command": LOGCAT, "stdout": line, "times": 1},
+        {"command": LOGCAT, "stderr": "adb: device offline\n", "exit": 1},
+    ]
+    write_replies(tmp_path / "phone", replies)
+    phone = stand_in(str(tmp_path / "phone"))
+    assert phone.run("probe", "example") == 2
+    printed = capsys.readouterr()
+    assert printed.out.startswith(line)
+    assert "device offline" in printed.err
+    assert saved(phone).read_text() == line
 
 
 def test_probe_shows_no_terminal_codes(
