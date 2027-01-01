@@ -86,20 +86,15 @@ fun ChoiceLine(
     )
 }
 
-/**
- * A line that opens a page of its own, with its present value at the right and an arrow.
- *
- * @param onOpen is null while the page isn't built. The line then does nothing, and a screen
- * reader doesn't offer to open it.
- */
+/** A line that opens a page of its own, with its present value at the right and an arrow. */
 @Composable
-fun OpeningLine(name: String, value: String, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun OpeningLine(name: String, value: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     SettingsLine(
         name,
         value,
         LineWordStyle.copy(colors.secondText),
         modifier
-            .then(onOpen?.let { Modifier.tappable("open", colors.pressTint, it) } ?: Modifier)
+            .tappable("open", colors.pressTint, onOpen)
             .clearAndSetSemantics { speakValue(name, value) },
         opens = true
     )

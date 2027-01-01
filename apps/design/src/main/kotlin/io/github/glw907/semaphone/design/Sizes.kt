@@ -11,6 +11,12 @@ val TitleTop = 54.dp
 /** The line a title sits in, which is also the line of "More". */
 val TitleLine = 57.dp
 
+/**
+ * A title wider than this is set smaller. The approved drawings do it for "Morning starts", which
+ * is 341 wide and would come within 6 of the margin, and not for "Choose a city", which is 303.
+ */
+internal val TitleWidest = 320.dp
+
 /** From the top of the display to the first line of a list. */
 val ListTop = 155.dp
 

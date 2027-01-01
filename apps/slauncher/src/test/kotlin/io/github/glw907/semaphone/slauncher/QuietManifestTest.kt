@@ -83,6 +83,7 @@ class QuietManifestTest {
     @Test
     fun noOtherAppCanReachQuietsParts() = listOf(
         part("activity", QuietActivity::class.java.name),
+        part("activity", MorningActivity::class.java.name),
         part("receiver", QuietAlarm::class.java.name),
         part("receiver", QuietAtStart::class.java.name)
     ).forEach { assertEquals("false", it.android("exported")) }

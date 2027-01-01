@@ -14,9 +14,13 @@ import io.github.glw907.semaphone.phone.QuietChoice
 
 /** Quiet's page, where the owner turns Quiet on until a time, or off before it. */
 @Composable
-fun QuietScreen(viewModel: QuietViewModel, modifier: Modifier = Modifier) {
+fun QuietScreen(
+    viewModel: QuietViewModel,
+    onOpenMorning: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    state?.let { QuietScreen(it, viewModel::choose, modifier) }
+    state?.let { QuietScreen(it, viewModel::choose, onOpenMorning, modifier) }
 }
 
 /** @param onChoose is given null for "Off". */
@@ -24,6 +28,7 @@ fun QuietScreen(viewModel: QuietViewModel, modifier: Modifier = Modifier) {
 internal fun QuietScreen(
     state: QuietScreenState,
     onChoose: (QuietChoice?) -> Unit,
+    onOpenMorning: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     SettingsPage("Quiet", modifier) {
@@ -38,8 +43,7 @@ internal fun QuietScreen(
                 note = "Favorites, alarms, and repeat calls ring."
             )
         }
-        // Its page, where the owner picks the hour, isn't built yet.
-        OpeningLine("Morning starts", state.morningStarts, onOpen = null)
+        OpeningLine("Morning starts", state.morningStarts, onOpenMorning)
     }
 }
 
@@ -56,17 +60,17 @@ private fun QuietLine(
         name,
         chosen = chosen != null,
         onChoose = { onChoose(choice) },
-        detail = chosen?.let { "Ends ${it.ends}" },
+        detail = chosen?.ends,
         note = note
     )
 }
 
 private val previewOn =
-    QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "7:00"), morningStarts = "7:00")
+    QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"), morningStarts = "7:00")
 
 @Composable
 private fun QuietPreviewPage(dark: Boolean, state: QuietScreenState) =
-    PreviewPage(dark) { QuietScreen(state, onChoose = {}) }
+    PreviewPage(dark) { QuietScreen(state, onChoose = {}, onOpenMorning = {}) }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
