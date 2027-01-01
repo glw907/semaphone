@@ -10,9 +10,19 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from semaphone import SemaphoneError, addon, check, config, copy, install, restore, update
+from semaphone import (
+    SemaphoneError,
+    addon_phone,
+    check,
+    config,
+    copy,
+    install,
+    probe,
+    restore,
+    update,
+)
 
-MODULES = (check, copy, restore, install, update, addon)
+MODULES = (check, copy, restore, install, update, addon_phone, probe)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

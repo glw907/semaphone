@@ -27,8 +27,10 @@ SCRIPTS = {
     "60-semaphone.sh": "/system/addon.d/60-semaphone.sh",
     "font-edit.sh": "/product/etc/semaphone/font-edit.sh",
 }
+ALLOWLIST_PATH = f"/product/etc/permissions/{ALLOWLIST}"
 # The fonts that font-edit.sh names.
 FONTS = ("shippori_mincho.ttf", "zen_kaku.ttf", "zen_kaku_medium.ttf")
+FONT_FOLDER = "/product/fonts"
 
 # A file's name becomes part of a path on the phone, and update-binary takes no other characters.
 SAFE_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", re.ASCII)
@@ -44,7 +46,7 @@ ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 
 class AddonError(SemaphoneError):
-    """The add-on can't be built from these files."""
+    """The add-on can't be built, or a step with it is refused or failed."""
 
 
 @dataclass(frozen=True)
@@ -173,8 +175,7 @@ def _pack_apps(folder: Path, levels: dict[str, list[set[str]]]) -> list[Packed]:
             raise AddonError(f"stopped at {apk.name}: {error}") from None
         path = f"/product/priv-app/{apk.stem}/{apk.name}"
         packed.append(Packed(f"apps/{apk.name}", path, _read(apk)))
-    permissions = f"/product/etc/permissions/{ALLOWLIST}"
-    return [*packed, Packed(ALLOWLIST, permissions, allowlist(allowed))]
+    return [*packed, Packed(ALLOWLIST, ALLOWLIST_PATH, allowlist(allowed))]
 
 
 def _pack_fonts(folder: Path) -> list[Packed]:
@@ -182,12 +183,11 @@ def _pack_fonts(folder: Path) -> list[Packed]:
     for name in FONTS:
         if name not in {font.name for font in fonts}:
             raise AddonError(f"refused: {folder} lacks {name}")
-    return [Packed(f"fonts/{f.name}", f"/product/fonts/{f.name}", _read(f)) for f in fonts]
+    return [Packed(f"fonts/{f.name}", f"{FONT_FOLDER}/{f.name}", _read(f)) for f in fonts]
 
 
-def add_commands(commands: argparse._SubParsersAction) -> None:
-    command = commands.add_parser("addon", help="build the add-on")
-    actions = command.add_subparsers(required=True, metavar="ACTION")
+def add_build(actions: argparse._SubParsersAction) -> None:
+    """Add `build` to the actions of `addon`, which `addon_phone` makes."""
     action = actions.add_parser("build", help="write the add-on zip and the removal zip")
     action.add_argument(
         "--apks", type=Path, required=True, metavar="DIR", help="the signed apps, as NAME.apk"

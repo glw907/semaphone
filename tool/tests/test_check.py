@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import FIXTURES, Phones
 
-from semaphone import check, config, install
+from semaphone import SemaphoneError, addon, addon_phone, check, config, install
 from semaphone.adb import Adb
 
 
@@ -114,3 +114,87 @@ def test_a_phone_with_no_record_fails(stand_in: Phones, setup: Path):
     assert check.versions_match(phone, Adb(phone.serial)) == (
         "the phone's record doesn't name Slauncher"
     )
+
+
+ADDON_BAD = [
+    "the test app's system copy isn't privileged",
+    "/product/priv-app/Probe/Probe.apk isn't the file the add-on installed",
+    "/product/priv-app/Probe/Probe.apk doesn't have the label u:object_r:system_file:s0",
+    "the phone's font file doesn't name our fonts",
+]
+NO_APP = [
+    *addon.SCRIPTS.values(),
+    addon.ALLOWLIST_PATH,
+    *(f"{addon.FONT_FOLDER}/{name}" for name in addon.FONTS),
+]
+NO_LIST = (
+    "adb shell cat failed with exit 1: "
+    "cat: /product/etc/semaphone/semaphone.files: No such file or directory"
+)
+
+
+@pytest.mark.parametrize(
+    ("state", "reasons"),
+    [
+        ("addon-good", [None] * 4),
+        ("addon-bad", ADDON_BAD),
+        (
+            "addon-missing",
+            [
+                "the phone has no system copy of the test app",
+                NO_LIST,
+                NO_LIST,
+                "the phone's font file doesn't name our fonts",
+            ],
+        ),
+    ],
+)
+def test_check_covers_the_addon(
+    stand_in: Phones,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    state: str,
+    reasons: list[str | None],
+):
+    monkeypatch.setattr(check, "CHECKS", {"first": lambda phone, adb: None})
+    phone = stand_in(f"check/{state}")
+    assert phone.run("check", "example", "--addon") == int(any(reasons))
+    lines = [
+        f"FAIL {name}: {reason}" if reason else f"ok {name}"
+        for name, reason in zip(addon_phone.CHECKS, reasons, strict=True)
+    ]
+    assert capsys.readouterr().out.splitlines() == ["ok first", *lines]
+
+
+def test_check_leaves_the_addon_alone_unless_asked(
+    stand_in: Phones, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.setattr(check, "CHECKS", {"first": lambda phone, adb: None})
+    phone = stand_in("check/addon-bad")
+    assert phone.run("check", "example") == 0
+    assert capsys.readouterr().out == "ok first\n"
+    assert phone.calls() == []
+
+
+@pytest.mark.parametrize(
+    ("listed", "reason"),
+    [
+        ("", "lacks /system/addon.d/60-semaphone.sh"),
+        (f"{'ab' * 32}  /data/local/tmp/x\n", "can't be read"),
+        (f"{'ab' * 32}  /product/fonts/a b.ttf\n", "can't be read"),
+        (f"{'ab' * 32}  /product/../data/x\n", "can't be read"),
+        ("".join(f"{'ab' * 32}  {path}\n" for path in NO_APP), "names no app"),
+    ],
+)
+def test_check_refuses_a_list_that_proves_nothing(
+    stand_in: Phones, setup: Path, tmp_path: Path, listed: str, reason: str
+):
+    (tmp_path / "phone").mkdir()
+    (tmp_path / "phone/list").write_text(listed)
+    (tmp_path / "phone/replies.toml").write_text(
+        f'[[reply]]\ncommand = "shell cat {addon_phone.FILE_LIST}"\nstdout_file = "list"\n'
+    )
+    stand_in(str(tmp_path / "phone"))
+    phone = config.load(setup, "example")
+    with pytest.raises(SemaphoneError, match=reason):
+        addon_phone.files_match(phone, Adb(phone.serial))

@@ -2,9 +2,8 @@
 
 import argparse
 import re
-from collections.abc import Callable
 
-from semaphone import config, install
+from semaphone import SemaphoneError, addon_phone, config, install
 from semaphone.adb import Adb
 from semaphone.config import ConfigError, Phone
 
@@ -93,7 +92,7 @@ def night_follows_the_sun(phone: Phone, adb: Adb) -> str | None:
 
 
 # Each check returns None when it passes, or the reason it failed.
-CHECKS: dict[str, Callable[[Phone, Adb], str | None]] = {
+CHECKS: dict[str, addon_phone.Check] = {
     "calls ring": calls_ring,
     "Slauncher is the home app": slauncher_is_home,
     "listener allowed": listener_is_allowed,
@@ -107,18 +106,33 @@ CHECKS: dict[str, Callable[[Phone, Adb], str | None]] = {
 def add_commands(commands: argparse._SubParsersAction) -> None:
     command = commands.add_parser("check", help="check the phone's setup, changing nothing")
     command.add_argument("phone", metavar="PHONE")
+    command.add_argument("--addon", action="store_true", help="check the add-on too")
     command.set_defaults(run=run)
 
 
 def run(args: argparse.Namespace) -> int:
     phone = config.load(args.config, args.phone)
     adb = Adb(phone.serial)
+    passed = _report(CHECKS, phone, adb, (ConfigError, install.InstallError))
+    if args.addon:
+        # A missing file makes `adb` fail, and that is a finding here.
+        passed = _report(addon_phone.CHECKS, phone, adb, SemaphoneError) and passed
+    return 0 if passed else 1
+
+
+def _report(
+    checks: dict[str, addon_phone.Check],
+    phone: Phone,
+    adb: Adb,
+    findings: type[SemaphoneError] | tuple[type[SemaphoneError], ...],
+) -> bool:
+    """Print a line for each check. An error that isn't one of `findings` ends the command."""
     passed = True
-    for name, check in CHECKS.items():
+    for name, check in checks.items():
         try:
             reason = check(phone, adb)
-        except (ConfigError, install.InstallError) as error:
+        except findings as error:
             reason = str(error)
         print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
         passed = passed and reason is None
-    return 0 if passed else 1
+    return passed

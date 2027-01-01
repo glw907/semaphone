@@ -1,0 +1,67 @@
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.probe"
+stdout_file = "package.txt"
+
+[[reply]]
+command = "shell cat /product/etc/semaphone/semaphone.files"
+stdout_file = "semaphone.files"
+
+[[reply]]
+command = "shell sh /product/etc/semaphone/font-edit.sh /product/etc/fonts_customization.xml /dev/null 2>/dev/null; echo $?"
+stdout = "3\n"
+
+[[reply]]
+command = "shell sha256sum /system/addon.d/60-semaphone.sh"
+stdout = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1  /system/addon.d/60-semaphone.sh\n"
+
+[[reply]]
+command = "shell ls -Z /system/addon.d/60-semaphone.sh"
+stdout = "u:object_r:system_file:s0 /system/addon.d/60-semaphone.sh\n"
+
+[[reply]]
+command = "shell sha256sum /product/etc/semaphone/font-edit.sh"
+stdout = "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2  /product/etc/semaphone/font-edit.sh\n"
+
+[[reply]]
+command = "shell ls -Z /product/etc/semaphone/font-edit.sh"
+stdout = "u:object_r:system_file:s0 /product/etc/semaphone/font-edit.sh\n"
+
+[[reply]]
+command = "shell sha256sum /product/etc/permissions/privapp-permissions-semaphone.xml"
+stdout = "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3  /product/etc/permissions/privapp-permissions-semaphone.xml\n"
+
+[[reply]]
+command = "shell ls -Z /product/etc/permissions/privapp-permissions-semaphone.xml"
+stdout = "u:object_r:system_file:s0 /product/etc/permissions/privapp-permissions-semaphone.xml\n"
+
+[[reply]]
+command = "shell sha256sum /product/fonts/shippori_mincho.ttf"
+stdout = "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4  /product/fonts/shippori_mincho.ttf\n"
+
+[[reply]]
+command = "shell ls -Z /product/fonts/shippori_mincho.ttf"
+stdout = "u:object_r:system_file:s0 /product/fonts/shippori_mincho.ttf\n"
+
+[[reply]]
+command = "shell sha256sum /product/fonts/zen_kaku.ttf"
+stdout = "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5  /product/fonts/zen_kaku.ttf\n"
+
+[[reply]]
+command = "shell ls -Z /product/fonts/zen_kaku.ttf"
+stdout = "u:object_r:system_file:s0 /product/fonts/zen_kaku.ttf\n"
+
+[[reply]]
+command = "shell sha256sum /product/fonts/zen_kaku_medium.ttf"
+stdout = "a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6  /product/fonts/zen_kaku_medium.ttf\n"
+
+[[reply]]
+command = "shell ls -Z /product/fonts/zen_kaku_medium.ttf"
+stdout = "u:object_r:system_file:s0 /product/fonts/zen_kaku_medium.ttf\n"
+
+[[reply]]
+command = "shell sha256sum /product/priv-app/Probe/Probe.apk"
+stdout = "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7  /product/priv-app/Probe/Probe.apk\n"
+
+[[reply]]
+command = "shell ls -Z /product/priv-app/Probe/Probe.apk"
+stdout = "u:object_r:system_file:s0 /product/priv-app/Probe/Probe.apk\n"
