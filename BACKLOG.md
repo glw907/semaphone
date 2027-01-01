@@ -12,8 +12,13 @@
 
 ## Milestones
 
-In the order they run (Geoff, 2026-12-30, with `settings app` moved ahead of `full backup` on 2026-12-31). Each one is
-installed on the first phone, and each gets a short spec when it is next. A milestone's spec sweeps its items at design.
+The end goal is a full set of Semaphone apps (Geoff, 2026-12-31: "a full complement of semaphone apps, so that a stock
+semaphone is fully clean and consistant"). That means Phone, Messages, Contacts, Settings, Clock, Calendar, Notes,
+Calculator, Photos, Music, Recorder, and Camera.
+
+The milestones are in the order they run (Geoff, 2026-12-30, with `settings app` moved ahead of `full backup` and
+`component library` put ahead of both on 2026-12-31). Each one is installed on the first phone, and each gets a short
+spec when it is next. A milestone's spec sweeps its items at design.
 
 1. `first setup`: the phone's setup finished, its texts and calls restored, and a first copy on the laptop.
    Done when: A call from a number that isn't in contacts rings on the locked phone, each bank and payment app has
@@ -21,8 +26,15 @@ installed on the first phone, and each gets a short spec when it is next. A mile
    holds a first copy whose counts equal the phone's.
 2. `slauncher`: the laptop tool and setup file, Slauncher, and app updates over the cable.
    Done when: The laptop tool has installed signed Slauncher on the first phone from the setup file, `check` passes,
-   `back` has returned the phone to its earlier home once, and one app from Google's store has been updated through the tool.
-3. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
+   `back` has returned the phone to its earlier home once, and one app from Google's store has been updated through
+   the tool.
+3. `component library`: every part of the Semaphone look, built once in `apps/design`, with an app that shows them all.
+   It comes before the rest of `settings app`, which is built from it (Geoff, 2026-12-31: "our next project can be to
+   build this, in order to easy the ongoing development of the rest of the tools").
+   Done when: Each row of "Components" in `docs/design-rules.md` is a working part in the catalog app, the gate
+   refuses a screen that goes around them, Slauncher, Quiet, and "Report a problem" are rebuilt from them, and one
+   changed color in `apps/design` changes the saved pictures of every app.
+4. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.
    Part one builds the add-on, carrying only the test app (#7) and the typefaces, and the laptop commands that install,
@@ -30,23 +42,42 @@ installed on the first phone, and each gets a short spec when it is next. A mile
    `docs/specs/2026-12-31-settings-app.md`. Part two is a second spec, written once a phone has run the test app. It
    builds the settings app with its main list and its other pages, the city chooser (#6), and the gray navigation
    buttons, moves Slauncher into the add-on, and retires `trial/` (#4). The milestone closes with part two.
-4. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
+5. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
    Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
    is in Geoff's Proton Pass and on paper for the owner.
-5. `other settings`: the settings still missing, with LineageOS's own screens turned off.
+6. `other settings`: the settings still missing, with LineageOS's own screens turned off.
    Done when: The owner can change every setting they need in our app, and LineageOS's own settings screens are turned
    off.
-6. `look and sound`: the startup screen, ringtones, and backgrounds.
+7. `look and sound`: the startup screen, ringtones, and backgrounds.
    Done when: The first phone starts with our startup screen and uses the chosen ringtones and backgrounds.
-7. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
+8. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
    Done when: The first phone takes its setup and its app updates from Cloudflare without the cable, and opens a link
    in the link viewer.
-8. `web dashboard`: the web dashboard.
+9. `web dashboard`: the web dashboard.
    Done when: The dashboard is in use for the first phone. That milestone's spec says what it shows.
 
 ### first setup
 
 ### slauncher
+
+### component library
+
+- [ ] **#27** Dress FUTO Keyboard in the Semaphone look, light and dark `#feature` `#design` *(2026-12-31)*
+  Geoff, 2026-12-31: "we'll need FUTO styled so that it works well with the phone." The look is in
+  `docs/design-rules.md`, "Keyboard", and the drawing is `docs/mockups/design-typing.png`. Read in its source (0.1.30)
+  and not run:
+  - A theme file can set the colors, the typeface, and borderless keys, but an added theme doesn't follow light and dark.
+    Its built-in "dynamic" theme does, and takes its colors from Android's palette. Try that first, with borders off and
+    the palette set to ours. Two theme files are the fallback.
+  - Its settings export holds the theme, the settings, and the voice model, so one file may set up a phone with one tap.
+  - Its license allows free, noncommercial sharing, so the app stays out of this repo. A theme file we write is ours.
+  Done needs a phone. The theme file itself doesn't, and it is made from the colors in `apps/design`.
+  Placement: milestone component library.
+- [ ] **#28** Fade between apps the way pages fade `#improvement` `#design` *(2026-12-31)*
+  Slauncher opens an app with Android's movement (`Apps.kt` in `apps/phone`), against "Movement" in
+  `docs/design-rules.md`. `ActivityOptions.makeCustomAnimation` may do it. Whether it works with the plain opening
+  color hasn't been tried.
+  Placement: milestone component library.
 
 ### settings app
 
@@ -175,6 +206,11 @@ Each item fires when a task changes the path it names, or when the event it name
 
 Swept first. Each sweep places these items or drops them.
 
+- [ ] **#29** Build our Phone, Messages, and Contacts apps `#feature` `#apps` *(2026-12-31)*
+  Geoff approved their pages on 2026-12-31 (`docs/design-rules.md`, "Pages already drawn"). They use LineageOS's stores
+  for calls, texts, and people, and work with any carrier. Each incoming call takes the whole page. Phone comes first,
+  after the component library, and needs a spec. It replaces #16 and covers most of #17.
+  Placement: unplaced.
 - [ ] **#26** Quote the ringtone's put-back command in the settings app research `#bug` `#docs` *(2026-12-31)*
   `docs/specs/2026-12-31-settings-app-research.md` gives it unquoted, and the phone's shell would cut an address that
   holds `&`. `semaphone-build` has the quoted form. Found by PR #21.
@@ -192,7 +228,7 @@ Swept first. Each sweep places these items or drops them.
 - [ ] **#15** Turn light and dark at set hours, which the owner can change `#feature` `#settings` *(2026-12-31)*
   Geoff ruled that light mode follows a set schedule, not sunrise and sunset: light from 7:00 and dark from 20:00, as
   part of winding down. Those are the defaults, and the owner can change them. Today `install` sets `night auto`,
-  `check` reads it, and `docs/design-rules.md` and `docs/settings-map.md` say sunset and sunrise, so all four change.
+  `check` reads it, and both change. The docs already say the set hours.
   Item #6, the traveler's city, then only needs to set the clock.
   Placement: unplaced.
 

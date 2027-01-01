@@ -15,7 +15,8 @@ abstract standards." A rule marked "build" fails the gate when it is broken. A r
    permissions reach its manifest.
 2. A screen draws what it is given and reports taps. A `*Screen.kt` file never imports `android.` (build).
 3. Colors, sizes, and type come only from `design` (build, for raw colors and stock Material parts).
-4. A piece that two screens share is built once, in `design`. `design-rules.md` lists them.
+4. A piece that two screens share is built once, in `design`. `design-rules.md` lists them under
+   "Components".
 5. Each thing read from the phone is one interface in `phone`, with one real class and one stand-in for tests. The clock,
    the battery, the app list, and each setting are examples. `apps/probe` and `apps/report` each keep what they read
    from the phone behind one interface of their own, with a stand-in, and not in `phone`.
@@ -26,6 +27,29 @@ abstract standards." A rule marked "build" fails the gate when it is broken. A r
 8. The first stage has no database, network code, or dependency-injection framework. The one exception is
    `apps/report`, which sends a report to GitHub with the platform's own connection class.
 9. The version list names only what a module uses.
+
+### Google's standards
+
+Claude and new developers copy the code they see, so every example here has to be good Android code (Geoff, 2026-12-31:
+"our library should include examples that are exemplars of Google's Android coding standards."). Check a new part of
+`design`, and a new screen, against these pages:
+
+| For | Google's page |
+| --- | --- |
+| Kotlin | [Kotlin style guide](https://developer.android.com/kotlin/style-guide) |
+| A part in `design` | [Compose component API guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md) |
+| Any Compose function | [Compose API guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-api-guidelines.md) |
+| A screen, its state, and its data | [Architecture recommendations](https://developer.android.com/topic/architecture/recommendations) |
+| Colors, type, and sizes | [Custom design systems in Compose](https://developer.android.com/develop/ui/compose/designsystems/custom) |
+
+- A part in `design` does one thing. It takes a `modifier`, is given its state, and reports taps. It has a doc comment
+  with a sample, and a preview in light and dark. Two looks are two parts, never one part with a style setting.
+- A screen has one `ViewModel` with one state value, read with `collectAsStateWithLifecycle`. The inner function draws
+  that state and knows nothing of the `ViewModel`.
+- Tests use stand-ins we write, not a mocking library.
+- Our apps pass dependencies by hand, which Google accepts for simple apps, so there is no Hilt.
+- Today each page is its own activity. Google recommends one activity with Navigation 3 for an app with more than one
+  screen. The component library's spec decides which one new apps use.
 
 ## Style
 

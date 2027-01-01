@@ -1,113 +1,318 @@
 # Design rules
 
-These rules hold for every part of Semaphone that a person sees. Read them before you draw a screen, write a word on
-one, or review either. Geoff, 2026-12-31: "as we establish UI/UX conventions, they need to become standard across all
-parts of Semaphone to the greatest extent possible."
+Semaphone should be calm, beautiful, and easy to use, and a person who has learned one page should be able to use any
+other. Read this file before you draw a screen, write a word on one, or review either. It is for Claude and for any
+developer who joins the project.
 
-`phone-software-notes.md` holds the rulings and studies behind them. Where the two disagree, this file wins. Anything
-marked proposed is Claude's until Geoff rules on it.
+Two rulings from Geoff, both 2026-12-31, set the aim:
+
+- "as we establish UI/UX conventions, they need to become standard across all parts of Semaphone to the greatest extent
+  possible."
+- "We need to make sure everthing is logical and consistant, so that once a person learns the Semaphone UI/UX idiom,
+  it's easy for them to use any part of the phone."
+
+An aim can't be checked, so each section below holds rules that a page either meets or fails. To design a page:
+
+1. Find the closest page in the pictures under [Pages already drawn](#pages-already-drawn).
+2. Decide whether it is a list or a set of choices ([Page layout](#page-layout)).
+3. Take every part from [Components](#components).
+4. Run the [page check](#page-check).
+5. If nothing here fits, follow [When a rule doesn't fit](#when-a-rule-doesnt-fit).
+
+`phone-software-notes.md` holds the rulings and studies behind the older rules. Where the two disagree, this file wins.
+Geoff approved the pages on 2026-12-31. Exact sizes come from those pages and are our judgment, except where a study is
+linked. None of the pages has been tried on a phone.
 
 ## Where they apply
 
 | Part | What it follows |
 | --- | --- |
-| Slauncher, the settings app, and any later app of ours | Everything here |
+| Slauncher, the settings app, and every later app of ours | Everything here |
+| An app someone else builds for Semaphone | Everything here, and it passes the same checks |
+| FUTO Keyboard | Our colors and typeface, through its theme file ([Keyboard](#keyboard)) |
 | The startup screen | Color and type |
-| The owner's web page | Color, typefaces, words, failure, and access. It follows the light or dark of the device it is open on. Its sizes are set in its own spec |
+| The owner's web page | Color, typefaces, words, failure, and access. It follows the light or dark of the device it is open on. Its spec sets its sizes |
 | The laptop tool | Words and failure |
-| LineageOS's own screens and other people's apps | Nothing here. They aren't restyled |
+| LineageOS's screens and other people's apps | Nothing here. They aren't restyled |
 
 - A new screen uses a pattern that is already here. A new pattern is added here first, with its reason, and then every
   screen it fits uses it.
-- In the apps, a piece that two screens share is built once, in `apps/design`: the page, the title, a line that can be
-  tapped, the fading end of a list, the times of each movement. A second copy in an app is a defect.
+- In the apps, a piece that two screens share is built once, in `apps/design`. A second copy in an app is a defect.
+- Our apps are built together from that one copy, so that one change of style reaches all of them (Geoff, 2026-12-31).
+  An app never sets a color, a text size, or a spacing for itself.
 - One thing has one name on the phone, on the web page, and in the laptop tool.
+
+## What a person learns once
+
+These hold on every page. A page that breaks one teaches the person something false about the others.
+
+| What they see | What it always means |
+| --- | --- |
+| Thin lines down the page | Every line here does the same kind of thing |
+| Space between groups | These lines do different things, and the ones close together belong together |
+| A small arrow in the right margin of a line | Tapping opens another page |
+| A line of choices with no arrow | Tapping changes it right here. If its word is plain gray and nothing happens, it is information |
+| A serif word at the bottom right | The page's one main action, or "yes" |
+| A serif word at the bottom left | "No", or the gentler answer |
+| Wisteria (purple) | This is on, or this is the one chosen |
+| Ochre (yellow-brown) | This needs you |
+| A small arrow at the top or bottom of the right margin | There is more that way |
+| A pale panel | Someone else said this |
+| The title | The words you tapped to get here |
+
+One full page shows at a time. Nothing slides up over part of a page, and no strip, banner, or bar stays on top of one
+(Geoff, 2026-12-31: "our interface should be more modal than mulititasking").
+
+## Page check
+
+Answer each question for a new or changed page. Any "no" is a defect, or a rule to change.
+
+1. Beside its two nearest neighbors in the pictures, does it look like the same phone? Judge it there, never alone.
+2. Do its lines all do the same thing, with thin lines and no gaps, or different things, with gaps and no thin lines?
+3. Does the first line sit at the same height as on the other pages?
+4. Is there at most one main action, in the corner, in the main color?
+5. Does every line that opens a page on a page of choices have an arrow, and no other line?
+6. Is everything in wisteria on or chosen, and everything in ochre in need of attention?
+7. Does each page that a tap opens carry the tapped words as its title, or the person, network, or question it is about?
+8. Is anything that can't be undone the last line, with a question page behind it?
+9. Does Back return to the same place, with no typed words lost without asking?
+10. Is the page drawn empty, with one entry, with too many to fit, and with the longest name likely?
+11. Is it drawn when it is waiting, when it fails, and when it can't be used?
+12. Does it work at night, with animations off, and read aloud?
+13. Does `draw.sh` print `clean` ([Draw a page](#draw-a-page))?
 
 ## Color
 
 | Use | Dark | Light |
 | --- | --- | --- |
 | Background | `#151310` | `#DFD9D1` |
-| Panels (light one proposed) | `#221F1C` | `#EAE4DD` |
+| Panels | `#221F1C` | `#EAE4DD` |
 | Main text | `#D0CDCA` | `#1F1C19` |
 | Secondary text | `#AEABA6` | `#47423C` |
-| Thin lines, slider tracks, and arrows | `#6B6660` | `#7E7870` |
-| Wisteria: switches that are on, sliders, the selected item | `#C3AED4` | `#614B73` |
-| Ochre: low battery, update ready, missed call or text | `#D3B178` | `#6A4F13` |
+| Times and ghost words | `#918D87` | `#625C55` |
+| Arrows, and the line under typed words | `#6B6660` | `#7E7870` |
+| Thin lines between entries, and slider tracks | The arrow color at 45 percent | The same |
+| Wisteria: on, or chosen | `#C3AED4` | `#614B73` |
+| Ochre: needs attention | `#D3B178` | `#6A4F13` |
 
-- Wisteria is for everyday and ochre for attention.
+- Wisteria marks a state, never an action. A word in the corner is never colored.
+- Ochre marks a missed call, something new, a low battery, a failure, or a loss that can't be undone.
 - Color never carries the meaning alone. A word or symbol always goes with it.
-- Every part has a light and a dark version. The phone changes between them at sunset and sunrise.
+- A panel goes behind another person's message and nowhere else. Panels behind groups were tried and turned down (Geoff,
+  2026-12-31: "That looks "appy" which is somethign we should avoid.").
+- Every part has a light and a dark version. The phone is light from 7:00 and dark from 20:00, and the owner can change
+  both times (Geoff, 2026-12-31).
 
 ## Typefaces
 
 | Typeface | Use |
 | --- | --- |
-| Shippori Mincho (serif) | The time, app names on Slauncher, and page titles |
+| Shippori Mincho (serif) | The time, app names on Slauncher, page titles, the corner word, keypad digits, and the time marks in a conversation |
 | Zen Kaku Gothic New (sans) | Everything else |
 
-The apps use these sizes, in sp, and no others without a reason written here: sans 20, 23, 25, 28, and 34, and serif 30,
-48, and 144. A title too wide at 48 is 40.
+The apps use these sizes, in sp, and no others. A new size is added here first, with its reason.
+
+| Size | Serif | Sans |
+| --- | --- | --- |
+| 144 | The clock on the first screen | |
+| 60 | A caller's name, or 40 for a long one | |
+| 48 | Page titles, or 40 for a long one, and app names on the first screen | |
+| 44 | Keypad digits | |
+| 34 | The corner word | |
+| 30 | App names on More | |
+| 28 | | Names on lines, and a typed name or password |
+| 25 | | The day on the first screen |
+| 23 | | Words to read: messages, notes, and explanations |
+| 20 | Time marks in a conversation | Second lines, words on the right, times, notes, and group headings |
+
+- Names in a list use weight 500 when a second or third line sits under them. Everything else is 400, except a word in
+  wisteria or ochre, which is 500.
+- Typed words are the size of what they become: 28 for a name, 23 for a message.
+- A title over 13 letters, or on two lines, is 40.
 
 ## Page layout
 
-This is the layout of every settings page.
+Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp. All margins are 32.
 
-Geoff approved this layout for every settings page on 2026-12-30: "This looks much better", then "Yes" to four
-refinements. Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp. Every page is drawn in
-`docs/mockups/settings-pages-1.png`, `settings-pages-2.png`, and `morning-starts.png`. Names, numbers, and ringtones
-there are made up.
+### List or choices
 
-| Part | Rule |
+Ask of every page: **do all its lines do the same thing?** They all open a page, all pick an answer, or all copy.
+
+| | List: yes | Choices: no |
+| --- | --- | --- |
+| Separated by | A thin line between entries, none after the last | Space: 46 between groups, none inside one |
+| Height of a line | 60, or 86 with a second line, or 120 with a third | 54 |
+| Arrow on the right | Never, since every line goes somewhere | On each line that opens a page |
+| Group heading | Never | Only where a group needs a name, in gray sans 20 |
+| Examples | Phone, Contacts, the settings list, a person, Ringtone | Sound, Wi-Fi, Quiet, editing a person, during a call |
+
+Never put lines and gaps on one page. Lines looked right on pages of one kind and wrong on mixed ones, because a line
+says "the next one is like this one". Closeness makes things
+[look grouped](https://uva.theopenscholar.com/michael-kubovy/publications/lawfulness-grouping-proximity-0), which was
+tested with patterns of dots, not lists.
+
+A 54 line is about 8.6 mm high. That is under the
+[10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size) from
+touch research, and over Android's 48. Try it on a phone before building many pages on it.
+
+### Measures
+
+| Part | Measure |
 | --- | --- |
-| Title | Serif 48 on a line of 57, left 32, top 54, with no line under it. A title too wide for the page is 40 |
-| List | Starts at 155, with margins of 32 |
-| Line | 64 high (10.2 mm), with the name in sans 34 |
-| Gap | 44 under the title and between groups. No other gap size |
-| Word on the right | Sans 23, on the name's baseline, ending at the right margin. Medium weight in wisteria or ochre |
-| Arrow | 8 by 14 in the thin line color, out in the right margin, so that all words end at one edge |
-| Slider | On the name's line, 158 wide. The track is 5 thick and the filled part 7 |
-| Note | Sans 20, one line, close under the name it explains |
-| Line on its own | Only on purpose, as Reset is, so that nobody taps it by accident |
+| Title | Left 32, top 54, on a line of 57. Its first letter's visible edge meets the margin. No line under it |
+| First line | Its middle is at 170 on every page. It is lower only under a subtitle or a title on two lines |
+| End of a list | 742 above a corner word, 862 without one |
+| Corner word | On a line of 60 with its middle at 812, ending at the right margin. Half the page's width can be tapped, or all of it for a word alone |
+| Corner word while typing | Just above the keyboard, whose top is at 600 |
+| Arrow on a line | 8 by 14, in the right margin, so that all words end at one edge |
+| Arrow for more | 14 by 8, in the right margin, at the top and bottom of the list |
+| Word on the right | Sans 20, on the name's baseline, ending at the right margin |
+| Note | Sans 20 on 28, close under the name it explains |
+| Slider | On the name's line, 158 wide, with a track of 5 and a filled part of 7 |
+| Other person's message | Panel up to 292 wide, rounded by 12, hung 14 to the left so that its words meet the margin |
+| Your message | Up to 300 wide, against the right margin, with no panel |
+| Keypad | Three columns with 104 a row, starting at 230 |
 
-- Closeness makes things [look grouped](https://uva.theopenscholar.com/michael-kubovy/publications/lawfulness-grouping-proximity-0).
-  That was tested with patterns of dots, not lists. The exact sizes are our judgment.
-- Lines pass the [10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size)
-  for tapping, and fall short of the 11.4 mm suggested for older adults.
-- **One text size (Geoff, 2026-12-30):** "We can just have a single size like the light phone." Nobody can change it on
-  the phone, on the web page, or at setup, so no screen needs a larger layout. Text inside other apps stays at Android's
-  normal size.
-- Proposed: a list too long for the screen, such as nearby networks, scrolls under the title. It fades over 56 at an
-  end only when more lies past it, as Slauncher's More page does.
+- A list shows whole entries. It settles on one, and nothing at either end is half shown or faded.
+- A list keeps its place when Back returns to it. A conversation opens at its newest message.
+- Slauncher's first screen keeps its measures from `specs/2026-12-30-first-milestones-research.md`, "Approved screens".
+  Its More page closes its lines up to as little as 48 so that a usual number of apps fits one screen, then scrolls
+  (Geoff, 2026-12-31).
 
-Slauncher shares the margins, the title's place, the start of the list, and the 64 rows of its More page.
-A longer list on More closes its lines up to as little as 48, then starts at 135, so that a usual number of apps fits
-one screen. Past that it scrolls (Geoff, 2026-12-31). The 48 line is under the 10 mm that other lines pass. Its own
-measures are in `specs/2026-12-30-first-milestones-research.md`, "Approved screens".
+### Order in an entry
+
+The most important words come first and look strongest, and time comes last (Geoff, 2026-12-31: "Time should be the least
+critical bit of info."). In Messages that is the name, then the words, then the time in lighter gray. Words too long for
+their line end at a whole word with three dots.
+
+### Where actions go
+
+- The page's main action is one serif word in the bottom right corner: Call, Write, Add, Edit, Save, Send, Join, End.
+  The thumb reaches it with one hand.
+- A question has two words, no at the left and yes at the right.
+- Anything rare, or that destroys something, is the last line of the page. It opens a question page.
+- There is no menu bar, title-bar button, or floating button.
+
+One-handed taps while walking were
+[slowest at the top of the screen](https://arxiv.org/pdf/2512.16472) (0.97 seconds, against 0.86 at the bottom and 0.68
+in the middle). In one test,
+[older adults rarely looked at buttons at the bottom](https://ira.lib.polyu.edu.hk/bitstream/10397/105044/1/Li_Older_Adults_Use.pdf).
+Watch whether people find the corner word. If they miss it, the first fix is a longer word, such as "Write a message".
 
 ## Line spacing
 
-**A line is at least 1.5 times as high as its text size (Geoff, 2026-12-31).** It holds on every screen, for one name
-in each line. The first screen is 48 in 72, More is 30 in 48 at its closest, and a settings line is 34 in 64. When a
-list won't fit, lower the text size or let it scroll. Never close the lines past the rule.
+**A line is at least 1.5 times as high as its text size (Geoff, 2026-12-31).** This holds from one entry to the next, and
+for words that run on. The first screen is 48 in 72, More is 30 in 48 at its closest, a list is 28 in 60, and reading
+text is 23 in 36.
 
-The number comes from the screens Geoff approved and our judgment. [Web guidance](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html)
-asks 1.5 for running text, which a list of names isn't.
+The lines inside one entry sit closer, so that they read as one thing: 28 on 36, 23 on 32, and 20 on 30. Words in a
+conversation are 23 on 34, and a note is 20 on 28. When a list won't fit, let it scroll. Never close the lines
+any further.
+
+[Web guidance](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html) asks 1.5 for running text, which a
+list of names isn't. The rest is from the screens Geoff approved.
+
+## Components
+
+Find the need in the first column. If the need isn't here, the component doesn't exist yet.
+
+| Need | Use | Picture |
+| --- | --- | --- |
+| Go somewhere, or pick from things of one kind | List line | [Lists](mockups/design-lists.png) |
+| Pick one of several | List line, with "Chosen" in wisteria under or beside the one | [Lists](mockups/design-lists.png) |
+| Pick any number | Choice lines, each with "On" in wisteria or "Off" in gray | [Clock](mockups/design-clock.png) |
+| Turn something on or off | The same line, with "On" or "Off". No switch | [Choices](mockups/design-choices.png) |
+| Set an amount | Slider on a choice line | [Choices](mockups/design-choices.png) |
+| Show a fact | Choice line with a gray word at the right and no arrow | [Choices](mockups/design-choices.png) |
+| The page's main action | Corner word | [Lists](mockups/design-lists.png) |
+| A rare or destructive action | The last line, then a question page | [Choices](mockups/design-choices.png) |
+| Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
+| A call or an alarm | Question page with the name or time at 60 | [Questions](mockups/design-questions.png) |
+| Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
+| Find in a long list | Typed line at the top of the list | [Typing](mockups/design-typing.png) |
+| Enter a number, a time, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
+| Fill in several things | Page of choices. A mistake is an ochre word on its line with a note | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
+| Pick or look at a day | Month page, which scrolls through the months | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
+| Read or write something long | Page of text, 23 on 36 | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
+| Messages back and forth | Conversation | [Conversations](mockups/design-conversations-and-the-rest.png) |
+| Pictures | Grid of three across, to the edges, then a page for each photo | [Pictures](mockups/design-pictures.png) |
+| Say that something is new | "New" in ochre before the time, or the ochre dot on the first screen | [Lists](mockups/design-lists.png) |
+| Wait, with no known end | Gray word on the line that was tapped, such as "Joining…" | [Waiting](mockups/design-waiting.png) |
+| Wait, with a known end | Words and one thin line that fills | [Waiting](mockups/design-waiting.png) |
+| Say that something failed | Ochre note under the line that was tapped | [Waiting](mockups/design-waiting.png) |
+| Show what can't be used now | Lighter line, with a note that says why | [Waiting](mockups/design-waiting.png) |
+| Show that a page is empty | One sentence, such as "No texts yet." | [Conversations](mockups/design-conversations-and-the-rest.png) |
+
+Semaphone doesn't use these. Reach for the replacement instead.
+
+| Common elsewhere | Here |
+| --- | --- |
+| Switch, checkbox, radio button | A word |
+| Tabs, bottom bar, drawer, breadcrumbs | A list, and Back |
+| Dropdown, pop-up menu, dialog, sheet | A page |
+| Toast, banner, tooltip, badge with a number | A note or a word on the line it is about |
+| Spinner, gray placeholder shapes | A gray word |
+| Card, panel behind a group, shadow, filled button | Space, or a thin line |
+| Floating action button | The corner word |
+| Carousel | A grid, then one page each |
+| Icon beside a name, picture of a person | The name |
+| Table with columns | A line with a word at the right |
+
+## Pages already drawn
+
+Each picture shows every page of its kind. Everyone in them is made up.
+
+| Picture | Pages |
+| --- | --- |
+| [The first screen](mockups/design-the-first-screen.png) | Slauncher's first screen and More |
+| [Lists](mockups/design-lists.png) | Phone, Messages, Contacts, Settings, a person, and the one-answer settings |
+| [Choices](mockups/design-choices.png) | The mixed settings pages, editing a person, a group, and during a call |
+| [Questions](mockups/design-questions.png) | Forget, delete, and erase, and a call coming in |
+| [Typing](mockups/design-typing.png) | Passwords, names, messages, finding, and the keypad |
+| [Conversations and the rest](mockups/design-conversations-and-the-rest.png) | Conversations, a voicemail call, and empty pages |
+| [Clock](mockups/design-clock.png) | Alarms, picking a time, a timer, and an alarm ringing |
+| [Calendar and Notes](mockups/design-calendar-and-notes.png) | A month, an event, a form, and long text |
+| [Pictures, music, and sums](mockups/design-pictures.png) | Photos, the camera, music, and the calculator |
+| [Waiting](mockups/design-waiting.png) | Waiting, failing, and lines that can't be used |
+| [At night](mockups/design-at-night.png) | Newer pages in the dark colors |
+
+These replace the older `settings-pages-1.png`, `settings-pages-2.png`, `morning-starts.png`, and `time-zone.png`, which
+stay because earlier specs cite them.
+
+### Draw a page
+
+Draw a new page before building it. The pages are in `docs/mockups/draw/`, in `pages.py` and `everyday.py`, made from the
+parts in `pieces.py`.
+
+1. Add the page to one of those two files, and its name to a group in `gallery.py`.
+2. Run `bash docs/mockups/draw/draw.sh`. It measures every page and prints what breaks a margin, a text size, the
+   contrast, or a tap area. It prints `clean` when nothing does.
+3. Open `docs/mockups/draw/design.html` in a browser. The first phone on it works when you tap it.
+4. Run `bash docs/mockups/draw/draw.sh pictures` to save the pictures.
+
+The script can't judge meaning. The page check does that.
 
 ## Words
 
 - States are words, such as On, Off, and Automatic. There are no switches (Geoff, 2026-12-30: "Words only.").
 - A word that shows something is on, connected, or chosen is wisteria in the medium weight. "Off" stays gray in the
   regular weight.
+- One answer of several says "Chosen". One of several that can each be on says "On".
 - A name is the plain word its owner would look for. "Time zone" is one, because someone with a wrong clock looks for
   that.
 - Sentences are short, plain, and in one voice.
 - A symbol appears only where it is clearer than a word, such as Wi-Fi strength.
+- The corner word is one verb. Adding is always "Add". The screen reader says more, such as "Write a message".
+- A question page asks with the thing's name: "Forget Home?", "Delete Sam?". "Yes" is the verb itself, such as "Delete",
+  never "OK". "No" is "Cancel", unless a plainer word says what stays true, such as "Keep" or "Decline".
+- Times are written out: "Today at 2:31 PM", "Yesterday at 3:00 PM", "Tuesday at 6:15 PM" within the past week, and then
+  "Saturday, December 26". Past years add the year. A phone set to 24 hours says "Today at 14:31". Never write "10
+  minutes ago", which is wrong as soon as it is read.
+- A call is a sentence: "You called today at 1:15 PM", "Missed twice, last today at 2:10 PM".
 
 ## Behavior
 
-Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an Android context." The numbers are
-proposed.
+Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an Android context."
 
 ### Touch
 
@@ -116,20 +321,34 @@ proposed.
   [One thesis](https://theses.gla.ac.uk/7075) puts good visual feedback at 30 to 85 ms.
 - A line acts when the finger lifts, and does nothing if the finger slides off first.
 - A volume slider plays its sound when released. Brightness changes during the drag.
+- A choice takes effect when it is tapped. Typed words take effect only at the corner word.
+- Back never throws typed words away without asking or keeping them.
+- A page that opens by itself, such as a call or an alarm, ignores taps for its first second, and so does the page that
+  follows "Answer". A finger already on its way down can't answer or end a call.
 
 ### Movement
 
+Everything that moves does one of these. Anything else is a defect.
+
+| What happens | Movement |
+| --- | --- |
+| A finger presses | The tint, at once |
+| A tap changes anything: a page, Back, a word, a note | One fade of 150 ms, in place |
+| A finger pushes something: a list, or More | It follows the finger, then settles within 300 ms, fast and then slowing |
+| A new message arrives in an open conversation | The conversation moves up within 300 ms |
+| The keyboard opens or closes | Android's movement, with the corner word riding on top of it |
+| Animations are off in LineageOS | Everything changes at once |
+
 - Slauncher's "More" moves up and becomes the title of the page it opens (Geoff, 2026-12-31). It looks the same in both
   places. The rules are in the first milestones' research, "Swiping up to More".
-- Every other page changes with one fade of 150 ms, and Back does the same. A changed word, such as Off to On, fades
-  in place.
-- With animations turned off in LineageOS, nothing fades. Compose reads that setting (`WindowRecomposer.android.kt`).
+- Opening another app uses the same 150 ms fade.
 - Scrolling stops at the end without stretching (`LocalOverscrollFactory` set to null).
-- Going back returns to the same place in the list.
+- Nothing moves to draw attention, and nothing loops.
+- Compose reads the animation setting (`WindowRecomposer.android.kt`).
 
 ### Opening
 
-- An app opens on its own background color with no logo. Slauncher asks for this when it opens an app
+- An app opens on its plain background color with no logo. Slauncher asks for this when it opens an app
   (`ActivityOptions.setSplashScreenStyle`).
 - A page draws once, with its values already in place. Nothing pops in or moves a line.
 
@@ -143,28 +362,89 @@ proposed.
 
 ### When something fails
 
+- The line that was tapped says what happened. Nothing pops up over the page.
 - A line that can't change goes back to its true state and says why in a note.
 - Say what happened, then what to do: "Couldn't join Home. Check the password."
+- A failure that may be noticed later, such as a text that wasn't sent, stays on its line in ochre until
+  it is dealt with.
+
+### Keyboard
+
+FUTO Keyboard is someone else's app, dressed to match (Geoff, 2026-12-31: "we'll need FUTO styled so that it works well
+with the phone."). Its theme file can set the colors, the typeface, and whether keys have borders.
+
+- Keys are letters on the page's background, with no boxes. Letters are sans 25 in the main color, and the other keys are
+  in secondary text.
+- It has a light and a dark version, made from the colors in this file.
+- There is no row of suggestions, emoji, or tools above the keys. The voice key stays.
+
+To prove on the phone: that keys without boxes are as easy to hit, and that the keyboard changes between light and dark
+with the rest of the phone. In its source, an added theme doesn't follow the phone's light and dark by itself.
 
 ## Access
 
-Taken from the Android section of `ehmo/platform-design-skills` (MIT), keeping only what the build or a picture test can
-check:
+Most of these come from the Android section of `ehmo/platform-design-skills` (MIT), keeping only what the build or a
+picture test can check:
 
 - Anything a person taps is at least 48 by 48 dp.
-- Small text has at least 4.5 to 1 contrast and large text at least 3 to 1. The colors here are well past both.
-- Nothing is cut off at the one text size. An app whose name doesn't fit gets a shorter one in the setup file (Geoff,
-  2026-12-31).
+- Every text has at least 4.5 to 1 contrast.
+- **One text size (Geoff, 2026-12-30):** "We can just have a single size like the light phone." Nobody can change it on
+  the phone, on the web page, or at setup, so no screen needs a larger layout. Text inside other apps stays at Android's
+  normal size.
+- Nothing is cut off at the one text size, except the words of a message in a list. An app whose name doesn't fit gets a
+  shorter one in the setup file (Geoff, 2026-12-31).
 - A screen reader reads each line as one item: its name, its state, and what a tap does.
 - Status bar symbols match light or dark. Nothing sits under the camera or the navigation buttons.
 - Holding or swiping is never the only way to do something.
 
-**To prove on the phone:** the plain opening color with other apps, no dropped frames at 120 Hz, and the tint's delay.
+**To prove on the phone:** the 28 names and 54 lines, the plain opening color with other apps, no dropped frames at
+120 Hz, and the tint's delay.
 
 ## Allowed differences
 
 | Difference | Reason |
 | --- | --- |
 | Slauncher's "More" is small, gray, and in the sans, though it is a title | Geoff, 2026-12-31: "the title should draw less attention than the actual apps." |
-| App names are in the serif, and settings lines in the sans | Geoff approved both pictures |
-| "More" moves, though nothing else does | Geoff asked for it, and it shows where the page came from |
+| App names are in the serif, and every other list is in the sans | Geoff approved both pictures |
+| Slauncher's lists have no thin lines | The large serif names stand apart without them |
+| "More" moves, though other titles don't | Geoff asked for it, and it shows where the page came from |
+| Photos reach the edges of the screen | A picture needs no margin |
+
+## When a rule doesn't fit
+
+New apps will bring cases these rules don't cover. Geoff expects the rules to improve as that happens.
+
+1. Look for a page already drawn that has the same problem, even in another app.
+2. If a rule gives a poor page, draw the page both ways, and put each beside its neighbors.
+3. If the rule is wrong, change the rule here. Then change every page it touches, in the same piece of work. One page is
+   never excused alone unless Allowed differences says why.
+4. A new component gets a row in Components, a drawing, and its reason. First check that two existing ones can't do it.
+5. Geoff decides what it looks like. Until he has, write "proposed" beside the rule. Quote his ruling with its date.
+6. When he turns something down, add a row below, so that nobody offers it again.
+
+Settle a question of use with a study or a common habit, never with what one person's phone holds. Say which parts are
+evidence and which are judgment. Where beauty and ease of use pull apart, ease of use wins (Geoff, 2026-12-31:
+"Ulimately usablity should trump beauty, but it would be ideal to have both.").
+
+| Turned down on 2026-12-31 | Why |
+| --- | --- |
+| A row of actions along the bottom | It felt "tacked on" |
+| A main action in wisteria, as the last line of the page | It looked wrong, and purple means "on" |
+| Main actions beside the title | Hard to reach with one hand |
+| Panels behind groups of lines | "appy" |
+| Day headings in Messages | Light texters get a heading for every entry |
+| Lists that fade at the end | Half-faded words look broken, and an arrow is clearer |
+| Thin lines on pages of mixed choices | They tie together things that differ |
+
+## What the apps don't match yet
+
+The code in `apps/` was built to the older rules. The component library, which is the next milestone in `BACKLOG.md`,
+brings it level. Until then, follow this file and not the code for anything in this table.
+
+| In the code | In these rules |
+| --- | --- |
+| Settings names are 34 on lines of 64, with gaps of 44 | 28 on lines of 54, with gaps of 46, or a list with thin lines |
+| A long list fades over 56 at its end | Whole entries and an arrow |
+| No corner word, question page, slider, keypad, conversation, or list entry of two or three lines | All of them |
+| Quiet, Report a problem, and More are drawn the older way | As in the pictures |
+| Opening an app uses Android's movement | The 150 ms fade |

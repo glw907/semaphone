@@ -46,7 +46,7 @@ Five lines under "This phone" open pages with more on them:
 
 | Page | What's on it |
 | --- | --- |
-| Time zone | Automatic, or a chosen city, which also sets sunrise and sunset |
+| Time zone | Automatic, or a chosen city |
 | Battery | Battery saver, battery health |
 | Storage | What is using space, clear history, clear text pictures |
 | Device info | Phone number, model, versions, serial number, IMEI |
@@ -138,7 +138,7 @@ LineageOS has these, and a Semaphone leaves them as they ship or turned off.
 - Hotspot control, and showing a saved Wi-Fi password, from our app. Both are allowed in the source and haven't run on a
   phone.
 - That nothing else leads into LineageOS's Settings. A long press on a switch in the pull-down panel normally does.
-- The change between light and dark at sunrise and sunset, with the background changing too.
+- The change between light and dark at 7:00 and 20:00, with the background changing too.
 - Sending an account from the web page to a phone, and which apps accept one.
 - A screen reader. A search of one phone's packages by name found none, so a person who needs one needs a separate
   design.

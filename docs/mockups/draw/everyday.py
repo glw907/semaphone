@@ -1,0 +1,69 @@
+"""Pages for the situations and apps the first round left out. All names and numbers are made up."""
+from pages import *
+
+GRAY = "color:var(--second)"
+def soft(name, right="", note=""):
+    """A line that can't be used now: lighter, no arrow, and a note that says why."""
+    return f'<div class="ro"><b style="font-weight:400;color:var(--faint)">{e(name)}</b>{c(right, "ri")}</div><div class="nt">{e(note)}</div>'
+def part(y, n):
+    return f'<div class="fs" style="left:32px;right:32px;top:{y}px;height:5px;border-radius:3px;background:var(--hair)"><i style="display:block;width:{n}%;height:7px;margin-top:-1px;border-radius:4px;background:var(--main)"></i></div>'
+def grid(keys, cols=3, top=230, high=104, size=44):
+    return f'<div class="key" style="top:{top}px;grid-template-columns:repeat({cols},1fr);font:{size}px/{high}px Mincho">' + "".join(f'<a style="height:{high}px;{x}">{e(t)}</a>' for t, x in [(k, "") if isinstance(k, str) else k for k in keys]) + "</div>"
+def big(text, y=150, size=60):
+    return f'<div class="big" style="top:{y}px;font-size:{size}px">{e(text)}</div>'
+def under(text, y, kind=""):
+    return f'<div class="sb {kind}" style="top:{y}px">{e(text)}</div>'
+ERASE = ("Erase", "font:28px/104px Mincho")
+
+# Clock
+P["clock"] = title("Clock") + listing([two("Alarms", "Next", "tomorrow at 7:00 AM", to="alarms"), two("Timer", "Not running", to="timer"), two("Stopwatch", "Not running"), two("Other cities", "Lisbon,", "11:29 PM")], stop=FLOOR)
+P["alarms"] = title("Alarms") + listing([two("7:00 AM", "On,", "weekdays", "wis", "alarm"), two("8:30 AM", "Off,", "Saturday and Sunday", to="alarm"), two("2:15 PM", "Off,", "once", to="alarm")]) + corner("Add", "time")
+P["alarm"] = title("7:00 AM") + choices(group(row("Alarm", "On")), group(row("Time", "7:00 AM", to="time"), row("Repeats", "Weekdays", to="repeats"), row("Sound", "Chime", to="ringtone")), group(row("Delete this alarm", to="delalarm")))
+P["time"] = title("Time") + big("7:30", 142) + '<div class="fs" style="right:32px;top:150px;font:28px/60px Zen"><span class="wis">AM</span>&ensp;<span style="color:var(--second)">PM</span></div>' + grid([*"123456789", "", "0", ERASE], top=270) + corner("Save", "alarm")
+P["repeats"] = title("Repeats") + listing([one(d, "On" if k < 5 else "Off", "wis" if k < 5 else "") for k, d in enumerate(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])], stop=FLOOR)
+P["delalarm"] = title("Delete this alarm?", 2) + words("7:00 AM on weekdays.") + corner("Delete", "alarms", "Cancel", "back")
+P["alarmring"] = big("7:00", 120, 144).replace('class="big"', 'class="big" data-big') + under("Wednesday morning", 300) + listing([one("Snooze for 10 minutes")], top=660, stop=760) + corner("Stop", "back")
+P["timer"] = title("Timer") + big("8:42", 142) + under("Ends at 2:38 PM", 228) + part(286, 42) + corner("Pause", "", "Reset", "")
+
+# Calendar
+P["calendar"] = title("Calendar") + listing([one("Choose a day", to="month"), two("Dentist", "Monday", "at 9:30 AM", to="event"), two("Rosa's birthday", "Tuesday", "all day"), two("Choir practice", "Thursday", "at 7:00 PM"), two("Ferry to Haines", "Friday, January 15", "at 6:15 AM"), two("Book group", "Wednesday, January 20", "at 6:30 PM")]) + corner("Add", "newevent")
+BUSY = {4, 5, 7, 15, 20}
+P["month"] = title("January") + grid([(d, "font:20px/48px Zen;" + GRAY) for d in "SMTWTFS"], 7, 130, 48) + grid([""] * 5 + [(str(d), "font:%s 23px/62px Zen;%s" % (500 if d in BUSY or d == 4 else 400, "color:var(--wis)" if d == 4 else "" if d in BUSY else GRAY)) for d in range(1, 32)], 7, 184, 62) + title("February").replace("top","x").replace('class="ti "','class="ti" style="top:590px"') + grid([""] + [(str(d), "font:400 23px/62px Zen;" + GRAY) for d in range(1, 21)], 7, 666, 62) + arrow(848)
+P["event"] = title("Dentist") + listing([two("When", "Monday, January 4", "at 9:30 AM"), two("Where", "Harbor Dental"), two("Reminder", "An hour before")]) + corner("Edit", "newevent")
+P["newevent"] = title("Add") + choices(group(row("Name", "Dentist", to="typename"), row("Where", "None", to="typename")), group(row("Day", "January 4", to="month"), row("Starts", "9:30 AM", to="time"), row("Ends", "8:30 AM", "och", to="time", note="This is before it starts.")), group(row("Reminder", "An hour before", to="x"))) + corner("Save", "calendar")
+
+# Notes, and anything long to read
+P["notes"] = title("Notes") + listing([two("Groceries", "Oats, coffee, lemons, dish…", to="note"), two("Porch paint", "Two gallons, satin, color 4…", to="note"), two("Books to find", "The one about tides that…", to="note")]) + corner("Add", "noteedit")
+LONG = ["Two gallons, satin. The color is 4417, and the store on Fifth keeps the formula under our name.", "Scrape the north rail first. It peeled last year because it was damp, so wait for two dry days.", "Marcus has the long ladder until Sunday."]
+P["note"] = title("Porch paint") + words(*LONG) + corner("Edit", "noteedit")
+P["noteedit"] = title("Porch paint") + f'<div class="wo" style="top:152px"><p>{e(LONG[0])}</p><p>Scrape the north rail first. It peeled last year<i class="cur"></i></p></div>' + corner("Save", "back", keys=True) + KEYBOARD
+
+# Pictures and sound
+TONES = ["#8b9aa0", "#b49a7c", "#6f7f6a", "#a98f8a", "#5f6b78", "#c0ab8b", "#7d8a72", "#94858f", "#a7a08f", "#6d7480", "#b08e78", "#88938c"]
+P["photos"] = title("Photos") + '<div class="fs" style="left:0;right:0;top:142px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px">' + "".join(f'<a data-go="photo" style="height:135px;background:{t}"></a>' for t in TONES + TONES[:3]) + "</div>" + arrow(848)
+P["photo"] = title("Sunday") + f'<div class="fs" style="left:0;right:0;top:142px;height:548px;background:linear-gradient({TONES[0]},{TONES[5]} 60%,{TONES[2]})"></div>' + listing([one("Delete this photo", to="delphoto")], top=704, stop=770) + corner("Send", "write")
+P["delphoto"] = title("Delete this photo?", 2) + words("It goes from this phone. Copies you sent stay where they are.", ("It can't be undone.", "och")) + corner("Delete", "photos", "Cancel", "back")
+P["camera"] = f'<div class="fs" style="left:0;right:0;top:56px;height:500px;background:linear-gradient({TONES[4]},{TONES[1]})"></div>' + choices(group(row("Photo", "Chosen"), row("Video")), group(row("Facing you", "Off")), top=568) + corner("Take", "")
+P["playing"] = title("Slow River") + under("The Harbor Band", 112) + part(190, 38) + under("1:24", 204) + '<div class="sb" style="left:auto;right:32px;top:204px">3:41</div>' + choices(group(row("Next song"), row("Start again")), group(row("Repeat", "Off"), row("Mix the order", "Off"), slide("Volume", 35)), top=270) + corner("Pause", "")
+P["sums"] = big("1,284.50", 92) + under("428 + 856.50", 176) + grid(["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+", ("Clear", "font:28px/104px Mincho"), "(", ")", ("Erase", "font:25px/104px Mincho")], 4, 290)
+
+# Waiting, can't, and failed
+P["joining"] = title("Wi-Fi") + choices(group(row("Wi-Fi", "On")), group(row("Home", "Joining…")), group(row("Birch Street Cafe", bars=3), row("Library", bars=2), head="Nearby")) + corner("Add", "")
+P["update"] = title("Update") + words("Downloading, 40 percent. You can keep using the phone.") + part(260, 40) + corner("", "", "Stop", "back")
+P["cant"] = title("During a call") + choices(group(row("Speaker", "On"), row("Mute", "Off"), soft("Hold", note="This carrier can't hold calls.")), group(row("Keypad", to="keypad"), soft("Add a call", note="Wi-Fi calls take one person at a time.")))
+def pic(t): return f'<div class="t mine" style="width:220px;height:150px;border-radius:12px;background:{t}"></div>'
+P["chatfail"] = title("Anna") + talk(turn("", "Here's the ladder, it's the tall one", mine=True) + pic(TONES[1]) + when("Today at 2:40 PM") + turn("", "Your code is 482 913", "harbordental.example") + turn("", "On my way", mine=True) + '<div class="och" style="margin:-16px 0 10px;text-align:right;font:500 20px/30px Zen">Not sent</div>', ghost="Write")
+P["thistext"] = title("This text") + listing([two("Copy all of it", "Your code is 482 913"), two("Copy the code", "482 913"), two("Open the link", "harbordental.example"), two("Delete it", "From this phone only", to="deltext")], stop=FLOOR)
+P["notsent"] = title("Send it again?", 2) + words("“On my way” didn't reach Anna. The phone had no signal.") + corner("Send", "chat", "Leave it", "back")
+P["pin"] = title("PIN") + big("● ● ●", 142).replace("60px", "28px") + under("That's not it. Try again.", 196, "och") + grid([*"123456789", "", "0", ERASE], top=250) 
+
+for a, t in [("Calculator", "sums"), ("Calendar", "calendar"), ("Clock", "clock"), ("Notes", "notes"), ("Photos", "photos")]:
+    P["more"] = P["more"].replace(f">{a}</a>", f"{go(t)}>{a}</a>")
+for a, t in [("Music", "playing"), ("Camera", "camera")]:
+    for k in ("first", "firstq"): P[k] = P[k].replace(f">{a}</a>", f"{go(t)}>{a}</a>")
+
+G2 = [("Clock", "Picking a time uses the same keypad as a call.", "clock=Clock;alarms=Alarms;alarm=An alarm;time=Picking a time;repeats=Choosing several;delalarm=Delete an alarm;alarmring=An alarm ringing;timer=A timer running"),
+ ("Calendar and Notes", "One page picks a day, whether you’re looking or adding.", "calendar=Calendar;month=Choosing a day;event=An event;newevent=A form, with a mistake in it;notes=Notes;note=Something long to read;noteedit=Writing something long"),
+ ("Pictures, music, and sums", "", "photos=Photos;photo=One photo;delphoto=Delete a photo;camera=Camera;playing=Music playing;sums=Calculator"),
+ ("Waiting, can’t, and didn’t work", "The line you tapped says what happened. Nothing pops up over the page.", "joining=Waiting on a line;update=Waiting with a known end;cant=Lines that can’t be used now;chatfail=A text that wasn’t sent;notsent=Sending it again;thistext=Tapping a text;pin=A wrong PIN"),
+ ("At night", "", "alarms:n=Alarms;month:n=Choosing a day;photo:n=One photo;playing:n=Music playing;newevent:n=A form")]

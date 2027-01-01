@@ -84,7 +84,7 @@ Earlier notes are kept privately. Where they differ, this file is newer.
     - `cmd uimode night auto` sets it over the cable, so it doesn't have to wait for the settings app. The settings app
       needs `MODIFY_DAY_NIGHT_MODE` to change it. Neither has run on a phone.
     - "Morning starts" on Quiet's page now sets only when Quiet ends.
-  - Proposed: "Dark screen" under Display offers Never, At night, and Always. "At night" is sunset to sunrise.
+  - Proposed: "Dark screen" under Display offers Never, At night, and Always. "At night" is the set hours.
   - **Place (Geoff, 2026-12-30):** "sunrise/sunset are obviously different in different places", and the phone "will need
     to be able to set location." The phone finds its place itself, and the times follow it when it travels. That needs
     Location on, which setup does.
