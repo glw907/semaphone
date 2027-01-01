@@ -20,6 +20,27 @@ function ready(p) {
 }
 function make(key) { const d = document.createElement("div"); d.className = "pg"; d.innerHTML = PAGES[key]; d.dataset.page = key; return d }
 const ease = "cubic-bezier(0,0,.2,1)";
+// The way up to More. Only the word More and its line move. Everything else fades in its own place as the word passes.
+const clamp = x => Math.min(1, Math.max(0, x)), LOW = 841, HIGH = 85, WAY = LOW - HIGH;
+function climb(F, M) {
+  const word = F.querySelector(".mr"), line = M.querySelector(".und"), low = [...F.querySelectorAll(".up .fs")], high = [...M.querySelectorAll(".nm,.mo")];
+  M.querySelector(".mr").style.visibility = "hidden"; F.style.zIndex = 2;
+  return rise => {
+    const y = LOW - WAY * rise;                                     // the word's baseline now
+    low.forEach(n => n.style.opacity = clamp(n.dataset.y ? (y - 32 - n.dataset.y) / 36 : 1 - (LOW - y) / 36));
+    high.forEach(n => n.style.opacity = clamp(((n.dataset.y || LOW) - 37 - y) / 36));
+    word.style.transform = `translateY(${y - LOW}px)`; word.style.color = `color-mix(in srgb,var(--second) ${rise * 100}%,var(--main))`;
+    line.style.transform = `translateY(${y - HIGH}px) scaleX(${clamp((LOW - WAY + 70 - y) / 70)})`;
+  };
+}
+function glide(paint, from, to) {
+  const ms = from === to ? 0 : dur(Math.max(120, TRAVEL * Math.abs(to - from))), start = performance.now();
+  paint(from);
+  return new Promise(done => requestAnimationFrame(function step(t) {
+    const p = ms ? clamp((t - start) / ms) : 1; paint(from + (to - from) * (1 - (1 - p) ** 3)); p < 1 ? requestAnimationFrame(step) : done();
+  }));
+}
+function settle(p) { p.style.zIndex = ""; p.querySelectorAll(".fs,.mo,.und").forEach(n => ["opacity", "transform", "visibility"].forEach(k => n.style[k] = "")); const w = p.querySelector(".up ~ .mr"); if (w) w.style.color = "" }
 async function show(key, back) {
   if (key === "first" && going) key = "first" + going;
   if (busy || !PAGES[key]) return; busy = true;
@@ -29,13 +50,9 @@ async function show(key, back) {
   const a = old.dataset.page, first = k => k.startsWith("first"), more = k => k.startsWith("more");
   const jobs = [], go = (n, f, t, e = "linear") => jobs.push(n.animate(f, {duration: dur(t), easing: e, fill: "both"}).finished);
   if ((first(a) && more(key)) || (more(a) && first(key))) {
-    const up = more(key), F = up ? old : now, M = up ? now : old, dir = up ? "normal" : "reverse";
-    const t = {duration: dur(TRAVEL), easing: up ? ease : "cubic-bezier(.8,0,1,1)", fill: "both", direction: dir};
-    M.querySelector(".mr").style.visibility = "hidden"; F.style.zIndex = 2;
-    jobs.push(F.querySelector(".mr").animate([{transform: "none"}, {transform: "translateY(-748px)"}], t).finished);
-    jobs.push(F.querySelector(".up").animate([{transform: "none", opacity: 1}, {opacity: 0, offset: .6}, {transform: "translateY(-748px)", opacity: 0}], t).finished);
-    M.querySelectorAll(".fs:not(.mr),.mo").forEach(n => jobs.push(n.animate([{transform: "translateY(748px)", opacity: 0}, {opacity: 0, offset: .05}, {opacity: 1, offset: .45}, {transform: "none", opacity: 1}], t).finished));
-    await Promise.all(jobs); M.querySelector(".mr").style.visibility = ""; F.style.zIndex = "";
+    const up = more(key), F = up ? old : now, M = up ? now : old;
+    await glide(climb(F, M), up ? 0 : 1, up ? 1 : 0);
+    settle(up ? M : F);
   } else {
     const kb = now.querySelector(".kb"), had = old.querySelector(".kb");
     now.style.background = "var(--bg)";
@@ -53,8 +70,35 @@ function home() { if (trail[trail.length - 1] !== "first") { trail = ["first"]; 
 const hit = ".en,.ro,.co a,.key a,.ap,.fs[data-go],.ms,.t,[data-go],[data-half]";
 live.addEventListener("pointerdown", ev => { const n = ev.target.closest(hit); if (n && !(opened && performance.now() - opened < GUARD)) n.classList.add("press") });
 addEventListener("pointerup", () => live.querySelectorAll(".press").forEach(n => n.classList.remove("press")));
+// A finger can pull More up, or push it back down. Past a quarter of the way, or with a flick, it goes the rest of the way.
+let pull = null, swept = false;
+live.addEventListener("pointerdown", ev => {
+  swept = false; const k = pg().dataset.page;
+  if (!busy && !ev.target.closest("[data-nav]") && (k.startsWith("first") || k.startsWith("more"))) pull = {y: ev.clientY, last: ev.clientY, t: performance.now(), v: 0, from: k.startsWith("more") ? 1 : 0};
+});
+addEventListener("pointermove", ev => {
+  if (!pull) return;
+  const size = live.getBoundingClientRect().width / live.offsetWidth, d = (pull.y - ev.clientY) / size, t = performance.now();
+  if (!pull.paint) {
+    if (pull.from ? d > -6 : d < 6) return;
+    const here = pg(), there = make(pull.from ? "first" + going : "more"); busy = swept = true;
+    live.querySelectorAll(".press").forEach(n => n.classList.remove("press"));
+    here.classList.add("old"); here.after(there); Object.assign(pull, {here, there, paint: pull.from ? climb(there, here) : climb(here, there)});
+  }
+  if (t > pull.t) pull.v = (pull.last - ev.clientY) / size / (t - pull.t) * 1000;
+  pull.last = ev.clientY; pull.t = t; pull.paint(pull.rise = clamp(pull.from + d / WAY));
+});
+async function release() {
+  const p = pull; pull = null; if (!p || !p.paint) return;
+  const v = performance.now() - p.t > 80 ? 0 : p.v, to = v > 500 ? 1 : v < -500 ? 0 : p.from ? +(p.rise > .75) : +(p.rise >= .25);
+  await glide(p.paint, p.rise, to);
+  const stays = to === p.from ? p.here : p.there; (stays === p.here ? p.there : p.here).remove(); stays.classList.remove("old"); settle(stays);
+  if (to !== p.from) trail = to ? ["first", "more"] : ["first"];
+  busy = false;
+}
+addEventListener("pointerup", release); addEventListener("pointercancel", release);
 live.addEventListener("click", async ev => {
-  ev.preventDefault();
+  ev.preventDefault(); if (swept) return;
   const nav = ev.target.closest("[data-nav]"); if (nav) return nav.dataset.nav === "back" ? back() : home();
   if (opened && performance.now() - opened < GUARD) return;
   const flip = ev.target.closest("[data-flip]"), key = ev.target.closest("[data-key]"), here = trail[trail.length - 1];

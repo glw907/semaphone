@@ -93,7 +93,7 @@ Answer each question for a new or changed page. Any "no" is a defect, or a rule 
 | Main text | `#D0CDCA` | `#1F1C19` |
 | Secondary text | `#AEABA6` | `#47423C` |
 | Times and ghost words | `#918D87` | `#625C55` |
-| Arrows, and the line under typed words | `#6B6660` | `#7E7870` |
+| Arrows, the line under typed words, and the line under More's title | `#6B6660` | `#7E7870` |
 | Thin lines between entries, and slider tracks | The arrow color at 45 percent | The same |
 | Wisteria: on, or chosen | `#C3AED4` | `#614B73` |
 | Ochre: needs attention | `#D3B178` | `#6A4F13` |
@@ -122,12 +122,12 @@ first, with its reason.
 | 60 | A caller's name, or 40 for a long one | |
 | 48 | Page titles, or 40 for a long one, and app names on the first screen | |
 | 44 | Keypad digits | |
-| 34 | The corner word | |
-| 30 | App names on More | |
+| 34 | The corner word, and app names on More | |
+| 30 | The word More, on both of its screens | |
 | 28 | | Names on lines, and a typed name or password |
 | 25 | | The day on the first screen |
 | 23 | | Words to read: messages, notes, and explanations |
-| 20 | Time marks in a conversation | Second lines, words on the right, times, notes, and group headings |
+| 20 | Time marks in a conversation | Second lines, words on the right, times, notes, group headings, and the small line and battery on the first screen |
 
 - Names on lines are weight 500. In a list of facts they are 400, because nothing there can be tapped. Everything else
   is 400, except a word in wisteria or ochre, which is 500.
@@ -160,7 +160,7 @@ else grows by about a fifth:
 - A second line that is too long drops the words it needs least: "last" from "last today at 2:10 PM", or the day of the
   week from "Wednesday, January 20".
 - A page keeps its shape and its words. A list shows fewer lines, and choices that no longer fit scroll.
-- Text inside other people's apps grows too, through Android's text size (proposed).
+- Text inside other people's apps grows too, through Android's text size (Geoff, 2027-01-01).
 
 ## Page layout
 
@@ -218,13 +218,11 @@ and Larger text makes it 72.
 | Your message | Up to 300 wide, against the right margin, with no panel |
 | Keypad | Three columns with 104 a row, starting at 230, or lower under a number or a time. The calculator has four columns. Words on it, such as Undo, are serif 28 |
 | Chosen day | A wisteria circle 46 wide, with a line of 1.5. Today is underlined |
-| Line on the first screen | Sans 25 in the medium weight, 48 a line, starting under the date |
+| Small line on the first screen | Sans 20 in the main color, ending at the right margin on More's baseline. See [The first screen and More](#the-first-screen-and-more) |
 
 - A list shows whole entries. It settles on one, and nothing at either end is half shown or faded.
 - A list keeps its place when Back returns to it. A conversation opens at its newest message.
-- Slauncher's first screen keeps its measures from `specs/2026-12-30-first-milestones-research.md`, "Approved screens".
-  Its More page closes its lines up to as little as 48 so that a usual number of apps fits one screen, then scrolls
-  (Geoff, 2026-12-31).
+- Slauncher's two screens have measures of their own, in [The first screen and More](#the-first-screen-and-more).
 
 ### Long names
 
@@ -280,11 +278,61 @@ judgment.
 
 Watch whether people find the corner word. If they miss it, the first fix is a longer word, such as "Write a message".
 
+## The first screen and More
+
+Geoff calls the first screen "*the* fundamental design statement of the phone" (2027-01-01), and asked for the same
+"level of design and polish" on More. Build both from these numbers. `mockups/draw/pages.py` draws them, and
+`mockups/draw/check.js` measures them.
+
+Every edge here is an edge of ink, where a letter's shape starts, and never the edge of its text box. A letter in a
+typeface has a little blank space beside it, which grows with its size. Without a correction, the clock would start
+farther right than the date below it.
+
+| Part of the first screen | Measure, in dp |
+| --- | --- |
+| Left edge of the clock, the day, the app names, and More | 32. Round shapes reach past it: 0.75 for the clock's 0, 3, 6, 8, and 9, and about 0.4 for a letter such as C |
+| Right edge of the battery and the small line | 32 from the screen's edge |
+| Battery | Sans 20 in gray, with its digits centered on the camera hole. In code, read the hole's place from Android |
+| Clock | Serif 144 on baseline 211 |
+| Day and date | Sans 25 in gray on baselines 265 and 301. Larger text: 30, on 269 and 311 |
+| App names | Serif 48 on baselines 553, 625, 697, and 769 |
+| More and the small line | Baseline 841, one more even step of 72 |
+| Dot after an app's name | 10 wide, 14 after the name, its center 12 above the baseline |
+| Dot after the small line | 8 wide, 8 after the words, inside the margin, centered on the height of the letter beside it |
+
+- The clock's colon is raised 18.9, so that it centers on the digits, with 13.5 of space on each side. Each pair of
+  digits is moved by the amounts in `DIGITS` in `pages.py`, so that the space between them looks even. The hour and the
+  colon stay still when the minutes change.
+- At least 24 stays clear between More and the small line. A long name is cut at a whole word with three dots, and its
+  time always shows, as in "Dinner with… at 6:30 PM".
+- The time and the date never move or change for anything else.
+
+| Part of More | Measure, in dp |
+| --- | --- |
+| Title | "More" in serif 30, baseline 85, in gray |
+| Line under the title | 1 thick, exactly as wide as the word, 12 below its baseline |
+| App names | Serif 34 in the main color. The last one stands on 841, and the rest go up from it in steps of 72 |
+| Eleven or twelve apps | The steps close up so that all fit, to about 59 |
+| More than twelve | The page scrolls by whole entries, with the small arrow at the right margin |
+
+The word is the same on both screens: one typeface, one size, one left edge. Moving between them goes like this:
+
+1. The finger pushes the word up, and the word follows it exactly.
+2. The word turns from the main color to gray on the way. The line under it draws out from its left end over the last
+   70 of the climb.
+3. Nothing else moves. The first screen's parts fade as the word passes them, and the app names appear behind it.
+4. Let go past a quarter of the way, or flick faster than 500 dp a second, and it finishes. Otherwise it returns. It
+   settles within 300 ms, fast and then slowing.
+5. A tap on More, and Back, run the same movement without the finger.
+
+There is no blur, bounce, or vibration. These numbers replace the ones in
+`specs/2026-12-30-first-milestones-research.md`, "Approved screens" and "Swiping up to More", where they differ.
+
 ## Line spacing
 
 **A line is at least 1.5 times as high as its text size (Geoff, 2026-12-31).** This holds from one entry to the next,
-and for words that run on. The first screen is 48 in 72, More is 30 in 48 at its closest, a list is 28 in 60, and
-reading text is 23 in 36.
+and for words that run on. The first screen is 48 in 72, More is 34 in 72 and never closer than 51, a list is 28
+in 60, and reading text is 23 in 36.
 
 The lines inside one entry sit closer, so that they read as one thing: 28 on 36, 23 on 32, and 20 on 30. Words in a
 conversation are 23 on 34, and a note is 20 on 28. When a list won't fit, let it scroll. Never close the lines
@@ -312,17 +360,17 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
 | A call or an alarm | Question page with the name or time at 60 | [Questions](mockups/design-questions.png) |
 | Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
-| Find in a long list | Typed line at the top of the list, in Call, Write, and Contacts (proposed) | [Typing](mockups/design-typing.png) |
+| Find in a long list | Typed line at the top of the list, in Call, Write, and Contacts | [Typing](mockups/design-typing.png) |
 | Enter a number, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
-| Pick a time | Keypad under the time, with one word, AM or PM, that turns to the other when tapped (proposed) | [Clock](mockups/design-clock.png) |
+| Pick a time | Keypad under the time, with one word, AM or PM, that turns to the other when tapped | [Clock](mockups/design-clock.png) |
 | Fill in several things | Page of choices. A new thing has "Save" in the corner. Changes to an old one take effect line by line. A mistake gets an ochre note on its line | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Pick or look at a day | Month page, which scrolls through the months | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Read or write something long | Page of text, 23 on 36 | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Messages back and forth | Conversation | [Conversations](mockups/design-conversations-and-the-rest.png) |
 | Pictures | Grid of three across, to the edges, then a page for each photo | [Pictures](mockups/design-pictures.png) |
-| Show what is still running, or soon to start | Line on the first screen (proposed) | [The first screen](mockups/design-the-first-screen.png) |
-| Go from a conversation to its person | Arrow beside the title (proposed) | [Conversations](mockups/design-conversations-and-the-rest.png) |
-| Say that something is new | "New" in ochre before the time, or the ochre dot on the first screen | [Lists](mockups/design-lists.png) |
+| Show what is still running, or soon to start | The small line at the bottom right of the first screen, one thing at a time | [The first screen](mockups/design-the-first-screen.png) |
+| Go from a conversation to its person | Arrow beside the title | [Conversations](mockups/design-conversations-and-the-rest.png) |
+| Say that something is new | "New" in ochre before the time, or the ochre dot on the first screen, 10 wide after an app's name and 8 wide after the small line | [Lists](mockups/design-lists.png) |
 | Wait, with no known end | Gray word on the line that was tapped, such as "Joining…" | [Waiting](mockups/design-waiting.png) |
 | Wait, with a known end | Words and one thin line that fills. "Stop the download" is a line under it | [Waiting](mockups/design-waiting.png) |
 | Say that something failed | Ochre note under the line that was tapped | [Waiting](mockups/design-waiting.png) |
@@ -427,16 +475,20 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
 
 - Back and Home during a call leave the page, and the call goes on. Back does nothing while a call or an alarm is
   ringing, because neither answer is meant. Home leaves it ringing.
-- Whatever is still going on has a line under the date on the first screen, and tapping it opens its page (proposed). In
-  order, they are a call, a reminder, a timer, music, and Quiet, and four show at most. They give an end or a name, such
-  as "Timer until 8:50 AM", and never a number that ticks.
-- A reminder makes the same sound as a text and puts its line there in ochre, such as "Dentist at 9:30 AM" (proposed).
-  It goes when it is opened or when the event ends. The ochre dot is only for calls and texts.
+- The first screen says one thing at a time about what is still going on, in the small line at the bottom right. In
+  order of importance, it is a call, a reminder, a timer, or Quiet. When that ends, or the reminder is opened, the next
+  takes its place (Geoff, 2027-01-01).
+- The line gives an end or a name, such as "Timer until 5:15 PM" or "In a call with Anna", and never a number that
+  ticks. Tapping it opens that thing's page.
+- Music never shows there. Opening Music goes straight to the song that is playing, and opening Clock goes straight to
+  a running timer.
+- A reminder makes the same sound as a text. Its line, such as "Dentist at 9:30 AM", carries the ochre dot and goes when
+  it is opened or when the event ends. Its words stay in the main color.
 - The keypad during a call sends each digit as it is tapped. Its corner word is "End", and Back returns to the call.
 
 ### When ochre ends
 
-Proposed:
+Geoff approved these on 2027-01-01.
 
 - A missed call is ochre until Phone has been opened and left. "New" is ochre until that conversation is opened.
 - A failure or a low battery is ochre until it is dealt with.
@@ -444,7 +496,8 @@ Proposed:
 
 ### Picking a day or a time
 
-- The chosen day is circled, as on a paper calendar, and today is underlined, so neither depends on color (proposed).
+- The chosen day is circled, as on a paper calendar, and today is underlined, so neither depends on color (Geoff,
+  2027-01-01).
 - The first digit tapped replaces the time shown, and digits fill in from the right. Digits that can't come next are
   lighter and do nothing. "Save" shows only for a whole time.
 - Words under the time say the same thing another way, such as "In the morning".
@@ -464,8 +517,8 @@ Everything that moves does one of these. Anything else is a defect.
 | The keyboard opens or closes | Android's movement, with the corner word riding on top of it |
 | Animations are off in LineageOS | Everything changes at once |
 
-- Slauncher's "More" moves up and becomes the title of the page it opens (Geoff, 2026-12-31). It looks the same in both
-  places. The rules are in the first milestones' research, "Swiping up to More".
+- Slauncher's "More" moves up and becomes the title of the page it opens (Geoff, 2026-12-31).
+  [The first screen and More](#the-first-screen-and-more) has the steps.
 - Opening another app uses the same 150 ms fade.
 - Scrolling stops at the end without stretching (`LocalOverscrollFactory` set to null).
 - Nothing moves to draw attention, and nothing loops.
@@ -547,13 +600,13 @@ and Decline should use the whole bottom corner as their tap area.
 
 | Difference | Reason |
 | --- | --- |
-| Slauncher's "More" is small, gray, and in the sans, though it is a title | Geoff, 2026-12-31: "the title should draw less attention than the actual apps." |
+| Slauncher's "More" is small and gray with a line under it, though it is a title | Geoff, 2026-12-31: "the title should draw less attention than the actual apps." The line marks it as a title, because the app names below are in the same typeface. Every other title is larger than its page's lines and has no line under it |
 | App names are in the serif, and every other list is in the sans | Geoff approved both pictures |
 | Slauncher's lists have no thin lines | The large serif names stand apart without them |
 | "More" moves, though other titles don't | Geoff asked for it, and it shows where the page came from |
 | Photos reach the edges of the screen | A picture needs no margin |
 | The camera and the calculator have no title | The picture or the number needs the room, and says what the page is |
-| Android's cut, copy, and paste bar appears over selected words (proposed) | Android draws it, and people already know it |
+| Android's cut, copy, and paste bar appears over selected words | Android draws it, and people already know it (Geoff, 2027-01-01) |
 
 ## When a rule doesn't fit
 
@@ -582,6 +635,17 @@ evidence and which are judgment. Where beauty and ease of use pull apart, ease o
 | Lists that fade at the end | Half-faded words look broken, and an arrow is clearer |
 | Thin lines on pages of mixed choices | They tie together things that differ |
 
+| Turned down on 2027-01-01 | Why |
+| --- | --- |
+| Several bold lines under the date for what is going on | It "looks messy and conflicts with the quiet asetic of the phone" |
+| The small line in the serif, in a group of its own | "functional but ugly" |
+| The small line close after the word More | It reads as "More Timer until 5:15 PM with an accidental space" |
+| The reminder's dot past the right margin | It looked as if it were slipping off |
+| More's title set like the app names, with nothing to mark it | "a little too much like one of the apps" |
+| More's title at 20 | "Now it's tiny on the apps screen." |
+| A More that changes size on its way up | It is one word in two places, so it stays one size |
+| A line running from More's title to the right margin | It draws more attention than the apps |
+
 ## What the apps don't match yet
 
 The code in `apps/` was built to the older rules. The component library, which is the next milestone in `BACKLOG.md`,
@@ -593,5 +657,6 @@ brings it level. Until then, follow this file and not the code for anything in t
 | One text size | Two, with a "Larger text" line in Display |
 | A long list fades over 56 at its end | Whole entries and an arrow |
 | No corner word, question page, slider, keypad, conversation, or list entry of two or three lines | All of them |
-| Quiet, Report a problem, and More are drawn the older way | As in the pictures |
+| Quiet and Report a problem are drawn the older way | As in the pictures |
+| The first screen and More have their older sizes, spacing, and movement | [The first screen and More](#the-first-screen-and-more) |
 | Opening an app uses Android's movement | The 150 ms fade |

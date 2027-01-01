@@ -73,11 +73,6 @@ P["thistext"] = title("This text") + choices(group(row("Copy all of it"), row("C
 P["notsent"] = title("Send it again?") + words("“On my way” didn't reach Anna. The phone had no signal.") + corner("Send", "chat", "Cancel", "back")
 P["pin"] = title("PIN") + big("● ● ●", 142).replace("60px", "28px").replace("top:142px", "top:118px") + under("That's not it. Try again.", 196, "och") + grid([*"123456789", "", "0", ERASE], top=250) 
 
-for a, t in [("Calculator", "sums"), ("Calendar", "calendar"), ("Clock", "clock"), ("Notes", "notes"), ("Photos", "photos")]:
-    P["more"] = P["more"].replace(f">{a}</a>", f"{go(t)}>{a}</a>")
-for a, t in [("Music", "playing"), ("Camera", "camera")]:
-    for k in ("first", "firstq", "firstcall", "firstring", "firstday"): P[k] = P[k].replace(f">{a}</a>", f"{go(t)}>{a}</a>")
-
 G2 = [("Clock", "Picking a time uses the same keypad as a call.", "clock=Clock;alarms=Alarms;alarm=An alarm;time=Picking a time;repeats=Choosing several;delalarm=Delete an alarm;alarmring=An alarm ringing;timer=A timer running"),
  ("Calendar and Notes", "One page picks a day, whether you’re looking or adding.", "calendar=Calendar;month=Choosing a day;event=An event;editevent=Edit an event;newevent=A form with something missing;ends=A time that can’t be right;eventlong=A long name;notes=Notes;note=Something long to read;noteedit=Writing something long;delnote=Delete a note"),
  ("Pictures, music, and sums", "", "photos=Photos;photo=One photo;delphoto=Delete a photo;camera=Camera;playing=Music playing;sums=Calculator"),

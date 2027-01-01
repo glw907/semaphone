@@ -1,28 +1,80 @@
 """Every Semaphone page, drawn from pieces.py. All names and numbers are made up."""
 from pieces import *
 
-# The first screen
-APPS = [("Phone", "phone"), ("Messages", "messages"), ("Music", ""), ("Camera", "")]
-def first(time, day, dot=True, lines=(), date="December 30"):
-    """The first screen. Lines name what is still running or soon to start, each with its page and color."""
-    s = '<div class="fs" style="right:32px;top:16px;font:20px/30px Zen;color:var(--second)">62%</div>' \
-        f'<div class="fs" style="left:28px;top:72px;font:144px/170px Mincho;letter-spacing:-2px">{time}</div>' \
-        f'<div class="fs" style="left:32px;top:228px;font:25px/35px Zen;color:var(--second)">{day}<br>{date}</div>'
-    for k, (text, to, kind) in enumerate(lines):
-        s += f'<a class="fs ln {kind}" style="left:32px;right:0;top:{306+48*k}px;font:500 25px/48px Zen"{go(to)}>{e(text)}</a>'
-    for k, (a, t) in enumerate(APPS):
-        s += f'<a class="fs ap" style="left:30px;top:{500+72*k}px"{go(t)}>{a}{"<i class=dot></i>" if dot and a == "Messages" else ""}</a>'
-    return s
-MORE = '<a class="fs mr" style="left:32px;top:{}px"{}>More</a>'
-P["first"] = f'<div class="up">{first("2:29", "Wednesday afternoon")}</div>' + MORE.format(802, go("more"))
-P["firstq"] = f'<div class="up">{first("9:40", "Wednesday night", False, [("Quiet until 7:00 AM", "quieton", "wis")])}</div>' + MORE.format(802, go("more"))
-P["firstcall"] = f'<div class="up">{first("2:33", "Wednesday afternoon", lines=[("In a call with Anna", "talking", "wis")])}</div>' + MORE.format(802, go("more"))
-P["firstring"] = f'<div class="up">{first("2:29", "Wednesday afternoon", lines=[("Anna is calling", "ring", "och")])}</div>' + MORE.format(802, go("more"))
-P["firstday"] = f'<div class="up">{first("8:41", "Monday morning", False, [("Dentist at 9:30 AM", "event", "och"), ("Timer until 8:50 AM", "timer", "wis"), ("Playing Slow River", "playing", "wis")], "January 4")}</div>' + MORE.format(802, go("more"))
-def more(names, cut=False):
-    return MORE.format(54, "") + "".join(f'<a class="fs" style="left:31px;top:{154+64*k}px;font:30px/64px Mincho"{go(t)}>{n}</a>' for k, (n, t) in enumerate(names)) + (arrow(154 + 64 * len(names) + 6) if cut else "")
-P["more"] = more([("Airline", ""), ("Bank", ""), ("Calculator", ""), ("Calendar", ""), ("Clock", ""), ("Contacts", "contacts"), ("Maps", ""), ("Notes", ""), ("Photos", ""), ("Settings", "settings")])
-P["morelong"] = more([(n, "") for n in "Airline,Authenticator,Bank,Calculator,Calendar,Chat,Clock,Contacts,Mail,Maps,Notes".split(",")], True)
+# The first screen and More. Both are set by ink: a letter's or digit's shape starts on the margin, not its box.
+APPS = [("Phone", "phone"), ("Messages", "messages"), ("Music", "playing"), ("Camera", "camera")]
+MORE = [("Airline", ""), ("Bank", ""), ("Calculator", "sums"), ("Calendar", "calendar"), ("Clock", "clock"), ("Contacts", "contacts"),
+        ("Maps", ""), ("Notes", "notes"), ("Photos", "photos"), ("Settings", "settings")]
+EDGE, LOW, HIGH, STEP = 32, 841, 85, 72  # the margin, More's baseline on each page, and the step between names
+# The space at the left of each capital, in thousandths of its size.
+SERIF = dict(A=5, B=55, C=58, D=56, E=55, F=55, G=58, H=55, I=55, J=-4, K=55, L=55, M=58, N=48, O=58, P=55, Q=58, R=54, S=50, T=31,
+             U=47, V=16, W=19, X=15, Y=27, Z=23)
+SANS = dict(M=83, T=38, W=29, F=83, S=68, J=29, A=20, D=83, N=83, O=65)
+# The space at the right of the letters a line there ends in.
+ENDS = {"M": 84, "a": 37, "%": 57}
+# The clock's spacing in thousandths of its size: a digit's left, right, before a colon, after a colon, and its own left space.
+DIGITS = {"0": (2, 2, -25, 15, 47), "1": (-32, -21, -68, -19, 83), "2": (-7, 0, -20, 9, 49), "3": (-9, -4, -25, 14, 50), "4": (0, 5, 9, 35, 29),
+          "5": (7, -4, -25, 22, 42), "6": (1, -1, -20, 17, 47), "7": (-12, -13, -35, 11, 53), "8": (-5, -7, -26, 14, 50), "9": (5, -6, -31, 26, 38)}
+
+
+def name(text, base, size, css="", to="", kind="nm", after=""):
+    """One serif word with its ink on the margin and its baseline at base."""
+    high = 48 if kind == "mr" else 72
+    over = .4 if size > 40 and text[0] in "CGOQS" else 0  # a large round letter hangs over a little, as a printer sets it
+    left, top = EDGE - over - SERIF[text[0]] * size / 1000, base - high / 2 - .433 * size
+    return f'<a class="fs {kind}" data-y="{base}" style="left:{left:.2f}px;top:{top:.2f}px;font:{size}px/{high}px Mincho;{css}"{go(to)}>{text}{after}</a>'
+
+
+def clock(time):
+    """The time, spaced digit by digit, with the colon raised to the middle of the digits."""
+    out, last = "", ""
+    for n in time:
+        gap = 0 if not last else DIGITS[last][2] if n == ":" else DIGITS[n][3] if last == ":" else DIGITS[last][1] + DIGITS[n][0]
+        out += f'<span style="position:relative;margin-left:{gap*.144:.2f}px{";top:-18.9px" if n == ":" else ""}">{n}</span>'
+        last = n
+    left = EDGE - DIGITS[time[0]][4] * .144 - (.75 if time[0] in "03689" else 0)
+    return f'<div class="fs ck" data-y="211" style="left:{left:.2f}px;top:63px;font:144px/170px Mincho">{out}</div>'
+
+
+def right(text, top, line, kind="", to="", dot=False, y=""):
+    """One small line that ends on the right margin. A dot sits inside the margin, after the words."""
+    size = at(20, 24)
+    edge = EDGE if dot else EDGE - ENDS[text[-1]] * size / 1000
+    mark = f'<i class="dot" style="width:8px;height:8px;margin-left:8px;vertical-align:{at(3, 4.5)}px"></i>' if dot else ""
+    return f'<a class="fs {kind}"{y} style="right:{edge:.2f}px;top:{top}px;font:{size}px/{line}px Zen"{go(to)}>{e(text)}{mark}</a>'
+
+
+def first(time, day, date="December 30", now=None, dot=False, new=False):
+    """The first screen. now is the one line at the bottom right, as its words and its page. dot means it needs you."""
+    size, step, top = at(25, 30), at(36, 42), at(265, 269)
+    s = right("62%", at(13.6, 13.4), 30, "bt", y=' data-y="211"') + clock(time)
+    for k, text in enumerate((day, date)):
+        s += f'<div class="fs da" data-y="{top+k*step}" style="left:{EDGE-SANS[text[0]]*size/1000:.2f}px;top:{top+k*step-at(29, 34)}px;font:{size}px/{step}px Zen">{text}</div>'
+    for k, (app, to) in enumerate(APPS):
+        s += name(app, 553 + STEP * k, 48, to=to, kind="ap", after="<i class=dot></i>" if new and app == "Messages" else "")
+    if now: s += right(now[0], at(808.3, 807), 48, "ln now", now[1], dot)
+    return f'<div class="up">{s}</div>' + name("More", LOW, 30, to="more", kind="mr")
+
+
+def more(names):
+    """More: its title, and every other app on the first screen's own step. Past twelve names the page scrolls."""
+    shown = names[:12]
+    step = min(STEP, 648 / max(len(shown) - 1, 1))
+    s = name("More", HIGH, 30, "color:var(--second)", kind="mr") + '<i class="und"></i>'
+    for k, (app, to) in enumerate(shown): s += name(app, round(LOW - step * (len(shown) - 1 - k), 1), 34, to=to)
+    return s + (arrow(828).replace('style="', 'style="left:365px;') if len(names) > 12 else "")
+
+
+P["first"] = first("2:29", "Wednesday afternoon", new=True)
+P["firstcall"] = first("2:33", "Wednesday afternoon", now=("In a call with Anna", "talking"), new=True)
+P["firstring"] = first("2:29", "Wednesday afternoon", now=("Anna is calling", "ring"), dot=True, new=True)
+P["firstday"] = first("8:41", "Monday morning", "January 4", now=("Dentist at 9:30 AM", "event"), dot=True)
+P["firstlong"] = first("3:02", "Tuesday afternoon", "January 5", now=(at("Dinner with… at 6:30 PM", "Dinner… at 6:30 PM"), "event"), dot=True)
+P["firsttimer"] = first("4:58", "Saturday afternoon", "January 2", now=("Timer until 5:15 PM", "timer"))
+P["firstq"] = first("9:40", "Wednesday night", now=("Quiet until 7:00 AM", "quieton"))
+P["more"] = more(MORE)
+P["moretwelve"] = more(sorted(MORE + [("Authenticator", ""), ("Mail", "")]))
+P["morelong"] = more(sorted(MORE + [(n, "") for n in ("Authenticator", "Chat", "Mail", "Payments", "Transit")]))
 
 # Phone
 CALLS = [two("Voicemail", "New", "today at 2:12 PM", "och", "voicemail"), two("Elizabeth Montgomery-Hale", "Missed twice,", "last today at 2:10 PM", "och", "el"),
