@@ -50,6 +50,15 @@ installed on the first phone, and each gets a short spec when it is next. A mile
 
 ### settings app
 
+- [ ] **#25** Let Quiet's page clear a Quiet that was turned off from Android's panel `#bug` `#settings` *(2026-12-31)*
+  "Off" already shows as chosen, and `QuietViewModel.choose` ignores a tap on the chosen line, so `check` keeps
+  printing `note quiet-on`. Choosing an hour and then "Off" clears it. Read in the code, not tried on a phone. Found by
+  PR #22.
+  Placement: milestone settings app.
+- [ ] **#24** Say why Quiet stayed off when it lacks do-not-disturb access `#bug` `#settings` *(2026-12-31)*
+  `PhoneQuiet.turnOn` in `apps/phone` does nothing and reports nothing without the access, so the page stays on "Off"
+  with no reason, though `docs/design-rules.md` asks for a note. The laptop tool grants the access. Found by PR #17.
+  Placement: milestone settings app.
 - [ ] **#18** Let `semaphone addon build` take an app that uses AndroidX `#improvement` `#laptop-tool` *(2026-12-31)*
   AndroidX makes an app declare and ask for its own `PACKAGE.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The table in
   `addon/permission-levels.tsv` holds only LineageOS's permissions, so `privileged_permissions` in
@@ -129,6 +138,27 @@ installed on the first phone, and each gets a short spec when it is next. A mile
 
 Each item fires when a task changes the path it names, or when the event it names happens.
 
+- [ ] **#23** Find what grows Gradle's background process until the kernel stops it `#bug` `#slauncher` *(2026-12-31)*
+  One gate run failed at a 5.3 GB memory limit, after 125 builds over three hours. A fresh process passed, and nothing
+  was traced. Found by PR #24.
+  Placement: trigger the gate failing on memory again.
+- [ ] **#22** Read the phone's do-not-disturb listing in one place `#improvement` `#tool` *(2026-12-31)*
+  `_names_rule` in `tool/src/semaphone/addon_phone.py` and `_rules_on` in `check.py` each match it with their own
+  pattern, so a change in the listing has to be fixed twice. Found by PR #22.
+  Placement: on touch `tool/src/semaphone/addon_phone.py`.
+- [ ] **#21** Read Quiet's state off the main thread `#improvement` `#slauncher` *(2026-12-31)*
+  `PhoneQuiet.state` in `apps/phone` reads the rule on the main thread. `flowOn(Dispatchers.IO)`, as `PhoneApps` uses,
+  would move it. `QuietViewModel.choose` relies on that thread to keep two quick taps in order, so change both together.
+  Found by PR #17.
+  Placement: on touch `apps/phone/`.
+- [ ] **#20** Count each saved Wi-Fi network once in the test app `#bug` `#settings` *(2026-12-31)*
+  `wifiSaved` in `apps/probe` returns the size of `privilegedConfiguredNetworks`, which lists some networks twice, so
+  `wifi.saved.read` reads high. Count distinct ids. Found by PR #18.
+  Placement: on touch `apps/probe/`.
+- [ ] **#19** Lint and build the test app in the gate `#improvement` `#tool` *(2026-12-31)*
+  `scripts/gate.d/70-apps.sh` runs the test app's unit tests but lints and assembles only Slauncher, so a Lint or build
+  fault in the test app can merge. Found by PR #13.
+  Placement: on touch `scripts/gate.d/70-apps.sh`.
 - [ ] **#11** Make the gate fail on a Kotlin comment over 100 columns `#improvement` `#slauncher` *(2026-12-31)*
   `ktlint` passes such a comment, though `docs/code-rules.md` sets the limit, so a long one can merge unseen. No comment
   is over it now. Found by PR #8.
@@ -145,6 +175,10 @@ Each item fires when a task changes the path it names, or when the event it name
 
 Swept first. Each sweep places these items or drops them.
 
+- [ ] **#26** Quote the ringtone's put-back command in the settings app research `#bug` `#docs` *(2026-12-31)*
+  `docs/specs/2026-12-31-settings-app-research.md` gives it unquoted, and the phone's shell would cut an address that
+  holds `&`. `semaphone-build` has the quoted form. Found by PR #21.
+  Placement: unplaced.
 - [ ] **#17** Consider how voicemail is handled `#feature` `#apps` *(2026-12-31)*
   Geoff, 2026-12-31: "consider voicemail management." A voicemail sets the Phone app's dot since
   bd99806, not yet tried with a real message. A missed call's own dot clears once the call list is seen. Covers hearing

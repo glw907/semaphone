@@ -1,16 +1,15 @@
 # Semaphone status
 
-Saved 2026-12-31. The first spec, `docs/specs/2026-12-30-first-milestones.md`, is done: all 11 tasks are merged. Slauncher
-and the laptop tool are built and tested on the laptop. Neither has run on a phone. `BACKLOG.md` lists all eight milestones.
+Saved 2026-12-31. Two specs are built: `docs/specs/2026-12-30-first-milestones.md` and
+`docs/specs/2026-12-31-settings-app.md`, part one of the settings app. Slauncher is on the first phone. Nothing from
+part one has run on a phone. `BACKLOG.md` lists all eight milestones.
 
 ## Next
 
-Part one of the settings app is approved (Geoff, 2026-12-31) and no task of it has started. It comes before `full
-backup`. Launch prompt, for a new session in the main checkout:
-
-```text
-Start the chain for docs/specs/2026-12-31-settings-app.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2026-12-31-settings-app.md, by building-from-specs "Chains".`
-```
+Part one's sittings are 7 to 9, in that spec's "Task sessions and sittings", and they come after the first spec's.
+Sitting 7 tries the add-on and the test app, 8 follows a LineageOS update, and 9 tries Quiet. Part two is a second spec,
+written after sitting 7. At sitting 9, if `check` prints `note quiet-on` after "Off", choose an hour and then "Off".
+The all-clear is no such note and `check` exiting 0 or 1.
 
 The first spec's sittings, in order, with the phone on the cable. `semaphone-build` says how to run one.
 
@@ -49,7 +48,9 @@ While in development, the first phone stays awake on USB, so it doesn't lock. Be
 - An add-on package that has passed its checks on the laptop only. `trial/addon/` isn't in Git, and a copy is in the
   private store under `trial-addon-2026-12-30`.
 - The provisioning skill.
-- Slauncher in `apps/` and the laptop tool in `tool/`.
+- Slauncher, Quiet, "Report a problem", and the test app in `apps/`.
+- The laptop tool in `tool/` and the add-on's scripts in `addon/`.
+- The chain of `docs/specs/2026-12-31-settings-app.md` is done: all 13 tasks merged by 2026-12-31.
 
 ## Open, for later milestones
 
