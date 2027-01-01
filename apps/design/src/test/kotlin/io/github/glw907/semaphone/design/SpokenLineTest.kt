@@ -36,6 +36,18 @@ class SpokenLineTest {
         spoken { speakValue("Morning starts", "7:00") }
     )
 
+    @Test
+    fun aLineThatActsSaysHowItWent() = assertEquals(
+        Spoken("Send. No connection.", state = null, tap = null),
+        spoken { speakAction("Send", word = null, note = "No connection.") }
+    )
+
+    @Test
+    fun aLineThatActsSaysWhatItIsDoing() = assertEquals(
+        Spoken("Send", state = "Sending", tap = null),
+        spoken { speakAction("Send", word = "Sending", note = null) }
+    )
+
     private data class Spoken(val text: String, val state: String?, val tap: String?)
 
     private fun spoken(speak: SemanticsPropertyReceiver.() -> Unit): Spoken {

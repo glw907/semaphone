@@ -32,4 +32,4 @@ plugins {
 
 rootProject.name = "Semaphone"
 
-include(":design", ":phone", ":probe", ":slauncher")
+include(":design", ":phone", ":probe", ":report", ":slauncher")

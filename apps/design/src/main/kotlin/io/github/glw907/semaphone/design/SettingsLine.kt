@@ -22,9 +22,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
@@ -97,6 +99,33 @@ fun OpeningLine(name: String, value: String, onOpen: () -> Unit, modifier: Modif
             .tappable("open", colors.pressTint, onOpen)
             .clearAndSetSemantics { speakValue(name, value) },
         opens = true
+    )
+}
+
+/**
+ * A line that does something at once, such as "Send".
+ *
+ * @param action what a tap does, for a screen reader to say.
+ * @param word what the line is doing now, at its right.
+ * @param note how it went, under the name. A screen reader says a new one without being asked.
+ */
+@Composable
+fun ActionLine(
+    name: String,
+    action: String,
+    onAct: () -> Unit,
+    modifier: Modifier = Modifier,
+    word: String? = null,
+    note: String? = null
+) {
+    SettingsLine(
+        name,
+        word,
+        LineWordStyle.copy(colors.secondText),
+        modifier
+            .tappable(action, colors.pressTint, onAct)
+            .clearAndSetSemantics { speakAction(name, word, note) },
+        note
     )
 }
 
@@ -189,4 +218,11 @@ internal fun SemanticsPropertyReceiver.speakChoice(
 internal fun SemanticsPropertyReceiver.speakValue(name: String, value: String) {
     text = AnnotatedString(name)
     stateDescription = value
+}
+
+/** What a screen reader says for a line that acts. Its tap's action comes from the line itself. */
+internal fun SemanticsPropertyReceiver.speakAction(name: String, word: String?, note: String?) {
+    text = AnnotatedString(listOfNotNull(name, note).joinToString(". "))
+    if (word != null) stateDescription = word
+    liveRegion = LiveRegionMode.Polite
 }

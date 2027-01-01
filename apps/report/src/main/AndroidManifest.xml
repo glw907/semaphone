@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Lets the app read Slauncher's version. It isn't a permission. -->
+  <queries>
+    <package android:name="io.github.glw907.semaphone.slauncher" />
+  </queries>
+  <!-- No backup, because the app holds a token. -->
+  <application
+      android:allowBackup="false"
+      android:label="Report a problem"
+      android:theme="@style/Semaphone">
+    <activity
+        android:name=".ReportActivity"
+        android:excludeFromRecents="true"
+        android:exported="true"
+        android:launchMode="singleTop"
+        android:screenOrientation="portrait"
+        android:windowSoftInputMode="stateVisible|adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <!-- Takes the token from the laptop. The shell holds DUMP, and an ordinary app can't. -->
+    <provider
+        android:name=".TokenProvider"
+        android:authorities="${applicationId}.token"
+        android:exported="true"
+        android:readPermission="android.permission.DUMP"
+        android:writePermission="android.permission.DUMP" />
+  </application>
+</manifest>
