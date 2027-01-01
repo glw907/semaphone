@@ -36,11 +36,16 @@ def _dnd_listing(adb: Adb) -> str:
     return adb.shell("dumpsys", "notification", "--zen")
 
 
-def _rules_on(zen: str) -> list[str]:
+def _rules_on(zen: str, *, or_snoozed: bool = False) -> list[str]:
     """Return each Do Not Disturb rule that is on, as the phone prints it from its name on.
 
     A rule is on by the same test as ZenModeConfig.java:2646-2656. Its fields come before its name.
     A removed rule is never on (ZenModeHelper.java:896-902), so those need no skipping.
+
+    Args:
+        zen: The phone's listing.
+        or_snoozed: Count a rule that someone turned off from Android's own panel too. Android
+            forgets that at a restart, and the rule can come back (ZenModeConfig.java:2322-2329).
     """
     unreadable = CheckError("the phone's list of Do Not Disturb rules can't be read")
     # From the first line that looks like the start to the last that looks like the end, so that an
@@ -65,8 +70,9 @@ def _rules_on(zen: str) -> list[str]:
         if not fields:
             raise unreadable
         state, enabled, override = fields.groups()
+        follows_state = override == "NONE" or or_snoozed
         if enabled == "TRUE" and (
-            override == "ACTIVATE" or override == "NONE" and state in ("TRUE", "UNKNOWN")
+            override == "ACTIVATE" or follows_state and state in ("TRUE", "UNKNOWN")
         ):
             found.append(rule[fields.end() :])
     return found
@@ -150,7 +156,7 @@ def calls_ring(phone: Phone, adb: Adb) -> str | None:
         return "Do Not Disturb is on and lets calls through from some people only"
     if len(rules) > 1:
         return "another Do Not Disturb rule is on besides Quiet"
-    clock = re.fullmatch(r"(\d+)\s*", adb.shell("date", "+%s"), re.ASCII)
+    clock = re.fullmatch(r"(\d{1,19})\s*", adb.shell("date", "+%s"), re.ASCII)
     if not clock:
         return "Quiet is on, and the phone's clock couldn't be read"
     return None if ends[0] > int(clock[1]) else "Quiet is still on after its end"
@@ -220,12 +226,13 @@ CHECKS: dict[str, addon_phone.Check] = {
 
 
 def quiet_is_on(adb: Adb) -> bool:
-    """Tell whether any rule of Slauncher's is on.
+    """Tell whether any rule of Slauncher's is on, or could come back on at a restart.
 
-    Dropping Slauncher's access while one is on would leave it on for good. So this asks less of the
+    Dropping Slauncher's access before then would leave it on for good. So this asks less of the
     rule than `calls_ring` does, and an unreadable listing is an error.
     """
-    return any(f",pkg={install.SLAUNCHER}," in rule for rule in _rules_on(_dnd_listing(adb)))
+    rules = _rules_on(_dnd_listing(adb), or_snoozed=True)
+    return any(f",pkg={install.SLAUNCHER}," in rule for rule in rules)
 
 
 def nobody_is_starred(adb: Adb) -> bool:

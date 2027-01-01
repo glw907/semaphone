@@ -263,11 +263,68 @@ def test_nothing_but_quiet_passes_as_quiet(
     assert check.calls_ring(config.load(setup, "example"), adb) == reason
 
 
-def test_quiet_fails_when_the_clock_cant_be_read(stand_in: Phones, setup: Path, tmp_path: Path):
-    adb = zen_phone(stand_in, tmp_path / "phone", QUIET_ZEN, clock="")
-    assert check.calls_ring(config.load(setup, "example"), adb) == (
-        "Quiet is on, and the phone's clock couldn't be read"
+@pytest.mark.parametrize(
+    ("clock", "reason"),
+    [
+        ("1800001799\n", None),
+        ("1800001800\n", "Quiet is still on after its end"),
+        ("", "Quiet is on, and the phone's clock couldn't be read"),
+        ("9" * 5000, "Quiet is on, and the phone's clock couldn't be read"),
+    ],
+)
+def test_quiet_passes_only_before_its_end(
+    stand_in: Phones, setup: Path, tmp_path: Path, clock: str, reason: str | None
+):
+    adb = zen_phone(stand_in, tmp_path / "phone", QUIET_ZEN, clock)
+    assert check.calls_ring(config.load(setup, "example"), adb) == reason
+
+
+QUIET_IS = "state=STATE_TRUE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Quiet,"
+SLEEPING_IS = "state=STATE_FALSE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping,"
+
+
+@pytest.mark.parametrize(
+    ("state", "enabled", "override", "reason"),
+    [
+        ("TRUE", "FALSE", "NONE", None),
+        ("TRUE", "TRUE", "DEACTIVATE", None),
+        ("UNKNOWN", "TRUE", "NONE", ANOTHER_TOO),
+        ("FALSE", "TRUE", "ACTIVATE", ANOTHER_TOO),
+    ],
+)
+def test_a_second_rule_counts_when_android_has_it_on(
+    stand_in: Phones,
+    setup: Path,
+    tmp_path: Path,
+    state: str,
+    enabled: str,
+    override: str,
+    reason: str | None,
+):
+    assert SLEEPING_IS in QUIET_ZEN
+    second = f"state=STATE_{state},enabled={enabled},conditionOverride=OVERRIDE_{override},name=Sleeping,"
+    adb = zen_phone(stand_in, tmp_path / "phone", QUIET_ZEN.replace(SLEEPING_IS, second))
+    assert check.calls_ring(config.load(setup, "example"), adb) == reason
+
+
+# The note is the all-clear before Slauncher's access is dropped, and a restart undoes a snooze.
+@pytest.mark.parametrize(
+    ("state", "enabled", "override", "noted"),
+    [
+        ("TRUE", "TRUE", "DEACTIVATE", True),
+        ("FALSE", "TRUE", "DEACTIVATE", False),
+        ("TRUE", "FALSE", "NONE", False),
+    ],
+)
+def test_quiet_is_noted_while_it_could_come_back(
+    stand_in: Phones, tmp_path: Path, state: str, enabled: str, override: str, noted: bool
+):
+    assert QUIET_IS in QUIET_ZEN
+    quiet = (
+        f"state=STATE_{state},enabled={enabled},conditionOverride=OVERRIDE_{override},name=Quiet,"
     )
+    adb = zen_phone(stand_in, tmp_path / "phone", QUIET_ZEN.replace(QUIET_IS, quiet))
+    assert check.quiet_is_on(adb) is noted
 
 
 @pytest.mark.parametrize(
