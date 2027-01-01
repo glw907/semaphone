@@ -163,7 +163,8 @@ of its table.
 
 Only a sitting runs these, and each command is one step to ask about. The add-on puts the test app and our fonts on the
 phone's product partition. It goes in from recovery, which only Geoff starts. No command here restarts a phone, and a
-hook refuses a restart into the bootloader, recovery, fastboot, or sideload. `PHONE` is the phone's name in `phones.toml`, and `SERIAL` is its serial.
+hook refuses a restart into the bootloader, recovery, fastboot, or sideload. `PHONE` is the phone's name in
+`phones.toml`, and `SERIAL` is its serial.
 
 Install no add-on within a day of a LineageOS update. After each LineageOS update, run `check PHONE --addon`. The
 phone never says when the add-on is gone: its update script can stop, the Updater still reports success, and the phone is
@@ -283,10 +284,10 @@ the readings differ or one is missing. Then put the setting back with the comman
 | `dark` | The screen turns light or dark, then back | `cmd uimode night yes`, `no`, or `auto`. There is none for `custom` |
 | `hotspot` | The hotspot goes on, then off. Wi-Fi may drop and join again | `cmd wifi stop-softap` |
 
-Two calls have a way back from the laptop only from an automatic setting. Before `dark`, `check PHONE` must pass, because
-it reads that light and dark follow the sun. Before `timezone`, `adb -s SERIAL shell settings get global auto_time_zone`
-must print 1. Otherwise only the test app can put the value back, so leave the call out. After `dark`, the phone may show
-the wrong one of light and dark until its screen next goes off.
+Two calls have a way back from the laptop only from an automatic setting. Before `dark`, `check PHONE` must pass,
+because it reads that light and dark follow the sun. Before `timezone`, `adb -s SERIAL shell settings get global
+auto_time_zone` must print 1. Otherwise only the test app can put the value back, so leave the call out. After `dark`,
+the phone may show the wrong one of light and dark until its screen next goes off.
 
 The ringtone's address is text from the phone, and a shell would act on a `&` or a quote in it. Use it only when it
 starts `content://` and the rest holds only letters, digits, and `:/?&=%._~+-`. Otherwise stop. Keep both pairs of
@@ -299,8 +300,8 @@ adb -s SERIAL shell settings get system ringtone
 
 ### What a run can leave behind
 
-A line that says `left ID` names a made-up item the test app couldn't remove. ID is the number in the line, and it must be
-digits only. Read the row first, and delete it only when the value shown starts `semaphone-probe-`:
+A line that says `left ID` names a made-up item the test app couldn't remove. ID is the number in the line, and it must
+be digits only. Read the row first, and delete it only when the value shown starts `semaphone-probe-`:
 
 ```bash
 adb -s SERIAL shell content query --uri content://com.android.blockednumber/blocked --projection original_number \
