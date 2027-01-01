@@ -1,0 +1,13 @@
+Packages:
+  Package [io.github.glw907.semaphone.probe] (1a2b3c):
+    userId=10200
+    codePath=/data/app/~~example==/io.github.glw907.semaphone.probe-example==
+    pkgFlags=[ SYSTEM HAS_CODE UPDATED_SYSTEM_APP ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE ]
+
+Hidden system packages:
+  Package [io.github.glw907.semaphone.probe] (4d5e6f):
+    userId=10200
+    codePath=/product/priv-app/Probe
+    pkgFlags=[ SYSTEM HAS_CODE ]
+    privatePkgFlags=[ PRIVILEGED PRODUCT ]

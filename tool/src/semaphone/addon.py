@@ -44,7 +44,7 @@ ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 
 class AddonError(SemaphoneError):
-    """The add-on can't be built from these files."""
+    """The add-on can't be built, or a step with it is refused or failed."""
 
 
 @dataclass(frozen=True)
@@ -185,9 +185,8 @@ def _pack_fonts(folder: Path) -> list[Packed]:
     return [Packed(f"fonts/{f.name}", f"/product/fonts/{f.name}", _read(f)) for f in fonts]
 
 
-def add_commands(commands: argparse._SubParsersAction) -> None:
-    command = commands.add_parser("addon", help="build the add-on")
-    actions = command.add_subparsers(required=True, metavar="ACTION")
+def add_commands(actions: argparse._SubParsersAction) -> None:
+    """Add `build` to the actions of `addon`, which `addon_phone` makes."""
     action = actions.add_parser("build", help="write the add-on zip and the removal zip")
     action.add_argument(
         "--apks", type=Path, required=True, metavar="DIR", help="the signed apps, as NAME.apk"

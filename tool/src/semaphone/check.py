@@ -4,7 +4,7 @@ import argparse
 import re
 from collections.abc import Callable
 
-from semaphone import config, install
+from semaphone import SemaphoneError, addon_phone, config, install
 from semaphone.adb import Adb
 from semaphone.config import ConfigError, Phone
 
@@ -107,6 +107,7 @@ CHECKS: dict[str, Callable[[Phone, Adb], str | None]] = {
 def add_commands(commands: argparse._SubParsersAction) -> None:
     command = commands.add_parser("check", help="check the phone's setup, changing nothing")
     command.add_argument("phone", metavar="PHONE")
+    command.add_argument("--addon", action="store_true", help="check the add-on too")
     command.set_defaults(run=run)
 
 
@@ -118,6 +119,14 @@ def run(args: argparse.Namespace) -> int:
         try:
             reason = check(phone, adb)
         except (ConfigError, install.InstallError) as error:
+            reason = str(error)
+        print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
+        passed = passed and reason is None
+    for name, check in addon_phone.CHECKS.items() if args.addon else ():
+        try:
+            reason = check(phone, adb)
+        except SemaphoneError as error:
+            # A missing file makes `adb` fail, and that is a finding here.
             reason = str(error)
         print(f"FAIL {name}: {reason}" if reason else f"ok {name}")
         passed = passed and reason is None

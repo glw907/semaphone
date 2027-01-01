@@ -1,0 +1,12 @@
+[[reply]]
+command = "shell dumpsys package io.github.glw907.semaphone.probe"
+stdout = "Unable to find package: io.github.glw907.semaphone.probe\n"
+
+[[reply]]
+command = "shell cat /product/etc/semaphone/semaphone.files"
+stderr = "cat: /product/etc/semaphone/semaphone.files: No such file or directory\n"
+exit = 1
+
+[[reply]]
+pattern = "shell sh /product/etc/semaphone/font-edit.sh .*"
+stdout = "127\n"

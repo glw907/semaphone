@@ -159,6 +159,125 @@ certificate and the new one. Don't remove a pin to get past a refusal.
 There is no way back to an older version that keeps an app's data. To hold an app where it is, take its `source` out
 of its table.
 
+## The add-on
+
+Only a sitting runs these, and each command is one step to ask about. The add-on puts the test app and our fonts on the
+phone's product partition. It goes in from recovery, which only Geoff starts: no command here restarts a phone, and a
+hook refuses one that would. `PHONE` is the phone's name in `phones.toml`, and `SERIAL` is its serial.
+
+Install no add-on within a day of a LineageOS update. After each LineageOS update, run `check PHONE --addon`. The
+phone never says when the add-on is gone: its update script can stop, the Updater still reports success, and the phone is
+then LineageOS as it was before the add-on.
+
+### Sitting 7, in order
+
+1. Prove the release key can be recovered. Read its backup from Proton Pass into a scratch file, by the `proton-pass`
+   skill, and open it with the `keytool -list -v` line in "Signing a release". Its certificate's `SHA256` must equal
+   `release_cert_sha256`. Delete the scratch file.
+2. Make a fresh copy of the phone on the laptop, then read whether the phone can take the add-on. `addon ready` changes
+   nothing on the phone. It saves the SHA-256 of LineageOS's font file in the private store, which step 6 compares with:
+
+   ```bash
+   uv run --project tool semaphone copy PHONE
+   uv run --project tool semaphone addon ready PHONE
+   ```
+
+3. Build the test app with `(cd apps && ./gradlew :probe:assembleRelease)`. Sign it by "Signing a release" and save it
+   as `Probe.apk`, alone in a new folder, `APKS`. Then build the two zips:
+
+   ```bash
+   uv run --project tool semaphone addon build --apks APKS --fonts apps/design/src/main/res/font --out ZIPS
+   ```
+
+4. Geoff puts the phone in recovery, by "What Geoff does in recovery". Send the add-on:
+
+   ```bash
+   uv run --project tool semaphone addon send PHONE ZIPS/semaphone-addon.zip
+   ```
+
+   The phone's screen says whether it installed. `adb` can stop at 47% and report a failure after a good install.
+5. After the restart, run `check PHONE --addon`. It must exit 0. Geoff looks at the typefaces across the phone.
+6. Try the way out at once, before anything rests on the add-on. Geoff starts recovery again. Send
+   `ZIPS/semaphone-addon-remove.zip`. After the restart, `check PHONE` must exit 0 as it did before, and
+   `addon ready PHONE` must say that the font file's hash equals the one saved before.
+7. Geoff starts recovery a third time. Send `ZIPS/semaphone-addon.zip` again, and run `check PHONE --addon` again.
+8. Give the test app its permissions, then run it. It changes nothing a person would see:
+
+   ```bash
+   uv run --project tool semaphone addon grant PHONE
+   uv run --project tool semaphone probe PHONE
+   ```
+
+   `probe` must end with `ok probe`. It exits 1 when the run stopped partway or something wasn't put back. Its lines are
+   in `probes/`, in the private store. When a line says `left ID`, follow "What a run can leave behind".
+9. Make the by-hand calls, by "The by-hand calls".
+10. Take back the two accesses that outlast their use, then run `check PHONE --addon`:
+
+    ```bash
+    uv run --project tool semaphone addon revoke PHONE
+    ```
+
+    It refuses while the phone holds a Do Not Disturb rule of the test app's, because the app can't remove its rule
+    without the access. After a refusal, run `probe PHONE`, which removes the rule, then `addon revoke` again.
+
+The test app stays on the phone, so that the next LineageOS update can prove the update script.
+
+### What Geoff does in recovery
+
+1. Turn the phone off, then hold **Volume Down** and **Power** until the bootloader shows.
+2. Pick **Recovery Mode** with the volume keys and press **Power**. LineageOS's recovery has an **Apply update** entry.
+3. Tap **Apply update**, then **Apply from ADB**. The phone now waits, and `addon send` refuses at any other time.
+4. Recovery warns that it can't verify the signature, because LineageOS didn't sign our zip. Accept it for our two zips
+   only. For LineageOS's own build the same warning means a bad file, so stop.
+5. Read the result on the screen. Then tap the back arrow and **Reboot system now**.
+
+### The ways back
+
+Try them in this order.
+
+1. The removal zip, sent as in step 6.
+2. LineageOS's own build for this phone, installed from recovery by the `provisioning-a-phone` skill's `flashing.md`,
+   without its wipe. It rewrites the product partition and keeps the owner's data. Restart recovery before any add-on
+   goes in after it, so that recovery runs from the slot that build was written to.
+3. A wipe. It needs Geoff's yes for that phone, by serial and owner.
+
+### The by-hand calls
+
+`probe PHONE --call NAME` makes one call and prints the reading before and after it. Ask before each one. It exits 1 when
+the readings differ or one is missing. Then put the setting back with the command below, run as
+`adb -s SERIAL shell COMMAND`, using the value printed before. Quote no reading outside the private store.
+
+| NAME | What a person could see | Put back with |
+| --- | --- | --- |
+| `wifi.switch` | Nothing | `svc wifi enable` or `svc wifi disable` |
+| `bluetooth.switch` | Nothing | `svc bluetooth enable` or `svc bluetooth disable` |
+| `data.switch` | Nothing | `svc data enable` or `svc data disable` |
+| `volume.ring` | Nothing | `media volume --stream 2 --set INDEX` |
+| `volume.alarm` | Nothing | `media volume --stream 4 --set INDEX` |
+| `volume.music` | Nothing | `media volume --stream 3 --set INDEX` |
+| `ringtone` | Nothing | `settings put system ringtone ADDRESS` |
+| `timezone` | Nothing | `cmd time_zone_detector set_auto_detection_enabled true` |
+| `dark` | The screen turns light or dark, then back | `cmd uimode night yes`, `no`, or `auto` |
+| `hotspot` | The hotspot goes on, then off. Wi-Fi may drop and join again | `cmd wifi stop-softap` |
+
+### What a run can leave behind
+
+A line that says `left ID` names a made-up item the test app couldn't remove. Read the row with `content query` first, and
+delete it only when it holds a value that starts `semaphone-probe-`. ID is the number in the line.
+
+| Item | Remove with |
+| --- | --- |
+| Blocked entry | `adb -s SERIAL shell content delete --uri content://com.android.blockednumber/blocked/ID` |
+| Call log row | `adb -s SERIAL shell content delete --uri content://call_log/calls --where _id=ID` |
+| Wi-Fi network | `adb -s SERIAL shell cmd wifi forget-network ID`, once `cmd wifi list-networks` shows the made-up name for that ID |
+| Do Not Disturb rule | The next `probe PHONE`. The rule is off and silences nothing |
+
+### Never on the first phone
+
+Never try these there, by the test app or by hand: erasing the phone, resetting its connections, or clearing its history,
+texts, or text pictures. Make no by-hand call that isn't in the table above. Battery saver is left out because its call
+always fails while the phone is on the cable.
+
 ## Commits
 
 This repo is public, and its history stays public.
