@@ -31,9 +31,9 @@ spec when it is next. A milestone's spec sweeps its items at design.
 3. `component library`: every part of the Semaphone look, built once in `apps/design`, with an app that shows them all.
    It comes before the rest of `settings app`, which is built from it (Geoff, 2026-12-31: "our next project can be to
    build this, in order to easy the ongoing development of the rest of the tools").
-   Done when: Each row of "Components" in `docs/design-rules.md` is a working part in the catalog app, the gate
-   refuses a screen that goes around them, Slauncher, Quiet, and "Report a problem" are rebuilt from them, and one
-   changed color in `apps/design` changes the saved pictures of every app.
+   Done when: Each row of "Components" in `docs/design-rules.md` is a working part in the catalog app, at both text
+   sizes, the gate refuses a screen that goes around them, Slauncher, Quiet, and "Report a problem" are rebuilt from
+   them, and one changed color in `apps/design` changes the saved pictures of every app.
 4. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.

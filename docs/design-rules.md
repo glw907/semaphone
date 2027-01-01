@@ -21,7 +21,8 @@ An aim can't be checked, so each section below holds rules that a page either me
 
 `phone-software-notes.md` holds the rulings and studies behind the older rules. Where the two disagree, this file wins.
 Geoff approved the pages on 2026-12-31. Exact sizes come from those pages and are our judgment, except where a study is
-linked. None of the pages has been tried on a phone.
+linked. None of the pages has been tried on a phone. [What the research says](#what-the-research-says) lists the studies
+the look was checked against.
 
 ## Where they apply
 
@@ -51,9 +52,10 @@ These hold on every page. A page that breaks one teaches the person something fa
 | Thin lines down the page | Every line here does the same kind of thing |
 | Space between groups | These lines do different things, and the ones close together belong together |
 | A small arrow in the right margin of a line | Tapping opens another page |
-| A line of choices with no arrow | Tapping changes it right here. If its word is plain gray and nothing happens, it is information |
+| A line of choices with no arrow | Tapping changes it right here |
+| A gray sentence under the title | How things stand now. Nothing to tap |
 | A serif word at the bottom right | The page's one main action, or "yes" |
-| A serif word at the bottom left | "No", or the gentler answer |
+| A serif word at the bottom left | "No", or taking back what you just did |
 | Wisteria (purple) | This is on, or this is the one chosen |
 | Ochre (yellow-brown) | This needs you |
 | A small arrow at the top or bottom of the right margin | There is more that way |
@@ -79,7 +81,8 @@ Answer each question for a new or changed page. Any "no" is a defect, or a rule 
 10. Is the page drawn empty, with one entry, with too many to fit, and with the longest name likely?
 11. Is it drawn when it is waiting, when it fails, and when it can't be used?
 12. Does it work at night, with animations off, and read aloud?
-13. Does `draw.sh` print `clean` ([Draw a page](#draw-a-page))?
+13. Does it hold at both text sizes ([Larger text](#larger-text))?
+14. Does `draw.sh` print `clean` for both ([Draw a page](#draw-a-page))?
 
 ## Color
 
@@ -110,7 +113,8 @@ Answer each question for a new or changed page. Any "no" is a defect, or a rule 
 | Shippori Mincho (serif) | The time, app names on Slauncher, page titles, the corner word, keypad digits, and the time marks in a conversation |
 | Zen Kaku Gothic New (sans) | Everything else |
 
-The apps use these sizes, in sp, and no others. A new size is added here first, with its reason.
+The apps use these sizes, in sp, and no others, except when [Larger text](#larger-text) is on. A new size is added here
+first, with its reason.
 
 | Size | Serif | Sans |
 | --- | --- | --- |
@@ -125,10 +129,37 @@ The apps use these sizes, in sp, and no others. A new size is added here first, 
 | 23 | | Words to read: messages, notes, and explanations |
 | 20 | Time marks in a conversation | Second lines, words on the right, times, notes, and group headings |
 
-- Names in a list use weight 500 when a second or third line sits under them. Everything else is 400, except a word in
-  wisteria or ochre, which is 500.
+- Names in a list use weight 500 when a second or third line sits under them. In a list of facts they stay at 400.
+  Everything else is 400, except a word in wisteria or ochre, which is 500.
 - Typed words are the size of what they become: 28 for a name, 23 for a message.
 - A title over 13 letters, or on two lines, is 40.
+
+### Larger text
+
+A line in Display, "Larger text", turns on one larger size (Geoff, 2026-12-31, choosing "Add one larger size" over "Keep
+one size"). It replaces his ruling of 2026-12-30, "We can just have a single size like the light phone." There is no
+third size and no slider.
+
+Titles, app names, the clock, keypad digits, and corner words are already large, and they keep their size. Everything
+else grows by about a fifth:
+
+| | Normal | Larger |
+| --- | --- | --- |
+| Names on lines, and a typed name or password | 28 on 36 | 34 on 42 |
+| The day on the first screen | 25 | 30 |
+| Words to read | 23 on 36 | 27.5 on 42 |
+| Words in a conversation | 23 on 34 | 27.5 on 39 |
+| Second lines, words on the right, times, and headings | 20 on 30 | 24 on 34 |
+| Notes | 20 on 28 | 24 on 33 |
+| Height of a line with one, two, or three rows of words | 60, 86, 120 | 72, 102, 142 |
+| Widest message panel | 292 | 312 |
+
+- Gaps between groups stay at 46, and margins stay at 32.
+- A name too long for its line stays at 28.
+- A second line that is too long drops the words it needs least: "last" from "last today at 2:10 PM", or the day of the
+  week from "Wednesday, January 20".
+- A page keeps its shape and its words. A list shows fewer lines, and choices that no longer fit scroll.
+- Text inside other people's apps grows too, through Android's text size (proposed).
 
 ## Page layout
 
@@ -136,31 +167,36 @@ Sizes are for a screen 411 wide and 914 tall, with text in sp and the rest in dp
 
 ### List or choices
 
-Ask of every page: **do all its lines do the same thing?** They all open a page, all pick an answer, or all copy.
+Ask of every page: **do all its lines do the same thing?** They all open a page, all pick an answer, all turn on and
+off, or all state a fact.
 
 | | List: yes | Choices: no |
 | --- | --- | --- |
 | Separated by | A thin line between entries, none after the last | Space: 46 between groups, none inside one |
-| Height of a line | 60, or 86 with a second line, or 120 with a third | 54 |
-| Arrow on the right | Never, since every line goes somewhere | On each line that opens a page |
+| Height of a line | 60, or 86 with a second line, or 120 with a third | 60, and a note adds its height below |
+| Arrow on the right | Never, because its lines all act alike | On each line that opens a page |
 | Group heading | Never | Only where a group needs a name, in gray sans 20 |
 | Examples | Phone, Contacts, the settings list, a person, Ringtone | Sound, Wi-Fi, Quiet, editing a person, during a call |
+
+A list may start with a line or two that open something else, such as Keypad above the names in Call. A list of facts,
+such as Device info, goes nowhere when tapped.
 
 Never put lines and gaps on one page. Lines looked right on pages of one kind and wrong on mixed ones, because a line
 says "the next one is like this one". Closeness makes things
 [look grouped](https://uva.theopenscholar.com/michael-kubovy/publications/lawfulness-grouping-proximity-0), which was
 tested with patterns of dots, not lists.
 
-A 54 line is about 8.6 mm high. That is under the
+A 60 line is about 9.3 mm high. That is a little under the
 [10 mm minimum](https://www.w3.org/WAI/GL/mobile-a11y-tf/wiki/Summary_of_Research_on_Touch/Pointer_Target_Size) from
-touch research, and over Android's 48. Try it on a phone before building many pages on it.
+touch research, and over Android's 48. The line's full width can be tapped, which helps.
 
 ### Measures
 
 | Part | Measure |
 | --- | --- |
 | Title | Left 32, top 54, on a line of 57. Its first letter's visible edge meets the margin. No line under it |
-| First line | Its middle is at 170 on every page. It is lower only under a subtitle or a title on two lines |
+| First line | Its middle is at 170 on every page. It is lower only under a gray sentence or a title on two lines |
+| Gray sentence under the title | Sans 20, its top at 114. The choices under it start at 186 |
 | End of a list | 742 above a corner word, 862 without one |
 | Corner word | On a line of 60 with its middle at 812, ending at the right margin. Half the page's width can be tapped, or all of it for a word alone |
 | Corner word while typing | Just above the keyboard, whose top is at 600 |
@@ -179,31 +215,43 @@ touch research, and over Android's 48. Try it on a phone before building many pa
   Its More page closes its lines up to as little as 48 so that a usual number of apps fits one screen, then scrolls
   (Geoff, 2026-12-31).
 
+### What goes at the right of a line
+
+The right side of a line of choices holds only what a tap changes or opens.
+
+| What it is | Where it goes | Example |
+| --- | --- | --- |
+| A state you change by tapping | At the right, with no arrow | On, Off, Chosen |
+| A value picked from a list | At the right, with an arrow | Ringtone, "Chime" |
+| A value somebody typed | In a note under the name, with an arrow | Name, "Elizabeth Montgomery-Hale" |
+| A fact about the whole page | One gray sentence under the title | "62 percent, in good health" |
+| A fact about one line | A note under that line | "Turns off when nothing is connected." |
+
 ### Order in an entry
 
-The most important words come first and look strongest, and time comes last (Geoff, 2026-12-31: "Time should be the least
-critical bit of info."). In Messages that is the name, then the words, then the time in lighter gray. Words too long for
-their line end at a whole word with three dots.
+The most important words come first and look strongest, and time comes last (Geoff, 2026-12-31: "Time should be the
+least critical bit of info."). In Messages that is the name, then the words, then the time in lighter gray. Words too
+long for their line end at a whole word with three dots.
 
 ### Where actions go
 
 - The page's main action is one serif word in the bottom right corner: Call, Write, Add, Edit, Save, Send, Join, End.
   The thumb reaches it with one hand.
 - A question has two words, no at the left and yes at the right.
-- Anything rare, or that destroys something, is the last line of the page. It opens a question page.
+- The bottom left corner holds only Cancel, Keep, Decline, or Undo.
+- Anything rare, or that destroys something, is the last line of the page. It has an arrow and opens a question page.
 - There is no menu bar, title-bar button, or floating button.
 
-One-handed taps while walking were
-[slowest at the top of the screen](https://arxiv.org/pdf/2512.16472) (0.97 seconds, against 0.86 at the bottom and 0.68
-in the middle). In one test,
-[older adults rarely looked at buttons at the bottom](https://ira.lib.polyu.edu.hk/bitstream/10397/105044/1/Li_Older_Adults_Use.pdf).
-Watch whether people find the corner word. If they miss it, the first fix is a longer word, such as "Write a message".
+One-handed taps while walking were [slowest at the top of the screen](https://arxiv.org/pdf/2512.16472) (0.97 seconds,
+against 0.86 at the bottom and 0.68 in the middle). In one test, [older adults rarely looked at buttons at the
+bottom](https://ira.lib.polyu.edu.hk/bitstream/10397/105044/1/Li_Older_Adults_Use.pdf). Watch whether people find the
+corner word. If they miss it, the first fix is a longer word, such as "Write a message".
 
 ## Line spacing
 
-**A line is at least 1.5 times as high as its text size (Geoff, 2026-12-31).** This holds from one entry to the next, and
-for words that run on. The first screen is 48 in 72, More is 30 in 48 at its closest, a list is 28 in 60, and reading
-text is 23 in 36.
+**A line is at least 1.5 times as high as its text size (Geoff, 2026-12-31).** This holds from one entry to the next,
+and for words that run on. The first screen is 48 in 72, More is 30 in 48 at its closest, a list is 28 in 60, and
+reading text is 23 in 36.
 
 The lines inside one entry sit closer, so that they read as one thing: 28 on 36, 23 on 32, and 20 on 30. Words in a
 conversation are 23 on 34, and a note is 20 on 28. When a list won't fit, let it scroll. Never close the lines
@@ -220,10 +268,11 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | --- | --- | --- |
 | Go somewhere, or pick from things of one kind | List line | [Lists](mockups/design-lists.png) |
 | Pick one of several | List line, with "Chosen" in wisteria under or beside the one | [Lists](mockups/design-lists.png) |
-| Pick any number | Choice lines, each with "On" in wisteria or "Off" in gray | [Clock](mockups/design-clock.png) |
-| Turn something on or off | The same line, with "On" or "Off". No switch | [Choices](mockups/design-choices.png) |
+| Pick any number of one kind | List lines, each with "On" in wisteria or "Off" in gray | [Clock](mockups/design-clock.png) |
+| Turn something on or off | Choice line with "On" or "Off". No switch | [Choices](mockups/design-choices.png) |
 | Set an amount | Slider on a choice line | [Choices](mockups/design-choices.png) |
-| Show a fact | Choice line with a gray word at the right and no arrow | [Choices](mockups/design-choices.png) |
+| Show a fact | Gray sentence under the title, or a note under the line it is about | [Choices](mockups/design-choices.png) |
+| Show several facts | List lines, with the fact under its name in regular weight | [Lists](mockups/design-lists.png) |
 | The page's main action | Corner word | [Lists](mockups/design-lists.png) |
 | A rare or destructive action | The last line, then a question page | [Choices](mockups/design-choices.png) |
 | Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
@@ -231,7 +280,7 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
 | Find in a long list | Typed line at the top of the list | [Typing](mockups/design-typing.png) |
 | Enter a number, a time, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
-| Fill in several things | Page of choices. A mistake is an ochre word on its line with a note | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
+| Fill in several things | Page of choices. A new thing has "Save" in the corner. Changes to an old one take effect line by line. A mistake is an ochre word on its line with a note | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Pick or look at a day | Month page, which scrolls through the months | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Read or write something long | Page of text, 23 on 36 | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Messages back and forth | Conversation | [Conversations](mockups/design-conversations-and-the-rest.png) |
@@ -256,7 +305,7 @@ Semaphone doesn't use these. Reach for the replacement instead.
 | Floating action button | The corner word |
 | Carousel | A grid, then one page each |
 | Icon beside a name, picture of a person | The name |
-| Table with columns | A line with a word at the right |
+| Table with columns | A list of two-line entries |
 
 ## Pages already drawn
 
@@ -275,18 +324,20 @@ Each picture shows every page of its kind. Everyone in them is made up.
 | [Pictures, music, and sums](mockups/design-pictures.png) | Photos, the camera, music, and the calculator |
 | [Waiting](mockups/design-waiting.png) | Waiting, failing, and lines that can't be used |
 | [At night](mockups/design-at-night.png) | Newer pages in the dark colors |
+| [Larger text](mockups/design-larger-text.png) | Seven pages with Larger text on |
 
 These replace the older `settings-pages-1.png`, `settings-pages-2.png`, `morning-starts.png`, and `time-zone.png`, which
 stay because earlier specs cite them.
 
 ### Draw a page
 
-Draw a new page before building it. The pages are in `docs/mockups/draw/`, in `pages.py` and `everyday.py`, made from the
-parts in `pieces.py`.
+Draw a new page before building it. The pages are in `docs/mockups/draw/`, in `pages.py` and `everyday.py`, made from
+the parts in `pieces.py`.
 
 1. Add the page to one of those two files, and its name to a group in `gallery.py`.
-2. Run `bash docs/mockups/draw/draw.sh`. It measures every page and prints what breaks a margin, a text size, the
-   contrast, or a tap area. It prints `clean` when nothing does.
+2. Run `bash docs/mockups/draw/draw.sh`. It measures every page at both text sizes. It prints what breaks a margin, a
+   text size, the contrast, or a tap area, and where pieces overlap, a fact sits at the right, or a wrong word is in the
+   left corner. It prints `clean` for each size when nothing does.
 3. Open `docs/mockups/draw/design.html` in a browser. The first phone on it works when you tap it.
 4. Run `bash docs/mockups/draw/draw.sh pictures` to save the pictures.
 
@@ -297,7 +348,10 @@ The script can't judge meaning. The page check does that.
 - States are words, such as On, Off, and Automatic. There are no switches (Geoff, 2026-12-30: "Words only.").
 - A word that shows something is on, connected, or chosen is wisteria in the medium weight. "Off" stays gray in the
   regular weight.
-- One answer of several says "Chosen". One of several that can each be on says "On".
+- One answer of several says "Chosen". One of several that can each be on says "On". "Connected" is only for a network
+  or device in use.
+- Each word for removing means one thing. Delete is for something you made, such as a note or a person. Forget is for a
+  network or device. Clear is for history, or a sum. Erase is for the whole phone. Undo takes back the last digit.
 - A name is the plain word its owner would look for. "Time zone" is one, because someone with a wrong clock looks for
   that.
 - Sentences are short, plain, and in one voice.
@@ -373,8 +427,8 @@ Everything that moves does one of these. Anything else is a defect.
 FUTO Keyboard is someone else's app, dressed to match (Geoff, 2026-12-31: "we'll need FUTO styled so that it works well
 with the phone."). Its theme file can set the colors, the typeface, and whether keys have borders.
 
-- Keys are letters on the page's background, with no boxes. Letters are sans 25 in the main color, and the other keys are
-  in secondary text.
+- Keys are letters on the page's background, with no boxes. Letters are sans 25 in the main color, and the other keys
+  are in secondary text.
 - It has a light and a dark version, made from the colors in this file.
 - There is no row of suggestions, emoji, or tools above the keys. The voice key stays.
 
@@ -388,17 +442,34 @@ picture test can check:
 
 - Anything a person taps is at least 48 by 48 dp.
 - Every text has at least 4.5 to 1 contrast.
-- **One text size (Geoff, 2026-12-30):** "We can just have a single size like the light phone." Nobody can change it on
-  the phone, on the web page, or at setup, so no screen needs a larger layout. Text inside other apps stays at Android's
-  normal size.
-- Nothing is cut off at the one text size, except the words of a message in a list. An app whose name doesn't fit gets a
+- **Two text sizes:** the normal one, and [Larger text](#larger-text). Every page is drawn and checked at both.
+- Nothing is cut off at either size, except the words of a message in a list. An app whose name doesn't fit gets a
   shorter one in the setup file (Geoff, 2026-12-31).
 - A screen reader reads each line as one item: its name, its state, and what a tap does.
 - Status bar symbols match light or dark. Nothing sits under the camera or the navigation buttons.
 - Holding or swiping is never the only way to do something.
 
-**To prove on the phone:** the 28 names and 54 lines, the plain opening color with other apps, no dropped frames at
-120 Hz, and the tint's delay.
+**To prove on the phone:** the 28 names and 60 lines, Larger text, the plain opening color with other apps, no dropped
+frames at 120 Hz, and the tint's delay.
+
+## What the research says
+
+The look was checked against studies of seeing, reading, and tapping on 2026-12-31. Few studies test a phone that tries
+to be used less, so the fit to Semaphone is our judgment.
+
+| Our choice | Evidence |
+| --- | --- |
+| Words in place of icons | Older adults [had more trouble with icons, and labels helped](https://www.cs.ubc.ca/labs/edapt/papers/leung2011.pdf) |
+| Light by day | Dark text on light [reads better at every age tested](https://docserv.uni-duesseldorf.de/servlets/DerivateServlet/Derivate-31413) |
+| No suggestions above the keys | In [37,000 people's typing](https://userinterfaces.aalto.fi/typing37k), suggestions went with slower typing and autocorrection with faster. Autocorrection stays on |
+| "On" and "Off" in place of a switch | Words were [read right 93 percent of the time, and a drawn switch 98](https://doi.org/10.1177/00187208261504219). We accept the small loss |
+| 20 as the smallest text | On a Pixel 8a it is larger than the [smallest size read at full speed](https://pmc.ncbi.nlm.nih.gov/articles/PMC4961000) by the average healthy eye at 81. Larger text is for eyes that need more |
+| A plain corner word | The weakest point. Plain controls [can be missed](https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/), and Google's tests of its own design found [bolder buttons faster](https://design.google/library/expressive-material-design-google-research). Watch someone new use it |
+| Question pages before deleting | They are for [rare, serious steps](https://www.nngroup.com/articles/confirmation-dialog/), so nothing ordinary gets one |
+
+Still open until there is code or a phone: letters on the keypad, Android's
+[preview of where Back goes](https://developer.android.com/guide/navigation/predictive-back-gesture), and whether Answer
+and Decline should use the whole bottom corner as their tap area.
 
 ## Allowed differences
 
@@ -433,6 +504,7 @@ evidence and which are judgment. Where beauty and ease of use pull apart, ease o
 | Main actions beside the title | Hard to reach with one hand |
 | Panels behind groups of lines | "appy" |
 | Day headings in Messages | Light texters get a heading for every entry |
+| Undo in place of a question page | It needs a message that stays over the page |
 | Lists that fade at the end | Half-faded words look broken, and an arrow is clearer |
 | Thin lines on pages of mixed choices | They tie together things that differ |
 
@@ -443,7 +515,8 @@ brings it level. Until then, follow this file and not the code for anything in t
 
 | In the code | In these rules |
 | --- | --- |
-| Settings names are 34 on lines of 64, with gaps of 44 | 28 on lines of 54, with gaps of 46, or a list with thin lines |
+| Settings names are 34 on lines of 64, with gaps of 44 | 28 on lines of 60, with gaps of 46, or a list with thin lines |
+| One text size | Two, with a "Larger text" line in Display |
 | A long list fades over 56 at its end | Whole entries and an arrow |
 | No corner word, question page, slider, keypad, conversation, or list entry of two or three lines | All of them |
 | Quiet, Report a problem, and More are drawn the older way | As in the pictures |

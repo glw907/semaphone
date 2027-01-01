@@ -70,7 +70,8 @@ like the trial's.
 ## Approved screens
 
 The picture is `docs/mockups/slauncher-screens.png`. These are its measures. Text sizes are in sp, and everything else
-is in dp on a screen 411 wide and 914 tall. Slauncher keeps this one text size whatever Android's text size is.
+is in dp on a screen 411 wide and 914 tall. Slauncher keeps this one text size whatever Android's text size is. (Since 2026-12-31,
+`docs/design-rules.md`, "Larger text", adds one larger size.)
 
 | Part | Measure |
 | --- | --- |

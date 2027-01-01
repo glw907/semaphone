@@ -1,5 +1,6 @@
 """The pieces every Semaphone page is drawn from. All names and numbers are made up."""
 import html
+import os
 import re
 
 FIRST = 170     # the middle of the first line of every page's content
@@ -7,8 +8,21 @@ CORNER = 812    # the middle of the corner words
 KEYS = 600      # the top of the keyboard
 STOP = 742      # where a list stops above a corner word
 FLOOR = 862     # where a list stops on a page with no corner word
+SUBTOP = 186    # where choices start under a gray line below the title
+LARGE = os.environ.get("SIZE") == "large"  # draw every page with Larger text on
 e = html.escape
 P = {}
+
+
+def at(normal, large):
+    """Pick a measure for the text size being drawn."""
+    return large if LARGE else normal
+
+
+def grow(s):
+    """Enlarge the sizes written on a page's pieces. Shippori Mincho, used for titles and keys, keeps its size."""
+    bigger = {"20": "24", "23": "27.5", "25": "30", "28": "34"}
+    return re.sub(r"(font(?:-size)?:(?:[45]00 )?)(20|23|25|28)px(?![^;\"]*Mincho)", lambda m: f"{m[1]}{bigger[m[2]]}px", s)
 
 
 def curl(s):
@@ -67,21 +81,35 @@ def _keyboard():
 KEYBOARD = _keyboard()
 
 
+def snug(name):
+    """A name too long for the larger size keeps the normal one."""
+    return "snug" if LARGE and len(name) > 21 else ""
+
+
+def shorter(what, time):
+    """Drop the words a second line needs least, so that it fits at the larger size."""
+    time = time.replace("last ", "")
+    return (what.split(", ", 1)[-1] if len(f"{what} {time}") > 29 else what), time
+
+
 # A list: every line does the same thing.
 def one(name, right="", kind="", to="", plain=False):
-    return 60, f'<div class="en h1"{go(to)}><b class="{"pl" if plain else ""}">{e(name)}</b>{c(right, "ri " + kind)}</div>'
+    return at(60, 72), f'<div class="en h1"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{e(name)}</b>{c(right, "ri " + kind)}</div>'
 
 
-def two(name, what, time="", kind="", to=""):
-    return 86, f'<div class="en h2"{go(to)}><b>{e(name)}</b><p>{c(what, kind)}{" " if time else ""}{c(time, "tm")}</p></div>'
+def two(name, what, time="", kind="", to="", plain=False):
+    if LARGE: what, time = shorter(what, time)
+    return at(86, 102), f'<div class="en h2"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{e(name)}</b><p>{c(what, kind)}{" " if time else ""}{c(time, "tm")}</p></div>'
 
 
 def three(name, words, time, new=False, to=""):
-    return 120, f'<div class="en h3"{go(to)}><b>{e(name)}</b><q>{e(words)}</q><p>{c("New", "och") + "&ensp;" if new else ""}{c(time, "tm")}</p></div>'
+    if LARGE and len(words) > 26: words = words[:25].rsplit(" ", 1)[0].rstrip("…,.") + "…"
+    if new: time = time.replace("Today", "today").replace("Yesterday", "yesterday")
+    return at(120, 142), f'<div class="en h3"{go(to)}><b class="{snug(name)}">{e(name)}</b><q>{e(words)}</q><p>{c("New", "och") + "&ensp;" if new else ""}{c(time, "tm")}</p></div>'
 
 
 def listing(items, top=None, stop=STOP, more=None):
-    first = {60: 30, 86: 28, 120: 31}[items[0][0]]
+    first = {60: 30, 86: 28, 120: 31, 72: 36, 102: 33, 142: 37}[items[0][0]]
     y = FIRST - first if top is None else top
     room, used, seen = stop - y + 4, 0, 0
     for h, _ in items:
@@ -109,7 +137,7 @@ def group(*rows, head=""):
     return f'<div class="gr">{f"<h4>{e(head)}</h4>" if head else ""}{"".join(rows)}</div>'
 
 
-def choices(*groups, top=FIRST - 27):
+def choices(*groups, top=FIRST - 30):
     return f'<div class="ch" style="top:{top}px">{"".join(groups)}</div>'
 
 
@@ -144,7 +172,7 @@ NAV = ('<svg class="nav" width="411" height="48"><path d="M105 18v12l-10-6z"/><c
 
 
 def frame(body, night=False):
-    return f'<div class="ph {"night" if night else ""}"><i class="cam"></i><div class="pg">{curl(body)}</div>{NAV}</div>'
+    return f'<div class="ph {"night" if night else ""}"><i class="cam"></i><div class="pg">{curl(grow(body) if LARGE else body)}</div>{NAV}</div>'
 
 
 def shot(key, caption, note="", night=False):
@@ -166,7 +194,7 @@ figcaption span{font-size:16px;color:#e9e4de;display:block;line-height:1.4}.fit{
 .nav{position:absolute;left:0;bottom:0;fill:var(--main)}.nb{position:absolute;bottom:0;width:80px;height:48px}
 .ti{position:absolute;left:30px;top:54px;margin:0;font:400 48px/57px Mincho;white-space:nowrap}.ti.small{font-size:40px;line-height:50px;top:58px}
 .co{position:absolute;left:0;right:0;height:60px;display:flex;font:34px/60px Mincho}.co a{flex:1;padding:0 32px}.co .yes{text-align:right}.co .no{text-align:left}.co a{white-space:nowrap}
-.mo{position:absolute;left:390px}.op{position:absolute;right:13px;top:21px}.bars{margin-left:auto;align-self:center}
+.mo{position:absolute;left:390px}.op{position:absolute;right:13px;top:24px}.bars{margin-left:auto;align-self:center}
 .kb{position:absolute;left:0;right:0;height:266px;padding-top:10px;background:var(--bg);color:var(--main)}
 .kr{display:flex;justify-content:center;height:62px} .kr span{display:flex;align-items:center;justify-content:center;font:25px/62px Zen}
 .kr .ks{font-size:20px;color:var(--second)} .kr .sp{width:88%;height:1.5px;background:var(--faint)}
@@ -177,7 +205,7 @@ b{font-weight:500}.li,.ch{position:absolute;left:0;right:0}.li,.cv{overflow-y:au
 .wis{color:var(--wis)!important;font-weight:500}.och{color:var(--och)!important;font-weight:500}.tm{color:var(--faint)}
 .en p{margin:0;font:20px/30px Zen;color:var(--second);white-space:nowrap}.en q{quotes:none;font:23px/32px Zen;white-space:nowrap}
 .gr+.gr{margin-top:46px}.gr h4{margin:0 32px 2px;font:400 20px/30px Zen;color:var(--second)}
-.ro{position:relative;height:54px;padding:0 32px;display:flex;align-items:center}.nt{margin:-8px 32px 8px;font:20px/28px Zen;color:var(--second)}
+.ro{position:relative;height:60px;padding:0 32px;display:flex;align-items:center}.nt{margin:-11px 32px 11px;font:20px/28px Zen;color:var(--second)}
 .sl{margin-left:auto;width:158px;height:5px;border-radius:3px;background:var(--hair)}.sl i{display:block;height:7px;margin-top:-1px;border-radius:4px;background:var(--main)}
 .wo{position:absolute;left:32px;right:32px}.wo p{margin:0 0 20px;font:23px/36px Zen}
 .ty{position:absolute;left:32px;right:32px;height:48px;font:28px/42px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}.gh{color:var(--faint)}
@@ -186,6 +214,15 @@ b{font-weight:500}.li,.ch{position:absolute;left:0;right:0}.li,.cv{overflow-y:au
 .t{width:fit-content;max-width:292px;margin:0 0 18px -14px;background:var(--panel);border-radius:12px;padding:8px 14px 10px}.t p{margin:0}.t b{font:500 20px/28px Zen;color:var(--second)}
 .t.mine{background:none;margin-left:auto;padding:0}.when{font:20px/30px Mincho;color:var(--second);text-align:center;margin:4px 0 16px}
 .ms{position:absolute;left:32px;width:250px;height:40px;font:23px/36px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}
-.sb{position:absolute;left:32px;font:20px/30px Zen;color:var(--second)}.big{position:absolute;left:29px;font:60px/76px Mincho;white-space:nowrap}
+.sb{position:absolute;left:32px;max-width:347px;font:20px/30px Zen;color:var(--second)}.big{position:absolute;left:29px;font:60px/76px Mincho;white-space:nowrap}
 .fs{position:absolute;white-space:nowrap}.ap{font:48px/72px Mincho}.key{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);left:20px;right:20px;top:230px;text-align:center;font:44px/104px Mincho}
+"""
+
+# Larger text: everything grows by a fifth except titles, app names, the clock, keys, and corner words.
+if LARGE:
+    CSS += """
+.en b,.ro b{font-size:34px;line-height:42px}.en b.snug{font-size:28px}.h1,.ro{height:72px}.h2{height:102px}.h3{height:142px}.op{top:29px}
+.ri{font-size:24px}.en p{font-size:24px;line-height:34px}.en q{font-size:27.5px;line-height:38px;overflow:hidden;text-overflow:ellipsis}
+.nt,.tn{font-size:24px;line-height:33px}.gr h4,.sb,.when{font-size:24px}.wo p{font-size:27.5px;line-height:42px}.ty{font-size:34px}
+.cv{font-size:27.5px;line-height:39px}.t{max-width:312px}.t b{font-size:24px;line-height:32px}.ms{font-size:27.5px}.kr span,.kr .ks{font-family:Zen}
 """
