@@ -118,14 +118,14 @@ first, with its reason.
 
 | Size | Serif | Sans |
 | --- | --- | --- |
-| 144 | The clock on the first screen | |
-| 60 | A caller's name, or 40 for a long one | |
+| 144 | The clock on the first screen, and the time on a ringing alarm | |
+| 60 | A caller's name, or 48 when it doesn't fit | |
 | 48 | Page titles, or 40 for a long one, and app names on the first screen | |
 | 44 | Keypad digits | |
 | 34 | The corner word, and app names on More | |
 | 30 | The word More, on both of its screens | |
 | 28 | | Names on lines, and a typed name or password |
-| 25 | | The day on the first screen |
+| 25 | | The day on the first screen and on a ringing alarm |
 | 23 | | Words to read: messages, notes, and explanations |
 | 20 | Time marks in a conversation | Second lines, words on the right, times, notes, group headings, and the small line and battery on the first screen |
 
@@ -147,7 +147,7 @@ else grows by about a fifth:
 | | Normal | Larger |
 | --- | --- | --- |
 | Names on lines, and a typed name or password | 28 on 36 | 34 on 42 |
-| The day on the first screen | 25 | 30 |
+| The day on the first screen and on a ringing alarm | 25 | 30 |
 | Words to read | 23 on 36 | 27.5 on 42 |
 | Words in a conversation | 23 on 34 | 27.5 on 39 |
 | Second lines, words on the right, times, and headings | 20 on 30 | 24 on 34 |
@@ -156,7 +156,8 @@ else grows by about a fifth:
 | Widest message panel | 292 | 312 |
 
 - Gaps between groups stay at 46, and margins stay at 32.
-- A name too long for its line goes back to 28 before it wraps ([Long names](#long-names)).
+- A name too long for its line keeps the larger size and wraps ([Long names](#long-names)). Shrinking it would work
+  against the person who chose Larger text.
 - A second line that is too long drops the words it needs least: "last" from "last today at 2:10 PM", or the day of the
   week from "Wednesday, January 20".
 - A page keeps its shape and its words. A list shows fewer lines, and choices that no longer fit scroll.
@@ -230,6 +231,7 @@ Nobody can shorten a friend's name, so each place has one way to show a long one
 
 - **On a line:** it wraps to a second line, which adds 36 to the height, or 42 with Larger text. Anything longer ends in
   three dots.
+- **For a caller:** 60 on one line, then 48 on up to two lines. A phone number with no name is 48.
 - **In a title:** 48 on one line, then 40 on one line, then 40 on up to three lines, then three dots.
 - The word at the right never wraps or shrinks. The name gives up the room.
 - The page a line opens always shows the whole name, in its title or under it.
@@ -358,7 +360,8 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | The page's main action | Corner word | [Lists](mockups/design-lists.png) |
 | A rare or destructive action | The last line, then a question page | [Choices](mockups/design-choices.png) |
 | Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
-| A call or an alarm | Question page with the name or time at 60 | [Questions](mockups/design-questions.png) |
+| A call coming in | Question page with the name at 60 | [Questions](mockups/design-questions.png) |
+| An alarm ringing | Question page with the first screen's clock, and the day and date under it | [Clock](mockups/design-clock.png) |
 | Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
 | Find in a long list | Typed line at the top of the list, in Call, Write, and Contacts | [Typing](mockups/design-typing.png) |
 | Enter a number, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
@@ -476,10 +479,13 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
 - Back and Home during a call leave the page, and the call goes on. Back does nothing while a call or an alarm is
   ringing, because neither answer is meant. Home leaves it ringing.
 - The first screen says one thing at a time about what is still going on, in the small line at the bottom right. In
-  order of importance, it is a call, a reminder, a timer, or Quiet. When that ends, or the reminder is opened, the next
-  takes its place (Geoff, 2027-01-01).
+  order of importance, it is a call, a reminder, a timer, Quiet, or a city chosen by hand. When that ends, or the
+  reminder is opened, the next takes its place (Geoff, 2027-01-01).
 - The line gives an end or a name, such as "Timer until 5:15 PM" or "In a call with Anna", and never a number that
   ticks. Tapping it opens that thing's page.
+- A city chosen by hand reads "Lisbon time" there, and tapping it opens Time zone. It is a setting left on, like Quiet,
+  so it comes last (Geoff, 2027-01-01). Under the date it looked like part of the date, and above the clock it was the
+  first thing read.
 - Music never shows there. Opening Music goes straight to the song that is playing, and opening Clock goes straight to
   a running timer.
 - A reminder makes the same sound as a text. Its line, such as "Dentist at 9:30 AM", carries the ochre dot and goes when
@@ -532,8 +538,9 @@ Everything that moves does one of these. Anything else is a defect.
 
 ### Letters and digits
 
-- Titles and names line up by the visible edge of their first letter. The typefaces leave different space before a "W"
-  than before a "B".
+- Every word at a margin lines up by the visible edge of its letter: titles, names, notes, and second lines at the left,
+  and corner words and words on the right at the right. The typefaces leave different space before a "W" than before a
+  "B". `mockups/draw/ink.py` holds the space beside each letter, and `mockups/draw/check.js` measures the result.
 - Digits in both typefaces have different widths, and neither has an equal-width set. A number that changes while
   on screen gets a fixed space for each digit.
 - The colon in the time sits low beside the digits. Raise it to their middle, about an eighth of the text size.

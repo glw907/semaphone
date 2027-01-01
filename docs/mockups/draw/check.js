@@ -2,6 +2,8 @@
 (async () => {
   await document.fonts.ready;
   const out = [], sizes = {Mincho: [144, 60, 48, 44, 40, 34, 30, 28, 24, 20], Zen: [34, 30, 28, 27.5, 25, 24, 23, 20]};
+  const pen = document.createElement("canvas").getContext("2d");
+  const ink = (ch, s) => { pen.font = `${s.fontWeight} 1000px ${s.fontFamily}`; const m = pen.measureText(ch), z = parseFloat(s.fontSize) / 1000; return {l: -m.actualBoundingBoxLeft * z, r: (m.width - m.actualBoundingBoxRight) * z, mid: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 * z} };
   const lum = c => { const v = c.match(/[\d.]+/g).slice(0,3).map(x => x/255).map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4); return .2126*v[0]+.7152*v[1]+.0722*v[2] };
   document.querySelectorAll("figure").forEach(f => {
     const name = f.dataset.key, ph = f.querySelector(".ph"), o = ph.getBoundingClientRect(), k = o.width/411;
@@ -15,8 +17,12 @@
       if (b.t >= c.b || b.b <= c.t) continue;
       const say = m => out.push(`${name}: "${n.data.trim().slice(0,32)}" ${m}`);
       const keys = n.parentElement.closest(".kb,.fs");  // the keyboard is another app, and the first screen and More are measured by ink below
-      if (!keys && b.r > (n.parentElement.closest(".ti,.big") ? 381.5 : 380)) say(`ends at ${b.r.toFixed(0)}, past the 379 margin`);
-      if (!keys && b.l < 27) say(`starts at ${b.l.toFixed(0)}, before the margin`);
+      const t = n.data.trim(), up = n.parentElement, l = b.l + ink(t[0], s).l, r = b.r - ink(t.at(-1), s).r;
+      if (!keys && r > 379.7) say(`ends at ${r.toFixed(1)}, past the 379 margin`);
+      if (!keys && l < 30.9) say(`starts at ${l.toFixed(1)}, before the margin`);
+      const edge = up.closest(".ti,.big,.en b,.ro b,.nt,h4,.co .no");
+      if (edge && edge.textContent.trim().startsWith(t) && Math.abs(l - 31.7) > .8) say(`starts at ${l.toFixed(1)}, off the margin`);
+      if (up.closest(".co .yes") && Math.abs(r - 379.2) > .6) say(`ends at ${r.toFixed(1)}, off the margin`);
       if (!(sizes[s.fontFamily] || []).includes(parseFloat(s.fontSize))) say(`uses ${s.fontFamily} at ${s.fontSize}, outside the scale`);
       if (name !== "keypad2" && n.parentElement.matches(".ti.small:not(:has(br))") && (b.r - b.l) * 1.2 <= 347) say("is at 40 and would fit at 48");
       const panel = n.parentElement.closest(".t:not(.mine),.kb");
@@ -37,8 +43,6 @@
     // The page is drawn at four times its size first, because the browser rounds a baseline to a whole pixel.
     if (/^(first|more)/.test(name)) {
       ph.style.zoom = 4; const o = ph.getBoundingClientRect(), k = o.width / 411, box = n => { const b = n.getBoundingClientRect(); return {l: (b.left - o.left) / k, r: (b.right - o.left) / k, t: (b.top - o.top) / k, b: (b.bottom - o.top) / k} };
-      const pen = document.createElement("canvas").getContext("2d");
-      const ink = (ch, s) => { pen.font = `1000px ${s.fontFamily}`; const m = pen.measureText(ch), z = parseFloat(s.fontSize) / 1000; return {l: -m.actualBoundingBoxLeft * z, r: (m.width - m.actualBoundingBoxRight) * z, mid: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 * z} };
       const near = (n, what, is, want, by = .6) => { if (Math.abs(is - want) > by) out.push(`${name}: "${n.textContent.slice(0,20)}" ${what} at ${is.toFixed(1)}, not ${want.toFixed(1)}`) };
       const base = n => { const i = document.createElement("i"); i.style.cssText = "display:inline-block;width:0;height:0"; n.append(i); const y = box(i).b; i.remove(); return y };
       const lines = [...ph.querySelectorAll(".pg .fs")], all = lines.map(n => {

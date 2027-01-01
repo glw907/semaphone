@@ -58,7 +58,7 @@ Music, and Camera. There is no Recorder (Geoff, 2026-12-31: "we don't need Recor
 
 ## What the spec has to cover in code
 
-- Letters line up by their ink on the first screen and More. Compose can give each character its own spacing and raise
+- Letters line up by their ink on every page. Compose can give each character its own spacing and raise
   (an annotated string), a letter's exact outline (`Paint.getTextBounds`), and the place of the camera hole.
 - `PressTint.kt` and `TapRow.kt` have no shortest time yet, and the rules ask for at least 100 ms.
 - The word More follows the finger and runs in reverse on Back.
@@ -69,18 +69,11 @@ Read in the source of 0.1.30, and not run. Backlog item #27 has the summary. The
 `org.futo.inputmethod.latin`. Themes are ZIP files that hold TOML. `DynamicSystem` is the built-in theme that follows
 light and dark, and `keyBorders` is a separate setting. Trying either needs a phone.
 
-## For the last round of design refinement
+## The last round of design refinement
 
-Geoff wants this round before the library: "we can do a final round of design refinement and then start building our
-library" (2027-01-01). The first screen and More are done, so leave them alone unless he raises them. Worth looking at:
-
-- Whether other pages meet the same test of ink, for titles, corner words, arrows, and dots. Only the first screen and
-  More have been measured that way. `docs/mockups/draw/check.js` has the measuring code.
-- Whether names, notes, and arrows look as settled at the larger size as at the normal one.
-- Where the city note goes ("Lisbon time"). `docs/phone-software-notes.md` puts it under the date, and the first screen
-  now has one small line, at the bottom right. The rules give that line an order, and the city isn't in it.
-- A few people who have never seen it trying `docs/mockups/draw/` in a browser. Claude suggested this and Geoff hasn't
-  answered.
+It is done (2027-01-01), and its results are in `docs/design-rules.md` and the drawings. Every page is now measured by
+its ink. One thing is open: a few people who have never seen it trying `docs/mockups/draw/` in a browser. Claude
+suggested this and Geoff hasn't answered.
 
 These wait for a phone: letters on the keypad, the preview of where Back goes, the tap area of Answer and Decline, how
 pale letters look at night, and how the movement of More feels.

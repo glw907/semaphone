@@ -1,5 +1,6 @@
 """Pages for the situations and apps the first round left out. All names and numbers are made up."""
 from pages import *
+from pages import clock as hours
 
 GRAY = "color:var(--second)"
 def soft(name, right="", note=""):
@@ -29,7 +30,7 @@ P["starts"] = clock("Starts", "9:30", "AM", "In the morning", save="newevent")
 P["ends"] = clock("Ends", "8:30", "AM", "That's before it starts.", "och")
 P["repeats"] = title("Repeats") + listing([one(d, "On" if k < 5 else "Off", "wis" if k < 5 else "") for k, d in enumerate(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])], stop=FLOOR)
 P["delalarm"] = title("Delete this alarm?", 2) + words("7:00 AM on weekdays.") + corner("Delete", "alarms", "Cancel", "back")
-P["alarmring"] = big("7:00", 120, 144).replace('class="big"', 'class="big" data-big') + under("Wednesday morning", 300) + listing([one("Snooze for 10 minutes")], top=660, stop=760) + corner("Stop", "back")
+P["alarmring"] = hours("7:00") + "".join(f'<div class="fs da" style="left:{EDGE - INK["Zen400"][t[0]][0] * at(25, 30) / 1000:.2f}px;top:{at(236, 235) + k * at(36, 42)}px;font:25px/{at(36, 42)}px Zen">{t}</div>' for k, t in enumerate(("Wednesday morning", "December 30"))) + listing([one("Snooze for 10 minutes")], top=660, stop=760) + corner("Stop", "back")
 P["timer"] = title("Timer") + big("8:42", 142) + under("Ends at 2:38 PM", 228) + part(280, 42) + choices(group(row("Stop the timer")), top=306) + corner("Pause", "")
 
 # Calendar
@@ -71,7 +72,7 @@ def pic(t): return f'<div class="t mine" style="width:220px;height:150px;border-
 P["chatfail"] = title("Anna") + talk(turn("", "Here's the ladder, it's the tall one", mine=True) + pic(TONES[1]) + when("Today at 2:40 PM") + turn("", "Your code is 482 913", "harbordental.example") + turn("", "On my way", mine=True) + '<div class="och" style="margin:-16px 0 10px;text-align:right;font:500 20px/30px Zen">Not sent</div>', ghost="Write")
 P["thistext"] = title("This text") + choices(group(row("Copy all of it"), row("Copy the code", "Copied", note="482 913"), row("Open the link", to="x", note="harbordental.example")), group(row("Delete this text", to="deltext")))
 P["notsent"] = title("Send it again?") + words("“On my way” didn't reach Anna. The phone had no signal.") + corner("Send", "chat", "Cancel", "back")
-P["pin"] = title("PIN") + big("● ● ●", 142).replace("60px", "28px").replace("top:142px", "top:118px") + under("That's not it. Try again.", 196, "och") + grid([*"123456789", "", "0", ERASE], top=250) 
+P["pin"] = title("PIN") + big("● ● ●", 142).replace("60px", "28px").replace("top:142px", "top:118px;margin-left:-1.6px") + under("That's not it. Try again.", 196, "och") + grid([*"123456789", "", "0", ERASE], top=250) 
 
 G2 = [("Clock", "Picking a time uses the same keypad as a call.", "clock=Clock;alarms=Alarms;alarm=An alarm;time=Picking a time;repeats=Choosing several;delalarm=Delete an alarm;alarmring=An alarm ringing;timer=A timer running"),
  ("Calendar and Notes", "One page picks a day, whether you’re looking or adding.", "calendar=Calendar;month=Choosing a day;event=An event;editevent=Edit an event;newevent=A form with something missing;ends=A time that can’t be right;eventlong=A long name;notes=Notes;note=Something long to read;noteedit=Writing something long;delnote=Delete a note"),

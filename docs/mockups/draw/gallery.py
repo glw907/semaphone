@@ -1,7 +1,7 @@
 """Lay out every page. draw.sh runs it: gallery.py OUT.html [check | pictures]."""
 import json, sys
 from everyday import *
-G = [("The first screen", "", "first=First screen;firstday=A reminder;firstlong=A reminder with a long name;firstcall=Away from a call;firsttimer=A timer running;firstq:n=Quiet is on;more=More;more:n=More at night;moretwelve=More, with twelve apps;morelong=More, with a longer list"),
+G = [("The first screen", "", "first=First screen;firstday=A reminder;firstlong=A reminder with a long name;firstcall=Away from a call;firsttimer=A timer running;firstq:n=Quiet is on;firstcity=A city chosen by hand;more=More;more:n=More at night;moretwelve=More, with twelve apps;morelong=More, with a longer list"),
  ("Lists", "Every line does the same kind of thing, so thin lines run evenly down the page.", "phone=Phone;messages=Messages;contacts=Contacts;settings=Settings;el=A person;sam=A person, no texts yet;unk=Someone not in Contacts;allcalls=All calls;this=This phone;lock=Lock;ringtone=Ringtone;dark=Dark screen;morning=Morning starts;blocked=Blocked numbers;info=Device info;sim=SIM;reset=Reset;phone:n=Phone at night;messages:n=Messages at night;settings:n=Settings at night"),
  ("Choices", "The lines do different things, so space groups them. An arrow marks a line that opens another page.", "sound=Sound;display=Display;wifi=Wi-Fi;saved=A Wi-Fi network;bt=Bluetooth;phones=A Bluetooth device;mobile=Mobile;hotspot=Hotspot;calls=Calls;emergency=Emergency;hearing=Hearing;battery=Battery;storage=Storage;zone=Time zone;quiet=Quiet, off;quieton=Quiet, on;edit=Edit a person;newperson=Add a person;thisgroup=A group;talking=During a call;sound:n=Sound at night;talking:n=During a call, at night"),
  ("Questions", "No is at the bottom left and yes is at the bottom right.", "forget=Forget a network;delete=Delete a person;clear=Clear history;erase=Erase everything;lisbon=After a trip;failed=A call that failed;unblock=Unblock a number;leave=Leaving with changes;ring=A call comes in;ringlong=A long name;ringunk=Not in Contacts;second=A second call;clear:n=Clear history at night;ring:n=A call at night"),
@@ -49,7 +49,7 @@ if __name__ == "__main__":
             name = title.split(",")[0].lower().replace(" ", "-").replace("\u2019", "")
             write(out.replace(".html", f"-{name}.html"), body, NEWEST)
     else:
-        pages = json.dumps({k: curl(v) for k, v in P.items()}).replace("</", "<\\/")
+        pages = json.dumps({k: finish(v) for k, v in P.items()}).replace("</", "<\\/")
         script = f"<script>const PAGES={pages};{open('live.js').read()}</script>"
         if mode == "check":
             script += f"<script>{open('check.js').read()}</script>"

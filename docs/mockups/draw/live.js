@@ -107,8 +107,8 @@ live.addEventListener("click", async ev => {
   if (half) { const am = half.textContent === "PM", says = pg().querySelector(".sb"); half.textContent = am ? "AM" : "PM"; if (!says.matches(".och")) says.textContent = am ? "In the morning" : "In the evening"; return }
   if (ev.target.closest(".later.no")) { const t = pg().querySelector(".ti"); t.textContent = t.textContent.slice(0, -1); if (!t.textContent) { t.textContent = "Keypad"; t.classList.remove("small"); pg().querySelectorAll(".later").forEach(n => n.style.visibility = "") } return }
   if (flip && !ev.target.closest("[data-go]")) {
-    const w = flip.querySelector(".ri"); await w.animate([{opacity: 1}, {opacity: 0}], dur(FADE / 2)).finished;
-    const on = w.textContent !== "On"; w.textContent = on ? "On" : "Off"; w.classList.toggle("wis", on); return w.animate([{opacity: 0}, {opacity: 1}], dur(FADE / 2));
+    const w = flip.querySelector(".ri"), word = w.querySelector("span"); await w.animate([{opacity: 1}, {opacity: 0}], dur(FADE / 2)).finished;
+    const on = word.textContent !== "On"; word.textContent = on ? "On" : "Off"; w.classList.toggle("wis", on); return w.animate([{opacity: 0}, {opacity: 1}], dur(FADE / 2));
   }
   if (ev.target.closest(".ms") && here === "chat") return open("chatkeys");
   if (ev.target.closest(".t")) return open("thistext");

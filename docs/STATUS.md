@@ -6,11 +6,11 @@ first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all ni
 
 ## Next
 
-The component library comes next, and needs no phone. Geoff wants a last round of design refinement first. Start it with
-`claude-as brainstorm` and this prompt:
+The component library comes next, and needs no phone. The last round of design refinement is done (2027-01-01). Start
+with `claude-as brainstorm` and this prompt:
 
 ```text
-Read docs/STATUS.md, docs/design-rules.md, and docs/specs/2027-01-01-component-library-research.md. Run the last round of design refinement with me (standards:design-refinement), then describe the component library to me again and settle it. One Fable reader call is left, for just before you brief the spec writer. Its limits are in the research page, "The reader call that is left". Make no other reader call. Then have the spec written for my approval.
+Read docs/STATUS.md, docs/design-rules.md, and docs/specs/2027-01-01-component-library-research.md. Describe the component library to me again and settle it. One Fable reader call is left, for just before you brief the spec writer. Its limits are in the research page, "The reader call that is left". Make no other reader call. Then have the spec written for my approval.
 ```
 
 The code in `apps/` still has the older look. Our Phone app follows the library (#29).

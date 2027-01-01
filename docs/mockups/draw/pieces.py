@@ -3,12 +3,14 @@ import html
 import os
 import re
 
+from ink import INK
+
 FIRST = 170     # the middle of the first line of every page's content
 CORNER = 812    # the middle of the corner words
 KEYS = 600      # the top of the keyboard
 STOP = 742      # where a list stops above a corner word
 FLOOR = 862     # where a list stops on a page with no corner word
-SUBTOP = 186    # where choices start under a gray line below the title
+SUBTOP = 181 if os.environ.get("SIZE") == "large" else 186    # where choices start under a gray line below the title
 LARGE = os.environ.get("SIZE") == "large"  # draw every page with Larger text on
 e = html.escape
 P = {}
@@ -28,6 +30,44 @@ def grow(s):
 def curl(s):
     """Use the typographer's apostrophe, as the apps do."""
     return re.sub(r"(?<=[A-Za-z])(?:'|&#x27;)(?=[a-z])", "\u2019", s)
+
+
+def start(text, face):
+    """Text moved left by its first letter's blank space, so that the letter's shape starts on the margin."""
+    return f'<span style="margin-left:{-INK[face].get(html.unescape(text)[0], (0,))[0] / 1000}em">{text}</span>'
+
+
+def stop(text, face):
+    """Text moved right by its last letter's blank space, so that the letter's shape ends on the margin."""
+    return f'<span style="margin-right:{-INK[face].get(text[-1], (0, 0))[1] / 1000}em">{text}</span>'
+
+
+def trim(s):
+    """Set every title, name, note, and corner word by ink, as the first screen is."""
+    def each(pattern, move, face):
+        def line(m):
+            f = face(m[1]) if callable(face) else face
+            return m[1] + "<br>".join(move(t, f) if t else t for t in m[2].split("<br>"))
+        return lambda s: re.sub(pattern, line, s)
+    words = r"((?:[^<]|<br>)+)"
+    for step in (
+        each(r'(<h3 class="ti[^>]*>)' + words, start, "Mincho"),
+        each(r'(<div class="big"[^>]*>)' + words, start, "Mincho"),
+        each(r'(<a class="no[^>]*>)' + words, start, "Mincho"),
+        each(r'(<a class="yes[^>]*>)' + words, stop, "Mincho"),
+        each(r"(<b(?: [^>]*)?>)" + words, start, lambda tag: "Zen400" if "pl " in tag or "400" in tag else "Zen500"),
+        each(r'(<(?:h4|div class="nt[^>]*|div class="sb[^>]*|div class="tn[^>]*)>)' + words, start, "Zen400"),
+        each(r"(<(?:q|p)><span class=\"[^\"]*\">|<q>)" + words, start, "Zen400"),
+        each(r'(<span class="ri[^>]*>)' + words, stop, "Zen400"),
+    ):
+        s = step(s)
+    # A colon between digits sits low in the serif, so it is raised to their middle.
+    return re.sub(r'(<(?:h3 class="ti|div class="big)[^>]*>.*?)(?=</(?:h3|div)>)',
+                  lambda m: re.sub(r"(?<=\d):(?=\d)", '<span style="position:relative;top:-.131em">:</span>', m[1]), s)
+
+
+def finish(s):
+    return trim(curl(s))
 
 
 def go(to):
@@ -56,7 +96,7 @@ def corner(yes="", to="", no="", back="", keys=False, kind=""):
     s = f'<div class="co" style="top:{y-30}px">'
     if no:
         s += f'<a class="no {kind}"{go(back)}>{e(no)}</a>'
-    return s + (f'<a class="yes {kind}"{go(to)}>{e(yes)}</a>' if yes else "") + "</div>"
+    return s + (f'<a class="yes {kind}"{go(to)}>{e(yes).replace("…", "...")}</a>' if yes else "") + "</div>"
 
 
 def arrow(y, up=False):
@@ -89,9 +129,15 @@ def _keyboard():
 KEYBOARD = _keyboard()
 
 
-def snug(name):
-    """A name too long for the larger size keeps the normal one."""
-    return "snug" if LARGE and len(name) > 21 else ""
+def broken(name):
+    """A name too long for its line, broken with "|" at the last space that fits."""
+    wide = lambda t: sum(INK["Zen500"].get(ch, (0, 0, 290))[2] for ch in t) * at(28, 34) / 1000
+    if all(wide(part) <= 347 for part in name.split("|")): return name
+    lines = [""]
+    for word in name.replace("|", " ").split():
+        both = f"{lines[-1]} {word}".strip()
+        lines[-1:] = [both] if wide(both) <= 347 else [lines[-1], word]
+    return "|".join(lines)
 
 
 def shorter(what, time):
@@ -102,29 +148,31 @@ def shorter(what, time):
 
 def wrapped(name, height):
     """The height of a line, and its name broken at each "|" when it takes two lines."""
+    name = broken(name)
     return height + at(36, 42) * name.count("|"), "<br>".join(e(part) for part in name.split("|"))
 
 
 # A list: every line does the same thing.
 def one(name, right="", kind="", to="", plain=False):
     high, text = wrapped(name, at(60, 72))
-    return high, f'<div class="en h1" style="height:{high}px"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{text}</b>{c(right, "ri " + kind)}</div>'
+    return high, f'<div class="en h1" style="height:{high}px"{go(to)}><b class="{"pl " if plain else ""}">{text}</b>{c(right, "ri " + kind)}</div>'
 
 
 def two(name, what, time="", kind="", to="", plain=False):
     if LARGE: what, time = shorter(what, time)
     high, text = wrapped(name, at(86, 102))
-    return high, f'<div class="en h2" style="height:{high}px"{go(to)}><b class="{"pl " if plain else ""}{snug(name)}">{text}</b><p>{c(what, kind)}{" " if time else ""}{c(time, "tm")}</p></div>'
+    return high, f'<div class="en h2" style="height:{high}px"{go(to)}><b class="{"pl " if plain else ""}">{text}</b><p>{c(what, kind)}{" " if time else ""}{c(time, "tm")}</p></div>'
 
 
 def three(name, words, time, new=False, to=""):
     if LARGE and len(words) > 26: words = words[:25].rsplit(" ", 1)[0].rstrip("…,.") + "…"
     if new: time = time.replace("Today", "today").replace("Yesterday", "yesterday")
-    return at(120, 142), f'<div class="en h3"{go(to)}><b class="{snug(name)}">{e(name)}</b><q>{e(words)}</q><p>{c("New", "och") + "&ensp;" if new else ""}{c(time, "tm")}</p></div>'
+    high, text = wrapped(name, at(120, 142))
+    return high, f'<div class="en h3" style="height:{high}px"{go(to)}><b class="">{text}</b><q>{e(words)}</q><p>{c("New", "och") + "&ensp;" if new else ""}{c(time, "tm")}</p></div>'
 
 
 def listing(items, top=None, stop=STOP, more=None):
-    first = {60: 30, 86: 28, 120: 31, 72: 36, 102: 33, 142: 37, 122: 28, 144: 33}[items[0][0]]
+    first = {"h1": at(30, 35), "h2": at(28, 33), "h3": at(29, 34)}[re.search(r"en (h\d)", items[0][1])[1]]
     y = FIRST - first if top is None else top
     room, used, seen = stop - y + 4, 0, 0
     for h, _ in items:
@@ -152,7 +200,7 @@ def group(*rows, head=""):
     return f'<div class="gr">{f"<h4>{e(head)}</h4>" if head else ""}{"".join(rows)}</div>'
 
 
-def choices(*groups, top=FIRST - 30):
+def choices(*groups, top=FIRST - at(30, 35)):
     return f'<div class="ch" style="top:{top}px">{"".join(groups)}</div>'
 
 
@@ -190,7 +238,7 @@ NAV = ('<svg class="nav" width="411" height="48"><path d="M105 18v12l-10-6z"/><c
 
 
 def frame(body, night=False):
-    return f'<div class="ph {"night" if night else ""}"><i class="cam"></i><div class="pg">{curl(grow(body) if LARGE else body)}</div>{NAV}</div>'
+    return f'<div class="ph {"night" if night else ""}"><i class="cam"></i><div class="pg">{finish(grow(body) if LARGE else body)}</div>{NAV}</div>'
 
 
 def shot(key, caption, note="", night=False):
@@ -210,37 +258,37 @@ figcaption span{font-size:16px;color:#e9e4de;display:block;line-height:1.4}.fit{
 .night{--bg:#151310;--panel:#221F1C;--main:#D0CDCA;--second:#AEABA6;--faint:#918D87;--thin:#6B6660;--wis:#C3AED4;--och:#D3B178}
 .pg{position:absolute;inset:0}.cam{position:absolute;left:194px;top:18px;width:23px;height:23px;border-radius:50%;background:#000;z-index:3}
 .nav{position:absolute;left:0;bottom:0;fill:var(--main)}.nb{position:absolute;bottom:0;width:80px;height:48px}
-.ti{position:absolute;left:30px;top:54px;margin:0;font:400 48px/57px Mincho;white-space:nowrap}.ti.small{font-size:40px;line-height:50px;top:58px}
+.ti{position:absolute;left:32px;top:54px;margin:0;font:400 48px/57px Mincho;white-space:nowrap}.ti.small{font-size:40px;line-height:50px;top:61px}
 .co{position:absolute;left:0;right:0;height:60px;display:flex;font:34px/60px Mincho}.co a{flex:none;min-width:50%;padding:0 32px;white-space:nowrap}.co .yes{text-align:right;margin-left:auto}.co .no{text-align:left}.co .wait{color:var(--faint)}.co .later{visibility:hidden}
-.tl{position:absolute;left:0;right:0;top:50px;height:64px}.tl .op{top:25px}.mo{position:absolute;left:390px}.op{position:absolute;right:13px;top:24px}.bars{margin-left:auto;align-self:center}
+.tl{position:absolute;left:0;right:0;top:50px;height:64px}.tl .op{top:32px}.mo{position:absolute;left:387px}.op{position:absolute;right:13px;top:27px}.bars{margin-left:auto;align-self:center;position:relative;top:3.6px}
 .kb{position:absolute;left:0;right:0;height:266px;padding-top:10px;background:var(--bg);color:var(--main)}
 .kr{display:flex;justify-content:center;height:62px} .kr span{display:flex;align-items:center;justify-content:center;font:25px/62px Zen}
 .kr .ks{font-size:20px;color:var(--second)} .kr .sp{width:88%;height:1.5px;background:var(--faint)}
 b{font-weight:500}.li,.ch{position:absolute;left:0;right:0}.li,.cv{overflow-y:auto;scrollbar-width:none;overscroll-behavior:none}.li{scroll-snap-type:y mandatory}.en{scroll-snap-align:start;flex:none}.upa{visibility:hidden}.li{clip-path:inset(0 0 2px 0)}.en{margin:0 32px;position:relative;display:flex;flex-direction:column;justify-content:center}
 .en+.en:before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px solid var(--hair)}
 .en b,.ro b{font:500 28px/36px Zen;white-space:nowrap}.en b.pl{font-weight:400}.h1{height:60px;flex-direction:row;justify-content:flex-start;align-items:center}.h2{height:86px}.h3{height:120px}
-.ri{margin-left:auto;padding-left:16px;font:20px/36px Zen;color:var(--second);white-space:nowrap}.ri.wis,.ri.och{font-weight:500}
+.ri{position:relative;top:3.5px;margin-left:auto;padding-left:16px;font:20px/36px Zen;color:var(--second);white-space:nowrap}.ri.wis,.ri.och{font-weight:500}
 .wis{color:var(--wis)!important;font-weight:500}.och{color:var(--och)!important;font-weight:500}.tm{color:var(--faint)}
 .en p{margin:0;font:20px/30px Zen;color:var(--second);white-space:nowrap}.en q{quotes:none;font:23px/32px Zen;white-space:nowrap}
 .gr+.gr{margin-top:46px}.gr h4{margin:0 32px 2px;font:400 20px/30px Zen;color:var(--second)}
 .ro{position:relative;height:60px;padding:0 32px;display:flex;align-items:center}.nt{margin:-11px 32px 11px;font:20px/28px Zen;color:var(--second)}
-.sl{margin-left:auto;width:158px;height:5px;border-radius:3px;background:var(--hair)}.sl i{display:block;height:7px;margin-top:-1px;border-radius:4px;background:var(--main)}
-.wo{position:absolute;left:32px;right:32px}.wo p{margin:0 0 20px;font:23px/36px Zen}
+.sl{position:relative;top:4px;margin-left:auto;width:158px;height:5px;border-radius:3px;background:var(--hair)}.sl i{display:block;height:7px;margin-top:-1px;border-radius:4px;background:var(--main)}
+.wo{position:absolute;left:30.8px;right:32px}.wo p{margin:0 0 20px;font:23px/36px Zen}
 .ty{position:absolute;left:32px;right:32px;height:48px;font:28px/42px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}.gh{color:var(--faint)}
 .cur{display:inline-block;width:2px;height:28px;background:var(--wis);vertical-align:-5px;margin:0 2px}.tn{position:absolute;left:32px;right:32px;font:20px/30px Zen;color:var(--second)}
 .cv{position:absolute;left:12px;right:32px;top:142px;font:23px/34px Zen;padding-left:20px}.cv>div{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end}.cv .mine{max-width:300px}
 .t{width:fit-content;max-width:292px;margin:0 0 18px -14px;background:var(--panel);border-radius:12px;padding:8px 14px 10px}.t p{margin:0}.t b{font:500 20px/28px Zen;color:var(--second)}
 .t.mine{background:none;margin-left:auto;padding:0}.when{font:20px/30px Mincho;color:var(--second);text-align:center;margin:4px 0 16px}
 .ms{position:absolute;left:32px;width:250px;min-height:40px;font:23px/36px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}.ms.wide{width:347px}
-.sb{position:absolute;left:32px;max-width:347px;font:20px/30px Zen;color:var(--second)}.big{position:absolute;left:29px;font:60px/76px Mincho;white-space:nowrap}
-.fs{position:absolute;white-space:nowrap}.ap{font:48px/72px Mincho}.key{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);left:20px;right:20px;top:230px;text-align:center;font:44px/104px Mincho}
+.sb{position:absolute;left:32px;max-width:347px;font:20px/30px Zen;color:var(--second)}.big{position:absolute;left:32px;font:60px/76px Mincho;white-space:nowrap}
+.nt.och,.tn.och,.sb.och,.wo .och{font-weight:500}.fs{position:absolute;white-space:nowrap}.ap{font:48px/72px Mincho}.key{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);left:20px;right:20px;top:230px;text-align:center;font:44px/104px Mincho}
 """
 
 # Larger text: everything grows by a fifth except titles, app names, the clock, keys, and corner words.
 if LARGE:
     CSS += """
-.en b,.ro b{font-size:34px;line-height:42px}.en b.snug{font-size:28px}.h1,.ro{height:72px}.h2{height:102px}.h3{height:142px}.op{top:29px}
-.ri{font-size:24px}.en p{font-size:24px;line-height:34px}.en q{font-size:27.5px;line-height:38px;overflow:hidden;text-overflow:ellipsis}
+.en b,.ro b{font-size:34px;line-height:42px}.h1,.ro{height:72px}.h2{height:102px}.h3{height:142px}.op{top:33.5px;transform:scale(1.2)}.mo{transform:scale(1.2)}.bars{top:6.2px}.sl{top:4.6px}
+.ri{font-size:24px;top:4.5px}.en p{font-size:24px;line-height:34px}.en q{font-size:27.5px;line-height:38px;overflow:hidden;text-overflow:ellipsis}
 .nt,.tn{font-size:24px;line-height:33px}.gr h4,.sb,.when{font-size:24px}.wo p{font-size:27.5px;line-height:42px}.ty{font-size:34px}
-.cv{font-size:27.5px;line-height:39px}.t{max-width:312px}.t b{font-size:24px;line-height:32px}.ms{font-size:27.5px;line-height:42px}.tl .op{top:25px}.kr span,.kr .ks{font-family:Zen}
+.cv{font-size:27.5px;line-height:39px}.t{max-width:312px}.t b{font-size:24px;line-height:32px}.ms{font-size:27.5px;line-height:42px}.tl .op{top:32px}.kr span,.kr .ks{font-family:Zen}
 """

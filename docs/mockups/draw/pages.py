@@ -9,9 +9,6 @@ EDGE, LOW, HIGH, STEP = 32, 841, 85, 72  # the margin, More's baseline on each p
 # The space at the left of each capital, in thousandths of its size.
 SERIF = dict(A=5, B=55, C=58, D=56, E=55, F=55, G=58, H=55, I=55, J=-4, K=55, L=55, M=58, N=48, O=58, P=55, Q=58, R=54, S=50, T=31,
              U=47, V=16, W=19, X=15, Y=27, Z=23)
-SANS = dict(M=83, T=38, W=29, F=83, S=68, J=29, A=20, D=83, N=83, O=65)
-# The space at the right of the letters a line there ends in.
-ENDS = {"M": 84, "a": 37, "%": 57}
 # The clock's spacing in thousandths of its size: a digit's left, right, before a colon, after a colon, and its own left space.
 DIGITS = {"0": (2, 2, -25, 15, 47), "1": (-32, -21, -68, -19, 83), "2": (-7, 0, -20, 9, 49), "3": (-9, -4, -25, 14, 50), "4": (0, 5, 9, 35, 29),
           "5": (7, -4, -25, 22, 42), "6": (1, -1, -20, 17, 47), "7": (-12, -13, -35, 11, 53), "8": (-5, -7, -26, 14, 50), "9": (5, -6, -31, 26, 38)}
@@ -39,7 +36,7 @@ def clock(time):
 def right(text, top, line, kind="", to="", dot=False, y=""):
     """One small line that ends on the right margin. A dot sits inside the margin, after the words."""
     size = at(20, 24)
-    edge = EDGE if dot else EDGE - ENDS[text[-1]] * size / 1000
+    edge = EDGE if dot else EDGE - INK["Zen400"][text[-1]][1] * size / 1000
     mark = f'<i class="dot" style="width:8px;height:8px;margin-left:8px;vertical-align:{at(3, 4.5)}px"></i>' if dot else ""
     return f'<a class="fs {kind}"{y} style="right:{edge:.2f}px;top:{top}px;font:{size}px/{line}px Zen"{go(to)}>{e(text)}{mark}</a>'
 
@@ -49,7 +46,7 @@ def first(time, day, date="December 30", now=None, dot=False, new=False):
     size, step, top = at(25, 30), at(36, 42), at(265, 269)
     s = right("62%", at(13.6, 13.4), 30, "bt", y=' data-y="211"') + clock(time)
     for k, text in enumerate((day, date)):
-        s += f'<div class="fs da" data-y="{top+k*step}" style="left:{EDGE-SANS[text[0]]*size/1000:.2f}px;top:{top+k*step-at(29, 34)}px;font:{size}px/{step}px Zen">{text}</div>'
+        s += f'<div class="fs da" data-y="{top+k*step}" style="left:{EDGE-INK["Zen400"][text[0]][0]*size/1000:.2f}px;top:{top+k*step-at(29, 34)}px;font:{size}px/{step}px Zen">{text}</div>'
     for k, (app, to) in enumerate(APPS):
         s += name(app, 553 + STEP * k, 48, to=to, kind="ap", after="<i class=dot></i>" if new and app == "Messages" else "")
     if now: s += right(now[0], at(808.3, 807), 48, "ln now", now[1], dot)
@@ -71,6 +68,8 @@ P["firstring"] = first("2:29", "Wednesday afternoon", now=("Anna is calling", "r
 P["firstday"] = first("8:41", "Monday morning", "January 4", now=("Dentist at 9:30 AM", "event"), dot=True)
 P["firstlong"] = first("3:02", "Tuesday afternoon", "January 5", now=(at("Dinner with… at 6:30 PM", "Dinner… at 6:30 PM"), "event"), dot=True)
 P["firsttimer"] = first("4:58", "Saturday afternoon", "January 2", now=("Timer until 5:15 PM", "timer"))
+P["firstcity"] = first("4:58", "Saturday afternoon", "January 2", now=("Lisbon time", "zone"))
+P["firstcitylong"] = first("11:58", "Wednesday afternoon", "September 30", now=("San Francisco time", "zone"))
 P["firstq"] = first("9:40", "Wednesday night", now=("Quiet until 7:00 AM", "quieton"))
 P["more"] = more(MORE)
 P["moretwelve"] = more(sorted(MORE + [("Authenticator", ""), ("Mail", "")]))
@@ -89,7 +88,7 @@ def keypad(number):
 P["keypad"] = keypad("") + corner("Call", "talking", "Undo", "", kind="later")
 P["keypad2"] = keypad("(907) 555-01") + corner("Call", "talking", "Undo", "")
 def person(name, *ways, lines=1, edit=True):
-    return title(name, lines) + listing(list(ways), top=FIRST - 28 + 50 * (lines - 1)) + corner("Edit" if edit else "Add", "edit" if edit else "edit")
+    return title(name, lines) + listing(list(ways), top=FIRST - at(28, 33) + 50 * (lines - 1)) + corner("Edit" if edit else "Add", "edit" if edit else "edit")
 P["el"] = person("Elizabeth|Montgomery-Hale", two("Call Mobile", "555-0142", to="talking"), two("Call Work", "555-0167", to="talking"), two("Message", "Last text", "today at 2:10 PM", to="chat"), two("Send a photo", "From Photos", to="photos"), two("All calls", "Missed", "today at 2:10 PM", "och", "allcalls"), lines=2)
 P["sam"] = person("Sam Ortiz", two("Call Mobile", "555-0118", to="talking"), two("Message", "No texts yet", to="chat"), two("Send a photo", "From Photos", to="photos"), two("All calls", "Called you", "yesterday at 5:02 PM", to="allcalls"))
 P["anna"] = person("Anna", two("Call Mobile", "555-0131", to="talking"), two("Message", "Last text", "today at 2:31 PM", to="chat"), two("Send a photo", "From Photos", to="photos"), two("All calls", "You called", "today at 1:15 PM", to="allcalls"))
@@ -102,12 +101,12 @@ P["delete"] = title("Delete Sam?") + words("Their number leaves Contacts. Your t
 # A call
 def ringing(name, line, size=60):
     n = name.split("|")
-    s = f'<div class="big" style="top:54px;{"" if size == 60 else "font-size:40px;line-height:50px;top:58px"}">{"<br>".join(n)}</div>'
-    y = (54 + 76 * len(n)) if size == 60 else 58 + 50 * len(n)
+    s = f'<div class="big" style="top:54px;{"" if size == 60 else "font-size:48px;line-height:57px;top:54px"}">{"<br>".join(n)}</div>'
+    y = (54 + 76 * len(n)) if size == 60 else 54 + 57 * len(n)
     return s + f'<div class="sb" style="top:{y+4}px">{line}</div>'
 P["ring"] = ringing("Anna", "Calling from Mobile") + listing([one("Decline and text", to="write2")], top=660, stop=760) + corner("Answer", "talking", "Decline", "back")
-P["ringlong"] = ringing("Christopher|Vandenberg", "Calling from Work") + listing([one("Decline and text")], top=660, stop=760) + corner("Answer", "talking", "Decline", "back")
-P["ringunk"] = ringing("(907) 555-0199", "Not in Contacts. Anchorage, Alaska", 40) + listing([one("Decline and text")], top=660, stop=760) + corner("Answer", "talking", "Decline", "back")
+P["ringlong"] = ringing("Christopher|Vandenberg", "Calling from Work", 48) + listing([one("Decline and text")], top=660, stop=760) + corner("Answer", "talking", "Decline", "back")
+P["ringunk"] = ringing("(907) 555-0199", "Not in Contacts. Anchorage, Alaska", 48) + listing([one("Decline and text")], top=660, stop=760) + corner("Answer", "talking", "Decline", "back")
 def during(name, sub, *g, end="End", lines=1):
     y = 114 + 50 * (lines - 1)
     return title(name, lines) + f'<div class="sb" style="top:{y}px">{sub}</div>' + choices(*g, top=y + 72) + corner(end, "ended")
@@ -178,5 +177,5 @@ P["clear"] = title("Clear history?") + words("This clears every text and the lis
 P["erase"] = title("Erase everything?", 2) + words("This erases every text, call, contact, photo, and app on the phone.", "Last backup: December 30.", "Setting it up again takes a computer with Semaphone's tool.", ("It can't be undone.", "och")) + corner("Erase", "", "Cancel", "back")
 P["lisbon"] = title("Still in Lisbon?") + words("This phone seems to be somewhere else now. Its clock and alarms are still on Lisbon time.") + corner("Change", "zone", "Keep", "back")
 P["report"] = title("Report a problem", 2) + typed("The alarm was quiet", note="This is public. Leave out names.") + corner("Send", "back", keys=True) + KEYBOARD
-P["reportsend"] = P["report"].replace('<a class="yes "', '<a class="yes wait"').replace(">Send<", ">Sending…<")
+P["reportsend"] = P["report"].replace('<a class="yes "', '<a class="yes wait"').replace(">Send<", ">Sending...<")
 P["leave"] = title("Leave without|saving?", 2) + words("What you changed on this page will be lost.", top=FIRST + 32) + corner("Leave", "contacts", "Cancel", "back")
