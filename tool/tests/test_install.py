@@ -59,9 +59,18 @@ def built(tmp_path: Path, program: Program) -> SignedBy:
     return make
 
 
-def test_an_install_runs_its_steps_in_order(stand_in: Phones, setup: Path, built: SignedBy):
+@pytest.mark.parametrize(
+    ("folder", "allows_dnd"),
+    [
+        ("install", []),
+        ("install-quiet", [f"cmd notification allow_dnd {install.SLAUNCHER}"]),
+    ],
+)
+def test_an_install_runs_its_steps_in_order(
+    stand_in: Phones, setup: Path, built: SignedBy, folder: str, allows_dnd: list[str]
+):
     apk = built(CERT)
-    phone = stand_in("install/install")
+    phone = stand_in(f"install/{folder}")
     assert phone.run("install", "example", str(apk)) == 0
 
     slauncher = install.SLAUNCHER
@@ -70,6 +79,7 @@ def test_an_install_runs_its_steps_in_order(stand_in: Phones, setup: Path, built
         f"pm grant {slauncher} android.permission.CAMERA",
         f"settings put secure semaphone_layout {shlex.quote(LAYOUT)}",
         f"cmd notification allow_listener {install.LISTENER}",
+        *allows_dnd,
         f"cmd package set-home-activity {slauncher}",
         "cmd uimode night auto",
         "cmd package list packages --show-versioncode",
@@ -184,6 +194,7 @@ def test_a_layout_is_as_long_as_android_counts_it(setup: Path):
     [
         ("not-installed", 1, "adb install failed with exit 1"),
         ("listener-refused", 5, "didn't let Slauncher read notifications"),
+        ("dnd-refused", 6, "didn't let Slauncher use Do Not Disturb"),
     ],
 )
 def test_an_install_stops_at_the_first_failure(
@@ -227,7 +238,16 @@ def test_permissions_that_cant_be_read_are_a_failure(
     )
     stand_in(str(folder))
     with pytest.raises(install.InstallError, match="can't be read"):
-        install.missing_permissions(Adb("EXAMPLE0001"))
+        install.permissions(Adb("EXAMPLE0001"))
+
+
+def test_neither_command_drops_the_dnd_access(stand_in: Phones, built: SignedBy):
+    phone = stand_in("install/install-quiet")
+    assert phone.run("install", "example", str(built(CERT))) == 0
+    assert stand_in("install/back").run("back", "example") == 0
+    assert "allow_dnd" in str(phone.calls())
+    assert "uimode night yes" in str(phone.calls())
+    assert "disallow_dnd" not in str(phone.calls())
 
 
 def test_back_makes_lineages_launcher_home_and_dark(stand_in: Phones):

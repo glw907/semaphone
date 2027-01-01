@@ -1,0 +1,38 @@
+Current Notification Manager state (filtered to zen):
+
+  Zen Mode:
+    mInterruptionFilter=2
+    mZenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS
+    mConsolidatedPolicy=NotificationManager.Policy[priorityCategories=PRIORITY_CATEGORY_CALLS,PRIORITY_CATEGORY_REPEAT_CALLERS,PRIORITY_CATEGORY_ALARMS,priorityCallSenders=PRIORITY_SENDERS_STARRED,priorityMessageSenders=PRIORITY_SENDERS_STARRED,priorityConvSenders=important,suppressedVisualEffects=,hasPriorityChannels=true,allowPriorityChannels=true]
+    mConsolidatedDeviceEffects=[]
+    mConfigs[u=0]=ZenModeConfig[user=0
+hasPriorityChannels=true,
+automaticRules={
+ZenRule[id=made-up-sleeping,state=STATE_TRUE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://com.example.clock/sleep,pkg=com.example.clock,component=null,configActivity=ComponentInfo{com.example.clock/com.example.clock.Page},creationTime=1799990000000,enabler=null,zenPolicy=null,condition=Condition[state=STATE_TRUE,id=condition://com.example.clock/sleep,summary=,line1=,line2=,icon=0,source=SOURCE_UNKNOWN,flags=2],deviceEffects=null,allowManualInvocation=false,iconResName=null,triggerDescription=null,type=0,disabledOrigin=0,legacySuppressedEffects=0,lastActivation=null,lastManualActivation=null,lastDeactivation=null,lastManualDeactivation=null],
+ZenRule[id=made-up-quiet,state=STATE_FALSE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Quiet,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=semaphone://quiet/hour/1800001800,pkg=io.github.glw907.semaphone.slauncher,component=null,configActivity=ComponentInfo{io.github.glw907.semaphone.slauncher/io.github.glw907.semaphone.slauncher.Page},creationTime=1799990000000,enabler=null,zenPolicy=null,condition=Condition[state=STATE_FALSE,id=semaphone://quiet/hour/1800001800,summary=,line1=,line2=,icon=0,source=SOURCE_UNKNOWN,flags=2],deviceEffects=null,allowManualInvocation=false,iconResName=null,triggerDescription=null,type=0,disabledOrigin=0,legacySuppressedEffects=0,lastActivation=null,lastManualActivation=null,lastDeactivation=null,lastManualDeactivation=null]},
+manualRule=null,
+deletedRules={}]
+    mUser=0
+    mConfig=ZenModeConfig[user=0
+hasPriorityChannels=true,
+automaticRules={
+ZenRule[id=made-up-sleeping,state=STATE_TRUE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://com.example.clock/sleep,pkg=com.example.clock,component=null,configActivity=ComponentInfo{com.example.clock/com.example.clock.Page},creationTime=1799990000000,enabler=null,zenPolicy=null,condition=Condition[state=STATE_TRUE,id=condition://com.example.clock/sleep,summary=,line1=,line2=,icon=0,source=SOURCE_UNKNOWN,flags=2],deviceEffects=null,allowManualInvocation=false,iconResName=null,triggerDescription=null,type=0,disabledOrigin=0,legacySuppressedEffects=0,lastActivation=null,lastManualActivation=null,lastDeactivation=null,lastManualDeactivation=null],
+ZenRule[id=made-up-quiet,state=STATE_FALSE,enabled=TRUE,conditionOverride=OVERRIDE_NONE,name=Quiet,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=semaphone://quiet/hour/1800001800,pkg=io.github.glw907.semaphone.slauncher,component=null,configActivity=ComponentInfo{io.github.glw907.semaphone.slauncher/io.github.glw907.semaphone.slauncher.Page},creationTime=1799990000000,enabler=null,zenPolicy=null,condition=Condition[state=STATE_FALSE,id=semaphone://quiet/hour/1800001800,summary=,line1=,line2=,icon=0,source=SOURCE_UNKNOWN,flags=2],deviceEffects=null,allowManualInvocation=false,iconResName=null,triggerDescription=null,type=0,disabledOrigin=0,legacySuppressedEffects=0,lastActivation=null,lastManualActivation=null,lastDeactivation=null,lastManualDeactivation=null]},
+manualRule=null,
+deletedRules={}]
+    mSuppressedEffects=0
+    mDefaultPhoneApp=ComponentInfo{com.example.phone/com.example.phone.Main}
+    RepeatCallers.mThresholdMinutes=15
+
+  Zen Log:
+
+  Condition providers:
+    Allowed condition providers:
+      com.example.clock:io.github.glw907.semaphone.slauncher (user: 0 isPrimary: true)
+       (user: 0 isPrimary: false)
+    Approved uids for user 0: {10234}
+    Has user set:
+    mRecords(0):
+    mSystemConditionProviders: [countdown, event, schedule]
+
+  Group summaries:
