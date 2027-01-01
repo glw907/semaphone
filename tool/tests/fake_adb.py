@@ -16,6 +16,8 @@ are "shell" and then the one line the phone's shell reads. The other keys may be
     puts         a file or folder in the folder to copy to the command's last argument, as
                  `adb pull` does
 
+With `FAKE_ADB_STDIN` set, each call adds what it read from standard input to the file it names.
+
 A call with no reply, or with no serial, exits 99, so a test can't pass on a command it forgot.
 """
 
@@ -53,6 +55,9 @@ def main() -> int:
     log = Path(os.environ["FAKE_ADB_LOG"])
     with log.open("a") as file:
         file.write(json.dumps(sys.argv[1:]) + "\n")
+    if "FAKE_ADB_STDIN" in os.environ:
+        with Path(os.environ["FAKE_ADB_STDIN"]).open("ab") as file:
+            file.write(sys.stdin.buffer.read())
 
     calls = [json.loads(line) for line in log.read_text().splitlines()]
     replies = tomllib.loads((folder / "replies.toml").read_text(encoding="utf-8"))["reply"]
