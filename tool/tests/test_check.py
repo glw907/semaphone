@@ -1,5 +1,5 @@
-import re
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -7,6 +7,16 @@ from conftest import FIXTURES, Phones, write_replies
 
 from semaphone import SemaphoneError, addon, addon_phone, check, config, install
 from semaphone.adb import Adb
+
+
+def only(
+    monkeypatch: pytest.MonkeyPatch,
+    checks: dict[str, addon_phone.Check],
+    notes: dict[str, Callable[[Adb], bool]] | None = None,
+):
+    """Run only these, so that a new check or note needs no replies here."""
+    monkeypatch.setattr(check, "CHECKS", checks)
+    monkeypatch.setattr(check, "NOTES", notes or {})
 
 
 # The spec's four states come first. The rest are other ways a call stays silent.
@@ -56,9 +66,7 @@ def test_check_prints_a_line_and_names_the_phone_in_every_call(
     line: str,
     code: int,
 ):
-    # Only this check, so that a new one needs no replies here.
-    monkeypatch.setattr(check, "CHECKS", {"calls ring": check.calls_ring})
-    monkeypatch.setattr(check, "NOTES", {})
+    only(monkeypatch, {"calls ring": check.calls_ring})
     phone = stand_in(f"check/{state}")
     assert phone.run("check", "example") == code
     assert capsys.readouterr().out == line
@@ -112,8 +120,7 @@ def test_what_an_install_leaves(
     (setup.parent / "records/example.toml").write_text(
         f'"com.example.clock" = 42\n"{install.SLAUNCHER}" = 3\n'
     )
-    monkeypatch.setattr(check, "CHECKS", INSTALL_CHECKS)
-    monkeypatch.setattr(check, "NOTES", {})
+    only(monkeypatch, INSTALL_CHECKS)
     assert stand_in(f"install/{state}").run("check", "example") == (1 if any(reasons) else 0)
     assert capsys.readouterr().out.splitlines() == [
         f"FAIL {name}: {reason}" if reason else f"ok {name}"
@@ -280,8 +287,7 @@ def test_rules_that_cant_be_read_never_look_off(
     tmp_path: Path,
     zen: str,
 ):
-    monkeypatch.setattr(check, "CHECKS", {})
-    monkeypatch.setattr(check, "NOTES", {"quiet-on": check.quiet_is_on})
+    only(monkeypatch, {}, {"quiet-on": check.quiet_is_on})
     zen_phone(stand_in, tmp_path / "phone", zen)
     assert stand_in(str(tmp_path / "phone")).run("check", "example") == 1
     assert capsys.readouterr().out == f"FAIL note quiet-on: {RULES_UNREADABLE}\n"
@@ -305,7 +311,7 @@ def test_favorites_that_cant_be_read_fail_and_show_nothing(
     monkeypatch.setattr(check, "CHECKS", {})
     folder = shutil.copytree(FIXTURES / "check/quiet-off", tmp_path / "phone")
     replies = (folder / "replies.toml").read_text()
-    changed = re.sub(r"Row: 0 _id=7", "Row: 0 display_name=Example 555-0100", replies)
+    changed = replies.replace("Row: 0 _id=7", "Row: 0 display_name=Example 555-0100")
     assert changed != replies
     (folder / "replies.toml").write_text(changed)
     assert stand_in(str(folder)).run("check", "example") == 1
@@ -355,8 +361,7 @@ def test_check_covers_the_addon(
     state: str,
     reasons: list[str | None],
 ):
-    monkeypatch.setattr(check, "CHECKS", {"first": lambda phone, adb: None})
-    monkeypatch.setattr(check, "NOTES", {})
+    only(monkeypatch, {"first": lambda phone, adb: None})
     phone = stand_in(f"check/{state}")
     assert phone.run("check", "example", "--addon") == int(any(reasons))
     lines = [
@@ -369,8 +374,7 @@ def test_check_covers_the_addon(
 def test_check_leaves_the_addon_alone_unless_asked(
     stand_in: Phones, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
-    monkeypatch.setattr(check, "CHECKS", {"first": lambda phone, adb: None})
-    monkeypatch.setattr(check, "NOTES", {})
+    only(monkeypatch, {"first": lambda phone, adb: None})
     phone = stand_in("check/addon-bad")
     assert phone.run("check", "example") == 0
     assert capsys.readouterr().out == "ok first\n"

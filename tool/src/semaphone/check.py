@@ -6,6 +6,7 @@ an imitation as a reason to fail.
 """
 
 import argparse
+import functools
 import re
 from collections.abc import Callable
 
@@ -29,7 +30,9 @@ class CheckError(SemaphoneError):
     """The phone's answer can't be read, so nothing can be said about it."""
 
 
+@functools.cache
 def _dnd_listing(adb: Adb) -> str:
+    """Read the listing once, so that every line `check` prints is about the same moment."""
     return adb.shell("dumpsys", "notification", "--zen")
 
 
@@ -39,17 +42,20 @@ def _rules_on(zen: str) -> list[str]:
     A rule is on by the same test as ZenModeConfig.java:2646-2656. Its fields come before its name.
     A removed rule is never on (ZenModeHelper.java:896-902), so those need no skipping.
     """
+    unreadable = CheckError("the phone's list of Do Not Disturb rules can't be read")
     # From the first line that looks like the start to the last that looks like the end, so that an
-    # imitation adds rules and can't hide one.
-    listed = re.search(
-        r"^ *mConfig=ZenModeConfig\[.*?^automaticRules=\{(.*^manualRule=(?:null|ZenRule\[).*)"
-        r"^ *mSuppressedEffects=",
-        zen,
-        re.MULTILINE | re.DOTALL,
-    )
-    first, *rules = listed[1].split("ZenRule[id=") if listed else [""]
-    if not listed or "DUMP TIMEOUT" in zen or first.strip() and not first.startswith("}"):
-        raise CheckError("the phone's list of Do Not Disturb rules can't be read")
+    # imitation adds rules and can't hide one. One pattern for the whole would take seconds on a
+    # listing that imitates many of these lines.
+    _, _, config = zen.partition("    mConfig=ZenModeConfig[")
+    _, _, config = config.partition("\nautomaticRules={")
+    listed, _, _ = config.rpartition("\n    mSuppressedEffects=")
+    if "DUMP TIMEOUT" in zen or not re.search(
+        r"^manualRule=(?:null|ZenRule\[)", listed, re.MULTILINE
+    ):
+        raise unreadable
+    first, *rules = listed.split("ZenRule[id=")
+    if first.strip() and not first.startswith("}"):
+        raise unreadable
     found = []
     for rule in rules:
         fields = re.match(
@@ -57,7 +63,7 @@ def _rules_on(zen: str) -> list[str]:
             rule,
         )
         if not fields:
-            raise CheckError("the phone's list of Do Not Disturb rules can't be read")
+            raise unreadable
         state, enabled, override = fields.groups()
         if enabled == "TRUE" and (
             override == "ACTIVATE" or override == "NONE" and state in ("TRUE", "UNKNOWN")
