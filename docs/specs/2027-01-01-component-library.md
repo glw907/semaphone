@@ -313,28 +313,30 @@ with the choices that didn't pass the screen in "Choices screened out".
 | `ink` | first | `tokens` |  | 85 | visual | Opus, medium |
 | `frames` | first | `ink` |  | 80 | visual, model | Opus, medium |
 | `lists` | first | `frames` |  | 85 | visual | Opus, medium |
-| `choices` | first | `lists` |  | 85 | visual | Opus, medium |
+| `choices` | first | `frames` |  | 85 | visual | Opus, medium |
 | `typing` | first | `lists` |  | 75 | visual | Opus, medium |
 | `report` | first | `typing` |  | 45 | visual, security | Opus, medium |
 | `first-screen` | first | `lists` |  | 85 | visual | Opus, medium |
-| `home` | first | `first-screen` |  | 70 | visual, security | Opus, medium |
-| `quiet` | first | `home` | `choices` | 70 | visual, security | Opus, medium |
-| `example` | first | `quiet` | `theme` | 75 | visual, model | Opus, medium |
-| `keys` | second | `example` | `theme-addon`, `report` | 75 | visual | Opus, medium |
+| `home` | first | `first-screen` | `quiet` | 70 | visual, security | Opus, medium |
+| `quiet` | first | `lists` | `choices` | 70 | visual, security | Opus, medium |
+| `example` | first | `choices` | `lists`, `theme` | 75 | visual, model | Opus, medium |
+| `keys` | second | `frames` |  | 75 | visual | Opus, medium |
 | `calls` | second | `keys` |  | 60 | visual | Opus, medium |
-| `month` | second | `calls` |  | 60 | visual | Opus, medium |
+| `month` | second | `keys` |  | 60 | visual | Opus, medium |
 | `lines` | second | `keys` |  | 70 | visual | Opus, medium |
-| `talk` | second | `lines` |  | 80 | visual | Opus, medium |
-| `reading` | second | `talk` |  | 65 | visual | Opus, medium |
-| `close` | second | `month` | `reading` | 85 |  | Opus, medium |
+| `talk` | second | `keys` | `reading` | 80 | visual | Opus, medium |
+| `reading` | second | `keys` |  | 65 | visual | Opus, medium |
+| `close` | second | `calls` | `month`, `lines`, `talk`, `reading` | 85 |  | Opus, medium |
 
 The 25 tasks plan 1,820 minutes. The foundations run in series, with `fonts` and `fonts-addon` beside them, and reach
-`lists` at 535. Side by side with them, `theme` and `theme-addon` end at 425. After `lists`, three lines run together,
-and the first half ends with `example` at 835. Sitting 10 comes there. `keys` then opens two lines, `calls` to `month`
-and `lines` to `reading`, and `close` ends the longest path at 1,210. Code needs only some of this order: `report` needs
-`typing`, `home` needs `first-screen`, `quiet` needs `home` and `choices`, `calls` needs `keys`, and `talk` and
-`reading` need `typing`. The rest keeps sessions at once to four, and keeps the second half behind the sitting. The
-minutes come from `task-report`, in `research`, "Minutes and spend". The goal's time clause is twice those minutes.
+`lists` at 535. Side by side with them, `theme` and `theme-addon` end at 425. `choices` and `keys` start beside `lists`.
+`first-screen` to `home`, `quiet`, `example`, and `typing` to `report` then run together, and the first half ends with
+`home` at 690. Sitting 10 comes there. Once `keys` merges, `calls`, `month`, `lines`, and `reading` start together,
+`talk` follows `reading`, and `close` ends the longest path at 920. Code needs only some of this order: `report` needs
+`typing`, `home` needs `first-screen`, `quiet` and `example` need `choices`, `calls` needs `keys`, and `talk` needs the
+picture from `reading`. The rest keeps apart tasks that share a file, and keeps the second half behind the sitting.
+Geoff approved this order on 2027-01-01 in place of the first one ("yes"). The minutes come from `task-report`, in
+`research`, "Minutes and spend". The goal's time clause is twice those minutes.
 
 No task changes a hook, a settings file, or the merge or launch script, so only `keys` waits for Geoff, for sitting 10.
 No two tasks that can run side by side share a file. The build skill has no close checklist, so `close` carries none.
@@ -609,7 +611,7 @@ added. The drawing is `docs/mockups/design-lists.png`.
 
 Name: choices
 Files: `apps/design/src/**/design/choices/**`, `apps/catalog/src/**/catalog/choices/**`, `apps/catalog/src/test/snapshots/choices-*.png`
-Parent: lists
+Parent: frames
 
 The group `choices`: the page of choices, groups and their headings, and the seven lines, with waiting, done, and failed
 as `LineStatus`. The rules are "List or choices", "What goes at the right of a line", and "When something fails". The
@@ -678,6 +680,7 @@ screen and More". The drawing is `docs/mockups/design-the-first-screen.png`.
 Name: home
 Files: `apps/slauncher/**`, `apps/phone/src/**`, `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/PageWindow.kt`
 Parent: first-screen
+Hold: quiet
 
 Slauncher's home activity becomes a `PageStack` over a remembered one-page list that holds `HomePages`. Back on the
 first screen does nothing, and Back on More lowers it through `onBackAtFirst`. `stateNotNeeded` stays true. The four old
@@ -698,7 +701,7 @@ passes them. The drawing is `docs/mockups/design-the-first-screen.png`.
 
 Name: quiet
 Files: `apps/slauncher/**`
-Parent: home
+Parent: lists
 Hold: choices
 
 Built as `research`, "Slauncher's two activities", and record 0010 give it. `QuietActivity` keeps its name and holds
@@ -719,8 +722,8 @@ on" in `docs/mockups/design-choices.png`, and "Morning starts" in `design-lists.
 
 Name: example
 Files: `apps/example/**`, `apps/settings.gradle.kts`
-Parent: quiet
-Hold: theme
+Parent: choices
+Hold: lists, theme
 
 The app to copy: a list, a page of choices it opens, and two question pages. It has `@Serializable` keys, a saved stack,
 a ViewModel for each page, made-up data behind an interface, and tests. Its data loads slowly, can fail, and can be
@@ -739,8 +742,7 @@ installs it on a phone. The drawings are `docs/mockups/design-lists.png`, `desig
 
 Name: keys
 Files: `apps/design/src/**/design/keys/**`, `apps/catalog/src/**/catalog/keys/**`, `apps/catalog/src/test/snapshots/keys-*.png`
-Parent: example
-Hold: theme-addon, report
+Parent: frames
 Wait: sitting 10 has passed, or Geoff has said to go on without it
 
 The group `keys`: the grid of keys, the keypad page, the PIN page, and the time page, with the time's rules as plain
@@ -774,7 +776,7 @@ is "Calls, alarms, and the first screen". The drawings are the four call pages i
 
 Name: month
 Files: `apps/design/src/**/design/month/**`, `apps/catalog/src/**/catalog/month/**`, `apps/catalog/src/test/snapshots/month-*.png`
-Parent: calls
+Parent: keys
 
 The group `month`: the page of months, from made-up dates. The rule is "Picking a day or a time". The drawing is
 `docs/mockups/design-calendar-and-notes.png`.
@@ -804,7 +806,8 @@ The group `lines`: list entries of two and three lines, the line of facts, and e
 
 Name: talk
 Files: `apps/design/src/**/design/talk/**`, `apps/catalog/src/**/catalog/talk/**`, `apps/catalog/src/test/snapshots/talk-*.png`
-Parent: lines
+Parent: keys
+Hold: reading
 
 The group `talk`: the conversation page, its turns, and the message field. It is the one place the rules allow panels.
 The rules are "Touch" and "Movement". The drawings are `docs/mockups/design-conversations-and-the-rest.png` and "A text
@@ -819,7 +822,7 @@ that wasn't sent" in `design-waiting.png`.
 
 Name: reading
 Files: `apps/design/src/**/design/reading/**`, `apps/catalog/src/**/catalog/reading/**`, `apps/catalog/src/test/snapshots/reading-*.png`
-Parent: talk
+Parent: keys
 
 The group `reading`: a page of text, the page for writing one, the grid of pictures, and one picture. The catalog's
 pictures come from `samplePicture`, and none from a file. The drawings are the note pages in
@@ -834,8 +837,8 @@ pictures come from `samplePicture`, and none from a file. The drawings are the n
 
 Name: close
 Files: `.claude/skills/building-a-screen/**`, `CONTRIBUTING.md`, `README.md`, `docs/parts.md`, `apps/**`, `docs/design-rules.md`, `docs/code-rules.md`, `scripts/one-color.sh`
-Parent: month
-Hold: reading
+Parent: calls
+Hold: month, lines, talk, reading
 
 What nothing uses is deleted: the old flat parts, `thinLine`, and the old flick-speed name. The raw sizes and styles
 become internal to `design`, and the catalog's first pages move to the new frames. `scripts/one-color.sh` copies `apps/`
