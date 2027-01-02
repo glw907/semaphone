@@ -5,10 +5,11 @@ files differ from what it expects.
 """
 
 import argparse
+import contextlib
 import hashlib
 import re
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -169,20 +170,27 @@ def _files(folder: Path, suffix: str) -> list[Path]:
     return found
 
 
+@contextlib.contextmanager
+def _signed(apk: Path) -> Iterator[None]:
+    """Refuse an unsigned file, and name the file in any error the body raises."""
+    try:
+        if not signers(apk):
+            raise AddonError("refused: it isn't signed")
+        yield
+    except (AddonError, InstallError) as error:
+        raise AddonError(f"stopped at {apk.name}: {error}") from None
+
+
 def _pack_apps(folder: Path, levels: dict[str, list[set[str]]]) -> list[Packed]:
     """Check each app, and return the apps and the allowlist they need."""
     packed = []
     allowed: dict[str, list[str]] = {}
     for apk in _files(folder, ".apk"):
-        try:
-            if not signers(apk):
-                raise AddonError("refused: it isn't signed")
+        with _signed(apk):
             package, asked = asked_permissions(apk)
             if package in allowed:
                 raise AddonError(f"refused: another file is {package} too")
             allowed[package] = privileged_permissions(asked, levels)
-        except (AddonError, InstallError) as error:
-            raise AddonError(f"stopped at {apk.name}: {error}") from None
         path = f"/product/priv-app/{apk.stem}/{apk.name}"
         packed.append(Packed(f"apps/{apk.name}", path, _read(apk)))
     return [*packed, Packed(ALLOWLIST, ALLOWLIST_PATH, allowlist(allowed))]
@@ -191,14 +199,10 @@ def _pack_apps(folder: Path, levels: dict[str, list[set[str]]]) -> list[Packed]:
 def _pack_theme(apk: Path) -> Packed:
     """Check that a file is the signed theme, and give it the one name the phone takes."""
     content = _read(apk)
-    try:
-        if not signers(apk):
-            raise AddonError("refused: it isn't signed")
+    with _signed(apk):
         package = build_tool("aapt2", "dump", "packagename", str(apk)).strip()
         if package != THEME_PACKAGE:
             raise AddonError(f"refused: its package is {package!r}, not {THEME_PACKAGE}")
-    except (AddonError, InstallError) as error:
-        raise AddonError(f"stopped at {apk.name}: {error}") from None
     return Packed(THEME, THEME_PATH, content)
 
 
