@@ -1,7 +1,7 @@
 # Spec: the component library
 
 Initiative: none. No Semaphone record exists in `~/Projects/initiatives`.
-Status: proposed
+Status: approved 2027-01-01 (Geoff: "approved.")
 Merge rule: deviation
 
 ## Intent
@@ -11,7 +11,8 @@ clear library of UI components to reach for, and so that we're able to update/st
 tend to follow patterns that they see, our library should include examples that are exemplars of Google's Android coding
 standards." "We also need to make sure that animations and transitions are consistant." On 2027-01-01: "All apps
 (includign the ones we just built) should use Navigation 3." "And going forward, the theme should be part of a standard
-semaphone." Asked whether our extended Zen Kaku should be the typeface of our pages and the default on every Semaphone:
+semaphone." "We should be looking to find holes or weaknesses in the library to improve every time we use it to build
+something." Asked whether our extended Zen Kaku should be the typeface of our pages and the default on every Semaphone:
 "Yes". Asked, after three reviews, whether to go ahead with repairs to it and Nunito Sans as the fallback: "Yes."
 
 The chain builds the seven things he agreed to, the theme, and the typefaces. It works in two halves with a phone
@@ -145,6 +146,7 @@ writing, an issue's text, the gate, code from other projects, and tasks that sha
 | Cause | Rule |
 | --- | --- |
 | The parts table | A builder adds no public part, parameter, or state that `research`, "The parts", lacks. Where the table is wrong, the session builds the better answer and says so in `## Decisions` |
+| What using the parts teaches | Every task that builds from parts an earlier task made, `report`, `home`, `quiet`, and `example` first of all, follows `docs/code-rules.md`, "Improving the parts". A small fix goes in the part, by "The parts table", when no task building beside it lists that part's files. Anything else is listed under `## Findings outside the task`, naming the part and the page that needed it, and the closeout files it in the backlog, tagged `#parts`. Until then the page uses the nearest part as it is. One commit carries the `Parts:` line, which the gate asks for, and the review brief names that section |
 | A part | It takes no color, size, or text style. Its sizes come from "Measures" and "Larger text" in `docs/design-rules.md`, and the drawing named in the task settles a number the rules don't give. Its words for a screen reader follow "Access" |
 | Made-up data | Every name, number, and message in the catalog, the example, a preview, and a test is made up. Phone numbers use 555. No part reads a contact, a call, a message, or a file |
 | Pictures | A task saves pictures only under the paths of its `Files:` line. The session opens each picture it saves. The visual reader compares them with the drawing the task names |
@@ -841,9 +843,10 @@ to a temporary folder, changes Main text plainly in both sets, runs the picture 
 module with saved pictures fails it.
 
 `docs/parts.md` is the parts table as built. The skill stays under 400 words and points at it, the two rule files, the
-catalog, and the example, repeating none of them. `CONTRIBUTING.md` is a short start for a new developer, and
-`README.md` lists the new modules. The design rules lose only "What the apps don't match yet". The code rules lose the
-line about one activity a page, and their model table points at the rebuilt report page and Quiet.
+catalog, and the example, repeating none of them. Its last step sends the builder to "Improving the parts" in the code
+rules. `CONTRIBUTING.md` is a short start for a new developer, and `README.md` lists the new modules. The design rules
+lose only "What the apps don't match yet". The code rules lose the line about one activity a page, and their model table
+points at the rebuilt report page and Quiet.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -854,8 +857,9 @@ line about one activity a page, and their model table points at the rebuilt repo
 | 5 | The code rules no longer warn | `grep -c 'still give each page its own activity' docs/code-rules.md` | `1` | `0` |
 | 6 | The guides are there | `ls CONTRIBUTING.md .claude/skills/building-a-screen/SKILL.md docs/parts.md` | No file, exit 2 | Three paths, exit 0 |
 | 7 | The skill is short | `wc -w < .claude/skills/building-a-screen/SKILL.md` | No file, exit 1 | Under 400 |
-| 8 | The raw sizes are internal | `grep -c '^val ' apps/design/src/main/kotlin/io/github/glw907/semaphone/design/Sizes.kt` | `18` | `0`, or no file |
-| 9 | The old parts are gone | `grep -rl -e 'SettingsPage' -e 'FadingList' -e 'ChoiceLine' -e 'TypingLine' -e 'EdgeText' apps/*/src \| wc -l` | `12` | `0` |
+| 8 | The skill ends by improving the parts | `grep -c 'Improving the parts' .claude/skills/building-a-screen/SKILL.md` | No file, exit 2 | `1` |
+| 9 | The raw sizes are internal | `grep -c '^val ' apps/design/src/main/kotlin/io/github/glw907/semaphone/design/Sizes.kt` | `18` | `0`, or no file |
+| 10 | The old parts are gone | `grep -rl -e 'SettingsPage' -e 'FadingList' -e 'ChoiceLine' -e 'TypingLine' -e 'EdgeText' apps/*/src \| wc -l` | `12` | `0` |
 
 ## Launching the chain
 

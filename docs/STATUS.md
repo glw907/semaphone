@@ -6,12 +6,11 @@ first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all ni
 
 ## Next
 
-The component library comes next. Its spec is written and waits for Geoff's approval:
-`docs/specs/2027-01-01-component-library.md`. It has two halves with a phone sitting between them, and it makes the theme
-part of every Semaphone. Start with `claude-as brainstorm` and this prompt:
+The component library comes next: `docs/specs/2027-01-01-component-library.md`, approved 2027-01-01. A chain builds its 25
+tasks in two halves and stops before the second for sitting 10. Start it with `claude-as chain` and this prompt:
 
 ```text
-Read docs/STATUS.md and docs/specs/2027-01-01-component-library.md. If its Status line says proposed, bring it to me for approval. If it says approved, follow building-from-specs, "After Geoff approves a spec".
+Start the chain for docs/specs/2027-01-01-component-library.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2027-01-01-component-library.md, by building-from-specs "Chains".`
 ```
 
 Until the theme is built, the first phone keeps its colors as they are (Geoff, 2027-01-01), against `settings.tsv`.

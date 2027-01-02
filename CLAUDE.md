@@ -12,6 +12,8 @@
 - `trial/` is throwaway. Nothing in it is model code.
 - Before any screen or wording, read `docs/design-rules.md`. Before any code, read `docs/code-rules.md` and the model
   file it names. Every part of Semaphone follows both.
+- Everything built from the shared parts in `apps/design` also improves them. Look for what is missing, wrong, or awkward
+  in the parts, and mend it there, never around it in the app. `docs/code-rules.md`, "Improving the parts", says how.
 - Product code is built from an approved spec in `docs/specs/`. `BACKLOG.md` holds the milestones and what done means.
 - `docs/decisions/` holds the accepted decisions. The `semaphone-build` skill holds the gate, sittings, signing, and commits.
 - Ask Geoff before each wipe, naming the phone by serial and owner. Ask in chat, and never write the answer here.

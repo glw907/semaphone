@@ -15,6 +15,13 @@ order, prints `ok NAME` for each leg that passes, and stops at the first that fa
 To add a check, add a file there, numbered for its place. Don't edit another leg or `gate.sh`, so that two tasks never
 change one file. The repo has no GitHub workflow, so a pull request's body quotes the gate's output on the head commit.
 
+## The shared parts
+
+Work on an app also improves the parts in `apps/design`, by "Improving the parts" in `docs/code-rules.md`. One commit says
+what was found, in a `Parts:` line, and the gate refuses an app change without it. A brief for a reviewer of app code names
+that section, and so does the spec of any new app. In a sitting, ask of each thing that feels wrong whether the fault is in
+a part. If it is, mend the part.
+
 ## Task sessions and phones
 
 A task session has `CLAUDE_TASK_SESSION=1` in its environment. It has no phone, no secret, and nobody to ask.

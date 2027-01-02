@@ -107,6 +107,25 @@ need to be unafraid to re-write any parts of olauncher that are poorly coded."
 - Its app list, `getAppsList` in `helper/Utils.kt`, shows why. One function reads preferences, asks Android, renames,
   filters, and sorts, and each failure is caught, printed, and ignored.
 
+## Improving the parts
+
+Geoff, 2027-01-01: "we should be looking to find holes or weaknesses in the library to improve every time we use it to
+build something", "as opposed to just building around it", and "that should be ongoing request for everthing we build, so
+that the componenet library improves and evolves over time." So each piece of work that uses `apps/design` does this:
+
+1. Before planning a page, read the open backlog items tagged `#parts`. Mend the ones this work would meet.
+2. While building, note each place where a part is missing, wrong, or awkward to use.
+3. Mend the part in `apps/design`, in the same piece of work, and check every app that uses it. A new part, or a new look
+   for an old one, also follows "When a rule doesn't fit" in `docs/design-rules.md`.
+4. When the mend is too big for the work in hand, or another session is changing that part, log it in the backlog,
+   tagged `#parts`, with the part and the page that needed it. Until it is mended, the page uses the nearest part as it
+   is. It never gets a private copy or a workaround.
+5. Say what was found, mended, and logged in one commit's message, on a line that starts `Parts:`. It goes directly
+   above `Co-Authored-By:`, with no blank line between, or Git doesn't see it. Write `Parts: nothing found` when that is
+   true. The gate refuses a change to an app without that line. A pull request repeats it under `## Decisions`.
+
+The reviewer looks for a workaround in the app that the `Parts:` line doesn't mention, and reports it as a gap.
+
 ## In a pull request
 
 `## Decisions` names the model each new kind of Kotlin file followed and what it left out. The reviewer reads the new
