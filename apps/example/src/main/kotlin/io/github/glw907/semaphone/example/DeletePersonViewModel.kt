@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-internal class DeletePersonViewModel(private val id: Int, private val people: People) : ViewModel() {
+internal class DeletePersonViewModel(private val id: Int, private val people: People) :
+    ViewModel() {
     private val work = MutableStateFlow(Work.None)
 
     /** [Work.Done] when the page can close. */

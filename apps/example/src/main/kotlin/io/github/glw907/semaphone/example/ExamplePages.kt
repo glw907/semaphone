@@ -44,7 +44,7 @@ internal fun ExamplePages(people: People) {
                     people,
                     onClose = { stack.remove(key) },
                     // The person's page goes too, because there is nobody left to show on it.
-                    onDeleted = { stack.removeAll { it != Contacts } }
+                    onFinish = { stack.removeAll { it != Contacts } }
                 )
 
             else -> error("No page for $key")

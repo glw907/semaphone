@@ -35,7 +35,11 @@ class ExamplePagesTest {
     fun theListWaitsThenSaysWhoThereIs() {
         assertSpoken("Contacts, heading", "Opening…")
         people.finishRead(listOf(anna.copy(ringsInQuiet = true), sam))
-        assertSpoken("Contacts, heading", "Anna, Always rings, Button, tap to open", "Sam, Button, tap to open")
+        assertSpoken(
+            "Contacts, heading",
+            "Anna, Always rings, Button, tap to open",
+            "Sam, Button, tap to open"
+        )
     }
 
     @Test
@@ -53,7 +57,9 @@ class ExamplePagesTest {
         openSam()
         assertSpoken(*samsPage)
         tap("Always rings")
-        assertLine("Always rings, Even during Quiet., state Saving…, Switch, disabled, tap to turn on")
+        assertLine(
+            "Always rings, Even during Quiet., state Saving…, Switch, disabled, tap to turn on"
+        )
         people.finishSave(Saving.Failed)
         assertLine(
             "Always rings, Couldn't save that. Try again., state Off, Switch, tap to turn on"
@@ -62,7 +68,11 @@ class ExamplePagesTest {
         people.finishSave(Saving.Done)
         assertLine("Always rings, Even during Quiet., state On, Switch, tap to turn off")
         back()
-        assertSpoken("Contacts, heading", "Anna, Button, tap to open", "Sam, Always rings, Button, tap to open")
+        assertSpoken(
+            "Contacts, heading",
+            "Anna, Button, tap to open",
+            "Sam, Always rings, Button, tap to open"
+        )
     }
 
     @Test
@@ -128,7 +138,12 @@ class ExamplePagesTest {
         assertSpoken(*contacts)
     }
 
-    private val contacts = arrayOf("Contacts, heading", "Anna, Button, tap to open", "Sam, Button, tap to open")
+    private val contacts =
+        arrayOf(
+            "Contacts, heading",
+            "Anna, Button, tap to open",
+            "Sam, Button, tap to open"
+        )
 
     private val samsPage =
         arrayOf(

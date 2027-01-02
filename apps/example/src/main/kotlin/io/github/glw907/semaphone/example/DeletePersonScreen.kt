@@ -12,11 +12,11 @@ internal fun DeletePersonPage(
     key: DeletePerson,
     people: People,
     onClose: () -> Unit,
-    onDeleted: () -> Unit,
+    onFinish: () -> Unit,
     viewModel: DeletePersonViewModel = viewModel { DeletePersonViewModel(key.id, people) }
 ) {
     val work by viewModel.state.collectAsStateWithLifecycle()
-    WhenDone(work, onDeleted)
+    WhenDone(work, onFinish)
     DeletePersonScreen(key.name, work, onDelete = viewModel::delete, onCancel = onClose)
 }
 
