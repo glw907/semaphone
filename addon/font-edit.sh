@@ -115,7 +115,7 @@ ends_once "$1" || fail "no closing tag on a line by itself in $1"
 if known_font_lines < "$1" | names_another; then
   [ "$(default_families "$1")" -eq 0 ] || fail "a sans-serif family is already in $1"
 else
-  ! has_our_family "$1" || exit 3
+  has_our_family "$1" && exit 3
   fail "an earlier add-on edited $1, or something changed it since"
 fi
 if edit "$1" | known_font_lines | names_another; then
