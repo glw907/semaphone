@@ -35,8 +35,8 @@ server address, or a list of somebody's apps. Make up the people in tests and pi
 3. If a screen changed on purpose, run `./gradlew recordRoborazziDebug` from `apps` to save its new pictures, and look
    at each one.
 4. End one commit message with a line that starts `Parts:` and says what was missing, wrong, or awkward in the parts.
-   Write `Parts: nothing found` if that is true. Any other trailer, such as `Co-Authored-By:`, goes on the next line with
-   no blank line between.
+   Write `Parts: nothing found` if that is true. Any other trailer, such as `Co-Authored-By:`, goes on the next line,
+   with no blank line between.
 5. Run the checks for the apps from the repo's root. Each one exits 0 when it passes:
 
    ```bash
