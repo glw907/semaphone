@@ -6,10 +6,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -26,6 +29,7 @@ private const val PAGE_FADE = 150
 /**
  * The pages of one activity. It draws the last of [stack], and fades when that changes. Back takes
  * the last page off. Each page keeps its saved state and its ViewModels until it leaves the stack.
+ * A page that is fading out takes no touch, so a double tap opens one page.
  *
  * It goes inside a `Page`, and each key in the stack names one page:
  *
@@ -40,8 +44,9 @@ private const val PAGE_FADE = 150
  * Page {
  *     PageStack(stack) { key ->
  *         when (key) {
+ *             Cities -> CitiesScreen(onOpen = { name -> stack.add(City(name)) })
  *             is City -> CityScreen(key.name)
- *             else -> CitiesScreen(onOpen = { name -> stack.add(City(name)) })
+ *             else -> error("No page for $key")
  *         }
  *     }
  * }
@@ -80,16 +85,38 @@ fun <T : Any> PageStack(
         transitionSpec = { pageFade() },
         popTransitionSpec = { pageFade() },
         predictivePopTransitionSpec = { pageFade() }
-    ) { key -> NavEntry(key) { page(it) } }
+    ) { key ->
+        NavEntry(key) {
+            Box(
+                Modifier.touchableWhile(stack, key) { stack.lastOrNull() == key },
+                propagateMinConstraints = true
+            ) { page(key) }
+        }
+    }
 }
+
+/** Drops each touch that arrives while [isOpen] is false, before anything inside sees it. */
+private fun Modifier.touchableWhile(stack: Any, key: Any, isOpen: () -> Boolean) =
+    pointerInput(stack, key) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (!isOpen()) event.changes.forEach { it.consume() }
+            }
+        }
+    }
 
 /**
  * A stack for [PageStack] that starts at [first]. It comes back as it was after LineageOS ends the
  * app and the person returns to it, so each key is a `@Serializable` object or class. Saving a key
  * whose class is `private` throws, so make it `internal`.
+ *
+ * @param above the pages already open over [first], for an app opened at a deeper page. Back walks
+ * up through them.
  */
 @Composable
-fun rememberPageStack(first: NavKey): MutableList<NavKey> = rememberNavBackStack(first)
+fun rememberPageStack(first: NavKey, vararg above: NavKey): MutableList<NavKey> =
+    rememberNavBackStack(first, *above)
 
 private fun pageFade(): ContentTransform =
     fadeIn(tween(PAGE_FADE)) togetherWith fadeOut(tween(PAGE_FADE))

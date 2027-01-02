@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":design"))
     implementation(libs.androidx.activity.compose)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    // For LocalViewModelStoreOwner, which `design` keeps to itself.
     testImplementation(libs.androidx.lifecycle.viewmodel.navigation3)
     testImplementation(libs.junit)
 }

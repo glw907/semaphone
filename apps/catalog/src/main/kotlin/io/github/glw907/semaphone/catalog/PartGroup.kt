@@ -16,10 +16,10 @@ import io.github.glw907.semaphone.catalog.tokens.tokensPages
 import io.github.glw907.semaphone.catalog.typing.typingPages
 
 /**
- * The groups of parts, in the order the index lists them. Each group is a folder here and in
- * `design`, and its pages are in the folder's `Pages.kt`. The index shows each name as it is here.
+ * The groups of parts, in the order the index lists them. Each group's pages are in the `Pages.kt`
+ * of its folder here. The index shows each name as it is here.
  */
-enum class Group(val pages: List<CatalogPage>) {
+enum class PartGroup(val pages: List<CatalogPage>) {
     Tokens(tokensPages),
     Stack(stackPages),
     Ink(inkPages),

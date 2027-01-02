@@ -18,11 +18,6 @@ class CatalogScreenTest {
 
     private fun open(name: String) = compose.onNodeWithText(name).performClick()
 
-    private fun back() {
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-    }
-
     /** The page on top has [title]. */
     private fun assertShows(title: String) = compose.onNodeWithText(title).assertIsDisplayed()
 
@@ -31,13 +26,13 @@ class CatalogScreenTest {
         open("Stack")
         open("Two pages")
         assertShows("Lisbon")
-        back()
+        compose.back()
         assertShows("Cities")
-        back()
+        compose.back()
         assertShows("Two pages")
-        back()
+        compose.back()
         assertShows("Catalog")
-        back()
+        compose.back()
         assertTrue(compose.activity.isFinishing)
     }
 
@@ -48,13 +43,13 @@ class CatalogScreenTest {
         assertShows("Cities")
         compose.activityRule.scenario.recreate()
         assertShows("Cities")
-        back()
+        compose.back()
         assertShows("Two pages")
     }
 
     @Test
     fun noTwoPagesOfAGroupShareAName() {
-        for (group in Group.entries) {
+        for (group in PartGroup.entries) {
             val names = group.pages.map { it.name }
             assertEquals(group.name, names.distinct(), names)
         }

@@ -8,7 +8,7 @@ android {
     compileSdk = 37
     defaultConfig { minSdk = 37 }
     buildFeatures { compose = true }
-    // What the picture tests of both apps share.
+    // What the apps' picture tests share.
     testFixtures { enable = true }
 }
 

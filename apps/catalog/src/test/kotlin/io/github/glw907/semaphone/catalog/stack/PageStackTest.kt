@@ -1,21 +1,26 @@
 package io.github.glw907.semaphone.catalog.stack
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavKey
+import io.github.glw907.semaphone.catalog.back
+import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.Page
 import io.github.glw907.semaphone.design.SettingsPage
 import io.github.glw907.semaphone.design.stack.PageStack
 import io.github.glw907.semaphone.design.stack.rememberPageStack
-import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -37,10 +42,6 @@ class PageStackTest {
         Page { PageStack(stack, onBackAtFirst = onBackAtFirst) { SettingsPage(it) {} } }
     }
 
-    private fun back(times: Int = 1) = compose.runOnUiThread {
-        repeat(times) { compose.activity.onBackPressedDispatcher.onBackPressed() }
-    }
-
     private fun drawn(page: String) =
         compose.onAllNodesWithText(page).fetchSemanticsNodes().isNotEmpty()
 
@@ -52,7 +53,7 @@ class PageStackTest {
     fun backAtOnePageFinishesTheActivity() {
         show()
         compose.waitForIdle()
-        back()
+        compose.back()
         assertTrue(compose.activity.isFinishing)
         assertEquals(listOf(FIRST), stack)
     }
@@ -62,7 +63,7 @@ class PageStackTest {
         var calls = 0
         show(onBackAtFirst = { calls++ })
         compose.waitForIdle()
-        back()
+        compose.back()
         compose.waitForIdle()
         assertEquals(1, calls)
         assertFalse(compose.activity.isFinishing)
@@ -75,7 +76,7 @@ class PageStackTest {
         stack.add(SECOND)
         show(onBackAtFirst = { calls++ })
         compose.onNodeWithText(SECOND).assertIsDisplayed()
-        back()
+        compose.back()
         compose.onNodeWithText(FIRST).assertIsDisplayed()
         assertEquals(listOf(FIRST), stack)
         assertEquals(0, calls)
@@ -87,7 +88,7 @@ class PageStackTest {
         stack.add(SECOND)
         show()
         compose.waitForIdle()
-        back(times = 2)
+        compose.back(times = 2)
         compose.onNodeWithText(FIRST).assertIsDisplayed()
         assertEquals(listOf(FIRST), stack)
     }
@@ -108,9 +109,106 @@ class PageStackTest {
         show()
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
-        back()
+        compose.back()
         waitFor(FIRST)
         assertFadeFrom(SECOND, FIRST)
+    }
+
+    /** Shows a first page with a line that opens the second, and stops the clock. */
+    private fun showLine() {
+        compose.setContent {
+            Page {
+                PageStack(stack) { name ->
+                    SettingsPage(name) {
+                        if (name == FIRST) OpeningLine(LINE, "", onOpen = { stack.add(SECOND) })
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+    }
+
+    private fun tapLine() = compose.onNodeWithText(LINE).performTouchInput { click() }
+
+    @Test
+    fun aSecondTapBeforeThePageIsDrawnOpensNothing() {
+        showLine()
+        tapLine()
+        tapLine()
+        assertEquals(listOf(FIRST, SECOND), stack)
+    }
+
+    @Test
+    fun aSecondTapDuringTheFadeOpensNothing() {
+        showLine()
+        tapLine()
+        waitFor(SECOND)
+        compose.mainClock.advanceTimeBy(64)
+        tapLine()
+        assertEquals(listOf(FIRST, SECOND), stack)
+    }
+
+    @Test
+    fun aPageTakesATapAgainAfterBack() {
+        showLine()
+        tapLine()
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithText(SECOND).assertIsDisplayed()
+        compose.back()
+        compose.waitForIdle()
+        tapLine()
+        assertEquals(listOf(FIRST, SECOND), stack)
+    }
+
+    @Test
+    fun aPagesOwnBackGoesBeforeTheStacks() {
+        var own = 0
+        var atFirst = 0
+        compose.setContent {
+            Page {
+                PageStack(stack, onBackAtFirst = { atFirst++ }) { name ->
+                    BackHandler { own++ }
+                    SettingsPage(name) {}
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.back()
+        compose.waitForIdle()
+        assertEquals(1, own)
+        assertEquals(0, atFirst)
+    }
+
+    @Test
+    fun aPageKeepsItsSavedStateUnderAnother() {
+        var made = 0
+        compose.setContent {
+            Page {
+                PageStack(stack) { name ->
+                    val kept = rememberSaveable { "$name ${++made}" }
+                    SettingsPage(kept) {}
+                }
+            }
+        }
+        compose.onNodeWithText("$FIRST 1").assertIsDisplayed()
+        compose.runOnUiThread { stack.add(SECOND) }
+        compose.onNodeWithText("$SECOND 2").assertIsDisplayed()
+        compose.back()
+        compose.onNodeWithText("$FIRST 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun aStackOpenedAtADeeperPageWalksBackUp() {
+        lateinit var opened: MutableList<NavKey>
+        compose.setContent {
+            opened = rememberPageStack(Cities, City(SECOND))
+            Page { PageStack(opened) { SettingsPage(if (it is City) it.name else FIRST) {} } }
+        }
+        compose.onNodeWithText(SECOND).assertIsDisplayed()
+        compose.back()
+        compose.onNodeWithText(FIRST).assertIsDisplayed()
+        assertEquals(listOf<NavKey>(Cities), opened.toList())
     }
 
     /** The fade takes 150 ms, and [new] has just appeared over or under [old]. */
@@ -140,7 +238,7 @@ class PageStackTest {
         compose.waitForIdle()
         val second = seen.getValue(SECOND)
         assertNotSame(first, second)
-        back()
+        compose.back()
         compose.waitForIdle()
         assertSame(first, seen.getValue(FIRST))
         assertFalse(first.cleared)
@@ -180,9 +278,4 @@ class PageStackTest {
 
 private const val FIRST = "Cities"
 private const val SECOND = "Lisbon"
-
-@Serializable
-internal data object Cities : NavKey
-
-@Serializable
-internal data class City(val name: String) : NavKey
+private const val LINE = "Open Lisbon"
