@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import kotlin.math.roundToInt
 
-/** The colon's rise, as a share of the text's size. It brings the serif's colon level with digits. */
+/** The colon's rise, as a share of the text's size. It brings the colon level with digits. */
 internal const val COLON_RISE = 0.131f
 
 /**

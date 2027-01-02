@@ -84,7 +84,7 @@ fun InkText(
                 ink.forEachIndexed { index, line ->
                     val shift =
                         if (edge == InkEdge.Left) -line.left else size.width - line.right
-                    // The first and last lines may reach past their own height, and the next may not.
+                    // Only the first and last lines may reach past their own height.
                     clipRect(
                         left = -size.width,
                         top = if (index == 0) -size.height else line.top,
@@ -106,7 +106,7 @@ fun InkText(
     )
 }
 
-/** Where one line's ink starts and ends, and the height it has, in pixels from the text's corner. */
+/** Where one line's ink starts and ends, and its height, in pixels from the text's corner. */
 private class LineInk(val left: Float, val right: Float, val top: Float, val bottom: Float)
 
 private fun Density.inkOfLines(
