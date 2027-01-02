@@ -8,7 +8,7 @@ android {
     compileSdk = 37
     defaultConfig { minSdk = 37 }
     buildFeatures { compose = true }
-    // What the picture tests of both apps share.
+    // What the apps' picture tests share.
     testFixtures { enable = true }
 }
 
@@ -21,6 +21,10 @@ dependencies {
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.tooling.preview)
+    // A page's key is a NavKey. The rest of Navigation 3 stays inside PageStack.
+    api(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     debugApi(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     testFixturesApi(libs.junit)
