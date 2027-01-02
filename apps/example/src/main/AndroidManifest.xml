@@ -6,6 +6,8 @@
       android:allowBackup="false"
       android:label="Example"
       android:theme="@style/Semaphone">
+    <!-- Recent apps lists this app. With excludeFromRecents, LineageOS can remove its task once it
+         is out of sight, and the saved stack of pages goes with it. -->
     <activity
         android:name=".ExampleActivity"
         android:exported="true"

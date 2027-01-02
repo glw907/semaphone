@@ -2,6 +2,7 @@ package io.github.glw907.semaphone.example
 
 import kotlinx.coroutines.flow.Flow
 
+/** @property id stays the same for as long as the person is there, because page keys save it. */
 internal data class Person(
     val id: Int,
     val name: String,
@@ -17,18 +18,24 @@ internal data class Person(
  * beside its pages as here.
  */
 internal interface People {
-    /** In the order the list shows them. Watching it starts a read if none has worked yet. */
+    /**
+     * The people in the order the list shows them, then again after each change, including one that
+     * another app made. Watching it starts a read if none has worked yet.
+     */
     val all: Flow<Reading<List<Person>>>
 
     /** Reads again after a failure. The result arrives in [all]. */
     fun readAgain()
 
-    // Each of these finishes even when the page that asked for it has closed. Nobody then hears of
-    // a failure, and the line still shows what is true. Data that a person must not lose needs its
-    // failure kept here, for the next page to show.
+    // Each of these goes on after the page that asked for it has closed, while the app's process
+    // lives. Nobody then hears of a failure, and the line still shows what is true. Data that a
+    // person must not lose needs its failure kept here, for the next page to show.
     //
-    // Each also has to end, because a question can't be left until it does. So a save with no time
-    // limit gets one, and an error that can be expected is caught and returned as a failure.
+    // Each also has to end, because a question can't be left until it does. An error that can be
+    // expected is caught and returned as a failure. A save that could hang gets a time limit, by
+    // `withTimeoutOrNull`. `withTimeout` would end the caller too, and leave its page waiting. A
+    // save that ran out of time may still have happened, so that is a result of its own in
+    // [SaveResult], and its page never offers to do the same thing again as if nothing had.
 
     suspend fun setRingsInQuiet(id: Int, rings: Boolean): SaveResult
 
@@ -47,5 +54,8 @@ internal sealed interface Reading<out T> {
     data class Done<T>(val value: T) : Reading<T>
 }
 
-/** What came of a save. A failed one changed nothing. If it can fail in several ways, name each. */
+/**
+ * What came of a save. [Failed] means that nothing changed, so it is safe to try again. Where a
+ * save can fail in several ways, name each.
+ */
 internal enum class SaveResult { Done, Failed }

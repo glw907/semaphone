@@ -24,13 +24,13 @@ internal class TestPeople : People {
         all.value = Reading.Failed()
     }
 
-    /** Ends the save that is going on. */
+    /** Ends the save that is going on, or else the next one. */
     fun finishSave(how: SaveResult) {
         answers.trySend(how)
     }
 
     override fun readAgain() {
-        all.value = Reading.Failed(again = true)
+        if (all.value is Reading.Failed) all.value = Reading.Failed(again = true)
     }
 
     override suspend fun setRingsInQuiet(id: Int, rings: Boolean) = save { people ->
