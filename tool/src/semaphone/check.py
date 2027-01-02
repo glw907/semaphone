@@ -162,10 +162,14 @@ def calls_ring(phone: Phone, adb: Adb) -> str | None:
     return None if ends[0] > int(clock[1]) else "Quiet is still on after its end"
 
 
-def slauncher_is_home(phone: Phone, adb: Adb) -> str | None:
-    role = "android.app.role.HOME"
+def _holds(adb: Adb, package: str, role: str) -> bool:
     holders = adb.shell("cmd", "role", "get-role-holders", "--user", "0", role)
-    return None if holders.strip() == install.SLAUNCHER else "another app is the home app"
+    return holders.strip() == package
+
+
+def slauncher_is_home(phone: Phone, adb: Adb) -> str | None:
+    held = _holds(adb, install.SLAUNCHER, "android.app.role.HOME")
+    return None if held else "another app is the home app"
 
 
 def listener_is_allowed(phone: Phone, adb: Adb) -> str | None:
@@ -183,14 +187,18 @@ def layout_matches(phone: Phone, adb: Adb) -> str | None:
     return "the layout on the phone isn't the one the setup file makes"
 
 
+def _lacks(adb: Adb, package: str) -> str | None:
+    missing = install.missing_permissions(install.permissions(adb, package))
+    return f"{install.APP_NAMES[package]} lacks {', '.join(missing)}" if missing else None
+
+
 def permissions_are_granted(phone: Phone, adb: Adb) -> str | None:
-    missing = install.missing_permissions(install.permissions(adb, install.SLAUNCHER, "Slauncher"))
-    return f"Slauncher lacks {', '.join(missing)}" if missing else None
+    return _lacks(adb, install.SLAUNCHER)
 
 
 def dnd_access_is_allowed(phone: Phone, adb: Adb) -> str | None:
     # A build from before Quiet doesn't ask, and `install` doesn't allow it.
-    if install.DND_PERMISSION not in install.permissions(adb, install.SLAUNCHER, "Slauncher"):
+    if install.DND_PERMISSION not in install.permissions(adb, install.SLAUNCHER):
         return None
     if _slauncher_may_use_dnd(_dnd_listing(adb)):
         return None
@@ -213,15 +221,12 @@ def night_follows_the_sun(phone: Phone, adb: Adb) -> str | None:
 
 
 def our_phone_has_the_role(phone: Phone, adb: Adb) -> str | None:
-    holders = adb.shell("cmd", "role", "get-role-holders", "--user", "0", install.PHONE_ROLE)
-    return None if holders.strip() == install.OUR_PHONE else "another app has the phone role"
+    held = _holds(adb, install.OUR_PHONE, install.PHONE_ROLE)
+    return None if held else "our Phone app doesn't have the phone role"
 
 
 def our_phone_has_its_permissions(phone: Phone, adb: Adb) -> str | None:
-    missing = install.missing_permissions(
-        install.permissions(adb, install.OUR_PHONE, install.OUR_PHONE_NAME)
-    )
-    return f"our Phone app lacks {', '.join(missing)}" if missing else None
+    return _lacks(adb, install.OUR_PHONE)
 
 
 def lineage_phone_can_take_over(phone: Phone, adb: Adb) -> str | None:

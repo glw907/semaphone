@@ -22,6 +22,8 @@ DND_PERMISSION = "android.permission.ACCESS_NOTIFICATION_POLICY"
 
 OUR_PHONE = "io.github.glw907.semaphone.dialer"
 OUR_PHONE_NAME = "our Phone app"
+APP_NAMES = {SLAUNCHER: "Slauncher", OUR_PHONE: OUR_PHONE_NAME}
+
 LINEAGE_PHONE = "com.android.dialer"
 # Telecom shows this page for an emergency call, and when ours fails (Telecomm's config.xml:31).
 LINEAGE_CALL_SERVICE = f"{LINEAGE_PHONE}/com.android.incallui.InCallServiceImpl"
@@ -168,16 +170,18 @@ def build_tool(name: str, *args: str) -> str:
     return done.stdout
 
 
-def permissions(adb: Adb, package: str, name: str) -> dict[str, bool]:
+def permissions(adb: Adb, package: str) -> dict[str, bool]:
     """Read each permission an installed app of ours asks for, and whether it has it."""
     # Settings.java:5677-5685 prints what it asks for, and :6110 and :6181 what it has.
     printed = adb.shell("dumpsys", "package", package)
     if f"Package [{package}]" not in printed:
-        raise InstallError(f"the phone doesn't list {name} as installed")
+        raise InstallError(f"the phone doesn't list {APP_NAMES[package]} as installed")
     block = re.search(r"^( *)requested permissions:\n((?:\1 +\S.*\n)*)", printed, re.MULTILINE)
     # Every build asks for at least one, which AndroidX adds. `dumpsys` can also stop partway.
     if not block or "DUMP TIMEOUT" in printed:
-        raise InstallError(f"the phone's list of the permissions of {name} can't be read")
+        raise InstallError(
+            f"the phone's list of the permissions of {APP_NAMES[package]} can't be read"
+        )
     asked = re.findall(r"^ *([\w.]+)", block[2], re.MULTILINE | re.ASCII)
     granted = set(re.findall(r"^ *([\w.]+): granted=true", printed, re.MULTILINE | re.ASCII))
     return {permission: permission in granted for permission in asked}
@@ -187,9 +191,9 @@ def missing_permissions(asked: dict[str, bool]) -> list[str]:
     return [name for name, granted in asked.items() if not granted]
 
 
-def grant_missing(adb: Adb, package: str, name: str) -> dict[str, bool]:
+def grant_missing(adb: Adb, package: str) -> dict[str, bool]:
     """Grant an app what it asks for and lacks, and return what it had before."""
-    asked = permissions(adb, package, name)
+    asked = permissions(adb, package)
     for permission in missing_permissions(asked):
         adb.shell("pm", "grant", package, permission)
     return asked
@@ -251,7 +255,8 @@ def record_version(phone: Phone, adb: Adb, record: dict[str, int], package: str,
     version = installed_versions(adb).get(package)
     if version is None:
         raise InstallError(f"the phone doesn't say which version of {name} it has")
-    write_record(phone, record | {package: version})
+    record[package] = version
+    write_record(phone, record)
     return version
 
 
@@ -288,9 +293,9 @@ def install(args: argparse.Namespace) -> int:
     adb = Adb(phone.serial)
     # First, so that Slauncher's layout never names an app that isn't there.
     if phone_apk:
-        record[OUR_PHONE] = _install_our_phone(phone, adb, phone_apk, line, record)
+        _install_our_phone(phone, adb, phone_apk, line, record)
     adb.run("install", "-r", str(apk), timeout=None)
-    asked = grant_missing(adb, SLAUNCHER, "Slauncher")
+    asked = grant_missing(adb, SLAUNCHER)
     adb.shell("settings", "put", "secure", LAYOUT_KEY, text)
     # It prints nothing when it works, and exits 0 either way (NotificationShellCmd.java:450-454).
     if adb.shell("cmd", "notification", "allow_listener", LISTENER).strip():
@@ -327,8 +332,8 @@ def _phone_file(phone: Phone, given: Path | None) -> Path | None:
 
 def _install_our_phone(
     phone: Phone, adb: Adb, apk: Path, line: str | None, record: dict[str, int]
-) -> int:
-    """Install our Phone app, give it the phone role, and return its version."""
+) -> None:
+    """Install our Phone app and give it the phone role."""
     fault = lineage_phone_fault(adb)
     if fault:
         raise InstallError(f"refused: {fault}, and it must be there for when ours fails")
@@ -337,14 +342,13 @@ def _install_our_phone(
     adb.run("install", "-r", str(apk), timeout=None)
     # The role itself grants most of what the app asks for.
     adb.shell("cmd", "role", "add-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
-    grant_missing(adb, OUR_PHONE, OUR_PHONE_NAME)
+    grant_missing(adb, OUR_PHONE)
     if line:
         adb.shell("settings", "put", "secure", CALL_LINE_KEY, line)
     else:
         adb.shell("settings", "delete", "secure", CALL_LINE_KEY)
     version = record_version(phone, adb, record, OUR_PHONE, OUR_PHONE_NAME)
     print(f"ok: our Phone app version {version} is installed and has the phone role")
-    return version
 
 
 def back(args: argparse.Namespace) -> int:

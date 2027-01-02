@@ -7,7 +7,7 @@ from typing import Any
 from xml.etree import ElementTree
 
 import pytest
-from conftest import FIXTURES, Phones, StandIn, write_replies
+from conftest import FIXTURES, Phones, StandIn, commands, write_replies
 
 from semaphone import addon, addon_phone, check, probe
 
@@ -59,12 +59,6 @@ def phone_to_ready(answer: Answer, tmp_path: Path) -> Callable[..., StandIn]:
         )
 
     return write
-
-
-def commands(phone: StandIn) -> list[str]:
-    """What the phone was told, after checking that each call named it."""
-    assert all(call[:2] == ["-s", "EXAMPLE0001"] for call in phone.calls())
-    return [" ".join(call[2:]) for call in phone.calls()]
 
 
 def ready(phone: StandIn) -> int:

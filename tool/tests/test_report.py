@@ -1,11 +1,10 @@
 import io
-import shlex
 import shutil
 from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-from conftest import FIXTURES, Phones, Program, StandIn, write_replies
+from conftest import FIXTURES, Phones, Program, StandIn, signed, write_replies
 
 from semaphone.report import REPORT
 
@@ -43,10 +42,6 @@ def sent(
     monkeypatch.setenv("FAKE_ADB_STDIN", str(tmp_path / "stdin"))
     answer(tmp_path / "phone", {"command": WRITE})
     return Sent(stand_in(str(tmp_path / "phone")), apk, tmp_path / "stdin")
-
-
-def signed(program: Program, cert: str) -> None:
-    program("apksigner", f"echo {shlex.quote(f'V2 Signer: certificate SHA-256 digest: {cert}')}\n")
 
 
 def give(monkeypatch: pytest.MonkeyPatch, typed: bytes) -> None:

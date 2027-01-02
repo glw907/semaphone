@@ -6,7 +6,17 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import FIXTURES, Phones, Program, edit, write_replies
+from conftest import (
+    FIXTURES,
+    Phones,
+    Program,
+    StandIn,
+    commands,
+    edit,
+    only,
+    signed,
+    write_replies,
+)
 
 from semaphone import check, config, install
 
@@ -94,7 +104,7 @@ def answers(tmp_path: Path) -> Any:
 @pytest.fixture
 def files(tmp_path: Path, program: Program) -> list[str]:
     """Make the two apps' files, and stand-ins for the build tools that read them."""
-    program("apksigner", f"echo 'V2 Signer: certificate SHA-256 digest: {CERT}'\n")
+    signed(program, CERT)
     program(
         "aapt2",
         f'case "$3" in */phone.apk) echo {OURS};; */slauncher.apk) echo {SLAUNCHER};; esac\n',
@@ -104,8 +114,8 @@ def files(tmp_path: Path, program: Program) -> list[str]:
     return [str(tmp_path / "slauncher.apk"), "--phone-app", str(tmp_path / "phone.apk")]
 
 
-def sent(calls: list[list[str]]) -> list[str]:
-    return [call[3] if call[2] == "shell" else " ".join(call[2:]) for call in calls]
+def sent(phone: StandIn) -> list[str]:
+    return [command.removeprefix("shell ") for command in commands(phone)]
 
 
 def test_an_install_gives_the_role_before_any_grant(
@@ -117,7 +127,7 @@ def test_an_install_gives_the_role_before_any_grant(
 ):
     phone = stand_in(answers())
     assert phone.run("install", "example", *files) == 0
-    lines = sent(phone.calls())
+    lines = sent(phone)
     assert lines[:9] == [
         *READS,
         f"install -r {files[2]}",
@@ -143,7 +153,7 @@ def test_with_no_line_named_the_phone_forgets_the_old_one(
     edit(setup, "call_line = 2\n", "")
     phone = stand_in(answers())
     assert phone.run("install", "example", *files) == 0
-    assert "settings delete secure semaphone_call_line" in sent(phone.calls())
+    assert "settings delete secure semaphone_call_line" in sent(phone)
 
 
 TROUBLES = [
@@ -167,7 +177,7 @@ def test_an_install_changes_nothing_without_lineages_phone(
     phone = stand_in(answers(changed))
     assert phone.run("install", "example", *files) == 2
     assert f"refused: LineageOS's Phone app {reason}" in capsys.readouterr().err
-    assert set(sent(phone.calls())) <= set(READS)
+    assert set(sent(phone)) <= set(READS)
     assert not (setup.parent / "records").exists()
 
 
@@ -176,7 +186,7 @@ def test_an_install_stops_when_the_role_is_refused(
 ):
     phone = stand_in(answers(fails=GIVE))
     assert phone.run("install", "example", *files) == 2
-    assert sent(phone.calls())[-1] == GIVE
+    assert sent(phone)[-1] == GIVE
 
 
 @pytest.mark.parametrize(
@@ -233,7 +243,7 @@ def test_back_returns_the_role_first_and_undoes_the_rest(
 ):
     phone = stand_in(answers())
     assert phone.run("back", "example") == 0
-    lines = sent(phone.calls())
+    lines = sent(phone)
     assert lines[0] == TAKE_BACK
     assert lines[1].startswith("cmd package set-home-activity com.android.launcher3/")
     assert "settings delete secure semaphone_call_line" in lines
@@ -250,7 +260,7 @@ def test_back_returns_the_role_when_the_rest_of_the_setup_file_is_wrong(
     edit(setup, "call_line = 2", "call_line = 3")
     phone = stand_in(answers())
     assert phone.run("back", "example") == 2
-    assert sent(phone.calls())[0] == TAKE_BACK
+    assert sent(phone)[0] == TAKE_BACK
 
 
 HAS_ALL = {
@@ -281,8 +291,7 @@ def test_check_reads_what_our_phone_needs(
     changed: dict[str, str],
     failed: str | None,
 ):
-    monkeypatch.setattr(check, "CHECKS", {})
-    monkeypatch.setattr(check, "NOTES", {})
+    only(monkeypatch, {})
     phone = stand_in(answers(HAS_ALL | changed))
     assert phone.run("check", "example") == (1 if failed else 0)
     printed = capsys.readouterr().out
@@ -298,6 +307,6 @@ def test_with_no_key_no_role_command_is_sent(
     assert phone.run("install", "example", files[0]) == 0
     assert phone.run("back", "example") == 0
     phone.run("check", "example")
-    lines = sent(phone.calls())
+    lines = sent(phone)
     assert not [line for line in lines if ROLE in line or OURS in line]
     assert f"home {LINEAGES} Phone" in "\n".join(lines)
