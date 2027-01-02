@@ -16,9 +16,8 @@ from fontTools.ttLib import TTFont
 
 # Every size in this folder is in the font's units, a thousandth of the letter size.
 UNITS = 1000
-# Vertical writing, a signature that no longer holds, baselines for Japanese, and the list of
-# separate accents. Zen Kaku's list holds the ` and ´ that people type, which gives them no width.
-DROPPED_TABLES = ("vhea", "vmtx", "DSIG", "BASE", "GDEF")
+# Vertical writing, baselines for Japanese, and the list of separate accents. Zen Kaku's list holds the ` and ´ that people type, which gives them no width.
+DROPPED_TABLES = ["vhea", "vmtx", "BASE", "GDEF"]
 
 type Matrix = tuple[float, float, float, float, float, float]
 
@@ -44,6 +43,15 @@ class Box(NamedTuple):
         return (self.left + self.right) / 2
 
 
+def is_latin(code: int) -> bool:
+    """Say whether a code is a Latin letter, a plain sign, or an accent that stands alone.
+
+    The accents that combine, from 0x300 on, are left out. An accented letter we lack then comes
+    whole from the phone's font, and never as our letter under an accent set in the wrong place.
+    """
+    return code < 0x250 or 0x2B0 <= code < 0x300 or 0x1E00 <= code < 0x1F00
+
+
 class Face:
     """The font being built. Each letter is named by its character."""
 
@@ -55,12 +63,10 @@ class Face:
         options.layout_features = ["kern", "ccmp", "case", "liga"]
         options.name_IDs = ["*"]
         options.notdef_outline = True
+        options.drop_tables += DROPPED_TABLES
         subsetter = subset.Subsetter(options)
         subsetter.populate(unicodes=[code for code in self.font.getBestCmap() if keep(code)])
         subsetter.subset(self.font)
-        for table in DROPPED_TABLES:
-            if table in self.font:
-                del self.font[table]
         self._glyphs = self.font.getGlyphSet()
 
     def __contains__(self, char: str) -> bool:
@@ -96,12 +102,10 @@ class Face:
             name = self.name(char)
         else:
             name = f"x{ord(char):04X}"
-            self.font.setGlyphOrder([*self.font.getGlyphOrder(), name])
-            self.font["glyf"].glyphOrder = self.font.getGlyphOrder()
             self.map(char, name)
         glyph = glyph_pen.glyph()
         glyph.recalcBounds(self.font["glyf"])
-        self.font["glyf"].glyphs[name] = glyph
+        self.font["glyf"][name] = glyph
         self.font["hmtx"][name] = (round(width), glyph.xMin)
 
     def place(self, char: str, left: float, width: float) -> None:

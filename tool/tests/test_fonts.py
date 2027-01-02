@@ -1,15 +1,19 @@
+import runpy
 import sys
 import unicodedata
+from functools import cache
 from io import BytesIO
 from pathlib import Path
 
 import freetype
 import pytest
 import uharfbuzz
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 REPO = Path(__file__).parents[2]
 FOLDER = REPO / "apps/design/src/main/res/font"
+INK = REPO / "docs/mockups/draw/ink.py"
 sys.path.insert(0, str(REPO / "tool/fonts"))
 import build
 
@@ -33,6 +37,14 @@ def width(opened: TTFont, char: str) -> int:
     return opened["hmtx"][opened.getBestCmap()[ord(char)]][0]
 
 
+def room(opened: TTFont, char: str) -> tuple[int, int, int]:
+    """Measure the space left and right of a character's ink, and its whole width."""
+    pen = BoundsPen(opened.getGlyphSet())
+    opened.getGlyphSet()[opened.getBestCmap()[ord(char)]].draw(pen)
+    left, _, right, _ = pen.bounds
+    return round(left), round(width(opened, char) - right), width(opened, char)
+
+
 def shape(name: str, text: str) -> tuple[list[int], int]:
     """Lay out a text as a phone does, and return its glyphs and its whole width."""
     buffer = uharfbuzz.Buffer()
@@ -44,6 +56,7 @@ def shape(name: str, text: str) -> tuple[list[int], int]:
     return glyphs, sum(position.x_advance for position in buffer.glyph_positions)
 
 
+@cache
 def drawn(name: str, size: int = 100) -> dict[int, bytes]:
     """Draw every glyph in FreeType, and return the picture of each."""
     face = freetype.Face(str(FOLDER / name))
@@ -75,9 +88,9 @@ def test_each_added_letter_is_there_and_has_its_accent(name: str, count: int) ->
 def test_every_digit_of_the_sans_has_one_width_and_stands_in_its_middle(name: str) -> None:
     opened = font(name)
     for digit in DIGITS:
-        glyph = opened["glyf"][opened.getBestCmap()[ord(digit)]]
-        assert width(opened, digit) == 503, digit
-        assert abs(glyph.xMin - (503 - glyph.xMax)) <= 3, digit
+        left, right, wide = room(opened, digit)
+        assert wide == 503, digit
+        assert abs(left - right) <= 1, digit
 
 
 @pytest.mark.parametrize("name", SANS)
@@ -159,6 +172,15 @@ def test_the_copyright_and_license_stay(name: str, project: str) -> None:
     names = font(name)["name"]
     assert f"The {project} Project Authors" in names.getDebugName(0)
     assert "SIL Open Font License" in names.getDebugName(13)
+
+
+@pytest.mark.parametrize(
+    ("measured", "name"), [("Mincho", SERIF), ("Zen400", SANS[0]), ("Zen500", SANS[1])]
+)
+def test_the_drawings_hold_the_space_beside_each_character(measured: str, name: str) -> None:
+    opened = font(name)
+    for char, kept in runpy.run_path(str(INK))["INK"][measured].items():
+        assert kept == room(opened, char), char
 
 
 def test_an_original_that_changed_is_refused(

@@ -7,7 +7,9 @@ font each file comes from, and `sans.py` and `serif.py` say what changes.
 """
 
 import argparse
+import filecmp
 import hashlib
+import shutil
 import sys
 import tempfile
 import urllib.request
@@ -89,11 +91,8 @@ def build_all(folder: Path) -> None:
 
 def check(made: Path, kept: Path) -> None:
     """Raise FontError unless `kept` holds the files just made, and no others."""
-    wrong = [
-        name
-        for name in ORIGINALS
-        if not (kept / name).is_file() or (kept / name).read_bytes() != (made / name).read_bytes()
-    ]
+    _, different, missing = filecmp.cmpfiles(made, kept, ORIGINALS, shallow=False)
+    wrong = [*different, *missing]
     wrong += [path.name for path in kept.iterdir() if path.name not in ORIGINALS]
     if wrong:
         raise FontError(f"not what the script makes, in {kept}: {', '.join(sorted(wrong))}")
@@ -111,12 +110,12 @@ def main() -> int:
             build_all(made)
             if args.check:
                 check(made, FOLDER)
+            else:
+                for name in ORIGINALS:
+                    shutil.copyfile(made / name, FOLDER / name)
         except (FontError, OSError) as error:
             print(f"build.py: {error}", file=sys.stderr)
             return 1
-        if not args.check:
-            for name in ORIGINALS:
-                (FOLDER / name).write_bytes((made / name).read_bytes())
     return 0
 
 

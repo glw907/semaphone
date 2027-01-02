@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from accents import ACUTE, Accents
-from face import Face, bar, polygon
+from face import Face, bar, is_latin, polygon
 from fontTools.pens.basePen import AbstractPen
 from fontTools.ttLib import TTFont
 
@@ -13,11 +13,7 @@ DIERESIS = "\u00a8"
 def _keep(code: int) -> bool:
     """Keep the Latin letters and the signs that go with them."""
     return (
-        code < 0x250
-        # Without the separate accents from 0x300 on. An accented letter we lack then comes whole from
-        # the phone's font, and never as our letter under an accent set in the wrong place.
-        or 0x2B0 <= code < 0x300
-        or 0x1E00 <= code < 0x1F00
+        is_latin(code)
         # Without three signs that are drawn for Japanese.
         or (0x2010 <= code < 0x2030 and code not in (0x2020, 0x2021, 0x2025))
         or code in (0x2039, 0x203A, 0x20AC, 0x2122)
@@ -85,9 +81,5 @@ class _SerifAccents(Accents):
         self.add_one("Ł", "L", lambda pen, _: slash(pen, 204, 375, 135, 75))
         self.add_one("đ", "d", lambda pen, _: bar(pen, 318, 578, 562, 614))
         self.add_one("Đ", "D", lambda pen, _: bar(pen, 42, 346, 352, 382))
-        self.add(
-            "Ĺ", lambda pen, base: self.mark(pen, ACUTE, self.center(base) - 60, self.over(base))
-        )
-        self.add(
-            "Ÿ", lambda pen, base: self.mark(pen, DIERESIS, self.center(base), self.over(base))
-        )
+        self.add("Ĺ", self.above(ACUTE, shift=-60))
+        self.add("Ÿ", self.above(DIERESIS))

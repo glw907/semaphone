@@ -88,6 +88,14 @@ class Accents(ABC):
         else:
             self.face.draw(accent, pen, (scale, 0, 0, 1, across, y - box.bottom))
 
+    def above(
+        self, accent: str, *, shift: float = 0, lift: float = 0, flip: bool = False
+    ) -> DrawAccent:
+        """Return a function that draws an accent over the middle of a letter."""
+        return lambda pen, base: self.mark(
+            pen, accent, self.center(base) + shift, self.over(base) + lift, flip=flip
+        )
+
     def add(
         self, letters: str, draw: DrawAccent, *, dotless: bool = False, wider: float = 0
     ) -> None:
@@ -116,11 +124,6 @@ class Accents(ABC):
         self.add_particular()
 
     def _add_above(self) -> None:
-        def over(accent: str, shift: float = 0, lift: float = 0, flip: bool = False) -> DrawAccent:
-            return lambda pen, base: self.mark(
-                pen, accent, self.center(base) + shift, self.over(base) + lift, flip=flip
-            )
-
         def double_acute(pen: AbstractPen, base: str) -> None:
             for shift in self.double_acute:
                 x = self.center(base) + shift
@@ -142,14 +145,14 @@ class Accents(ABC):
             y = self.over(base) + scale * box.top
             self.face.draw(APOSTROPHE, pen, (-scale, 0, 0, -scale, x, y))
 
-        self.add("čěňřšžČĚŇŘŠŽĎŤ", over(CIRCUMFLEX, flip=True))
-        self.add("ćńśźŕĆŃŚŹŔ", over(ACUTE, shift=20))
+        self.add("čěňřšžČĚŇŘŠŽĎŤ", self.above(CIRCUMFLEX, flip=True))
+        self.add("ćńśźŕĆŃŚŹŔ", self.above(ACUTE, shift=20))
         self.add("őűŐŰ", double_acute)
         self.add("ĺ", acute_on_l)
-        self.add("ŵŷŴŶĝĜĉĈŝŜĤ", over(CIRCUMFLEX))
-        self.add("ůŮ", over(RING))
-        self.add("āēīōūĀĒĪŌŪ", over(MACRON, lift=20), dotless=True)
-        self.add("ĩũĨŨ", over(TILDE), dotless=True)
+        self.add("ŵŷŴŶĝĜĉĈŝŜĤ", self.above(CIRCUMFLEX))
+        self.add("ůŮ", self.above(RING))
+        self.add("āēīōūĀĒĪŌŪ", self.above(MACRON, lift=20), dotless=True)
+        self.add("ĩũĨŨ", self.above(TILDE), dotless=True)
         self.add("ğăĭŭŏĕĞĂĬŬŎĔ", breve, dotless=True)
         self.add("żėċġŻİĖĊĠ", dot)
         self.add("ģ", turned_comma)

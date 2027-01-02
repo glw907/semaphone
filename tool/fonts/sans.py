@@ -1,14 +1,15 @@
 """Our Zen Kaku: accented letters, signs of a Latin width, and digits of one width."""
 
+import math
 from pathlib import Path
 
 from accents import ACUTE, Accents, DrawAccent
-from face import Face, bar, polygon
+from face import Face, bar, is_latin, polygon
+from fontTools.misc.transform import Transform
 from fontTools.otlLib.builder import buildPairPosGlyphsSubtable, buildValue
 from fontTools.pens.basePen import AbstractPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables import otTables
 
 DIGITS = "0123456789"
 DIGIT_WIDTH = 503
@@ -21,17 +22,13 @@ ASCENT, DESCENT = 928, 244
 # How far a quarter circle's handles reach, as a part of its radius.
 ROUND = 0.5523
 
-PAIR_ADJUSTMENT, EXTENSION = 2, 9
+PAIR_ADJUSTMENT = 2
 
 
 def _keep(code: int) -> bool:
     """Keep the Latin letters, the signs, and the black circle that hides a PIN."""
     return (
-        code < 0x250
-        # Without the separate accents from 0x300 on. An accented letter we lack then comes whole from
-        # the phone's font, and never as our letter under an accent set in the wrong place.
-        or 0x2B0 <= code < 0x300
-        or 0x1E00 <= code < 0x1F00
+        is_latin(code)
         # Without three signs that are drawn for Japanese.
         or (0x2010 <= code < 0x20D0 and code not in (0x2016, 0x2025, 0x203B))
         or code in (0x2122, 0x25CF)
@@ -111,8 +108,8 @@ def _redraw_signs(face: Face, thin: float) -> None:
         across(pen, SIGN_MIDDLE)
     with face.redraw("×", SIGN_WIDTH) as pen:
         # A plus turned an eighth of a circle about its middle.
-        turn, x, y = 0.5**0.5, SIGN_WIDTH / 2, SIGN_MIDDLE
-        matrix = (turn, turn, -turn, turn, x - turn * x + turn * y, y - turn * x - turn * y)
+        x, y = SIGN_WIDTH / 2, SIGN_MIDDLE
+        matrix = Transform().translate(x, y).rotate(math.pi / 4).translate(-x, -y)
         plus(TransformPen(pen, matrix), size=SIGN_INK * 0.9)
     with face.redraw("÷", SIGN_WIDTH) as pen:
         across(pen, SIGN_MIDDLE)
@@ -248,18 +245,10 @@ def _even_digit_pairs(face: Face) -> None:
     zero = buildValue({"XAdvance": 0})
     pairs = {(first, second): (zero, None) for first in digits for second in digits}
     for lookup in face.font["GPOS"].table.LookupList.Lookup:
-        kinds = {getattr(table, "ExtSubTable", table).LookupType for table in lookup.SubTable}
-        if kinds != {PAIR_ADJUSTMENT}:
-            continue
-        table = buildPairPosGlyphsSubtable(pairs, face.font.getReverseGlyphMap())
-        if lookup.LookupType == EXTENSION:
-            extension = otTables.ExtensionPos()
-            extension.Format = 1
-            extension.ExtensionLookupType = PAIR_ADJUSTMENT
-            extension.ExtSubTable = table
-            table = extension
-        lookup.SubTable.insert(0, table)
-        lookup.SubTableCount = len(lookup.SubTable)
+        if lookup.LookupType == PAIR_ADJUSTMENT:
+            table = buildPairPosGlyphsSubtable(pairs, face.font.getReverseGlyphMap())
+            lookup.SubTable.insert(0, table)
+            lookup.SubTableCount = len(lookup.SubTable)
 
 
 def _set_line(font: TTFont) -> None:
