@@ -191,14 +191,6 @@ Each item fires when a task changes the path it names, or when the event it name
   `wifiSaved` in `apps/probe` returns the size of `privilegedConfiguredNetworks`, which lists some networks twice, so
   `wifi.saved.read` reads high. Count distinct ids. Found by PR #18.
   Placement: on touch `apps/probe/`.
-- [ ] **#19** Lint and build the test app in the gate `#improvement` `#tool` *(2026-12-31)*
-  `scripts/gate.d/70-apps.sh` runs the test app's unit tests but lints and assembles only Slauncher, so a Lint or build
-  fault in the test app can merge. Found by PR #13.
-  Placement: on touch `scripts/gate.d/70-apps.sh`.
-- [ ] **#11** Make the gate fail on a Kotlin comment over 100 columns `#improvement` `#slauncher` *(2026-12-31)*
-  `ktlint` passes such a comment, though `docs/code-rules.md` sets the limit, so a long one can merge unseen. No comment
-  is over it now. Found by PR #8.
-  Placement: on touch `scripts/gate.d/70-apps.sh`.
 - [ ] **#10** Give the `adb` wrapper a method that returns bytes `#improvement` `#tool` *(2026-12-31)*
   `tool/src/semaphone/adb.py` returns only text, so `copy` turns it back into bytes to save a file. Found by PR #6.
   Placement: on touch `tool/src/semaphone/adb.py`.
