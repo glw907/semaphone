@@ -8,8 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
+import io.github.glw907.semaphone.design.TitleLine
+import io.github.glw907.semaphone.design.TitleTop
 import io.github.glw907.semaphone.design.sizes
 
 /**
@@ -56,17 +59,17 @@ fun PlainPage(
  * the top of the display, or 46 lower under a sentence.
  */
 @Composable
-private fun spaceUnderHead(hasSentence: Boolean) = if (hasSentence) {
-    FirstMiddle + SentenceDrop - sizes.oneRow / 2 - HeadEnd - sizes.small.lineHeight.value.dp
-} else {
-    FirstMiddle - sizes.oneRow / 2 - HeadEnd
+private fun spaceUnderHead(hasSentence: Boolean): Dp {
+    val underTitle = FirstMiddle - sizes.oneRow / 2 - HeadEnd
+    if (!hasSentence) return underTitle
+    return underTitle + SentenceDrop - sizes.small.lineHeight.value.dp
 }
 
-/** The top of what can be tapped of a title. Its line starts at 54. */
-private val HeadTop = 50.dp
+/** The top of what can be tapped of a title. */
+private val HeadTop = TitleTop - SpaceOverTitle
 
 /** The foot of a title of one line, where a sentence starts. */
-private val HeadEnd = 114.dp
+private val HeadEnd = TitleTop + TitleLine + SpaceUnderTitle
 private val FirstMiddle = 170.dp
 private val SentenceDrop = 46.dp
 

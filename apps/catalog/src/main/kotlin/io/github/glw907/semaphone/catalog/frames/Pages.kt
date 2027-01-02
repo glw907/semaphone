@@ -10,7 +10,6 @@ import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.frames.ProgressLine
 import io.github.glw907.semaphone.design.frames.QuestionPage
 import io.github.glw907.semaphone.design.frames.Sentence
-import io.github.glw907.semaphone.design.frames.Stack
 import io.github.glw907.semaphone.design.frames.Words
 
 internal val framesPages =
@@ -41,11 +40,9 @@ internal fun TitleThatOpens() = PlainPage(
     onTitle = {},
     yes = Corner("End", onTap = {})
 ) {
-    Stack {
-        Words(listOf("The gap below is the one between two groups."))
-        Gap()
-        Sentence("That's before it starts.", mistake = true)
-    }
+    Words(listOf("The gap below is the one between two groups."))
+    Gap()
+    Sentence("That's before it starts.", mistake = true)
 }
 
 @Composable

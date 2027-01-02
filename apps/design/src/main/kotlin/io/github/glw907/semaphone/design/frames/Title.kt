@@ -47,7 +47,7 @@ import io.github.glw907.semaphone.design.ink.InkText
 fun Title(text: String, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
     val heading = modifier.semantics(mergeDescendants = true) { heading() }
     // The same for both, so that the words don't move when a title gets an arrow.
-    val line = Modifier.padding(top = SpaceAbove, bottom = SpaceBelow)
+    val line = Modifier.padding(top = SpaceOverTitle, bottom = SpaceUnderTitle)
     if (onOpen == null) {
         Box(heading.fillMaxWidth().padding(horizontal = PageMargin).then(line)) { TitleWords(text) }
     } else {
@@ -69,7 +69,7 @@ private fun TitleWords(text: String) {
     BoxWithConstraints {
         val width = constraints.maxWidth
         val isOneLine =
-            remember(measurer, text, width) { measurer.lines(text, LargeTitle, width) == 1 }
+            remember(measurer, text, width) { measurer.lay(text, LargeTitle, width).lineCount == 1 }
         if (isOneLine) {
             InkText(text, LargeTitle)
         } else {
@@ -87,21 +87,22 @@ private fun TitleWords(text: String) {
     }
 }
 
-private fun TextMeasurer.lines(text: String, style: TextStyle, width: Int) =
-    measure(text, style, constraints = Constraints(maxWidth = width)).lineCount
+private fun TextMeasurer.lay(text: String, style: TextStyle, width: Int) =
+    measure(text, style, constraints = Constraints(maxWidth = width))
 
 /**
  * The [text], or as many of its whole words as fit with three dots after them. The serif has a "…",
  * but draws it at the middle of the line, as Japanese does.
  */
 private fun cutToFit(text: String, measurer: TextMeasurer, width: Int): String {
-    fun fits(shown: String) = measurer.lines(shown, SmallTitle, width) <= MOST_LINES
-    if (fits(text)) return text
-    val atAWord = text.indices.reversed().filter { text[it].isWhitespace() }
-    return (atAWord + text.indices.reversed())
+    val whole = measurer.lay(text, SmallTitle, width)
+    if (whole.lineCount <= MOST_LINES) return text
+    // Nothing past the last line can fit, and a title can be as long as an email's subject.
+    val ends = (0..whole.getLineEnd(MOST_LINES - 1)).reversed()
+    return (ends.filter { text[it].isWhitespace() } + ends)
         .asSequence()
         .map { end -> text.take(end).trimEnd { !it.isLetterOrDigit() } + "..." }
-        .first(::fits)
+        .first { measurer.lay(it, SmallTitle, width).lineCount <= MOST_LINES }
 }
 
 /**
@@ -135,8 +136,8 @@ private val SmallTitle = serif(40.sp, 50.sp)
 private val SmallTitleDrop = 7.dp
 
 // These make a title of one line 64 high, which is how much of the page opens when it is tapped.
-private val SpaceAbove = 4.dp
-private val SpaceBelow = 3.dp
+internal val SpaceOverTitle = 4.dp
+internal val SpaceUnderTitle = 3.dp
 
 /** From the page's margin out to the far side of the arrow. */
 private val ArrowPastMargin = 19.dp

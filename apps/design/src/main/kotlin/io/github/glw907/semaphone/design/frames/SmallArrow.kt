@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
@@ -63,7 +62,7 @@ internal fun SmallArrow(kind: ArrowKind, modifier: Modifier = Modifier) {
 
 /** From the arrow's place in to the middle of its stroke. */
 private val Inset = 1.dp
-private val Thickness: Dp = 1.6.dp
+private val Thickness = 1.6.dp
 
 /** The size of small text that the arrow's measures go with. */
 private const val NORMAL_SMALL = 20f

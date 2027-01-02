@@ -52,10 +52,8 @@ class FramesTouchTest {
 
     private fun TouchInjectionScope.at(x: Int, y: Int) = Offset(x.dp.toPx(), y.dp.toPx())
 
-    @Test
-    fun aCornerWordActsWhenTheFingerLifts() {
-        show { PlainPage("Sam", yes = yes) {} }
-        touch { down(at(340, 812)) }
+    private fun assertActsOnLift(x: Int, y: Int) {
+        touch { down(at(x, y)) }
         compose.waitForIdle()
         assertEquals(0, taps)
         touch { up() }
@@ -63,40 +61,39 @@ class FramesTouchTest {
         assertEquals(1, taps)
     }
 
-    @Test
-    fun aCornerWordDoesNothingWhenTheFingerSlidesOff() {
-        show { PlainPage("Sam", yes = yes) {} }
+    private fun assertNothingAfterSlidingOff(x: Int, y: Int, toY: Int) {
         touch {
-            down(at(340, 812))
-            moveTo(at(340, 600))
+            down(at(x, y))
+            moveTo(at(x, toY))
             up()
         }
         compose.waitForIdle()
         assertEquals(0, taps)
+    }
+
+    @Test
+    fun aCornerWordActsWhenTheFingerLifts() {
+        show { PlainPage("Sam", yes = yes) {} }
+        assertActsOnLift(340, 812)
+    }
+
+    @Test
+    fun aCornerWordDoesNothingWhenTheFingerSlidesOff() {
+        show { PlainPage("Sam", yes = yes) {} }
+        assertNothingAfterSlidingOff(340, 812, toY = 600)
     }
 
     @Test
     fun aTitleOpensWhenTheFingerLifts() {
         show { PlainPage("Sam", onTitle = { taps++ }) {} }
         // The arrow's end of the line, which is far from the words.
-        touch { down(at(400, 89)) }
-        compose.waitForIdle()
-        assertEquals(0, taps)
-        touch { up() }
-        compose.waitForIdle()
-        assertEquals(1, taps)
+        assertActsOnLift(400, 89)
     }
 
     @Test
     fun aTitleStaysWhenTheFingerSlidesOff() {
         show { PlainPage("Sam", onTitle = { taps++ }) {} }
-        touch {
-            down(at(60, 89))
-            moveTo(at(60, 300))
-            up()
-        }
-        compose.waitForIdle()
-        assertEquals(0, taps)
+        assertNothingAfterSlidingOff(60, 89, toY = 300)
     }
 
     @Test

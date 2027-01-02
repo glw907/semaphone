@@ -2,13 +2,12 @@ package io.github.glw907.semaphone.design.frames
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,21 +71,19 @@ private fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modi
         label = "corner"
     ) { shown ->
         val side = if (edge == InkEdge.Left) Alignment.CenterStart else Alignment.CenterEnd
-        Box(Modifier.fillMaxSize().padding(horizontal = PageMargin), side) {
-            if (shown != null) {
-                InkText(
-                    // The serif draws its own "…" at the middle of the line, as Japanese does.
-                    shown.word.replace("…", "..."),
-                    CornerStyle,
-                    // A long word reaches past the half of the page that can be tapped.
-                    Modifier.wrapContentWidth(
-                        if (edge == InkEdge.Left) Alignment.Start else Alignment.End,
-                        unbounded = true
-                    ),
-                    if (shown.isWaiting) colors.faintText else colors.mainText,
-                    edge
-                )
-            }
+        if (shown != null) {
+            InkText(
+                // The serif draws its own "…" at the middle of the line, as Japanese does.
+                shown.word.replace("…", "..."),
+                CornerStyle,
+                // A long word reaches past the half of the page that can be tapped.
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = PageMargin)
+                    .wrapContentSize(side, unbounded = true),
+                if (shown.isWaiting) colors.faintText else colors.mainText,
+                edge
+            )
         }
     }
 }
