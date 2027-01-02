@@ -379,6 +379,15 @@ class CallsTouchTest {
     }
 
     @Test
+    fun aScreenReaderGetsPlainWordsOnAPageOfTheirOwn() {
+        turnScreenReader(true)
+        showSlider()
+        tap(340, 812)
+        tap(60, 812)
+        assertLog("answer", "decline")
+    }
+
+    @Test
     fun blackTakesNoTouchAndStartsTheFirstSecondAgain() {
         show { Calling() }
         passFirstSecond()

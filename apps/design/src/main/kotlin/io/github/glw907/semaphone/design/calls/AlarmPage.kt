@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.design.calls
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.runtime.Composable
@@ -17,7 +16,6 @@ import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.Corners
-import io.github.glw907.semaphone.design.frames.TapRow
 import io.github.glw907.semaphone.design.frames.tapGuard
 import io.github.glw907.semaphone.design.ink.Clock
 import io.github.glw907.semaphone.design.ink.InkText
@@ -52,13 +50,7 @@ fun AlarmPage(
         InkText(day, sizes.day, Modifier.standsAt(DayFoot + extra * 2), colors.secondText)
         InkText(date, sizes.day, Modifier.standsAt(DateFoot + extra * 5), colors.secondText)
         if (onSnooze != null) {
-            TapRow(
-                onSnooze,
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = SnoozeTop - sizes.oneRow)
-                    .height(sizes.oneRow)
-            ) { InkText("Snooze for 10 minutes", sizes.name) }
+            LineOverCorners("Snooze for 10 minutes", sizes.name, onSnooze)
         }
         Corners(Corner("Stop", onStop), no = null, Modifier.align(Alignment.BottomCenter))
     }
@@ -72,9 +64,6 @@ private fun Modifier.standsAt(foot: Dp) =
 private val ClockFoot = 211.dp
 private val DayFoot = 265.dp
 private val DateFoot = 301.dp
-
-/** From the foot of the page up to the top of the line for snoozing. */
-private val SnoozeTop = 206.dp
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

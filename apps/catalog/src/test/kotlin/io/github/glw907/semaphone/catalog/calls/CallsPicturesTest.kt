@@ -2,10 +2,6 @@ package io.github.glw907.semaphone.catalog.calls
 
 import android.view.MotionEvent
 import android.view.View
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.platform.LocalView
 import io.github.glw907.semaphone.design.PictureTest
 import org.junit.Test
 
@@ -15,7 +11,7 @@ class CallsPicturesTest : PictureTest() {
 
     @Test
     fun aLongNameRings() =
-        twoPictures("calls-ringing-long") { Ringing("Christopher Vandenberg", "Calling from Work") }
+        twoPictures("calls-ringing-long") { Ringing(LONG_NAME, "Calling from Work") }
 
     @Test
     fun aNumberRings() = twoPictures("calls-ringing-number") { RingingNumber() }
@@ -49,7 +45,7 @@ class CallsPicturesTest : PictureTest() {
 
     @Test
     fun talkingToALongName() = twoPictures("calls-talking-long") {
-        Talking("Christopher Vandenberg", "Work, 4:12", muted = true)
+        Talking(LONG_NAME, "Work, 4:12", muted = true)
     }
 
     @Test
@@ -68,35 +64,25 @@ class CallsPicturesTest : PictureTest() {
     fun tones() = twoPictures("calls-tones-typed") { Tones("1#") }
 
     @Test
-    fun partwayToAnswer() = twoPictures("calls-slider-partway") {
-        Touched {
-            touch(MotionEvent.ACTION_DOWN, 205.5f, 812f)
-            touch(MotionEvent.ACTION_MOVE, 205.5f + 162 * 0.55f, 812f)
+    fun partwayToAnswer() = twoPictures(
+        "calls-slider-partway",
+        touch = {
+            finger(MotionEvent.ACTION_DOWN, 205.5f, 812f)
+            finger(MotionEvent.ACTION_MOVE, 205.5f + 162 * 0.55f, 812f)
         }
-    }
+    ) { Slider() }
 
     @Test
-    fun tappedOnce() = twoPictures("calls-slider-tapped") {
-        Touched {
-            touch(MotionEvent.ACTION_DOWN, 340f, 750f)
-            touch(MotionEvent.ACTION_UP, 340f, 750f)
+    fun tappedOnce() = twoPictures(
+        "calls-slider-tapped",
+        touch = {
+            finger(MotionEvent.ACTION_DOWN, 340f, 750f)
+            finger(MotionEvent.ACTION_UP, 340f, 750f)
         }
-    }
-
-    /** The slider in a state that only a finger makes. */
-    @Composable
-    private fun Touched(finger: View.() -> Unit) {
-        Slider()
-        val view = LocalView.current
-        LaunchedEffect(view) {
-            // A touch finds nothing until the page is laid out, which ends the first frame.
-            repeat(2) { withFrameNanos {} }
-            view.finger()
-        }
-    }
+    ) { Slider() }
 
     /** @param x and [y] are in dp from the top left of the display. */
-    private fun View.touch(action: Int, x: Float, y: Float) {
+    private fun View.finger(action: Int, x: Float, y: Float) {
         val dp = resources.displayMetrics.density
         dispatchTouchEvent(MotionEvent.obtain(0, 0, action, x * dp, y * dp, 0))
     }

@@ -6,6 +6,7 @@ import io.github.glw907.semaphone.catalog.frames.assertNear
 import io.github.glw907.semaphone.catalog.frames.atBothSizes
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,6 +36,8 @@ class CallsMeasuresTest {
 
     private fun smallSize(isLarger: Boolean) = if (isLarger) 24f else 20f
 
+    private fun row(isLarger: Boolean) = if (isLarger) 72.dp else 60.dp
+
     /** Half of a small line, 20 on 30, or 24 on 34 with larger text. */
     private fun halfSmall(isLarger: Boolean) = if (isLarger) 17.dp else 15.dp
 
@@ -51,11 +54,18 @@ class CallsMeasuresTest {
         }
     }
 
-    /** The "C" of "Calling" is round, and dips 0.012 of its size. */
+    /**
+     * A gray line stands under a name, and each piece of a page's head is rounded to a whole pixel.
+     * So it may miss by one pixel more than the 0.5 that holds for names and corner words.
+     */
+    private fun assertGrayFoot(rule: Dp, measured: Dp) =
+        assertEquals("foot of a gray line", rule.value, measured.value, 0.5f + ONE_PIXEL)
+
+    /** The "C" of "Calling" is round, and the typeface dips it 0.013 of its size. */
     private fun assertSmallC(page: Picture, middle: Dp, isLarger: Boolean) {
         val c = inkBox(page, middle - 12.dp..middle + 12.dp, 20.dp..46.dp)
         assertNear("left edge", 32.dp, c.left)
-        assertNear("foot", middle + (smallSize(isLarger) * 0.354f).dp, c.bottom)
+        assertGrayFoot(middle + (smallSize(isLarger) * 0.355f).dp, c.bottom)
     }
 
     @Test
@@ -97,13 +107,14 @@ class CallsMeasuresTest {
         val diamond = inkBox(page, 790.dp..834.dp, 193.dp..218.dp)
         assertNear("across", 205.5.dp, (diamond.left + diamond.right) / 2)
         assertNear("down", 812.dp, (diamond.top + diamond.bottom) / 2)
-        assertNear("width", 23.dp, diamond.right - diamond.left)
-        assertNear("height", 23.dp, diamond.bottom - diamond.top)
-        val left = inkBox(page, 806.dp..818.dp, 20.dp..194.dp)
-        val right = inkBox(page, 806.dp..818.dp, 217.dp..400.dp)
+        // 23 to the points of the drawing's path. Its curves round each one off by 0.465.
+        assertNear("width", 22.07.dp, diamond.right - diamond.left)
+        assertNear("height", 22.07.dp, diamond.bottom - diamond.top)
+        val left = inkBox(page, MiddleOfTheLine, 20.dp..194.dp)
+        val right = inkBox(page, MiddleOfTheLine, 217.dp..400.dp)
         assertNear("left end", 32.dp, left.left)
         assertNear("right end", 379.dp, right.right)
-        // The gap closes at 45 degrees, so the line's two edges leave it a little further out.
+        // 10 past the diamond's 11.5.
         assertNear("gap at the left", 184.dp, left.right)
         assertNear("gap at the right", 227.dp, right.left)
     }
@@ -113,7 +124,7 @@ class CallsMeasuresTest {
         val middle = 205.5.dp + 162.dp * 0.55f
         val diamond = inkBox(page, 790.dp..834.dp, middle - 13.dp..middle + 13.dp)
         assertNear("across", middle, (diamond.left + diamond.right) / 2)
-        val before = inkBox(page, 806.dp..818.dp, 20.dp..middle - 12.dp)
+        val before = inkBox(page, MiddleOfTheLine, 20.dp..middle - 12.dp)
         assertNear("gap", middle - 21.5.dp, before.right)
     }
 
@@ -121,9 +132,10 @@ class CallsMeasuresTest {
     fun theWordsAfterOneTap() = atBothSizes("calls-slider-tapped") { page, isLarger ->
         val middle = (if (isLarger) 686.dp else 688.dp) + halfSmall(isLarger)
         val words = inkBox(page, middle - 12.dp..middle + 14.dp)
-        assertNear("right edge", 379.dp, words.right)
+        // The display is 410.67 wide, and its margin is 32.
+        assertNear("right edge", 378.67.dp, words.right)
         val t = inkBox(page, middle - 12.dp..middle + 14.dp, words.left - 1.dp..words.left + 9.dp)
-        assertNear("foot", middle + (smallSize(isLarger) * 0.342f).dp, t.bottom)
+        assertGrayFoot(middle + (smallSize(isLarger) * 0.342f).dp, t.bottom)
     }
 
     @Test
@@ -141,27 +153,25 @@ class CallsMeasuresTest {
         for (state in listOf("", "-calling", "-dim", "-long", "-two", "-held")) {
             atBothSizes("calls-talking$state") { page, isLarger ->
                 // The "M" of "Mute", the line after "Speaker", is flat at the foot.
-                val row = if (isLarger) 72.dp else 60.dp
-                assertSans(page, 334.dp + row, nameSize(isLarger), 20.dp..54.dp)
-                // An "S" is round, and dips 0.012 of its size.
-                val s = inkBox(page, 320.dp..350.dp, 20.dp..48.dp)
-                assertNear("Speaker", 334.dp + (nameSize(isLarger) * 0.354f).dp, s.bottom)
+                assertSans(page, 334.dp + row(isLarger), nameSize(isLarger), 20.dp..54.dp)
+                // The "k" of "Speaker" is flat at the foot, and its "S" isn't.
+                val k = if (isLarger) 107.dp..121.5.dp else 93.dp..106.dp
+                val foot = inkBox(page, 318.dp..350.dp, k).bottom
+                assertNear("Speaker", 334.dp + (nameSize(isLarger) * 0.342f).dp, foot)
             }
         }
     }
 
     @Test
     fun theSecondGroupIs46Below() = atBothSizes("calls-talking") { page, isLarger ->
-        val row = if (isLarger) 72.dp else 60.dp
-        assertSans(page, 334.dp + row * 3 + 46.dp, nameSize(isLarger), 20.dp..54.dp)
+        assertSans(page, 334.dp + row(isLarger) * 3 + 46.dp, nameSize(isLarger), 20.dp..54.dp)
     }
 
     @Test
     fun aNoteUnderTheFirstLineMovesNoOther() {
         atBothSizes("calls-talking-sound") { page, isLarger ->
-            val row = if (isLarger) 72.dp else 60.dp
-            assertSans(page, 334.dp + row, nameSize(isLarger), 20.dp..54.dp)
-            assertSans(page, 334.dp + row * 3 + 46.dp, nameSize(isLarger), 20.dp..54.dp)
+            assertSans(page, 334.dp + row(isLarger), nameSize(isLarger), 20.dp..54.dp)
+            assertSans(page, 334.dp + row(isLarger) * 3 + 46.dp, nameSize(isLarger), 20.dp..54.dp)
         }
     }
 
@@ -173,7 +183,7 @@ class CallsMeasuresTest {
                 // "Mobile" and "Work" both start with a flat letter, and a "W" has no side bearing.
                 val capital = inkBox(page, middle - 12.dp..middle + 12.dp, 20.dp..44.dp)
                 assertNear("left edge", 32.dp, capital.left)
-                assertNear("foot", middle + (smallSize(isLarger) * 0.342f).dp, capital.bottom)
+                assertGrayFoot(middle + (smallSize(isLarger) * 0.342f).dp, capital.bottom)
             }
         }
     }
@@ -182,10 +192,10 @@ class CallsMeasuresTest {
     fun theClockOfAnAlarmIsTheFirstScreens() {
         for (state in listOf("", "-plain")) {
             atBothSizes("calls-alarm$state") { page, isLarger ->
-                // A "7" dips 0.018 of its size, and its edge is the clock's.
+                // The typeface dips a "7" by 0.013 of its size, and its edge is the clock's.
                 val seven = inkBox(page, 90.dp..220.dp, 10.dp..100.dp)
                 assertNear("left edge", 32.dp, seven.left)
-                assertNear("clock", 211.dp + (144 * 0.018f).dp, seven.bottom)
+                assertNear("clock", 211.dp + (144 * 0.013f).dp, seven.bottom)
                 val day = inkBox(page, 240.dp..273.dp, 20.dp..52.dp)
                 assertNear("day", if (isLarger) 269.dp else 265.dp, day.bottom)
                 val date = inkBox(page, 281.dp..316.dp, 20.dp..48.dp)
@@ -207,5 +217,11 @@ class CallsMeasuresTest {
 
     private companion object {
         const val BLACK = 0xFF000000.toInt()
+
+        /** One pixel of the pictures, in dp. */
+        const val ONE_PIXEL = 160f / 420
+
+        /** The two rows of pixels where the gap's slanting edges reach furthest. */
+        val MiddleOfTheLine = 811.5.dp..812.3.dp
     }
 }

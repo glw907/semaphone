@@ -43,12 +43,14 @@ import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.CornerHeight
 import io.github.glw907.semaphone.design.frames.CornerWord
+import io.github.glw907.semaphone.design.frames.Corners
 import io.github.glw907.semaphone.design.frames.lineDp
 import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
 import io.github.glw907.semaphone.design.movement
 import io.github.glw907.semaphone.design.sizes
 import kotlin.math.abs
+import kotlin.math.sign
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -79,24 +81,42 @@ data class SlideWord(val word: String, val again: String, val onChoose: () -> Un
  * )
  * ```
  *
- * A screen reader takes the slide for itself, so a page shows plain words in its place then.
+ * A screen reader takes the slide for itself, and a pocket can't use one. So with one on, the two
+ * words are plain corner words, and one tap on a word chooses it.
  */
 @Composable
 fun DiamondSlider(left: SlideWord, right: SlideWord, modifier: Modifier = Modifier) {
+    if (isScreenReaderOn()) {
+        Corners(
+            yes = Corner(right.word, right.onChoose),
+            no = Corner(left.word, left.onChoose),
+            modifier
+        )
+    } else {
+        SlidingWords(left, right, modifier)
+    }
+}
+
+@Composable
+private fun SlidingWords(left: SlideWord, right: SlideWord, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val diamond = remember(scope) { Diamond(scope) }
     val shownLeft by rememberUpdatedState(left)
     val shownRight by rememberUpdatedState(right)
     var tapped by remember { mutableStateOf<InkEdge?>(null) }
     LaunchedEffect(tapped) {
-        delay(TAP_AGAIN)
-        tapped = null
+        if (tapped != null) {
+            delay(TAP_AGAIN)
+            tapped = null
+        }
     }
 
-    fun tap(edge: InkEdge, word: SlideWord) {
+    fun wordAt(edge: InkEdge) = if (edge == InkEdge.Left) shownLeft else shownRight
+
+    fun tap(edge: InkEdge) {
         if (tapped == edge) {
             tapped = null
-            word.onChoose()
+            wordAt(edge).onChoose()
         } else {
             tapped = edge
         }
@@ -107,10 +127,10 @@ fun DiamondSlider(left: SlideWord, right: SlideWord, modifier: Modifier = Modifi
             .fillMaxWidth()
             .height(SliderHeight)
             .pointerInput(diamond) {
-                slides(diamond, onTouch = { tapped = null }) { isRight ->
-                    (if (isRight) shownRight else shownLeft).onChoose()
-                }
+                slides(diamond, onTouch = { tapped = null }) { wordAt(it).onChoose() }
             }
+            // A layer, so that a slide draws only the slider again and not the page around it.
+            .graphicsLayer {}
             .drawsSlider(diamond, colors.arrow, colors.background, colors.ochre),
         Alignment.BottomCenter
     ) {
@@ -123,16 +143,16 @@ fun DiamondSlider(left: SlideWord, right: SlideWord, modifier: Modifier = Modifi
                 .padding(horizontal = PageMargin),
             tween(Times.FADE),
             label = "again"
-        ) { edge -> if (edge != null) TapAgain(if (edge == InkEdge.Left) left else right, edge) }
+        ) { edge -> if (edge != null) TapAgain(wordAt(edge), edge) }
         Row(Modifier.padding(bottom = WordsFoot).height(CornerHeight)) {
-            for ((edge, word) in listOf(InkEdge.Left to left, InkEdge.Right to right)) {
+            for (edge in listOf(InkEdge.Left, InkEdge.Right)) {
                 val fade by animateFloatAsState(
                     if (tapped == null || tapped == edge) 1f else FADED,
                     tween(Times.FADE),
                     label = "other word"
                 )
                 CornerWord(
-                    Corner(word.word, onTap = { tap(edge, word) }),
+                    Corner(wordAt(edge).word, onTap = { tap(edge) }),
                     edge,
                     Modifier.weight(1f).graphicsLayer {
                         alpha = minOf(fade, diamond.opacityOf(edge))
@@ -181,7 +201,7 @@ private class Diamond(private val scope: CoroutineScope) {
 private suspend fun PointerInputScope.slides(
     diamond: Diamond,
     onTouch: () -> Unit,
-    onChoose: (isRight: Boolean) -> Unit
+    onChoose: (InkEdge) -> Unit
 ) = awaitEachGesture {
     val down = awaitFirstDown(pass = PointerEventPass.Initial)
     val travel = travel(size.width.toFloat())
@@ -207,15 +227,8 @@ private suspend fun PointerInputScope.slides(
         } while (!isLetGo)
     } finally {
         val isFarEnough = isLetGo && abs(diamond.place) > ACTS_PAST
-        val isRight = diamond.place > 0
-        diamond.settle(
-            when {
-                !isFarEnough -> 0f
-                isRight -> 1f
-                else -> -1f
-            }
-        )
-        if (isFarEnough) onChoose(isRight)
+        diamond.settle(if (isFarEnough) sign(diamond.place) else 0f)
+        if (isFarEnough) onChoose(if (diamond.place > 0) InkEdge.Right else InkEdge.Left)
     }
 }
 

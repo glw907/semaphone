@@ -5,7 +5,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.Corner
-import io.github.glw907.semaphone.design.frames.Title
 import io.github.glw907.semaphone.design.keys.DialedNumber
 import io.github.glw907.semaphone.design.keys.KeysPage
 import io.github.glw907.semaphone.design.keys.PhoneGrid
@@ -32,7 +31,7 @@ fun TonesPage(
     modifier: Modifier = Modifier
 ) {
     KeysPage(keys = { PhoneGrid(onKey, onLift = onLift) }, modifier, yes = end) {
-        if (typed.isEmpty()) Title("Keypad") else DialedNumber(typed)
+        DialedNumber(typed)
     }
 }
 

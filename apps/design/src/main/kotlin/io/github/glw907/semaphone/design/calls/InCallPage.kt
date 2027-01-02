@@ -66,11 +66,10 @@ fun InCallPage(
 private fun Choices(oneRow: Dp, content: @Composable () -> Unit) {
     Layout(content) { measurables, constraints ->
         val lines = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
-        val row = oneRow.roundToPx()
-        // Anything a whole row taller is a group of lines, and not a line with a note.
-        val note = ((lines.firstOrNull()?.height ?: row) - row).takeIf { it in 0..<row } ?: 0
         layout(constraints.maxWidth, constraints.maxHeight) {
-            var top = (FirstMiddle - oneRow / 2).roundToPx() - note
+            // The first line's foot stays in place, so a note moves that line up and no other down.
+            val foot = (FirstMiddle + oneRow / 2).roundToPx()
+            var top = foot - (lines.firstOrNull()?.height ?: 0)
             for (each in lines) {
                 each.place(0, top)
                 top += each.height

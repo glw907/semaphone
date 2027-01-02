@@ -51,23 +51,23 @@ internal val callsPages =
         CatalogPage("Call, keypad used") { Tones("1#") }
     )
 
-private const val LONG_NAME = "Christopher Vandenberg"
+internal const val LONG_NAME = "Christopher Vandenberg"
 
 private val End = Corner("End", onTap = {})
 
 /**
- * Shows [ringing] until its callback gets a word for what was chosen. Back does nothing on a
- * ringing page, so without this nothing but the home button would leave it.
+ * Shows [ringing] until its callback gets the page that comes next. Back does nothing on a ringing
+ * page, so without this nothing but the home button would leave it.
  */
 @Composable
-private fun UntilChosen(ringing: @Composable (onChoose: (String) -> Unit) -> Unit) {
-    var chosen by remember { mutableStateOf<String?>(null) }
-    when (val word = chosen) {
-        null -> ringing { chosen = it }
-        "Answered" -> Talking()
-        else -> PlainPage(word) {}
-    }
+private fun UntilChosen(ringing: @Composable (onChoose: (Next) -> Unit) -> Unit) {
+    var next by remember { mutableStateOf<Next?>(null) }
+    next?.invoke() ?: ringing { next = it }
 }
+
+private typealias Next = @Composable () -> Unit
+
+private fun done(word: String): Next = { PlainPage(word) {} }
 
 @Composable
 internal fun Ringing(
@@ -81,10 +81,10 @@ internal fun Ringing(
     CallingPage(
         name,
         line,
-        onAnswer = { choose("Answered") },
-        onDecline = { choose("Declined") },
+        onAnswer = { choose { Talking() } },
+        onDecline = { choose(done("Declined")) },
         note = note,
-        onDeclineAndText = { choose("Declined, to text") }.takeIf { canText },
+        onDeclineAndText = { choose(done("Declined, to text")) }.takeIf { canText },
         locked = locked,
         black = black
     )
@@ -124,8 +124,8 @@ internal fun Alarm(canSnooze: Boolean = true) = UntilChosen { choose ->
         "7:00",
         "Wednesday morning",
         "December 30",
-        onStop = { choose("Stopped") },
-        onSnooze = { choose("Snoozed") }.takeIf { canSnooze }
+        onStop = { choose(done("Stopped")) },
+        onSnooze = { choose(done("Snoozed")) }.takeIf { canSnooze }
     )
 }
 

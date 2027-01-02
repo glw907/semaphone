@@ -2,10 +2,8 @@ package io.github.glw907.semaphone.design.calls
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.glw907.semaphone.design.PageMargin
@@ -26,7 +23,6 @@ import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.Corners
 import io.github.glw907.semaphone.design.frames.FittedWords
 import io.github.glw907.semaphone.design.frames.Sentence
-import io.github.glw907.semaphone.design.frames.TapRow
 import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.frames.tapGuard
 import io.github.glw907.semaphone.design.ink.InkText
@@ -81,8 +77,13 @@ fun CallingPage(
             }
         }
         if (onDeclineAndText != null) {
-            val foot = if (slides) TextFootLocked else TextFoot - sizes.oneRow
-            DeclineAndText(onDeclineAndText, foot)
+            // Lighter than the lines of other pages, because it is the least of the three choices.
+            LineOverCorners(
+                "Decline and text",
+                sizes.reading,
+                onDeclineAndText,
+                if (slides) TextFootLocked else footOverCorners
+            )
         }
         if (slides) {
             DiamondSlider(
@@ -113,15 +114,6 @@ private fun CallerName(name: String) {
     )
 }
 
-/** Lighter than the lines of other pages, because it is the least of the three choices. */
-@Composable
-private fun BoxScope.DeclineAndText(onTap: () -> Unit, foot: Dp) {
-    TapRow(
-        onTap,
-        Modifier.align(Alignment.BottomCenter).padding(bottom = foot).height(sizes.oneRow)
-    ) { InkText("Decline and text", sizes.reading) }
-}
-
 /** Black over the whole display, past the page's own edges and under the navigation bar. */
 @Composable
 private fun BlackPage(modifier: Modifier = Modifier) = Box(
@@ -138,9 +130,8 @@ private val LongName = serif(48.sp, 57.sp)
 private val SpaceUnderName = 4.dp
 private val SpaceOverNote = 16.dp
 
-// From the foot of the page to "Decline and text". Unlocked, it is its top that stays in place.
+/** From the foot of the page to "Decline and text", which a slider's words leave less room. */
 private val TextFootLocked = 188.dp
-private val TextFoot = 206.dp
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
