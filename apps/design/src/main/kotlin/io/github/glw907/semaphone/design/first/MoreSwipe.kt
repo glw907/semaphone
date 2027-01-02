@@ -69,6 +69,9 @@ class MoreSwipe internal constructor(
     private var listIsHeld by mutableStateOf(false)
     private var heldFromTop = false
 
+    /** Something else moved the page under this touch, so the rest of it isn't the list's. */
+    private var touchIsSpent = false
+
     /** The list leaves the finger to the word while the word is on its way. */
     internal val listScrolls by derivedStateOf { isOnMore || listIsHeld }
 
@@ -77,12 +80,23 @@ class MoreSwipe internal constructor(
 
     /** Opens More, or closes it by the same movement in reverse, from wherever it is. */
     fun moveTo(more: Boolean) {
+        letGoOfList()
         scope.launch { word.animateTo(more, movement(partLeft(more))) }
     }
 
     /** Shows the first screen with no movement, for when nobody was looking at More. */
     fun jumpToFirstScreen() {
+        letGoOfList()
         scope.launch { word.snapTo(false) }
+    }
+
+    /**
+     * Ends a finger's hold on the list. Back can close More under a finger, and a list that has
+     * gone never learns that the finger lifted. Its drag would go on, and take the next swipe.
+     */
+    private fun letGoOfList() {
+        listIsHeld = false
+        touchIsSpent = true
     }
 
     /** Lets a finger move the word, and the word follow the list. */
@@ -104,6 +118,7 @@ class MoreSwipe internal constructor(
     private suspend fun PointerInputScope.watchFinger() = awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
         touches++
+        touchIsSpent = false
         try {
             do {
                 val touch = awaitPointerEvent(PointerEventPass.Initial)
@@ -139,7 +154,7 @@ class MoreSwipe internal constructor(
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
                 if (!listIsHeld) {
-                    if (touches == 0) return Offset.Zero
+                    if (touches == 0 || touchIsSpent) return Offset.Zero
                     listIsHeld = true
                     heldFromTop = list.value == 0
                 }
@@ -160,6 +175,7 @@ class MoreSwipe internal constructor(
 
             /** Compose calls this at the end of every drag, even one that was cut short. */
             override suspend fun onPreFling(available: Velocity): Velocity {
+                if (!listIsHeld) return Velocity.Zero
                 listIsHeld = false
                 if (isOnMore) return Velocity.Zero
                 moveTo(landing(available.y))
