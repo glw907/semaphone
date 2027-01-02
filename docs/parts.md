@@ -27,7 +27,7 @@ These are in the package `io.github.glw907.semaphone.design` itself.
 | Part | Parameters, in order | Use it for |
 | --- | --- | --- |
 | `Page` | `modifier`, then values that it reads from the phone, and `content` | Once in each activity, around everything. It gives the parts their colors and sizes, for light or dark and for Larger text |
-| `PreviewPage` | `dark: Boolean`, `modifier`, `larger = false`, `keyboard = 0.dp`, `content: @Composable BoxScope.() -> Unit` | A `@Preview` of a screen |
+| `PreviewPage` | `dark: Boolean`, `modifier`, `larger = false`, `keyboard = 0.dp`, `content: @Composable BoxScope.() -> Unit` | A `@Preview` of a screen. For a page that is typed on, pass `DrawnKeyboard` as `keyboard` |
 | `ComponentActivity.setUpBars` | None | In `onCreate`, to hide the status bar and let the page show behind LineageOS's buttons |
 | `Activity.fadeInAndOut` | None | In `onCreate`, for the fade when the app opens and closes |
 

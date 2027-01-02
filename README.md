@@ -14,7 +14,7 @@ It isn't ready to use. `trial` holds throwaway apps that test the risky parts on
 - `apps/dialer/`: our Phone app.
 - `apps/report/`: the app that reports a problem as a public GitHub issue.
 - `apps/design/`: the shared parts that every screen is drawn with, such as a list page. `docs/parts.md` lists them.
-- `apps/phone/`: every call that the apps make to LineageOS for what they show, such as the battery.
+- `apps/phone/`: the calls that Slauncher makes to LineageOS, such as the one that reads the battery.
 - `apps/theme/`: our colors for LineageOS's own screens. The add-on, in `addon/`, puts them on a phone.
 - `apps/catalog/`: an app that shows each part in its states.
 - `apps/example/`: a small contacts app with made-up people, to copy from when you build an app.
