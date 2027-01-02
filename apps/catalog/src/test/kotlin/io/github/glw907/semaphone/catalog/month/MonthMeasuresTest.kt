@@ -91,10 +91,9 @@ class MonthMeasuresTest {
     }
 
     @Test
-    fun aPageOpenedAtAMonthHasItsFirstWeekAtTheTop() =
-        atBothSizes("month-next") { page, isLarger ->
-            assertDays(page, blank = 5, length = 31, WeeksTop, isLarger, heavy = BusyInJanuary)
-        }
+    fun aPageOpenedAtAMonthStartsWithIt() = atBothSizes("month-next") { page, isLarger ->
+        assertDays(page, blank = 5, length = 31, WeeksTop, isLarger, heavy = BusyInJanuary)
+    }
 
     @Test
     fun theLettersAreOverTheirColumns() = atBothSizes("month-chosen") { page, isLarger ->

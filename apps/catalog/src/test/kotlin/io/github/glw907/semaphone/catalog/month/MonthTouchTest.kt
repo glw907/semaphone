@@ -8,8 +8,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ViewRootForTest
@@ -286,7 +286,7 @@ class MonthTouchTest {
 
     @Test
     fun aPageThatLosesItsLastMonthsStillShowsWeeks() {
-        var count by mutableStateOf(6)
+        var count by mutableIntStateOf(6)
         val first = YearMonth.of(2026, 12)
         show { MonthPage(List(count) { Month(first.plusMonths(it.toLong())) }, onDay = {}) }
         repeat(6) { swipeUp(600, 120) }

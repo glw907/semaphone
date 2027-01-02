@@ -22,8 +22,7 @@ internal val monthPages =
 
 /** A new event, with no day yet. */
 @Composable
-internal fun TodayOnly(onDay: (LocalDate) -> Unit = {}) =
-    MonthPage(Year, onDay, today = Today)
+internal fun TodayOnly(onDay: (LocalDate) -> Unit = {}) = MonthPage(Year, onDay, today = Today)
 
 /** The drawing's days: an event on January 4, and things on some other days. A tap moves it. */
 @Composable

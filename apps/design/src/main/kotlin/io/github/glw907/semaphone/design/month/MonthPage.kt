@@ -111,12 +111,7 @@ private fun DayLetters(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun WeekRow(
-    week: Week,
-    onDay: (LocalDate) -> Unit,
-    chosen: LocalDate?,
-    today: LocalDate?
-) {
+private fun WeekRow(week: Week, onDay: (LocalDate) -> Unit, chosen: LocalDate?, today: LocalDate?) {
     Row(Modifier.padding(start = GridMargin)) {
         for (date in week.days) {
             val place = Modifier.size(ColumnWidth, WeekHeight)
@@ -221,7 +216,6 @@ private val SpaceUnderLetters = 6.dp
 /** The weeks end at 862, as any list does on a page with no corner words. */
 private val SpaceUnderWeeks = 4.dp
 private val GridMargin = 20.dp
-
 
 /** Set, and not a seventh of the row, whose spare pixels would all go to the first columns. */
 private val ColumnWidth = 53.dp
