@@ -1,11 +1,26 @@
 ---
 name: semaphone-build
-description: Holds how Semaphone's code is checked, tried on a phone, signed, and committed. Use when building or reviewing a task from a spec in this repo, running a sitting with a phone on the cable, making the release key or signing a release build, or writing a commit, pull request, or issue comment here. For setting up a phone, use provisioning-a-phone.
+description: Holds how Semaphone's code is checked, tried on a phone, signed, and committed. Use when writing a spec for this repo, building or reviewing a task from one, running a sitting with a phone on the cable, making the release key or signing a release build, or writing a commit, pull request, or issue comment here. For setting up a phone, use provisioning-a-phone.
 ---
 
 # Building Semaphone
 
 `building-from-specs` holds the general flow. This skill holds what is particular to this repo.
+
+## Writing a spec here
+
+`building-from-specs` says what a spec carries. Most of what a Semaphone spec rests on is how LineageOS behaves, so read
+its source, by `reading-lineageos`, at each of these points:
+
+1. **Before the approaches go to Geoff.** Find out whether LineageOS already does the thing, and whether it allows each
+   approach. Drop an approach that the source rules out, and say why.
+2. **For each label and assumption about LineageOS.** Follow it to the code that acts. The research file gives the repo,
+   commit, file, and line, and says "read, not run".
+3. **For when it goes wrong.** Read what LineageOS does when our part crashes, hangs, or refuses. The Phone spec's
+   `PageKeeper` came from that read, after the spec had been approved without it.
+4. **Before the sittings table.** "Sittings" below says what may go in it.
+
+A brief for a spec writer or a fresh reader names `~/.cache/lineage-source` and asks for the same.
 
 ## The gate
 
