@@ -17,7 +17,6 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -79,7 +78,7 @@ class TalkTouchTest {
         if (it % 2 == 0) Turn.Theirs(null, "Theirs $it") else Turn.Mine("Mine $it")
     }
 
-    private fun turn(words: String) = compose.onNodeWithContentDescription(words)
+    private fun turn(words: String) = compose.onNodeWithText(words)
 
     private fun SemanticsNodeInteraction.bounds() = fetchSemanticsNode().boundsInRoot
 
@@ -266,8 +265,8 @@ class TalkTouchTest {
 
     @Test
     fun aTurnTallerThanItsPlaceStopsOnItsLines() {
-        show(talk(6) + Turn.Theirs(null, List(40) { "Line $it" }.joinToString("\n")) + talk(1))
-        fling(from = 250, to = 600)
+        show(talk(20) + Turn.Theirs(null, List(40) { "Line $it" }.joinToString("\n")) + talk(1))
+        fling(from = 300, to = 450)
         val long = state.layoutInfo.visibleItemsInfo.single { it.index == 1 }
         // From the foot of the turn to its words there are 10 of panel and 8 of space.
         val line = 34.3f * dp
@@ -289,9 +288,10 @@ class TalkTouchTest {
     @Test
     fun aScreenReaderCanScrollBack() {
         show(talk(40))
+        // The list is laid out from its foot, so a screen reader scrolls it forward to go up.
         compose
             .onNode(hasScrollToIndexAction())
-            .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -300 * dp) }
+            .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 300 * dp) }
         compose.waitForIdle()
         assertTrue(state.firstVisibleItemIndex > 0)
         assertSettled()
@@ -301,12 +301,13 @@ class TalkTouchTest {
 
     @Test
     fun typedWordsSurviveANewActivity() {
-        compose.activity.setContent { PreviewPage(dark = false) { TwoPeople() } }
+        fun show() = compose.activity.setContent { PreviewPage(dark = false) { TwoPeople() } }
+        compose.runOnUiThread { show() }
         compose.waitForIdle()
         field().performTextInput("See you then")
         compose.waitForIdle()
-        compose.activityRule.scenario.recreate()
-        compose.activity.setContent { PreviewPage(dark = false) { TwoPeople() } }
+        compose.runOnUiThread { compose.activity.recreate() }
+        compose.runOnUiThread { show() }
         compose.waitForIdle()
         assertEquals("See you then", typed())
     }
