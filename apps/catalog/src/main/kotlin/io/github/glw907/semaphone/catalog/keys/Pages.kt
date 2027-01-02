@@ -77,7 +77,7 @@ internal fun Pin(start: Int, mistake: String? = null) {
         "PIN",
         typed,
         onKey = { typed++ },
-        onErase = { typed-- },
+        onErase = { if (typed > 0) typed-- },
         mistake = mistake
     )
 }

@@ -27,6 +27,19 @@ class TimeEntryTest {
     }
 
     @Test
+    fun theSecondsOfTheStartAreDropped() {
+        val noon = TimeEntry(LocalTime.of(12, 0, 30), is24Hour = false)
+        assertEquals(LocalTime.NOON, noon.time)
+        assertEquals("Noon", noon.says)
+    }
+
+    @Test
+    fun takingBackTheFirstDigitKeepsAmOrPm() {
+        val turned = halfPastSeven.type('8').turnHalf().erase()
+        assertEquals(LocalTime.of(19, 30), turned.time)
+    }
+
+    @Test
     fun theFirstDigitReplacesTheTimeShown() {
         assertEquals("8", halfPastSeven.type('8').text)
         assertNull(halfPastSeven.type('8').time)

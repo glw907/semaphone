@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
@@ -28,7 +29,12 @@ data class TimeEntry private constructor(
     private val isAfternoon: Boolean
 ) {
     constructor(start: LocalTime?, is24Hour: Boolean) :
-        this(start, is24Hour, digits = "", isAfternoon = start != null && start.hour >= NOON)
+        this(
+            start?.truncatedTo(ChronoUnit.MINUTES),
+            is24Hour,
+            digits = "",
+            isAfternoon = start != null && start.hour >= NOON
+        )
 
     /** The time, or null while it isn't whole. "Save" shows only for a whole one. */
     val time: LocalTime?
@@ -74,7 +80,10 @@ data class TimeEntry private constructor(
     /** Adds [digit], or changes nothing when it isn't one of [next]. */
     fun type(digit: Char): TimeEntry = if (digit in next) copy(digits = digits + digit) else this
 
-    /** Takes back the last digit. Taking back the first one brings back the time from the start. */
+    /**
+     * Takes back the last digit. Taking back the first one brings back the time from the start, with
+     * AM or PM as it is now.
+     */
     fun erase(): TimeEntry = copy(digits = digits.dropLast(1))
 
     /** Turns AM to PM, or PM to AM. */

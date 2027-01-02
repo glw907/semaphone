@@ -98,12 +98,14 @@ class KeysMeasuresTest {
     }
 
     @Test
-    fun aDotForEachDigit() = atBothSizes("keys-pin-three") { page, _ ->
+    fun aDotForEachDigit() = atBothSizes("keys-pin-three") { page, isLarger ->
+        val dot = if (isLarger) 29.9.dp else 24.6.dp
+        val step = if (isLarger) 43.5.dp else 35.8.dp
         val dots = inkBox(page, 130.dp..180.dp)
         assertNear("left edge", 32.dp, dots.left)
-        assertNear("right edge", 128.3.dp, dots.right)
-        assertNear("top", 142.7.dp, dots.top)
-        assertNear("foot", 167.3.dp, dots.bottom)
+        assertNear("right edge", 32.dp + step * 2 + dot, dots.right)
+        assertNear("top", 155.dp - dot / 2, dots.top)
+        assertNear("foot", 155.dp + dot / 2, dots.bottom)
     }
 
     @Test

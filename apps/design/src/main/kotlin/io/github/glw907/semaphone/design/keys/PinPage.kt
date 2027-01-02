@@ -17,6 +17,7 @@ import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.Title
+import io.github.glw907.semaphone.design.sizes
 
 /**
  * The page for typing a PIN. It shows a dot for each digit, and a screen reader says how many there
@@ -57,6 +58,9 @@ fun PinPage(
 @Composable
 private fun Dots(count: Int, modifier: Modifier = Modifier) {
     val color = colors.mainText
+    val points = sizes.name.fontSize.value
+    val step = DotStep * points
+    val dot = Dot * points
     Canvas(
         modifier
             .semantics {
@@ -67,11 +71,11 @@ private fun Dots(count: Int, modifier: Modifier = Modifier) {
             .height(DotsHeight)
     ) {
         // A PIN too long for the line has smaller dots, so that each digit still adds one.
-        val whole = DotStep * (count - 1) + Dot
+        val whole = step * (count - 1) + dot
         val scale = (size.width / whole.toPx()).coerceAtMost(1f)
-        val radius = Dot.toPx() / 2 * scale
+        val radius = dot.toPx() / 2 * scale
         repeat(count) { index ->
-            val left = DotStep.toPx() * index * scale
+            val left = step.toPx() * index * scale
             drawCircle(color, radius, Offset(left + radius, DotsMiddle.toPx()))
         }
     }
@@ -85,9 +89,10 @@ internal fun howManyTyped(count: Int): String = when (count) {
 
 private val KeysTop = 250.dp
 
-/** The dots are as large and as far apart as the sans's "●" at 28. */
-private val Dot = 24.6.dp
-private val DotStep = 35.8.dp
+/** For each point of a name's size. The dots are as large and as far apart as the sans's "●". */
+private val Dot = 0.879.dp
+private val DotStep = 1.279.dp
+
 private val SpaceOverDots = 4.dp
 private val DotsHeight = 76.dp
 private val DotsMiddle = 36.5.dp

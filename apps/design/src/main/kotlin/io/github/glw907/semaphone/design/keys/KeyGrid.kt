@@ -64,6 +64,7 @@ data class Key(val face: String, val spoken: String = face, val isOn: Boolean = 
  * @param keys the keys, row by row from the top left.
  * @param onLift is called once when the last key held is let go. A finger that slides off its key,
  * a gesture that LineageOS takes over, and a grid that leaves the page all let go too.
+ * Don't change it to null while a key is held.
  */
 @Composable
 fun KeyGrid(

@@ -161,6 +161,34 @@ class KeysTouchTest {
         assertLog("1", "lift")
     }
 
+    /** The caller draws the grid again at the touch, and turns the key off while it is held. */
+    @Test
+    fun aToneEndsOnceWhenTheGridChangesUnderTheFinger() {
+        var count by mutableIntStateOf(0)
+        var isOn by mutableStateOf(true)
+        show {
+            KeyGrid(
+                listOf(Key("1", "1, $count", isOn)),
+                columns = 1,
+                onKey = {
+                    count++
+                    log += it.spoken
+                },
+                onLift = { log += "lift $count" }
+            )
+        }
+        touch { down(at(80, 50)) }
+        assertLog("1, 0")
+        touch { up() }
+        touch { down(at(80, 50)) }
+        assertLog("1, 0", "lift 1", "1, 1")
+        isOn = false
+        compose.waitForIdle()
+        assertLog("1, 0", "lift 1", "1, 1", "lift 2")
+        touch { up() }
+        assertLog("1, 0", "lift 1", "1, 1", "lift 2")
+    }
+
     @Test
     fun aKeyLetGoDoesNotEndTheNextKeysTone() {
         showTones()
