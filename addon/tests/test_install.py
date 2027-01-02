@@ -10,6 +10,7 @@ from harness import (
     KEPT,
     LIST,
     SANS_SERIF,
+    THEME,
     UPDATE_SCRIPT,
     Phone,
     payload,
@@ -35,6 +36,47 @@ class Install(Phone):
         files = {path for path, entry in snapshot(self.root).items() if len(entry) > 1}
         self.assertEqual(files - self.start.keys(), new)
         self.assert_labeled(self.start)
+
+    def test_theme_goes_to_its_path(self):
+        self.install()
+        theme = self.partition("product") / "overlay/SemaphoneTheme/SemaphoneTheme.apk"
+        self.assertEqual(theme.read_bytes(), payload()[THEME])
+        folders = {path.name for path in theme.parents[1].iterdir()}
+        self.assertEqual(folders, {"Other", "SemaphoneTheme"})
+
+    def test_theme_goes_into_a_build_with_no_overlay_folder(self):
+        shutil.rmtree(self.on_phone("/product/overlay"))
+        before = snapshot(self.root)
+        self.install()
+        self.assertTrue(self.on_phone(THEME).is_file())
+        self.assert_labeled(before)
+        self.remove()
+        self.assertEqual(snapshot(self.root).keys(), before.keys())
+
+    def install_without_theme(self) -> None:
+        """Leave the phone as the add-on from before the theme did."""
+        self.install()
+        self.on_phone(THEME).unlink()
+        self.on_phone(THEME).parent.rmdir()
+        listed = self.on_phone(LIST).read_text().splitlines(True)
+        self.on_phone(LIST).write_text("".join(line for line in listed if THEME not in line))
+
+    def test_theme_goes_in_over_an_addon_without_one(self):
+        self.install_without_theme()
+        self.install()
+        self.assertEqual(self.on_phone(THEME).read_bytes(), payload()[THEME])
+
+    def test_an_addon_without_the_theme_is_removed(self):
+        self.install_without_theme()
+        self.remove()
+        self.assertEqual(snapshot(self.root), self.start)
+
+    def test_removal_takes_the_theme_away(self):
+        self.install()
+        self.assertTrue(self.on_phone(THEME).is_file())
+        self.remove()
+        self.assertFalse(self.on_phone(THEME).parent.exists())
+        self.assertTrue(self.on_phone("/product/overlay/Other/Other.apk").is_file())
 
     def test_font_file_is_edited_and_the_original_kept(self):
         original = self.on_phone(FONT).read_bytes()
@@ -163,7 +205,7 @@ class Stops(Phone):
 
     def test_too_little_space(self):
         self.stand_in("df")
-        # The files take 56 KB, and twice that has to be free.
+        # The files take 57 KB, and twice that has to be free.
         self.answers["FREE"] = "8"
         self.assert_stops("too full")
         self.answers["FREE"] = "200"
@@ -225,12 +267,26 @@ class Stops(Phone):
                     del files[path]
                     self.assert_stops("the zip lacks", self.make_zip(files))
 
+    def test_zip_without_the_theme(self):
+        files = payload()
+        del files[THEME]
+        self.assert_stops("the zip lacks SemaphoneTheme.apk", self.make_zip(files))
+
+    def test_theme_that_the_build_already_has(self):
+        write(self.on_phone(THEME), "the build's")
+        self.assert_stops("LineageOS has its own SemaphoneTheme.apk")
+
     def test_list_that_names_another_path(self):
         good = "".join(f"{'0' * 64}  {path}\n" for path in payload())
         for path in (
             "/product/fonts/../../etc/x.ttf",
             "/product/priv-app/../...apk",
             "/product/priv-app/One/Two.apk",
+            "/product/overlay/Other/Other.apk",
+            "/product/overlay/SemaphoneTheme/Other.apk",
+            "/product/overlay/SemaphoneTheme.apk",
+            "/product/overlay/Other/SemaphoneTheme.apk",
+            "/vendor/overlay/SemaphoneTheme/SemaphoneTheme.apk",
             "/product/etc/build.prop",
             "/system/addon.d/50-lineage.sh",
             "/data/local/tmp/x.ttf",
@@ -271,6 +327,20 @@ class Stops(Phone):
         )
         self.assert_stops("leaves out", self.make_zip(files, listed=listed))
         self.assert_stops("list can't be read", self.make_zip(files, listed=listed + "abc123"))
+
+    def test_file_that_borrows_a_listed_name(self):
+        listed = "".join(
+            f"{hashlib.sha256(content).hexdigest()}  {path}\n"
+            for path, content in payload().items()
+        )
+        for stray in (
+            "/product/priv-app/SemaphoneTheme/SemaphoneTheme.apk",
+            # Two listed names that follow each other, as one file.
+            "/product/fonts/zen_kaku_black.ttf SemaphoneTheme.apk",
+        ):
+            with self.subTest(stray=stray):
+                files = payload() | {stray: b"made up"}
+                self.assert_stops("leaves out", self.make_zip(files, listed=listed))
 
     def test_installed_list_that_is_damaged(self):
         self.install()

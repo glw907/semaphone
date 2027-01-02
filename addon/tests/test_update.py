@@ -7,6 +7,7 @@ from harness import (
     FONT,
     KEPT,
     LIST,
+    THEME,
     UPDATE_SCRIPT,
     Phone,
     payload,
@@ -70,6 +71,12 @@ class Update(Phone):
         self.assertNotIn("GoogleSans", self.in_new(FONT).read_text())
         self.assert_only_new_product_changed()
 
+    def test_restore_carries_the_theme_over(self):
+        self.assertFalse(self.in_new(THEME).exists())
+        self.assertEqual(self.run_stage("restore").returncode, 0)
+        self.assertEqual(self.in_new(THEME).read_bytes(), payload()[THEME])
+        self.assertTrue(self.in_new("/product/overlay/Other/Other.apk").is_file())
+
     def test_no_stage_but_restore_writes(self):
         for stage in STAGES:
             if stage != "restore":
@@ -124,11 +131,15 @@ class Update(Phone):
     def test_installed_list_that_is_damaged(self):
         whole = self.on_phone(LIST).read_text()
         font = next(line for line in whole.splitlines(True) if "zen_kaku.ttf" in line)
+        theme = next(line for line in whole.splitlines(True) if THEME in line)
+        overlay = f"{'0' * 64}  /product/overlay/Other/Other.apk\n"
         outside = f"{'0' * 64}  /product/etc/../../system/build.prop\n"
         for damaged, reason in (
             ("", "list is damaged"),
             (whole[:-20], "list is damaged"),
             (whole + outside, "list is damaged"),
+            (whole + overlay, "list is damaged"),
+            (whole.replace(theme, ""), "lacks SemaphoneTheme.apk"),
             (whole.replace(font, ""), "lacks zen_kaku.ttf"),
         ):
             with self.subTest(damaged[-80:]):

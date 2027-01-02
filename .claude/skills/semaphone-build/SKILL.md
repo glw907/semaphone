@@ -175,8 +175,8 @@ of its table.
 
 ## The add-on
 
-Only a sitting runs these, and each command is one step to ask about. The add-on puts the test app and our fonts on the
-phone's product partition. It goes in from recovery, which only Geoff starts. No command here restarts a phone, and a
+Only a sitting runs these, and each command is one step to ask about. The add-on puts the test app, the theme, and our fonts on the
+phone's product partition. The theme gives LineageOS's named colors ours, and it stays off until it is turned on. It goes in from recovery, which only Geoff starts. No command here restarts a phone, and a
 hook refuses a restart into the bootloader, recovery, fastboot, or sideload. `PHONE` is the phone's name in
 `phones.toml`, and `SERIAL` is its serial.
 
@@ -215,10 +215,15 @@ then LineageOS as it was before the add-on.
 3. Build the test app with `(cd apps && ./gradlew :probe:assembleRelease)`. Sign it by "Signing a release" and save it
    as `Probe.apk`, alone in a new folder, `APKS`. Never type the password. Put the signing commands in `( )`,
    in one Bash call, with this on a line of its own before the `printf`: `SEMAPHONE_KEY_PASSWORD=$(READ_PASSWORD)`. In
-   front of `printf` on the same line, it would send an empty password. Then build the two zips:
+   front of `printf` on the same line, it would send an empty password.
+
+   Build the theme with `(cd apps && ./gradlew :theme:assembleRelease)`, which writes
+   `apps/theme/build/outputs/apk/release/theme-release-unsigned.apk`. Sign it the same way and save it as
+   `SemaphoneTheme.apk`, outside `APKS`. Then build the two zips:
 
    ```bash
-   uv run --project tool semaphone addon build --apks APKS --fonts apps/design/src/main/res/font --out ZIPS
+   uv run --project tool semaphone addon build --apks APKS --theme SemaphoneTheme.apk \
+     --fonts apps/design/src/main/res/font --out ZIPS
    ```
 
 4. Have the second way back ready before anything is sent: the build that "The ways back" names, downloaded and checked
@@ -229,13 +234,25 @@ then LineageOS as it was before the add-on.
    ```
 
    The phone's screen says whether it installed. `adb` can stop at 47% and report a failure after a good install.
-5. After the restart, run `check PHONE --addon`. It must exit 0. Geoff looks at the typefaces across the phone.
+5. After the restart, turn the theme on and put it above LineageOS's own colors. `check PHONE --addon` fails until both
+   are done. None of these three commands has run on a phone yet:
+
+   ```bash
+   adb -s SERIAL shell cmd overlay enable io.github.glw907.semaphone.theme
+   adb -s SERIAL shell cmd overlay set-priority io.github.glw907.semaphone.theme highest
+   uv run --project tool semaphone check PHONE --addon
+   ```
+
+   The check must exit 0. When it says that a color isn't ours, run all three again.
+   To turn the theme off, run `adb -s SERIAL shell cmd overlay disable io.github.glw907.semaphone.theme`. Geoff looks at
+   the typefaces and the colors across the phone.
 6. Try the way out at once, before anything rests on the add-on. Geoff starts recovery again. Send
    `ZIPS/semaphone-addon-remove.zip`. After the restart, `check PHONE` must exit 0 as it did in step 2, and
    `check PHONE --addon` must now fail and say that the phone has no system copy of the test app. `addon ready PHONE`
    must say that the font file's hash equals the one saved before. Go by its first answer. Each run saves the hash it
    read, so a second run compares the file with itself. The first hash stays in `fonts/PHONE.txt`, in the private store.
-7. Geoff starts recovery a third time. Send `ZIPS/semaphone-addon.zip` again, and run `check PHONE --addon` again.
+7. Geoff starts recovery a third time. Send `ZIPS/semaphone-addon.zip` again. After the restart, run step 5's
+   three commands again.
 8. Give the test app its permissions, then run it. It changes nothing a person would see. From `addon grant` on, if the
    sitting stops for any reason, do step 10 before it ends, and before any way back if the phone still starts. Save the
    settings the run writes first, in the private store, and go on only when this exits 0:
