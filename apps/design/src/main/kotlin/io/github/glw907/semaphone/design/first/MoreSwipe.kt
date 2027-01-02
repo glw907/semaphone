@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Velocity
 import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.movement
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /**
@@ -193,9 +194,12 @@ fun rememberMoreSwipe(): MoreSwipe {
     val word = rememberSaveable(climb, saver = saver) { wordAt(more = false, climb) }
     val scope = rememberCoroutineScope()
     val swipe = remember(word, list, scope, flick) { MoreSwipe(word, list, scope, flick) }
-    // More opens at the top of its list each time.
+    // More opens at the top of its list each time. This waits for it to open, because a finger can
+    // still hold the list after Back has closed it. The first value is how the page was restored.
     LaunchedEffect(swipe) {
-        snapshotFlow { swipe.isOnFirstScreen }.collect { if (it) list.scrollTo(0) }
+        snapshotFlow { swipe.isOnFirstScreen }
+            .drop(1)
+            .collect { if (!it) list.dispatchRawDelta(-list.value.toFloat()) }
     }
     return swipe
 }

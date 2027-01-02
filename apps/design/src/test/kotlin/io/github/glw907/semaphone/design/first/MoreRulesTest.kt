@@ -101,6 +101,26 @@ class MoreRulesTest {
     }
 
     @Test
+    fun aLongListsLastStopIsWhereItEnds() {
+        // At 13 names the second top is 155, and the list ends at 2010 - 1856.
+        val thirteen = entryTops(count = 13, step = 154.636f)
+        assertEquals(listOf(0, 154), stopsFor(thirteen, shown = 12))
+        for (count in 13..40) {
+            val tops = entryTops(count, step = 154.636f)
+            val stops = stopsFor(tops, shown = 12)
+            assertEquals(count - 11, stops.size)
+            assertEquals(tops.last() - tops[12], stops.last())
+            assertEquals(stops.sorted(), stops)
+        }
+    }
+
+    @Test
+    fun aListThatFitsHasOneStop() {
+        assertEquals(listOf(0), stopsFor(entryTops(count = 12, step = 154.636f), shown = 12))
+        assertEquals(listOf(0), stopsFor(entryTops(count = 0, step = 154.636f), shown = 0))
+    }
+
+    @Test
     fun theNearestStopIsTheOneARestingListGoesTo() {
         val stops = listOf(0, 155, 309)
         assertEquals(0, nearestStop(stops, 70))

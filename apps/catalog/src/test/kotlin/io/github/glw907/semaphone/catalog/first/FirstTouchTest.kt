@@ -1,12 +1,10 @@
 package io.github.glw907.semaphone.catalog.first
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertIsDisplayed
@@ -27,6 +25,7 @@ import io.github.glw907.semaphone.design.first.HomePages
 import io.github.glw907.semaphone.design.first.MoreSwipe
 import io.github.glw907.semaphone.design.first.SmallLine
 import io.github.glw907.semaphone.design.first.rememberMoreSwipe
+import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.stack.PageStack
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -50,28 +49,39 @@ class FirstTouchTest {
     private var smallLineTaps = 0
     private lateinit var swipe: MoreSwipe
 
-    private fun show(apps: List<AppName> = tenApps, onMore: Boolean = false) {
-        compose.setContent {
-            PreviewPage(dark = false) {
-                swipe = rememberMoreSwipe()
-                val page = remember { mutableStateListOf("home") }
-                PageStack(page, onBackAtFirst = { swipe.moveTo(more = false) }) {
-                    HomePages(
-                        firstLook(small = SmallLine("Timer until", "5:15 PM")),
-                        apps,
-                        onOpen = { opened += it },
-                        swipe = swipe,
-                        onSmallLine = { smallLineTaps++ }
-                    )
+    /** Draws both screens. What was kept comes back only when the same call draws them again. */
+    private fun draw(apps: List<AppName>) {
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                PreviewPage(dark = false) {
+                    swipe = rememberMoreSwipe()
+                    val page = remember { mutableStateListOf("home") }
+                    PageStack(page, onBackAtFirst = { swipe.moveTo(more = false) }) {
+                        HomePages(
+                            firstLook(small = SmallLine("Timer until", "5:15 PM")),
+                            apps,
+                            onOpen = { opened += it },
+                            swipe = swipe,
+                            onSmallLine = { smallLineTaps++ }
+                        )
+                    }
                 }
             }
         }
         compose.waitForIdle()
+    }
+
+    private fun show(apps: List<AppName> = tenApps, onMore: Boolean = false) {
+        draw(apps)
         if (onMore) {
-            compose.runOnUiThread { swipe.moveTo(more = true) }
-            compose.waitForIdle()
+            openMore()
             assertOnMore()
         }
+    }
+
+    private fun openMore() {
+        compose.runOnUiThread { swipe.moveTo(more = true) }
+        compose.waitForIdle()
     }
 
     private fun touch(gesture: TouchInjectionScope.() -> Unit) {
@@ -106,25 +116,13 @@ class FirstTouchTest {
         touch { moveBy(Offset(0f, by.toFloat())) }
     }
 
-    private fun drawn(): Bitmap {
-        val view = (compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view
-        return Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
-            compose.runOnUiThread { view.draw(Canvas(it)) }
-        }
-    }
-
     /** The most that one color of one pixel differs by, of 255. */
-    private fun farthestApart(one: Bitmap, other: Bitmap): Int {
-        fun pixels(picture: Bitmap) = IntArray(picture.width * picture.height).also {
-            picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height)
-        }
-        val others = pixels(other)
-        return pixels(one).withIndex().maxOf { (place, color) ->
+    private fun farthestApart(one: Picture, other: Picture): Int =
+        one.pixels.withIndex().maxOf { (place, color) ->
             listOf(0, 8, 16).maxOf {
-                abs((color shr it and 0xFF) - (others[place] shr it and 0xFF))
+                abs((color shr it and 0xFF) - (other.pixels[place] shr it and 0xFF))
             }
         }
-    }
 
     @Test
     fun moreFollowsTheFingerOneForOne() {
@@ -195,8 +193,7 @@ class FirstTouchTest {
         show(onMore = true)
         touch { swipe(at(200, 70), at(200, 400), 600) }
         assertOnFirstScreen()
-        compose.runOnUiThread { swipe.moveTo(more = true) }
-        compose.waitForIdle()
+        openMore()
         touch { swipe(at(200, 300), at(200, 700), 600) }
         assertOnFirstScreen()
     }
@@ -242,7 +239,7 @@ class FirstTouchTest {
         touch { moveUp(40) }
         val opening = places.map { place ->
             moveWordTo(place)
-            drawn()
+            compose.drawn()
         }
         touch { up() }
         assertOnMore()
@@ -252,7 +249,7 @@ class FirstTouchTest {
         touch { moveBy(Offset(0f, 0.5f)) }
         val closing = places.reversed().map { place ->
             moveWordTo(place)
-            drawn()
+            compose.drawn()
         }
         touch { up() }
         for ((index, place) in places.withIndex()) {
@@ -326,6 +323,49 @@ class FirstTouchTest {
         touch { swipe(at(200, 700), at(200, 300), 100) }
         assertEquals(topOfNameOn(841f), nameTop("Transit"), 0.5f)
         assertEquals(topOfNameOn(193f), nameTop("Calculator"), 0.5f)
+    }
+
+    @Test
+    fun aListThatEndsAPixelEarlyStillComesToRest() {
+        val thirteenApps = fifteenApps.take(13)
+        show(thirteenApps, onMore = true)
+        touch { swipe(at(200, 700), at(200, 300), 100) }
+        assertEquals(topOfNameOn(841f), nameTop(thirteenApps.last().name), 0.5f)
+        assertEquals(topOfNameOn(193f), nameTop(thirteenApps[1].name), 0.5f)
+        assertOnMore()
+    }
+
+    @Test
+    fun moreOpensAtItsTopAfterBackClosedItUnderAFinger() {
+        show(fifteenApps, onMore = true)
+        touch { swipe(at(200, 700), at(200, 595), 700) }
+        touch {
+            down(at(200, 700))
+            moveUp(60)
+        }
+        compose.back()
+        compose.waitForIdle()
+        touch { up() }
+        assertOnFirstScreen()
+        openMore()
+        assertEquals(topOfNameOn(193f), nameTop("Airline"), 0.5f)
+        // It does so the next time as well, with no finger there.
+        touch { swipe(at(200, 700), at(200, 595), 700) }
+        assertEquals(topOfNameOn(193f), nameTop("Bank"), 0.5f)
+        compose.back()
+        compose.waitForIdle()
+        openMore()
+        assertEquals(topOfNameOn(193f), nameTop("Airline"), 0.5f)
+    }
+
+    @Test
+    fun moreAndItsPlaceAreTheSameAfterRecreate() {
+        show(fifteenApps, onMore = true)
+        touch { swipe(at(200, 700), at(200, 595), 700) }
+        compose.runOnUiThread { compose.activity.recreate() }
+        draw(fifteenApps)
+        assertOnMore()
+        assertEquals(topOfNameOn(193f), nameTop("Bank"), 0.5f)
     }
 
     @Test

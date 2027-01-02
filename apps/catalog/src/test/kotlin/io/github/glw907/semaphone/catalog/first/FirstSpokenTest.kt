@@ -18,7 +18,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import io.github.glw907.semaphone.catalog.lists.spokenLines
 import io.github.glw907.semaphone.design.PreviewPage
+import io.github.glw907.semaphone.design.first.AppName
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,9 +69,7 @@ class FirstSpokenTest {
     @Test
     fun theFirstScreenSaysTheTimeTheDateAndTheBattery() {
         show { First() }
-        val apps = listOf("Phone", "Messages", "Music", "Camera", "More")
-        val rest = listOf("Battery 62%", "2:29", "Wednesday afternoon", "December 30")
-        assertEquals((rest + apps).sorted(), words().sorted())
+        assertReads("2:29", "Wednesday afternoon", "December 30")
     }
 
     @Test
@@ -85,6 +85,28 @@ class FirstSpokenTest {
     }
 
     @Test
+    fun aReminderSaysWhatItIsAndThatItIsNew() {
+        val lines = lines { Reminder() }
+        assertEquals("Dentist at 9:30 AM, New, tap to open", lines.last())
+        assertReads("8:41", "Monday morning", "January 4", "Dentist at 9:30 AM")
+    }
+
+    @Test
+    fun aCallThatIsStillOnIsSaid() {
+        val lines = lines { AwayFromACall() }
+        assertEquals("In a call with Anna, tap to open", lines.last())
+        assertTrue("Messages, New, tap to open" in lines)
+        assertReads("2:33", "Wednesday afternoon", "December 30", "In a call with Anna")
+    }
+
+    @Test
+    fun quietSaysWhenItEnds() {
+        val lines = lines { Quiet() }
+        assertEquals("Quiet until 7:00 AM, tap to open", lines.last())
+        assertReads("9:40", "Wednesday night", "December 30", "Quiet until 7:00 AM")
+    }
+
+    @Test
     fun aSmallLineThatOpensNothingIsOnlyRead() {
         val lines = lines { CityTime() }
         assertEquals("More, tap to open", lines.last())
@@ -97,13 +119,27 @@ class FirstSpokenTest {
         compose.onNodeWithText("Timer until 5:15 PM").assert(!hasStateDescription("New"))
     }
 
-    @Test
-    fun moreSaysItsTitleAndItsNamesAndNothingOfTheFirstScreen() {
-        val lines = lines { More(tenApps) }
-        assertEquals(tenApps.map { "${it.name}, tap to open" }, lines)
-        compose.onNodeWithText("More").assert(isHeading())
-        assertEquals((tenApps.map { it.name } + "More").sorted(), words().sorted())
+    /** The [lines] that differ from page to page, beside what every first screen here says. */
+    private fun assertReads(vararg lines: String) {
+        val rest = listOf("Battery 62%", "Phone", "Messages", "Music", "Camera", "More")
+        assertEquals((rest + lines).sorted(), words().sorted())
     }
+
+    private fun assertMoreSays(apps: List<AppName>) {
+        assertEquals(apps.map { "${it.name}, tap to open" }, lines { More(apps) })
+        compose.onNodeWithText("More").assert(isHeading())
+        assertEquals((apps.map { it.name } + "More").sorted(), words().sorted())
+    }
+
+    @Test
+    fun twelveNamesAreAllRead() = assertMoreSays(twelveApps)
+
+    /** The names under the foot of the page are read too, and the arrows add no words. */
+    @Test
+    fun aLongerListIsReadToItsEnd() = assertMoreSays(fifteenApps)
+
+    @Test
+    fun moreSaysItsTitleAndItsNamesAndNothingOfTheFirstScreen() = assertMoreSays(tenApps)
 
     @Test
     fun aScreenThatHasGoneIsNoLongerRead() {

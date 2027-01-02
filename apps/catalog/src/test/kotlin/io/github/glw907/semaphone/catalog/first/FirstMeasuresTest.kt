@@ -1,12 +1,17 @@
 package io.github.glw907.semaphone.catalog.first
 
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.catalog.frames.assertNear
 import io.github.glw907.semaphone.catalog.frames.atBothSizes
+import io.github.glw907.semaphone.design.Page
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,11 +25,22 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FirstMeasuresTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
     /** Reads the first letter of a line alone. */
     private fun assertLine(page: Picture, baseline: Dp, height: Dp, width: Dp) {
         val letter = inkBox(page, baseline - height..baseline + 3.dp, 20.dp..32.dp + width)
         assertNear("left edge at $baseline", 32.dp, letter.left)
         assertNear("foot at $baseline", baseline, letter.bottom)
+    }
+
+    private fun assertBattery(page: Picture, middle: Dp) {
+        val words = inkBox(page, 10.dp..60.dp, 300.dp..411.dp)
+        assertNear("right edge", page.width - 32.dp, words.right)
+        // The first digit alone, since a percent sign is higher than one.
+        val digit = inkBox(page, 10.dp..60.dp, words.left..words.left + 9.dp)
+        assertNear("middle", middle, (digit.top + digit.bottom) / 2)
     }
 
     @Test
@@ -59,13 +75,18 @@ class FirstMeasuresTest {
         // The hole that PreviewPage gives has its center at 29.5.
         for (name in listOf("first-screen", "first-low-battery")) {
             atBothSizes(name) { page, _ ->
-                val words = inkBox(page, 10.dp..50.dp, 300.dp..411.dp)
-                assertNear("right edge", page.width - 32.dp, words.right)
-                // The first digit alone, since a percent sign is higher than one.
-                val digit = inkBox(page, 10.dp..50.dp, words.left..words.left + 9.dp)
-                assertNear("middle", 29.5.dp, (digit.top + digit.bottom) / 2)
+                assertBattery(page, middle = 29.5.dp)
             }
         }
+    }
+
+    @Test
+    fun theBatteryFollowsACameraHoleAtAnotherHeight() {
+        compose.setContent {
+            Page(dark = false, cameraHole = DpOffset(100.dp, 40.dp)) { First() }
+        }
+        compose.waitForIdle()
+        assertBattery(compose.drawn(), middle = 40.dp)
     }
 
     @Test

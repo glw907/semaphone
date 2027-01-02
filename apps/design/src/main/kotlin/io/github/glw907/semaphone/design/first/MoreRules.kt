@@ -68,3 +68,14 @@ internal fun landsOnMore(fromMore: Boolean, rise: Float, velocity: Float, flick:
 
 /** Where each of [count] entries starts, and where the last ends, for a [step] in pixels. */
 internal fun entryTops(count: Int, step: Float) = List(count + 1) { Math.round(it * step) }
+
+/**
+ * Where a list of entries at [tops] comes to rest when [shown] of them fit: with an entry at the
+ * top, down to where the last one shows.
+ */
+internal fun stopsFor(tops: List<Int>, shown: Int): List<Int> {
+    // Each top is rounded alone, so the last entry to reach the top can be a pixel away from where
+    // the list ends. A list can't go past its end, and would never come to rest there.
+    val end = tops.last() - tops[shown]
+    return tops.take(tops.size - shown - 1) + end
+}

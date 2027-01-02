@@ -53,8 +53,7 @@ internal fun MoreNames(
     val tops = remember(apps.size, step, density) {
         entryTops(apps.size, with(density) { step.toPx() })
     }
-    // A name is at the top at each stop, down to the one that shows the last name.
-    val stops = remember(tops, shown) { tops.take(apps.size - shown + 1) }
+    val stops = remember(tops, shown) { stopsFor(tops, shown) }
     val list = swipe.list
 
     fun nearest() = nearestStop(stops, list.value) - list.value
