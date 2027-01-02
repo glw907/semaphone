@@ -58,7 +58,7 @@ internal fun BottomLine(
  * thing throughout, so a screen reader that has just pressed it stays on it.
  */
 @Composable
-private fun MoreWord(swipe: MoreSwipe, modifier: Modifier = Modifier) {
+private fun MoreWord(swipe: MoreSwipe) {
     val line = colors.arrow
     val part =
         if (swipe.isOnMore) {
@@ -67,7 +67,7 @@ private fun MoreWord(swipe: MoreSwipe, modifier: Modifier = Modifier) {
             Modifier.tappable(colors.pressTint, { swipe.moveTo(more = true) }, action = "open")
         }
     Box(
-        modifier
+        Modifier
             .offset { IntOffset(0, -(Climb.toPx() * swipe.rise).roundToInt()) }
             .height(NameStep)
             .then(part)

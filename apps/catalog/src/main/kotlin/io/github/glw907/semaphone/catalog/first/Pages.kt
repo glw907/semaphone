@@ -28,84 +28,71 @@ internal val firstPages =
     )
 
 @Composable
-internal fun First() = HomePages(firstLook(messages = true), tenApps, onOpen = {})
+private fun Home(look: FirstLook, onSmallLine: (() -> Unit)? = {}) =
+    HomePages(look, tenApps, onOpen = {}, onSmallLine = onSmallLine)
 
 @Composable
-internal fun Reminder() = HomePages(
+internal fun First() = Home(firstLook(messages = true))
+
+@Composable
+internal fun Reminder() = Home(
     firstLook(
         time = "8:41",
         day = "Monday morning",
         date = "January 4",
         small = SmallLine("Dentist", "at 9:30 AM", dot = true)
-    ),
-    tenApps,
-    onOpen = {},
-    onSmallLine = {}
+    )
 )
 
 /** A reminder too long for its place, which keeps its time. */
 @Composable
-internal fun LongReminder() = HomePages(
+internal fun LongReminder() = Home(
     firstLook(
         time = "3:02",
         day = "Tuesday afternoon",
         date = "January 5",
         small = SmallLine("Dinner with Grandma Rosa", "at 6:30 PM", dot = true)
-    ),
-    tenApps,
-    onOpen = {},
-    onSmallLine = {}
+    )
 )
 
 @Composable
-internal fun AwayFromACall() = HomePages(
-    firstLook(time = "2:33", messages = true, small = SmallLine("In a call with Anna")),
-    tenApps,
-    onOpen = {},
-    onSmallLine = {}
+internal fun AwayFromACall() = Home(
+    firstLook(time = "2:33", messages = true, small = SmallLine("In a call with Anna"))
 )
 
 @Composable
-internal fun Timer() = HomePages(
+internal fun Timer() = Home(
     firstLook(
         time = "4:58",
         day = "Saturday afternoon",
         date = "January 2",
         small = SmallLine("Timer until", "5:15 PM")
-    ),
-    tenApps,
-    onOpen = {},
-    onSmallLine = {}
+    )
 )
 
 @Composable
-internal fun Quiet() = HomePages(
+internal fun Quiet() = Home(
     firstLook(
         time = "9:40",
         day = "Wednesday night",
         small = SmallLine("Quiet until", "7:00 AM")
-    ),
-    tenApps,
-    onOpen = {},
-    onSmallLine = {}
+    )
 )
 
 /** The clock follows another city than the one at home, and the small line says which. */
 @Composable
-internal fun CityTime() = HomePages(
+internal fun CityTime() = Home(
     firstLook(
         time = "4:58",
         day = "Saturday afternoon",
         date = "January 2",
         small = SmallLine("Lisbon time")
     ),
-    tenApps,
-    onOpen = {}
+    onSmallLine = null
 )
 
 @Composable
-internal fun LowBattery() =
-    HomePages(firstLook(battery = Battery(percent = 9, low = true)), tenApps, onOpen = {})
+internal fun LowBattery() = Home(firstLook(battery = Battery(percent = 9, low = true)))
 
 /** More, opened as the page is shown. */
 @Composable

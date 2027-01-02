@@ -86,10 +86,7 @@ class FirstTouchTest {
     private fun tap(x: Int, y: Int) = touch { click(at(x, y)) }
 
     /** How far down the box of the word "More" starts. Its words stand 56.8 under that. */
-    private fun word(): Float {
-        val node = compose.onNodeWithText("More").fetchSemanticsNode()
-        return node.positionInRoot.y / compose.density.density
-    }
+    private fun word() = nameTop("More")
 
     private fun assertOnFirstScreen() {
         assertEquals(784.2f, word(), 0.5f)
@@ -232,7 +229,7 @@ class FirstTouchTest {
         assertEquals(start + 200, word(), 0.5f)
         touch { moveUp(200) }
         assertEquals(start, word(), 0.5f)
-        assertEquals(193f - 44.1f, nameTop("Airline"), 0.5f)
+        assertEquals(topOfNameOn(193f), nameTop("Airline"), 0.5f)
         touch { up() }
         assertOnMore()
     }
@@ -313,12 +310,12 @@ class FirstTouchTest {
         show(fifteenApps, onMore = true)
         touch { swipe(at(200, 700), at(200, 595), 700) }
         // Two names have gone, and the third stands where the first one stood.
-        assertEquals(193f - 44.1f, nameTop("Bank"), 0.5f)
+        assertEquals(topOfNameOn(193f), nameTop("Bank"), 0.5f)
         assertOnMore()
         // The list keeps a swipe that starts partway down it.
         touch { swipe(at(200, 300), at(200, 750), 500) }
         assertOnMore()
-        assertEquals(193f - 44.1f, nameTop("Airline"), 0.5f)
+        assertEquals(topOfNameOn(193f), nameTop("Airline"), 0.5f)
         touch { swipe(at(200, 300), at(200, 750), 500) }
         assertOnFirstScreen()
     }
@@ -327,8 +324,8 @@ class FirstTouchTest {
     fun aFlingStopsOnAWholeNameAtTheEndOfTheList() {
         show(fifteenApps, onMore = true)
         touch { swipe(at(200, 700), at(200, 300), 100) }
-        assertEquals(841f - 44.1f, nameTop("Transit"), 0.5f)
-        assertEquals(193f - 44.1f, nameTop("Calculator"), 0.5f)
+        assertEquals(topOfNameOn(841f), nameTop("Transit"), 0.5f)
+        assertEquals(topOfNameOn(193f), nameTop("Calculator"), 0.5f)
     }
 
     @Test
@@ -340,8 +337,11 @@ class FirstTouchTest {
         list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -900f) }
         compose.waitForIdle()
         assertOnMore()
-        assertEquals(193f - 44.1f, nameTop("Airline"), 0.5f)
+        assertEquals(topOfNameOn(193f), nameTop("Airline"), 0.5f)
     }
+
+    /** Where the box of a name on More starts, when there are twelve or more of them. */
+    private fun topOfNameOn(baseline: Float) = baseline - 44.1f
 
     private fun nameTop(name: String): Float {
         val node = compose.onNodeWithText(name).fetchSemanticsNode()

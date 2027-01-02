@@ -65,6 +65,10 @@ private fun lastCharacter(words: String): String {
 internal fun ascentOf(typeface: Typeface): Float =
     -measuringPaint(typeface).ascent() / MEASURED_SIZE
 
+/** How high [character] stands above its baseline, as a share of the text's size. */
+internal fun heightOf(character: Char, typeface: Typeface): Float =
+    -measuringPaint(typeface).outlineOf(character.toString()).top / MEASURED_SIZE
+
 private fun measuringPaint(typeface: Typeface) = Paint().apply {
     this.typeface = typeface
     textSize = MEASURED_SIZE

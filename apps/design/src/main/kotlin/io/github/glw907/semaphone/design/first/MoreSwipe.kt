@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -60,8 +61,7 @@ class MoreSwipe internal constructor(
 
     internal val isOnFirstScreen by derivedStateOf { rise == 0f }
 
-    /** A finger is on the screen. A screen reader scrolls the list with none. */
-    private var fingerIsDown = false
+    /** How many touches aren't over. A screen reader scrolls the list with none. */
     private var touches = 0
 
     /** A finger on the list is moving it, or moving the word by it. */
@@ -72,7 +72,7 @@ class MoreSwipe internal constructor(
     internal val listScrolls by derivedStateOf { isOnMore || listIsHeld }
 
     /** A swipe on the title then leaves the word alone, as one on the list does. */
-    internal val listIsPartwayDown by derivedStateOf { isOnMore && list.value > 0 }
+    private val listIsPartwayDown by derivedStateOf { isOnMore && list.value > 0 }
 
     /** Opens More, or closes it by the same movement in reverse, from wherever it is. */
     fun moveTo(more: Boolean) {
@@ -102,29 +102,16 @@ class MoreSwipe internal constructor(
     /** Looks at each touch before the list does, and takes none of them. */
     private suspend fun PointerInputScope.watchFinger() = awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
-        fingerDown()
+        touches++
         try {
             do {
                 val touch = awaitPointerEvent(PointerEventPass.Initial)
             } while (touch.changes.any { it.pressed })
         } finally {
-            fingerUp()
+            // Compose queues a finger's movements, so the last of a quick flick reach the list
+            // after the finger has left. This takes its turn behind them, on the same thread.
+            scope.launch { touches-- }
         }
-    }
-
-    internal fun fingerDown() {
-        touches++
-        fingerIsDown = true
-    }
-
-    /**
-     * Compose queues a finger's movements, so the last of a quick flick reach the list after the
-     * finger has left. This takes its turn behind them, on the same thread, and leaves a newer
-     * touch alone.
-     */
-    internal fun fingerUp() {
-        val touch = touches
-        scope.launch { if (touch == touches) fingerIsDown = false }
     }
 
     private fun landing(velocity: Float) =
@@ -146,12 +133,12 @@ class MoreSwipe internal constructor(
             }
         }
 
-    internal val followList =
+    private val followList =
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
                 if (!listIsHeld) {
-                    if (!fingerIsDown) return Offset.Zero
+                    if (touches == 0) return Offset.Zero
                     listIsHeld = true
                     heldFromTop = list.value == 0
                 }
@@ -183,7 +170,7 @@ class MoreSwipe internal constructor(
 }
 
 /** The word at one of its two places, [climb] pixels apart. */
-internal fun wordAt(more: Boolean, climb: Float) = AnchoredDraggableState(
+private fun wordAt(more: Boolean, climb: Float) = AnchoredDraggableState(
     more,
     DraggableAnchors {
         true at 0f
@@ -207,8 +194,8 @@ fun rememberMoreSwipe(): MoreSwipe {
     val scope = rememberCoroutineScope()
     val swipe = remember(word, list, scope, flick) { MoreSwipe(word, list, scope, flick) }
     // More opens at the top of its list each time.
-    LaunchedEffect(swipe, swipe.isOnFirstScreen) {
-        if (swipe.isOnFirstScreen) list.scrollTo(0)
+    LaunchedEffect(swipe) {
+        snapshotFlow { swipe.isOnFirstScreen }.collect { if (it) list.scrollTo(0) }
     }
     return swipe
 }

@@ -29,6 +29,7 @@ import io.github.glw907.semaphone.design.frames.tappable
 import io.github.glw907.semaphone.design.ink.Clock
 import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
+import io.github.glw907.semaphone.design.ink.heightOf
 import io.github.glw907.semaphone.design.ink.typefaceOf
 import io.github.glw907.semaphone.design.pressTint
 import io.github.glw907.semaphone.design.sizes

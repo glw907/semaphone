@@ -3,6 +3,7 @@ package io.github.glw907.semaphone.design.first
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.glw907.semaphone.design.PreviewPage
@@ -34,9 +35,12 @@ fun HomePages(
     swipe: MoreSwipe = rememberMoreSwipe(),
     onSmallLine: (() -> Unit)? = null
 ) {
+    // Kept, so that the start and end of a swipe don't compose every name again.
+    val whileMoreShows = remember(swipe) { Modifier.placedWhile { !swipe.isOnFirstScreen } }
+    val whileFirstShows = remember(swipe) { Modifier.placedWhile { !swipe.isOnMore } }
     Box(modifier.fillMaxSize().then(swipe.gestures)) {
-        MoreNames(more, swipe, onOpen, Modifier.placedWhile { !swipe.isOnFirstScreen })
-        FirstScreen(first, onOpen, { swipe.rise }, Modifier.placedWhile { !swipe.isOnMore })
+        MoreNames(more, swipe, onOpen, whileMoreShows)
+        FirstScreen(first, onOpen, { swipe.rise }, whileFirstShows)
         BottomLine(first.small, swipe, onSmallLine)
     }
 }
