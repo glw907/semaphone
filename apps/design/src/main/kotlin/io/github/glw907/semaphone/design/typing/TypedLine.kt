@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -63,25 +64,35 @@ internal fun FieldAndNote(
     modifier: Modifier = Modifier,
     field: @Composable () -> Unit
 ) {
+    val first = remember { note }
     Column(modifier.padding(top = (sizes.oneRow - FieldHeight) / 2)) {
         field()
         Crossfade(note?.let { Note(it, mistake) }, animationSpec = tween(Times.FADE)) { shown ->
-            if (shown != null) ShownNote(shown)
+            if (shown != null) ShownNote(shown, isNews = shown.text != first)
         }
     }
 }
 
 private data class Note(val text: String, val isMistake: Boolean)
 
-/** A mistake is also spoken as soon as it shows. */
+/**
+ * @param isNews the page opened with another note or none. News is also spoken as soon as it
+ * shows, and so is a mistake.
+ */
 @Composable
-private fun ShownNote(note: Note) {
-    val atMargins = Modifier.padding(start = PageMargin, top = SpaceOverNote, end = PageMargin)
+private fun ShownNote(note: Note, isNews: Boolean) {
+    val spoken =
+        if (isNews || note.isMistake) {
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        } else {
+            Modifier
+        }
+    val placed =
+        Modifier.padding(start = PageMargin, top = SpaceOverNote, end = PageMargin).then(spoken)
     if (note.isMistake) {
-        val spoken = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-        OchreText(note.text, sizes.note, atMargins.then(spoken))
+        OchreText(note.text, sizes.note, placed)
     } else {
-        InkText(note.text, sizes.note, atMargins, colors.secondText, maxLines = Int.MAX_VALUE)
+        InkText(note.text, sizes.note, placed, colors.secondText, maxLines = Int.MAX_VALUE)
     }
 }
 

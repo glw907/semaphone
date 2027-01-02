@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.DrawnKeyboard
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.PlainPage
@@ -56,19 +56,20 @@ fun TypingPage(
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun TypingPagePreview() = PreviewPage(dark = false, keyboard = 314.dp) {
+private fun TypingPagePreview() = PreviewPage(dark = false, keyboard = DrawnKeyboard) {
     TypingPage("Name", "Elizabeth Montgomery", onType = {}, yes = Corner("Save", onTap = {}))
 }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun TypingPageNightPreview() = PreviewPage(dark = true, larger = true, keyboard = 314.dp) {
-    TypingPage(
-        "Birch Street Cafe",
-        "blueberry7",
-        onType = {},
-        yes = Corner("Join", onTap = {}),
-        note = "Couldn't join. Check the password.",
-        mistake = true
-    )
-}
+private fun TypingPageNightPreview() =
+    PreviewPage(dark = true, larger = true, keyboard = DrawnKeyboard) {
+        TypingPage(
+            "Birch Street Cafe",
+            "blueberry7",
+            onType = {},
+            yes = Corner("Join", onTap = {}),
+            note = "Couldn't join. Check the password.",
+            mistake = true
+        )
+    }

@@ -2,6 +2,9 @@ package io.github.glw907.semaphone.catalog.typing
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -72,6 +75,18 @@ class TypingSpokenTest {
         val note = compose.onNodeWithText("Couldn't join. Check the password.")
         val region = note.fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
         assertEquals(LiveRegionMode.Polite, region)
+    }
+
+    /** Such as "Sent.", which a person who doesn't see the page would miss. */
+    @Test
+    fun aNoteThatChangesIsSaidAsSoonAsItShows() {
+        var note by mutableStateOf("This is public.")
+        said { TypedLine("", onType = {}, note = note) }
+        assertFalse("LiveRegion=Polite" in compose.onRoot().fetchSemanticsNode().everything())
+        note = "Sent."
+        compose.waitForIdle()
+        val region = compose.onNodeWithText("Sent.").fetchSemanticsNode().config
+        assertEquals(LiveRegionMode.Polite, region.getOrNull(SemanticsProperties.LiveRegion))
     }
 
     @Test
