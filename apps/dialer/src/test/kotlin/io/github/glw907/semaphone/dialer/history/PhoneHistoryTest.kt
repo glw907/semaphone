@@ -10,6 +10,7 @@ import android.provider.CallLog
 import android.provider.CallLog.Calls
 import android.provider.ContactsContract
 import android.provider.ContactsContract.PhoneLookup
+import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -27,9 +28,15 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowTelecomManager
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [NoticeTelecom::class])
 class PhoneHistoryTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val calls = Robolectric.setupContentProvider(CallRows::class.java, CallLog.AUTHORITY)
@@ -174,10 +181,34 @@ class PhoneHistoryTest {
     }
 
     @Test
+    fun theNoticeIsClearedOrTheRefusalIsTaken() {
+        val telecom =
+            Shadow.extract<NoticeTelecom>(context.getSystemService(TelecomManager::class.java))
+        history.clearMissedNotice()
+        assertEquals(1, telecom.asked)
+        telecom.refuses = true
+        history.clearMissedNotice()
+        assertEquals(2, telecom.asked)
+    }
+
+    @Test
     fun sevenDigitsAreNotALongerNumber() {
         assertTrue(isSameNumber("+1 907 555 0142", "907-555-0142", "us"))
         assertFalse(isSameNumber("5550142", "9075550142", "us"))
         assertFalse(isSameNumber("9075550142", "9075550142@example.com", "us"))
+    }
+}
+
+/** Counts each time it is asked to clear the notice. It refuses an app without the phone role. */
+@Implements(TelecomManager::class)
+class NoticeTelecom : ShadowTelecomManager() {
+    var asked = 0
+    var refuses = false
+
+    @Implementation
+    override fun cancelMissedCallsNotification() {
+        asked++
+        if (refuses) throw SecurityException()
     }
 }
 

@@ -53,16 +53,23 @@ class OpenHistoryTest {
     }
 
     @Test
-    fun withNothingNewTheNoticeIsLeftAlone() = runTest(io) {
+    fun eachOpeningClearsTheNoticeOnceWithNothingNew() = runTest(io) {
         history.entries.value = listOf(missed(2, isNew = false))
         assertEquals(listOf(false), new())
-        assertEquals(0, history.cleared)
+        assertEquals(1, history.cleared)
+        // Another page of Phone.
+        new()
+        assertEquals(1, history.cleared)
+        open.left()
+        new()
+        assertEquals(2, history.cleared)
     }
 
     @Test
     fun callsThatMayNotBeReadAreToldApartFromNone() = runTest(io) {
         history.entries.value = null
         assertNull(open.entries.first())
+        assertEquals(0, history.cleared)
         history.entries.value = emptyList()
         assertEquals(emptyList<Entry>(), open.entries.first())
     }

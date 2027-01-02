@@ -15,8 +15,8 @@ import kotlinx.coroutines.flow.update
  * so this remembers them until Phone is left. All the pages of Phone share one.
  */
 internal class OpenHistory(private val history: History, io: CoroutineDispatcher = Dispatchers.IO) {
-    /** The new calls seen since Phone was opened. */
-    private val seen = MutableStateFlow(emptySet<Long>())
+    /** The new calls seen since Phone was opened, or null until it has read any calls. */
+    private val seen = MutableStateFlow<Set<Long>?>(null)
 
     /**
      * What [History.entries] sends, with each missed call new until [left]. Listening takes the
@@ -25,20 +25,23 @@ internal class OpenHistory(private val history: History, io: CoroutineDispatcher
      */
     val entries: Flow<List<Entry>?> =
         combine(history.entries.onEach(::see), seen) { entries, seen ->
-            entries?.map { entry -> entry.withNew(seen) }
+            entries?.map { entry -> entry.withNew(seen.orEmpty()) }
         }.distinctUntilChanged().flowOn(io)
 
     /** Phone was left, so what was new has been seen. */
     fun left() {
-        seen.value = emptySet()
+        seen.value = null
     }
 
     private fun see(entries: List<Entry>?) {
-        val new = entries.orEmpty().flatMap(Entry::calls).filter(LoggedCall::isNew)
+        if (entries == null) return
+        val new = entries.flatMap(Entry::calls).filter(LoggedCall::isNew)
             .map(LoggedCall::id)
-        if (seen.value.containsAll(new)) return
+        // The first time, the notice goes even with nothing new. LineageOS also puts one up for a call
+        // that Contacts sends to voicemail, which is logged as blocked.
+        if (seen.value?.containsAll(new) == true) return
         // Remembered first, because clearing the notice takes the marks out of LineageOS's record.
-        seen.update { it + new }
+        seen.update { it.orEmpty() + new }
         history.clearMissedNotice()
     }
 }

@@ -107,7 +107,7 @@ private class SavedNumbers(private val resolver: ContentResolver) {
     }
 
     private fun find(number: String): Person? {
-        // Contacts turns letters into digits, so an internet address could find someone's number.
+        // Contacts would look for the digits in an internet address.
         if (isInternetAddress(number)) return null
         val address = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
         return resolver.read(address, arrayOf(PhoneLookup.LOOKUP_KEY, PhoneLookup.DISPLAY_NAME)) {

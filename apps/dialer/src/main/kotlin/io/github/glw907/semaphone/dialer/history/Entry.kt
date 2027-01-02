@@ -31,7 +31,7 @@ internal enum class Outcome(val words: String) {
  * Someone in Contacts.
  *
  * @param lookupKey tells two people with one name apart.
- * @param name null when the contact was saved without one.
+ * @param name for a contact saved without one, Contacts gives its company, number, or email.
  */
 internal data class Person(val lookupKey: String, val name: String?)
 
