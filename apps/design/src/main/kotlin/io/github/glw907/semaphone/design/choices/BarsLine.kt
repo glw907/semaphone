@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,17 +38,22 @@ fun BarsLine(name: String, bars: Int, onTap: () -> Unit, modifier: Modifier = Mo
             .semantics { stateDescription = "$shown of $MOST_BARS bars" }
             .tappable(colors.pressTint, onTap, action = "open"),
         opens = true,
-        end = { Bars(shown) }
+        end = { Bars(shown, Modifier.alignByBaseline()) }
     )
 }
 
+/** They stand on the line of writing, as the letters of the name do. */
 @Composable
-private fun Bars(count: Int) {
+private fun Bars(count: Int, modifier: Modifier = Modifier) {
     val color = colors.secondText
-    val foot = downTheLine(42.6f)
     Canvas(
-        Modifier
-            .padding(start = SpaceBeforeRight, top = foot - Highest, end = PageMargin)
+        modifier
+            .layout { measurable, constraints ->
+                val bars = measurable.measure(constraints)
+                layout(bars.width, bars.height, mapOf(FirstBaseline to bars.height)) {
+                    bars.place(0, 0)
+                }
+            }.padding(start = SpaceBeforeRight, end = PageMargin)
             .size(BarStep * (MOST_BARS - 1) + BarWidth, Highest)
     ) {
         repeat(MOST_BARS) { bar ->

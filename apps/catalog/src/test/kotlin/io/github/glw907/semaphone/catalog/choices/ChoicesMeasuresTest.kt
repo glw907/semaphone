@@ -125,12 +125,13 @@ class ChoicesMeasuresTest {
     }
 
     @Test
-    fun theBarsEndAtTheMargin() = measure("choices-wifi") { page ->
+    fun theBarsEndAtTheMarginOnTheNamesBaseline() = measure("choices-wifi") { page ->
         val top = first + line * 2 + gap * 2 + headingLine + 2.dp
         val bars = inkIn(page, top, 345.dp..385.dp)
         assertNear("left", 354.dp, bars.left)
         assertNear("right", 379.dp, bars.right)
         assertNear("tallest", 16.dp, bars.bottom - bars.top)
+        assertNear("foot", top + nameFoot, bars.bottom)
     }
 
     /** "Nearby" is over the first of its lines. */

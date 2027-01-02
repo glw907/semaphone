@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -159,10 +160,10 @@ class ChoicesTouchTest {
         }
     }
 
-    private fun showSlider() = show {
+    private fun showSlider(name: String = "Calls") = show {
         var part by remember { mutableFloatStateOf(0.5f) }
         SliderLine(
-            "Calls",
+            name,
             part,
             spoken = "50 percent",
             onChange = {
@@ -193,6 +194,46 @@ class ChoicesTouchTest {
             assertEquals("one release, at the end", 1, told.count { it == "release" })
             assertEquals("release", told.last())
         }
+    }
+
+    /** Its name is on two lines, so it is from 140 to 236. */
+    @Test
+    fun aTallSliderFollowsADragAtItsFoot() {
+        showSlider("Sound for texts and reminders")
+        touch { down(at(240, 232)) }
+        touch { moveTo(at(379, 232)) }
+        assertEquals("1.00", told.last())
+        touch { up() }
+        assertEquals("release", told.last())
+    }
+
+    /** The phone cancels a touch that it takes for a swipe back. */
+    @Test
+    fun aDragThatThePhoneTakesAwayPutsTheAmountBack() {
+        showSlider()
+        touch { down(at(405, 170)) }
+        touch { moveTo(at(350, 170)) }
+        assertEquals("0.82", told.last())
+        touch { cancel() }
+        assertEquals("0.50", told.last())
+        assertTrue("no release", "release" !in told)
+    }
+
+    @Test
+    fun aScrollThatStartsOnTheTrackLeavesTheSliderAlone() {
+        show {
+            SliderLine(
+                "Calls",
+                0.5f,
+                "50 percent",
+                onChange = { told += "change" },
+                onRelease = { told += "release" }
+            )
+            repeat(20) { ActLine("Copy $it", onTap) }
+        }
+        touch { swipe(at(300, 170), at(300, 20)) }
+        compose.onNodeWithText("Calls").assertIsNotDisplayed()
+        assertEquals(emptyList<String>(), told)
     }
 
     @Test
@@ -312,11 +353,15 @@ class ChoicesTouchTest {
                 }
             }
         }
-        touch { swipeUp(startY = at(0, 700).y, endY = at(0, 150).y) }
-        compose.onNodeWithText("Name").assertIsNotDisplayed()
-        touch { click(at(340, 812)) }
-        compose.onNodeWithText("Name").assertIsDisplayed()
-        assertEquals(140f, compose.onNodeWithText("Name").getUnclippedBoundsInRoot().top.value, 1f)
+        // The second time, the line has failed already, with the same note.
+        repeat(2) {
+            touch { swipeUp(startY = at(0, 700).y, endY = at(0, 150).y) }
+            compose.onNodeWithText("Name").assertIsNotDisplayed()
+            touch { click(at(340, 812)) }
+            compose.onNodeWithText("Name").assertIsDisplayed()
+            val top = compose.onNodeWithText("Name").getUnclippedBoundsInRoot().top
+            assertEquals(140f, top.value, 1f)
+        }
     }
 
     private fun colorAt(x: Int, y: Int): Int = compose.runOnUiThread {

@@ -5,8 +5,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -40,9 +41,11 @@ import io.github.glw907.semaphone.design.sizes
  * SliderLine("Calls", part, spoken = "70 percent", onChange = ::setVolume, onRelease = ::playSound)
  * ```
  *
- * @param part how much of it is filled, from 0 to 1.
+ * @param part how much of it is filled, from 0 to 1. Keep what [onChange] gave. A screen reader
+ * moves it by a twentieth, which would be lost in an amount rounded to the phone's few steps.
  * @param spoken the amount as a screen reader says it.
- * @param onChange gets each new amount while the finger moves.
+ * @param onChange gets each new amount while the finger moves. When the phone takes the finger away,
+ * as for a swipe that goes back, it gets the amount from before, and [onRelease] doesn't run.
  * @param onRelease runs once when the finger lifts, after the last [onChange].
  */
 @Composable
@@ -61,54 +64,63 @@ fun SliderLine(
     val release by rememberUpdatedState(onRelease)
     Line(
         name,
-        modifier.semantics(mergeDescendants = true) {
-            stateDescription = said
-            progressBarRangeInfo = ProgressBarRangeInfo(filled, 0f..1f)
-            setProgress { asked ->
-                change(asked.coerceIn(0f, 1f))
-                release?.invoke()
-                true
-            }
-        },
-        end = { Track({ filled }, { change(it) }, { release?.invoke() }) }
+        modifier
+            .semantics(mergeDescendants = true) {
+                stateDescription = said
+                progressBarRangeInfo = ProgressBarRangeInfo(filled, 0f..1f)
+                setProgress { asked ->
+                    change(asked.coerceIn(0f, 1f))
+                    release?.invoke()
+                    true
+                }
+            }.pointerInput(Unit) {
+                followFinger({ filled }, { change(it) }, { release?.invoke() })
+            },
+        end = { Track { filled } }
     )
 }
 
+/** Follows a finger that comes down on the track or beside it, at any height in the line. */
+private suspend fun PointerInputScope.followFinger(
+    part: () -> Float,
+    onChange: (Float) -> Unit,
+    onRelease: () -> Unit
+) {
+    fun setTo(finger: PointerInputChange) {
+        finger.consume()
+        val start = size.width - (TrackWidth + PageMargin).toPx()
+        onChange(((finger.position.x - start) / TrackWidth.toPx()).coerceIn(0f, 1f))
+    }
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        val touchStart = size.width - (SpaceBeforeRight + TrackWidth + PageMargin).toPx()
+        if (down.position.x < touchStart) return@awaitEachGesture
+        val before = part()
+        val start =
+            awaitHorizontalTouchSlopOrCancellation(down.id) { moved, _ -> setTo(moved) }
+        if (start != null) {
+            // The phone takes the finger away when it turns out to be a swipe for Back.
+            if (horizontalDrag(start.id) { setTo(it) }) onRelease() else onChange(before)
+            return@awaitEachGesture
+        }
+        // No drag began, so the finger lifted, slid off, or is scrolling the page.
+        val end = currentEvent.changes.firstOrNull { it.id == down.id }
+        if (end?.changedToUp() == true && end.position.y.toInt() in 0..<size.height) {
+            setTo(end)
+            onRelease()
+        }
+    }
+}
+
 @Composable
-private fun Track(part: () -> Float, onChange: (Float) -> Unit, onRelease: () -> Unit) {
-    val change by rememberUpdatedState(onChange)
-    val release by rememberUpdatedState(onRelease)
+private fun Track(part: () -> Float) {
     val empty = colors.line
     val full = colors.mainText
     val middle = middleOfRight
     Canvas(
         Modifier
-            .width(SpaceBeforeRight + TrackWidth + PageMargin)
-            .height(sizes.oneRow)
-            .pointerInput(Unit) {
-                fun setTo(finger: PointerInputChange) {
-                    finger.consume()
-                    val along = finger.position.x - SpaceBeforeRight.toPx()
-                    change((along / TrackWidth.toPx()).coerceIn(0f, 1f))
-                }
-
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    val start =
-                        awaitHorizontalTouchSlopOrCancellation(down.id) { moved, _ -> setTo(moved) }
-                    if (start != null) {
-                        horizontalDrag(start.id) { setTo(it) }
-                        release()
-                        return@awaitEachGesture
-                    }
-                    // No drag began, so the finger lifted, slid off, or is scrolling the page.
-                    val end = currentEvent.changes.firstOrNull { it.id == down.id }
-                    if (end?.changedToUp() == true && end.position.y.toInt() in 0..<size.height) {
-                        setTo(end)
-                        release()
-                    }
-                }
-            }
+            .padding(start = SpaceBeforeRight, end = PageMargin)
+            .size(TrackWidth, sizes.oneRow)
     ) {
         drawBar(empty, middle, EmptyThickness, 1f)
         val filled = part()
@@ -119,7 +131,7 @@ private fun Track(part: () -> Float, onChange: (Float) -> Unit, onRelease: () ->
 /** A bar with round ends, from the start of the track to [part] of its width. */
 private fun DrawScope.drawBar(color: Color, middle: Dp, thickness: Dp, part: Float) = drawRoundRect(
     color,
-    Offset(SpaceBeforeRight.toPx(), (middle - thickness / 2).toPx()),
+    Offset(0f, (middle - thickness / 2).toPx()),
     Size((TrackWidth * part).toPx(), thickness.toPx()),
     CornerRadius(thickness.toPx() / 2)
 )

@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -46,14 +50,23 @@ fun ChoicesPage(
     no: Corner? = null,
     content: @Composable () -> Unit
 ) {
-    PlainPage(title, modifier, sentence, onTitle, yes, no) {
+    var tries by remember { mutableIntStateOf(0) }
+    val countedYes =
+        yes?.copy(
+            onTap = {
+                tries++
+                yes.onTap()
+            }
+        )
+    PlainPage(title, modifier, sentence, onTitle, countedYes, no) {
         val scroll = rememberScrollState()
         Box(Modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .fillMaxSize()
                     // Where a page can scroll, Compose waits before it tints a pressed line.
-                    .verticalScroll(scroll, enabled = scroll.maxValue > 0),
+                    .verticalScroll(scroll, enabled = scroll.maxValue > 0)
+                    .showsFailedLine(tries),
                 Arrangement.spacedBy(SpaceBetweenGroups)
             ) { content() }
             MoreArrow(

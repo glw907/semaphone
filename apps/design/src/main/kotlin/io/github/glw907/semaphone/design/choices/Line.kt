@@ -3,20 +3,13 @@ package io.github.glw907.semaphone.design.choices
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -65,7 +58,7 @@ internal fun Line(
     status: LineStatus = LineStatus.None,
     opens: Boolean = false,
     isDim: Boolean = false,
-    end: @Composable () -> Unit = { Spacer(Modifier.width(PageMargin)) }
+    end: @Composable RowScope.() -> Unit = { Spacer(Modifier.width(PageMargin)) }
 ) {
     val resultWord =
         when (status) {
@@ -157,33 +150,12 @@ private fun RightWord(word: String, isOn: Boolean, modifier: Modifier = Modifier
     )
 }
 
-/** Scrolls the page to the line when it fails, and not when Back returns to one that had failed. */
-@Composable
-private fun Modifier.shownOnFailure(status: LineStatus): Modifier {
-    val requester = remember { BringIntoViewRequester() }
-    var last by remember { mutableStateOf(status) }
-    LaunchedEffect(status) {
-        if (status == last) return@LaunchedEffect
-        last = status
-        if (status is LineStatus.Failed) {
-            // The note has its place only once this frame is laid out.
-            withFrameNanos {}
-            requester.bringIntoView()
-        }
-    }
-    return bringIntoViewRequester(requester)
-}
-
 /**
  * From the top of a line to the middle of what is at its right, 34 on a line of 60. That is
  * a little under the line's own middle, and level with the middle of the word beside it.
  */
 internal val middleOfRight: Dp
-    @Composable get() = downTheLine(34f)
-
-/** How far down a line something is, from where it is on a line of 60. Larger text moves it. */
-@Composable
-internal fun downTheLine(on60: Float): Dp = sizes.oneRow * (on60 / 60)
+    @Composable get() = sizes.oneRow * (34f / 60)
 
 /** The least space between a name and what is at its right. */
 internal val SpaceBeforeRight = 16.dp
