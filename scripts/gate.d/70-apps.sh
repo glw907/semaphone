@@ -8,26 +8,25 @@ set -euo pipefail
 (cd apps && ./gradlew -q ktlint)
 (cd apps && ./gradlew -q testDebugUnitTest lintDebug assembleDebug)
 
-# refuse WHY GREP-ARG...: fail when grep finds a line in the folders of `where`.
+# refuse WHY GREP-ARG...: fail when grep finds a line. The folders come last.
 # Only grep's exit 1 means that it looked and found none, so an error fails too.
 refuse() {
   local why="$1" status=0
   shift
-  grep -rn "$@" "${where[@]}" || status=$?
+  grep -rn "$@" || status=$?
   if [ "$status" -ne 1 ]; then
     echo "70-apps: $why" >&2
     exit 1
   fi
 }
 
-where=(apps/*/src)
 # The gate's C locale would count bytes, and a curly quote is three.
 LC_ALL=C.UTF-8 refuse "a Kotlin line holds at most 100 columns" \
-  --include='*.kt' -E -e '.{101,}'
+  --include='*.kt' -E -e '.{101,}' apps/*/src
 
 shopt -s extglob
-where=(apps/!(design)/src/main)
+modules=(apps/!(design)/src/main)
 refuse "colors and page parts come from the design module" \
-  --include='*.kt' -e 'Color(0x' -e 'Scaffold(' -e 'MaterialTheme'
+  --include='*.kt' -e 'Color(0x' -e 'Scaffold(' -e 'MaterialTheme' "${modules[@]}"
 refuse "a screen file never calls Android" \
-  --include='*Screen.kt' -e '^import android\.'
+  --include='*Screen.kt' -e '^import android\.' "${modules[@]}"

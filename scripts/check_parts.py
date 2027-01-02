@@ -43,8 +43,8 @@ REFUSED = (
     "androidx.activity.compose.BackHandler",
     "androidx.activity.compose.PredictiveBackHandler",
 )
-# A `*` import of one of these packages brings in a refused name.
-REFUSED_PARENTS = {name.rpartition(".")[0] for name in REFUSED}
+# Each of these imports brings in a refused name.
+REFUSED_STARS = {name.rpartition(".")[0] + ".*" for name in REFUSED}
 
 # What to look for next, by what the reader is inside of. A brace is code.
 TOKENS = {
@@ -99,9 +99,7 @@ def covered(name: str, entries: tuple[str, ...]) -> bool:
 def refused(name: str) -> bool:
     if covered(name, ALLOWED):
         return False
-    return covered(name, REFUSED) or (
-        name.endswith(".*") and name.removesuffix(".*") in REFUSED_PARENTS
-    )
+    return covered(name, REFUSED) or name in REFUSED_STARS
 
 
 def refusals(path: Path) -> Iterator[tuple[int, str]]:
