@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <!-- No backup, because the people are made up. An app with data to keep decides for itself. -->
+  <!-- No backup to a server, because the people are made up. An app with data to keep decides for
+       itself. This doesn't stop a copy from phone to phone, which has dataExtractionRules. -->
   <application
       android:name=".ExampleApp"
       android:allowBackup="false"

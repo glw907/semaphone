@@ -2,7 +2,10 @@ package io.github.glw907.semaphone.example
 
 import kotlinx.coroutines.flow.Flow
 
-/** @property id stays the same for as long as the person is there, because page keys save it. */
+/**
+ * @property id never changes while the person is there, because page keys save it and the pages
+ *   compare it.
+ */
 internal data class Person(
     val id: Int,
     val name: String,
@@ -20,7 +23,9 @@ internal data class Person(
 internal interface People {
     /**
      * The people in the order the list shows them, then again after each change, including one that
-     * another app made. Watching it starts a read if none has worked yet.
+     * another app made. Whoever starts to watch also gets the changes made while nobody watched. A
+     * read that can't be done is a [Reading.Failed], never an exception, and it never takes the
+     * place of people already read.
      */
     val all: Flow<Reading<List<Person>>>
 
@@ -31,11 +36,11 @@ internal interface People {
     // lives. Nobody then hears of a failure, and the line still shows what is true. Data that a
     // person must not lose needs its failure kept here, for the next page to show.
     //
-    // Each also has to end, because a question can't be left until it does. An error that can be
-    // expected is caught and returned as a failure. A save that could hang gets a time limit, by
-    // `withTimeoutOrNull`. `withTimeout` would end the caller too, and leave its page waiting. A
-    // save that ran out of time may still have happened, so that is a result of its own in
-    // [SaveResult], and its page never offers to do the same thing again as if nothing had.
+    // Each returns Done only once [all] has the change, so that no page shows the old value again.
+    //
+    // Each also has to return, even when the phone never answers, because a question can't be left
+    // until it does. An error that can be expected is returned as a failure. A save that was given
+    // up on may still have happened, so that needs a result of its own in [SaveResult].
 
     suspend fun setRingsInQuiet(id: Int, rings: Boolean): SaveResult
 

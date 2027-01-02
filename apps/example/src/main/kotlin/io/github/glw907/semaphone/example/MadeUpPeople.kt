@@ -14,12 +14,13 @@ import kotlinx.coroutines.launch
  * Made-up people, kept until the app's process ends. Each read and save takes a second. The first
  * one fails, and so does every third after it, so that a person who tries the app sees each state.
  *
- * It reads once, because nothing else can change its people. A class that reads the phone also
- * watches for changes that other apps make, as `PhoneBattery` in `apps/phone` does.
+ * Copy the pages and [People], and write this class anew. It keeps the promises of [People] only
+ * because its people are in memory: nothing else changes them, so one read is enough, and no call
+ * can hang. `PhoneApps` in `apps/phone` shows a class that reads the phone. It reads each time
+ * somebody starts to watch, and again after each change.
  *
- * @param scope lives as long as the app, so that a save outlives its page. It runs on one thread.
- *   A class that reads a file or the contacts does that part on `Dispatchers.IO`. There a read and
- *   a save can overlap, and the older answer can land last, so it runs them one at a time.
+ * @param scope lives as long as the app, so that a save outlives its page. It runs on one thread,
+ *   so that no two changes to [saved] overlap.
  */
 internal class MadeUpPeople(private val scope: CoroutineScope) : People {
     private val reading = MutableStateFlow<Reading<List<Person>>>(Reading.Waiting)
