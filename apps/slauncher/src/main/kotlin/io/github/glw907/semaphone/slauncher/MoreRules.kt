@@ -50,8 +50,8 @@ private val LeastRow = 48.dp
 data class ListFit(val top: Dp, val row: Dp)
 
 /**
- * Keeps a usual number of apps on one page, in a space [height] high. A short list looks as drawn. A
- * longer one closes up its lines, then starts higher too, and past that it scrolls.
+ * Keeps a usual number of apps on one page, in a space [height] high. A short list looks as drawn.
+ * A longer one closes up its lines, then starts higher too, and past that it scrolls.
  */
 fun listFit(height: Dp, apps: Int): ListFit {
     val top = if ((height - ListTop) / apps < LeastRow) ListCutTop else ListTop

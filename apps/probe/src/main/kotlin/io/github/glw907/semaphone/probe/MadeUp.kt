@@ -129,8 +129,8 @@ object MadeUpNetwork : Item<Int> {
 }
 
 /**
- * A do-not-disturb rule that is off and stays off, so it can silence nothing. Android wants a rule to
- * name one of its app's screens, and [Run] is the only one.
+ * A do-not-disturb rule that is off and stays off, so it can silence nothing. Android wants a rule
+ * to name one of its app's screens, and [Run] is the only one.
  */
 object MadeUpRule : Item<String> {
     override fun add(phone: Phone, value: String) =

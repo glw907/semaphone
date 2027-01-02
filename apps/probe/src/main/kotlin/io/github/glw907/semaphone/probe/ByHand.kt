@@ -120,8 +120,8 @@ private fun volume(name: String, volume: Volume) = sameAgain(
     word = { "$it" },
     set = { phone, index ->
         if (index == 0) {
-            // Android gives 0 for a muted sound whatever its level. Setting it would lose the level,
-            // and could turn a silent phone to vibrate.
+            // Android gives 0 for a muted sound whatever its level. Setting it would lose the
+            // level, and could turn a silent phone to vibrate.
             Skipped("a volume of 0 can hide a level that a write would lose")
         } else {
             phone.setVolume(volume, index)

@@ -9,7 +9,10 @@ enum class NightMode(val word: String) {
     AUTO("auto"),
     CUSTOM("custom"),
 
-    /** Dark at the owner's bedtime. Android calls it custom too, but a write has to tell them apart. */
+    /**
+     * Dark at the owner's bedtime. Android calls it custom too, but a write has to tell them
+     * apart.
+     */
     BEDTIME("custom")
 }
 
@@ -31,8 +34,8 @@ enum class SettingTable { SYSTEM, SECURE }
 data class Setting(val table: SettingTable, val key: String)
 
 /**
- * A do-not-disturb rule. The [activity] is a screen of the app with this [packageName]. Both are empty
- * for a rule that names no screen.
+ * A do-not-disturb rule. The [activity] is a screen of the app with this [packageName]. Both are
+ * empty for a rule that names no screen.
  */
 data class Rule(
     val name: String,
@@ -48,8 +51,8 @@ data class Rule(
  * log. It never gives a name, a number, an address, or a password. The later parts hold what the
  * writes need, and [ByHand] says which of their answers a line may give.
  *
- * Any of these may throw. A `SecurityException` means the phone refused. A null means the phone gave
- * no answer.
+ * Any of these may throw. A `SecurityException` means the phone refused. A null means the phone
+ * gave no answer.
  */
 interface Phone {
     /** Each permission the app asks for, by its full name, and whether the phone granted it. */
