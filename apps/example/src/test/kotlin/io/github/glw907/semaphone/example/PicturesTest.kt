@@ -59,34 +59,22 @@ class PicturesTest : PictureTest() {
     fun personGone() = person("person-gone", Reading.Done(null))
 
     @Test
-    fun clearHistory() = twoPictures("clear-history") {
-        ClearHistoryScreen("Sam", Work.None, onClear = {}, onCancel = {})
-    }
+    fun clearHistory() = clearHistory("clear-history", Work.None)
 
     @Test
-    fun clearHistoryGoing() = twoPictures("clear-history-going") {
-        ClearHistoryScreen("Sam", Work.Going, onClear = {}, onCancel = {})
-    }
+    fun clearHistoryGoing() = clearHistory("clear-history-going", Work.Going)
 
     @Test
-    fun clearHistoryFailed() = twoPictures("clear-history-failed") {
-        ClearHistoryScreen("Sam", Work.Failed, onClear = {}, onCancel = {})
-    }
+    fun clearHistoryFailed() = clearHistory("clear-history-failed", Work.Failed)
 
     @Test
-    fun deletePerson() = twoPictures("delete-person") {
-        DeletePersonScreen("Sam", Work.None, onDelete = {}, onCancel = {})
-    }
+    fun deletePerson() = deletePerson("delete-person", Work.None)
 
     @Test
-    fun deletePersonGoing() = twoPictures("delete-person-going") {
-        DeletePersonScreen("Sam", Work.Going, onDelete = {}, onCancel = {})
-    }
+    fun deletePersonGoing() = deletePerson("delete-person-going", Work.Going)
 
     @Test
-    fun deletePersonFailed() = twoPictures("delete-person-failed") {
-        DeletePersonScreen("Sam", Work.Failed, onDelete = {}, onCancel = {})
-    }
+    fun deletePersonFailed() = deletePerson("delete-person-failed", Work.Failed)
 
     private fun contacts(name: String, state: Reading<List<Person>>) = twoPictures(name) {
         ContactsScreen(state, onOpen = {}, onReadAgain = {})
@@ -103,5 +91,13 @@ class PicturesTest : PictureTest() {
             onDelete = {},
             onReadAgain = {}
         )
+    }
+
+    private fun clearHistory(name: String, work: Work) = twoPictures(name) {
+        ClearHistoryScreen("Sam", work, onClear = {}, onCancel = {})
+    }
+
+    private fun deletePerson(name: String, work: Work) = twoPictures(name) {
+        DeletePersonScreen("Sam", work, onDelete = {}, onCancel = {})
     }
 }
