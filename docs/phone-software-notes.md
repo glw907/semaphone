@@ -252,6 +252,8 @@ and Go for the laptop tool. Both phone apps are Kotlin with Compose.
 - **Don't disable LineageOS's Settings front page.** If an update dropped our add-on, the gear would open nothing. Give
   our page a higher intent filter priority instead. Android honors it for a privileged system app, and LineageOS's
   page answers again if ours is gone (checked, `ComponentResolver.java`, `adjustPriority`).
+- **LineageOS updates go in only with Geoff there, and the phone on the cable** (approved with the unlock page's spec,
+  2027-01-02). Nothing on the phone enforces it yet.
 - **An update can drop the add-on without a word.** The restore step runs only for the same major version (`V=24`), and
   mounts the product partition only for a script marked `# ADDOND_VERSION=3` (checked, `backuptool_ab.sh`). An update
   sideloaded in recovery skips it. The drift check must test that the add-on is present.

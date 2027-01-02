@@ -1,7 +1,7 @@
 # Spec: the unlock page
 
 Initiative: none. No Semaphone record exists in `~/Projects/initiatives`.
-Status: proposed
+Status: approved 2027-01-02 (Geoff: "I approve.")
 Merge rule: deviation
 
 ## Intent

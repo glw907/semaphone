@@ -101,6 +101,12 @@ the first phone, and each gets a short spec when it is next. A milestone's spec 
 
 ### settings app
 
+- [ ] **#31** Give the PIN page an Enter key and a wait `#improvement` `#parts` *(2027-01-02)*
+  `PinPage` in `apps/design` has digits and Undo, and no way to say that the PIN is finished, though PINs differ in
+  length. It also can't show a wait after too many tries: it passes `AllDigits` to its keys, so none can go lighter, and
+  its one sentence is a mistake. Left alone, "Erase everything" can't ask for a PIN. Start from the unlock page, which
+  has Enter beside the 0, across from Undo. Only the catalog uses the page so far. Found while drawing the unlock page.
+  Placement: milestone settings app.
 - [ ] **#25** Let Quiet's page clear a Quiet that was turned off from Android's panel `#bug` `#settings` *(2026-12-31)*
   "Off" already shows as chosen, and `QuietViewModel.choose` ignores a tap on the chosen line, so `check` keeps
   printing `note quiet-on`. Choosing an hour and then "Off" clears it. Read in the code, not tried on a phone. Found by
@@ -192,7 +198,8 @@ Each item fires when a task changes the path it names, or when the event it name
 
 - [ ] **#23** Find what grows Gradle's background process until the kernel stops it `#bug` `#slauncher` *(2026-12-31)*
   One gate run failed at a 5.3 GB memory limit, after 125 builds over three hours. A fresh process passed, and nothing
-  was traced. Found by PR #24.
+  was traced. Found by PR #24. It happened again on 2027-01-02, and the kernel's log says why: every Claude session on
+  the laptop shares one memory limit, and other sessions' gates were running too.
   Placement: trigger the gate failing on memory again.
 - [ ] **#22** Read the phone's do-not-disturb listing in one place `#improvement` `#tool` *(2026-12-31)*
   `_names_rule` in `tool/src/semaphone/addon_phone.py` and `_rules_on` in `check.py` each match it with their own
