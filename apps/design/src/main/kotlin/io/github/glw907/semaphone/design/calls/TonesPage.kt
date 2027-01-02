@@ -19,8 +19,8 @@ import io.github.glw907.semaphone.design.keys.PhoneGrid
  *
  * @param typed every key so far. The title "Keypad" shows while there is none.
  * @param onKey gets a digit, "*", or "#", as soon as a finger touches it.
- * @param onLift is called once for each [onKey], at the lift, and also when the touch is cancelled
- * or the page closes under the finger, so that no tone is left on.
+ * @param onLift is called once when the last key held is let go, and also when the touch is
+ * cancelled or the page closes under the finger, so that no tone is left on.
  */
 @Composable
 fun TonesPage(

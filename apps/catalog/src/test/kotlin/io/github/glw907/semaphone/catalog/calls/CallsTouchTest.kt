@@ -247,7 +247,9 @@ class CallsTouchTest {
         slide(MIDDLE, MIDDLE - 150)
         assertLog()
         pass(400)
-        slide(MIDDLE + 60, 400)
+        // Each of these goes far enough to act, had it started on the diamond.
+        slide(MIDDLE - 60, 400)
+        slide(MIDDLE + 60, 10)
         tap(MIDDLE, LINE)
         assertLog()
         // It is back in the middle, or this one would start off it.
@@ -281,6 +283,18 @@ class CallsTouchTest {
         showLocked()
         slide(MIDDLE, MIDDLE - 152)
         assertLog("decline")
+    }
+
+    @Test
+    fun aTouchOnADiamondThatHasChosenDoesNotChooseAgain() {
+        showSlider()
+        slide(MIDDLE, 379)
+        pass(400)
+        tap(MIDDLE + 162, LINE)
+        assertLog("answer")
+        pass(400)
+        slide(MIDDLE, MIDDLE - 152)
+        assertLog("answer", "decline")
     }
 
     @Test
@@ -374,6 +388,17 @@ class CallsTouchTest {
         showLocked()
         tap(340, WORDS)
         assertShown(TO_ANSWER, false)
+        tap(340, 812)
+        assertLog("answer")
+    }
+
+    @Test
+    fun aScreenReaderTurnedOnLaterGetsTheUnlockedPage() {
+        showLocked()
+        tap(340, 812)
+        assertLog()
+        change { turnScreenReader(true) }
+        passFirstSecond()
         tap(340, 812)
         assertLog("answer")
     }

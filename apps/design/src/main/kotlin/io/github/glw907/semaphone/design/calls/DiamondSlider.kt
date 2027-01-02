@@ -226,11 +226,16 @@ private suspend fun PointerInputScope.slides(
             isLetGo = !finger.pressed
         } while (!isLetGo)
     } finally {
-        val isFarEnough = isLetGo && abs(diamond.place) > ACTS_PAST
-        diamond.settle(if (isFarEnough) sign(diamond.place) else 0f)
-        if (isFarEnough) onChoose(if (diamond.place > 0) InkEdge.Right else InkEdge.Left)
+        val end = endNear(diamond.place)
+        // A slide that chose leaves the diamond at its end, and a touch there is no second choice.
+        val isChosen = isLetGo && end != 0f && end != endNear(start)
+        diamond.settle(if (isChosen) end else 0f)
+        if (isChosen) onChoose(if (end > 0) InkEdge.Right else InkEdge.Left)
     }
 }
+
+/** The end that a diamond let go at [place] goes on to, or 0 when it is too far from both. */
+private fun endNear(place: Float) = if (abs(place) > ACTS_PAST) sign(place) else 0f
 
 private fun Density.travel(width: Float) = width / 2 - (PageMargin + DiamondSize / 2).toPx()
 
