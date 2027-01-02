@@ -41,9 +41,8 @@ import io.github.glw907.semaphone.design.sizes
  * @param note what answering does to a call that is already going on.
  * @param onDeclineAndText opens the replies to send. One tap calls it, even on a locked phone, so it
  * mustn't decline by itself. With none, there is no such line.
- * @param locked the phone is locked, so it takes a slide or two taps to choose. A screen reader
- * keeps an ordinary slide from the page, and a pocket can't use one, so with one on the page is as
- * if unlocked.
+ * @param locked the phone is locked, so it takes a slide or two taps to choose. With a screen
+ * reader on, the page is as if unlocked, by [DiamondSlider]'s rule.
  * @param black something covers the ear sensor. The page is black and takes no touch, and its
  * first second starts again when this ends.
  */
