@@ -75,6 +75,8 @@ class LinesMeasuresTest {
         val columns = if (isLarger) 83.dp..95.dp else 75.dp..86.dp
         val letter = inkBox(page, middle - 9.dp..middle + 10.dp, columns)
         assertNear("foot", middle + (rules.smallSize * 0.342f).dp, letter.bottom)
+        val before = inkBox(page, middle - 9.dp..middle + 10.dp, 20.dp..columns.start)
+        assertNear("space", (rules.smallSize * 0.4f).dp, letter.left - before.right)
     }
 
     @Test
@@ -109,6 +111,12 @@ class LinesMeasuresTest {
             assertLine(page, "the name after it", next, rules.nameSize)
             val second = 170.dp + rules.nameLine * 1.5f + rules.smallLine / 2
             assertLine(page, "Monday", second, rules.smallSize)
+            // Three entries of two rows and one of three stand above the last one. With Larger text
+            // it doesn't fit on the page, and `aNameItsWordsAndItsTime` measures the same height.
+            if (!isLarger) {
+                val last = 170.dp + rules.twoRowsWrapped * 3 + rules.threeRowsWrapped
+                assertLine(page, "the name after three rows", last, rules.nameSize)
+            }
         }
 }
 

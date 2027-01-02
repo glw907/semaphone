@@ -52,7 +52,7 @@ private val Breaks = Regex("\\s+")
 /** 23 on 32, and 27.5 on 38 with Larger text. Lines inside one entry sit closer than a text's. */
 private const val CLOSE_LINE = 1.39f
 
-/** Nothing but space parts "New" from the time, so it is twice as wide as between words. */
+/** Nothing but space parts "New" from the time, so it is wider than between words. */
 private const val NEW_SPACE = 0.56f
 
 @Composable

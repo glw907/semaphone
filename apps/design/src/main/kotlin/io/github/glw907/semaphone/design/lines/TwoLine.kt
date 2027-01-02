@@ -22,7 +22,8 @@ import io.github.glw907.semaphone.design.sizes
  * ```
  *
  * @param second what state the entry is in. It ends in a comma when [time] goes on from it.
- * @param time when it happens or happened, in lighter gray. It is shortened when it is too long.
+ * @param time when it happens or happened, in lighter gray. It can lose "last" or the day of the
+ *   week. What is left has to fit on the line beside [second] with Larger text, or it is cut.
  */
 @Composable
 fun TwoLine(
@@ -44,6 +45,8 @@ fun TwoLine(
  * FactLine("Model", phone.model)
  * ```
  *
+ * @param fact it has to fit on one line with Larger text, with [more] after it. What doesn't fit is
+ *   cut, and nobody can tap the line to read the rest.
  * @param more a second fact, in lighter gray after the first.
  */
 @Composable

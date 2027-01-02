@@ -36,7 +36,7 @@ internal fun Calls(onTap: (String) -> Unit = {}) = ListPage("Phone", yes = Corne
     }
     entry { Call("Anna", "You called", "today at 1:15 PM", onTap) }
     entry { Call("Ben Ortiz", "Called you", "yesterday at 5:02 PM", onTap) }
-    entry { Call("(907) 555-0199", "Missed", "yesterday at 11:20 AM", onTap, Tone.Ochre) }
+    entry { Call("(907) 555-0199", "Missed", "yesterday at 11:20 AM", onTap) }
     entry { Call("Rosa", "You called", "Saturday, December 26", onTap) }
 }
 
@@ -116,16 +116,6 @@ internal const val BROKEN_NAME =
 internal fun LongWords() = ListPage("Long words") {
     entry { TwoLine("Rosa", "You called", onTap = {}, time = "Saturday, December 26") }
     entry { TwoLine("Open house", "Wednesday, January 20", onTap = {}, time = "at 6:30 PM") }
-    entry {
-        TwoLine(
-            "7:00 AM",
-            "On,",
-            onTap = {},
-            time = "Monday, Tuesday, Thursday, and Friday",
-            tone = Tone.Wisteria
-        )
-    }
-    entry { FactLine("Address", "1200 North Harbor Street, the blue house at the end") }
     entry {
         ThreeLine(
             "Ben",
