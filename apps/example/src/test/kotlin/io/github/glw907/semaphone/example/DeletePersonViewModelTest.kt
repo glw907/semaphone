@@ -40,8 +40,11 @@ class DeletePersonViewModelTest {
     }
 
     @Test
-    fun asksOnceForTwoTaps() = runTest {
+    fun asksOnceHoweverOftenItIsTapped() = runTest {
         viewModel.delete()
+        viewModel.delete()
+        assertEquals(1, people.asked)
+        people.finishSave(SaveResult.Done)
         viewModel.delete()
         assertEquals(1, people.asked)
     }

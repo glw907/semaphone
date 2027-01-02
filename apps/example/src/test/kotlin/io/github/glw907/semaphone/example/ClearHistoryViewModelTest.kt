@@ -40,8 +40,11 @@ class ClearHistoryViewModelTest {
     }
 
     @Test
-    fun asksOnceForTwoTaps() = runTest {
+    fun asksOnceHoweverOftenItIsTapped() = runTest {
         viewModel.clearHistory()
+        viewModel.clearHistory()
+        assertEquals(1, people.asked)
+        people.finishSave(SaveResult.Done)
         viewModel.clearHistory()
         assertEquals(1, people.asked)
     }

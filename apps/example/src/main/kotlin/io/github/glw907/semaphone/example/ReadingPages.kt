@@ -9,7 +9,10 @@ import io.github.glw907.semaphone.design.frames.Words
 
 // The two pages here stand in for a part that `design` lacks. An app that needs one moves it there.
 
-/** A page whose first read is still going on. */
+/**
+ * A page whose first read is still going on. It says so at once, which suits the slow reads here.
+ * After a quick read the word would only flash, so the part in `design` should wait before it.
+ */
 @Composable
 internal fun WaitingPage(title: String) = PlainPage(title, sentence = "Opening…") {}
 

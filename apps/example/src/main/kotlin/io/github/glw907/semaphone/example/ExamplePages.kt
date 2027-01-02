@@ -17,7 +17,7 @@ internal data object Contacts : NavKey
 // its `LOOKUP_KEY` can both change. Once the contact is gone, LineageOS's search by that key can
 // find another contact with the same name, and a question would then delete the wrong person. The
 // spec of an app for real contacts has to settle how it knows a person again. Besides these keys,
-// [PersonViewModel] and `onFinish` below compare ids.
+// [PersonViewModel], the list in `ContactsScreen.kt`, and `onFinish` below go by the id.
 
 @Serializable
 internal data class OnePerson(val id: Int, val name: String) : NavKey

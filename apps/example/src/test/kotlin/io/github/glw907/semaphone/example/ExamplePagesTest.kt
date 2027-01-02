@@ -156,6 +156,7 @@ class ExamplePagesTest {
             tap("Cancel")
             assertSpoken(*samsPage)
             tap(line)
+            assertLine("Cancel, Button")
             back()
             assertSpoken(*samsPage)
         }

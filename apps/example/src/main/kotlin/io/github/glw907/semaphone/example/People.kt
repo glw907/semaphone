@@ -3,8 +3,8 @@ package io.github.glw907.semaphone.example
 import kotlinx.coroutines.flow.Flow
 
 /**
- * @property id never changes while the person is there, and never comes to mean somebody else,
- *   because page keys save it and the pages compare it.
+ * @property id never changes while the person is there, never comes to mean somebody else, and is
+ *   never shared by two people. Page keys save it, and the pages and the list go by it.
  */
 internal data class Person(
     val id: Int,
@@ -24,9 +24,13 @@ internal interface People {
     /**
      * The people in the order the list shows them, then again after each change, including one that
      * another app made. Every page shares one value, kept while the app's process lives, and
-     * whoever starts to watch gets it at once. Changes made while nobody watched follow. A read
-     * that can't be done is a [Reading.Failed], never an exception, and it never takes the place of
-     * people already read.
+     * whoever starts to watch gets it at once. Changes made while nobody watched follow. When
+     * nothing has been read yet, a read that can't be done is a [Reading.Failed]. None throws.
+     *
+     * A later read that fails leaves the people already read in place, and nothing here says that
+     * they may be old. So a class that reads the phone tries that read again by itself. Where old
+     * data could mislead somebody, as an unread text would, [Reading.Done] also has to say that it
+     * may be old, and the page shows it.
      */
     val all: Flow<Reading<List<Person>>>
 
@@ -65,6 +69,7 @@ internal sealed interface Reading<out T> {
 
 /**
  * What came of a save. [Failed] means that nothing changed, so it is safe to try again. Where a
- * save can fail in several ways, name each.
+ * save can fail in several ways, name each. One that changes two places, as texts and calls are on
+ * the phone, can half happen. That needs a name too, and [People.all] then shows the half that did.
  */
 internal enum class SaveResult { Done, Failed }
