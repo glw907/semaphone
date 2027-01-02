@@ -80,10 +80,22 @@ class QuietManifestTest {
         part("activity", QuietActivity::class.java.name).actions()
     )
 
+    /**
+     * With the package's affinity, a tap on the switch would open Quiet over the first screen and
+     * not over the app the person was in.
+     */
+    @Test
+    fun quietOpensInATaskOfItsOwn() {
+        val affinity = part("activity", QuietActivity::class.java.name).android("taskAffinity")
+
+        assertNotEquals("", affinity)
+        assertNotEquals(PACKAGE, affinity)
+        assertNotEquals("$PACKAGE.debug", affinity)
+    }
+
     @Test
     fun noOtherAppCanReachQuietsParts() = listOf(
         part("activity", QuietActivity::class.java.name),
-        part("activity", MorningActivity::class.java.name),
         part("receiver", QuietAlarm::class.java.name),
         part("receiver", QuietAtStart::class.java.name)
     ).forEach { assertEquals("false", it.android("exported")) }

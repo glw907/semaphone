@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 /** What Quiet's page shows. [on] is null while "Off" is the chosen line. */
 data class QuietScreenState(val on: ChosenQuiet?, val morningStarts: String)
 
-/** The chosen line while Quiet is on, and when it [ends], such as `Ends 7:00`. */
+/** The chosen line while Quiet is on, and when it [ends], such as `Ends at 7:00 AM`. */
 data class ChosenQuiet(val choice: QuietChoice, val ends: String)
 
 class QuietViewModel(
@@ -36,7 +36,7 @@ class QuietViewModel(
      */
     val state: StateFlow<QuietScreenState?> =
         combine(clock.now, morning.hour, quiet.state) { _, morning, quiet ->
-            QuietScreenState(chosen(quiet), morningStarts = timeText(morning))
+            QuietScreenState(chosen(quiet), morningStarts = fullTimeText(morning))
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 
     /**
@@ -67,7 +67,9 @@ class QuietViewModel(
     private fun chosen(quiet: QuietState): ChosenQuiet? = when (quiet) {
         QuietState.Off -> null
 
-        is QuietState.On ->
-            ChosenQuiet(quiet.choice, "Ends ${quietEndText(quiet.until, zone())}")
+        is QuietState.On -> {
+            val end = quiet.until.atZone(zone()).toLocalTime()
+            ChosenQuiet(quiet.choice, "Ends at ${fullTimeText(end)}")
+        }
     }
 }

@@ -138,7 +138,7 @@ private suspend fun AwaitPointerEventScope.hold(
 private fun Track(part: () -> Float) {
     val empty = colors.line
     val full = colors.mainText
-    val middle = middleOfRight
+    val middle = middleOfTrack
     Canvas(
         Modifier
             .padding(start = SpaceBeforeRight, end = PageMargin)
@@ -157,6 +157,10 @@ private fun DrawScope.drawBar(color: Color, middle: Dp, thickness: Dp, part: Flo
     Size((TrackWidth * part).toPx(), thickness.toPx()),
     CornerRadius(thickness.toPx() / 2)
 )
+
+/** From the top of a line to the middle of its track, level with the small letters of the name. */
+private val middleOfTrack: Dp
+    @Composable get() = sizes.oneRow * (34f / 60)
 
 private val TrackWidth = 158.dp
 private val EmptyThickness = 5.dp

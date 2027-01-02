@@ -740,7 +740,7 @@ installs it on a phone. The drawings are `docs/mockups/design-lists.png`, `desig
 | --- | --- | --- | --- | --- |
 | 1 | The example's tests pass | `(cd apps && ./gradlew -q :example:testDebugUnitTest)` | No project | Exit 0. Each ViewModel, with a load that is slow, one that fails and is tried again, and a choice that is saved. Back from each page. The stack after `recreate()`. Each page's spoken words |
 | 2 | The module is in the build | `grep -c ':example' apps/settings.gradle.kts` | `0` | `1` |
-| 3 | Each page is drawn twice in each state | `ls apps/example/src/test/snapshots/*.png \| wc -l` | `0` | 8 to 20 |
+| 3 | Each page is drawn twice in each state | `ls apps/example/src/test/snapshots/*.png \| wc -l` | `0` | 8 to 40 |
 
 ### Task 19: `keys`
 

@@ -1,17 +1,13 @@
 # Semaphone status
 
-Saved 2027-01-01. Two specs are built: `docs/specs/2026-12-30-first-milestones.md` and
+Saved 2027-01-02. Two specs are built: `docs/specs/2026-12-30-first-milestones.md` and
 `docs/specs/2026-12-31-settings-app.md`, part one of the settings app, whose 13 tasks are merged. Slauncher is on the
-first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all ten milestones.
+first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all eleven milestones.
 
 ## Next
 
 The component library comes next: `docs/specs/2027-01-01-component-library.md`, approved 2027-01-01. A chain builds its
-25 tasks, and sittings 10 and 11 follow the last one. Start it with `claude-as chain` and this prompt:
-
-```text
-Start the chain for docs/specs/2027-01-01-component-library.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2027-01-01-component-library.md, by building-from-specs "Chains".`
-```
+25 tasks, and sittings 10 and 11 follow the last one. The chain is running.
 
 Until the theme is built, the first phone keeps its colors as they are (Geoff, 2027-01-01), against `settings.tsv`.
 
@@ -19,6 +15,14 @@ The code in `apps/` still has the older look. Our Phone app follows the library.
 `docs/specs/2027-01-01-phone-app.md`, was approved 2027-01-01, and a second chain is building it.
 Sittings 12 to 14 follow its last task. Sitting 12 runs first, because it proves that LineageOS's Phone app takes a call
 over when ours dies, and the app goes on no phone until it passes.
+
+The unlock page follows the library too. Its spec, `docs/specs/2027-01-02-unlock-page.md`, was approved 2027-01-02. Its
+two tasks can't start until the library's `close` has merged, and sitting 15 follows them and sitting 10. LineageOS
+updates go in only with Geoff there, on the cable. Start it with `claude-as chain` and this prompt:
+
+```text
+Start the chain for docs/specs/2027-01-02-unlock-page.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2027-01-02-unlock-page.md, by building-from-specs "Chains".`
+```
 
 Part one's sittings are 7 to 9, in that spec's "Task sessions and sittings", and they come after the first spec's.
 Sitting 7 tries the add-on and the test app, 8 follows a LineageOS update, and 9 tries Quiet. Part two is a second spec,
@@ -57,6 +61,6 @@ While in development, the first phone stays awake on USB, so it doesn't lock. Be
 
 ## Open, for later milestones
 
-- How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 9).
+- How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 10).
 - `flashing.md` covers only the Pixel 8a.
 - The first phone's status and the earlier design notes are in the private store, under `private-notes`.
