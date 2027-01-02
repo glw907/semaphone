@@ -167,6 +167,29 @@ def test_every_character_shapes_in_harfbuzz(name: str) -> None:
         assert wide == opened["hmtx"][glyph][0], hex(code)
 
 
+@pytest.mark.parametrize(
+    ("name", "joined", "leftover"),
+    # The sans keeps its old hyphen, a Japanese character wide, which no text brings up any more.
+    [*((name, [], 1) for name in SANS), (SERIF, ["ff", "fi", "fl", "ffi", "ffl"], 0)],
+)
+def test_every_joined_letter_shapes_in_harfbuzz(
+    name: str, joined: list[str], leftover: int
+) -> None:
+    opened = font(name)
+    order, reached = opened.getGlyphOrder(), {".notdef", *opened.getBestCmap().values()}
+    for text in joined:
+        glyphs, wide = shape(name, text)
+        assert len(glyphs) == 1, text
+        glyph = order[glyphs[0]]
+        assert glyph not in reached, text
+        assert wide == opened["hmtx"][glyph][0], text
+        reached.add(glyph)
+    parts = {
+        part for glyph in order for part in opened["glyf"][glyph].getComponentNames(opened["glyf"])
+    }
+    assert len(set(order) - reached - parts) == leftover
+
+
 @pytest.mark.parametrize(("name", "project"), [(SANS[0], "Zen"), (SERIF, "Shippori Mincho")])
 def test_the_copyright_and_license_stay(name: str, project: str) -> None:
     names = font(name)["name"]

@@ -16,7 +16,8 @@ from fontTools.ttLib import TTFont
 
 # Every size in this folder is in the font's units, a thousandth of the letter size.
 UNITS = 1000
-# Vertical writing, baselines for Japanese, and the list of separate accents. Zen Kaku's list holds the ` and ´ that people type, which gives them no width.
+# Vertical writing, baselines for Japanese, and the list of separate accents. Zen Kaku's list holds
+# the ` and ´ that people type, which gives them no width.
 DROPPED_TABLES = ["vhea", "vmtx", "BASE", "GDEF"]
 
 type Matrix = tuple[float, float, float, float, float, float]
