@@ -304,7 +304,7 @@ class TalkTouchTest {
             compose.runOnIdle { turns = talk(turns.size + 2) }
             compose.waitForIdle()
         }
-        // There is now room for one or two more turns of a line, and the next takes six.
+        // There is now less room than a turn of one line takes, and the next takes six.
         compose.runOnIdle { turns = talk(turns.size - 2) }
         compose.waitForIdle()
         val last = "You: Mine ${turns.lastIndex}"

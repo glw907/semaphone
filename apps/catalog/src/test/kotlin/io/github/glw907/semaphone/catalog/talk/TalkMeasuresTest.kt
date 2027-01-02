@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.catalog.frames.assertNear
 import io.github.glw907.semaphone.catalog.frames.atBothSizes
 import io.github.glw907.semaphone.design.ink.inkBox
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,8 +49,9 @@ class TalkMeasuresTest {
         val band = middle - 14.dp..middle + 9.dp
         val words = inkBox(page, band)
         // The "g" further on goes under the line.
-        val first = inkBox(page, band, 130.dp..200.dp)
-        assertNear("foot", middle + (size * 0.342f).dp, first.bottom)
+        val first = inkBox(page, middle - 14.dp..middle + 13.dp, 130.dp..200.dp)
+        // The field and the turn each round to whole pixels, which adds up to almost 2 of them.
+        assertEquals("foot", middle.value + size * 0.342f, first.bottom.value, 1f)
         assertNear("right", 379.dp, words.right)
     }
 
