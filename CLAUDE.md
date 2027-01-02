@@ -5,9 +5,10 @@
   in a private Cloudflare bucket. An app's name may be public if nothing says whose phone it's on, and `docs/apps.md`
   lists the apps seen working.
 - Semaphone is built for the current LineageOS only, which is 24.0. Stock Android doesn't matter here. Before you say what
-  a phone does, can do, or looks like, or plan a change to it, read LineageOS's source (`github.com/LineageOS`, branch
-  `lineage-24.0`) or the phone itself. In chat, say LineageOS, never Android, for the phone's software. It has its own
-  apps, themes, and settings, and plain `settings get` misses those settings: use `settings --lineage get`.
+  a phone does, can do, or looks like, or plan a change to it, read LineageOS's source or the phone itself. The source is
+  on this computer, and the `reading-lineageos` skill finds and updates it. In chat, say LineageOS, never Android, for
+  the phone's software. It has its own apps, themes, and settings, and plain `settings get` misses those settings: use
+  `settings --lineage get`.
 - Read `docs/STATUS.md` first, then `docs/phone-software-notes.md`, which holds Geoff's rulings on the software.
 - `trial/` is throwaway. Nothing in it is model code.
 - Before any screen or wording, read `docs/design-rules.md`. Before any code, read `docs/code-rules.md` and the model
