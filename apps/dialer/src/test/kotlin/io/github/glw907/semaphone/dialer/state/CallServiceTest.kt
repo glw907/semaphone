@@ -7,6 +7,7 @@ import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
+import android.telecom.PhoneAccountSuggestion
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.telephony.SubscriptionManager
@@ -172,6 +173,19 @@ class CallServiceTest {
             )
         )
         assertEquals(listOf("phoneAccountSelected TC@1 ${line("one")} false"), asked())
+    }
+
+    /** An app that places a call can send any extras with it, under Telecom's own names too. */
+    @Test
+    fun linesThatAnotherAppMadeUpAreNotRead() {
+        val madeUp = Bundle().apply {
+            val broken = arrayListOf<PhoneAccountSuggestion?>(null)
+            putParcelableArrayList(Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS, broken)
+        }
+        telecom.adds(
+            ringing.copy(state = Call.STATE_DIALING, incoming = false, intentExtras = madeUp)
+        )
+        assertEquals(Shown.During(newest(), emptyList()), page())
     }
 
     @Test

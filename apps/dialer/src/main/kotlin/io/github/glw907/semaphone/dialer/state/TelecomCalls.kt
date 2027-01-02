@@ -75,8 +75,8 @@ internal class TelecomCalls(private val service: InCallService, onChange: (List<
 }
 
 /**
- * The one of [offered] that a call from our own keypad would take, or the first when none of them is
- * among the phone's [lines].
+ * The one of [offered] that a call from our own keypad would take, or the first when none of them
+ * is among the phone's [lines].
  */
 internal fun pickOffered(
     offered: List<PhoneAccountHandle>,

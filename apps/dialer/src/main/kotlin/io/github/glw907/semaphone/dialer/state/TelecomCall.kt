@@ -96,7 +96,12 @@ private fun reportOf(details: Call.Details, country: () -> String): Report {
         canHold = details.can(Call.Details.CAPABILITY_HOLD),
         silenced = isSilenced(details.extras),
         endsLive = endsLive(details.extras),
-        lines = linesIn(details.intentExtras),
+        // In any other state the list is not Telecom's. The app that placed the call can write one.
+        lines = if (details.state == Call.STATE_SELECT_PHONE_ACCOUNT) {
+            linesIn(details.intentExtras)
+        } else {
+            emptyList()
+        },
         cause = details.disconnectCause
     )
 }
