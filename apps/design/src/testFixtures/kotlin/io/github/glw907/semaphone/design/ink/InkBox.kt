@@ -42,8 +42,7 @@ fun inkBox(
     val across = pixels(columns, picture.columns)
     val down = pixels(rows, picture.pixels.size / picture.columns)
 
-    fun strength(x: Int, y: Int) =
-        difference(picture.pixels[y * picture.columns + x], background)
+    fun strength(x: Int, y: Int) = difference(picture.pixels[y * picture.columns + x], background)
 
     val strongest = down.maxOf { y -> across.maxOf { x -> strength(x, y) } }
     check(strongest > 0) { "No ink in rows $rows and columns $columns" }
