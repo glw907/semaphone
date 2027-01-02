@@ -6,6 +6,7 @@ import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
+import android.telephony.TelephonyManager
 import io.github.glw907.semaphone.dialer.CallActivity
 import io.github.glw907.semaphone.dialer.CallService
 import io.github.glw907.semaphone.dialer.theKeeperAnswers
@@ -37,6 +38,9 @@ class CallServiceTest {
 
     /** What was asked since the last time. */
     private fun asked() = telecom.asked.toList().also { telecom.asked.clear() }
+
+    private fun isInTheStates() =
+        shadowOf(app.getSystemService(TelephonyManager::class.java)).setNetworkCountryIso("us")
 
     private fun opened() = shadowOf(app).nextStartedActivity
 
@@ -159,6 +163,20 @@ class CallServiceTest {
         telecom.updates(live.copy(video = video))
         video.asks()
         assertEquals(listOf(VideoProfile.STATE_AUDIO_ONLY), video.answers)
+    }
+
+    @Test
+    fun aCallerWithNoSavedNameIsShownByNumber() {
+        isInTheStates()
+        telecom.adds(ringing.copy(name = null))
+        assertEquals("(907) 555-0142", newest().who)
+    }
+
+    @Test
+    fun aCallerWhoseSavedNameIsBlankIsShownByNumber() {
+        isInTheStates()
+        telecom.adds(ringing.copy(name = " "))
+        assertEquals("(907) 555-0142", newest().who)
     }
 
     @Test
