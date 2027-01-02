@@ -46,14 +46,19 @@ class TalkMeasuresTest {
         val line = if (isLarger) 39 else 34
         // The "T" of "That". The turn's words end 18 over the field's, whose top is at 792.
         val middle = 774.dp - line.dp / 2
-        val band = middle - 14.dp..middle + 9.dp
-        val words = inkBox(page, band)
         // The "g" further on goes under the line.
         val first = inkBox(page, middle - 14.dp..middle + 13.dp, 130.dp..200.dp)
         // The field and the turn each round to whole pixels, which adds up to almost 2 of them.
         assertEquals("foot", middle.value + size * 0.342f, first.bottom.value, 1f)
-        // The font leaves 38 thousandths of the size blank to the right of a "t".
-        assertNear("right", 379.dp - (size * 0.038f).dp, words.right)
+    }
+
+    /** The turn ends in a "d", which would sit almost 2 further in with the font's blank left on. */
+    @Test
+    fun theOwnersWordsEndAtTheMargin() = atBothSizes("talk-short") { page, isLarger ->
+        val middle = 774.dp - (if (isLarger) 39.dp else 34.dp) / 2
+        val words = inkBox(page, middle - 14.dp..middle + 9.dp)
+        // The page and the words each round to whole pixels, which adds up to almost 2 of them.
+        assertEquals("right", 379f, words.right.value, 1f)
     }
 
     @Test
