@@ -242,6 +242,13 @@ class CallsTouchTest {
     }
 
     @Test
+    fun declineAndTextActsAtOneTapOnALockedPhone() {
+        showLocked()
+        tap(160, 648)
+        assertLog("text")
+    }
+
+    @Test
     fun withNothingToTextThereIsNoSuchLine() {
         show { Calling(text = false) }
         passFirstSecond()

@@ -80,7 +80,7 @@ internal fun Ringing(
         onAnswer = { choose { Talking() } },
         onDecline = { choose(done("Declined")) },
         note = note,
-        onDeclineAndText = { choose(done("Declined, to text")) }.takeIf { canText },
+        onDeclineAndText = { choose(done("Replies")) }.takeIf { canText },
         locked = locked,
         black = black
     )

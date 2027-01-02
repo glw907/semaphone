@@ -10,8 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * Whether a screen reader has a finger explore the display, so that a slide never reaches the page.
- * It follows a screen reader that is turned on or off while the page shows.
+ * Whether a screen reader has a finger explore the display, so that an ordinary slide with one
+ * finger doesn't reach the page. It follows a screen reader that is turned on or off while the page
+ * shows.
  */
 @Composable
 internal fun isScreenReaderOn(): Boolean {

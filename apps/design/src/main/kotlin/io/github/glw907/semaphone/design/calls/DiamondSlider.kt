@@ -81,8 +81,8 @@ data class SlideWord(val word: String, val again: String, val onChoose: () -> Un
  * )
  * ```
  *
- * A screen reader takes the slide for itself, and a pocket can't use one. So with one on, the two
- * words are plain corner words, and one tap on a word chooses it.
+ * A screen reader keeps an ordinary slide from the page, and a pocket can't use one. So with one on,
+ * the two words are plain corner words, and one tap on a word chooses it.
  */
 @Composable
 fun DiamondSlider(left: SlideWord, right: SlideWord, modifier: Modifier = Modifier) {
