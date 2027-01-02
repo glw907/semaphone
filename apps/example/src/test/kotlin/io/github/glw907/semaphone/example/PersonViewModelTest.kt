@@ -1,6 +1,10 @@
 package io.github.glw907.semaphone.example
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -24,6 +28,29 @@ class PersonViewModelTest {
         assertEquals(Reading.Waiting, viewModel.state.value)
         people.finishRead(listOf(anna, sam))
         assertEquals(Reading.Done(PersonState(sam)), viewModel.state.value)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun startsFromWhatIsAlreadyRead() = runTest {
+        people.finishRead(listOf(anna, sam))
+        // Nothing launched on this dispatcher has run yet, as when a page first draws.
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        assertEquals(
+            Reading.Done(PersonState(sam)),
+            PersonViewModel(sam.id, people).state.value
+        )
+    }
+
+    @Test
+    fun keepsUpWhileNobodyWatches() = runTest {
+        people.finishRead(listOf(sam))
+        people.finishSave(SaveResult.Done)
+        people.clearHistory(sam.id)
+        assertEquals(
+            Reading.Done(PersonState(sam.copy(texts = 0, calls = 0))),
+            viewModel.state.value
+        )
     }
 
     @Test

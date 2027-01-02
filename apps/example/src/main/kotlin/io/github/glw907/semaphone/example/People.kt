@@ -1,6 +1,6 @@
 package io.github.glw907.semaphone.example
 
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * @property id never changes while the person is there, never comes to mean somebody else, and is
@@ -17,22 +17,25 @@ internal data class Person(
 /**
  * The people in Contacts. Both reading and saving are slow, and either can fail.
  *
+ * The pages call this on the main thread, and nothing here may hold that thread up. So a class that
+ * reads the phone makes each call that waits for an answer on `Dispatchers.IO`.
+ *
  * An app that reads something from the phone keeps its interface and its class in `apps/phone`, not
  * beside its pages as here.
  */
 internal interface People {
     /**
      * The people in the order the list shows them, then again after each change, including one that
-     * another app made. Every page shares one value, kept while the app's process lives, and
-     * whoever starts to watch gets it at once. Changes made while nobody watched follow. When
-     * nothing has been read yet, a read that can't be done is a [Reading.Failed]. None throws.
+     * another app made. Every page shares one value, kept while the app's process lives, so a
+     * page opens with it in place. The first read begins by itself. Until one has worked, a read
+     * that can't be done is a [Reading.Failed]. None throws.
      *
      * A later read that fails leaves the people already read in place, and nothing here says that
      * they may be old. So a class that reads the phone tries that read again by itself. Where old
      * data could mislead somebody, as an unread text would, [Reading.Done] also has to say that it
      * may be old, and the page shows it.
      */
-    val all: Flow<Reading<List<Person>>>
+    val all: StateFlow<Reading<List<Person>>>
 
     /** Reads again after a failure. The result arrives in [all]. */
     fun readAgain()

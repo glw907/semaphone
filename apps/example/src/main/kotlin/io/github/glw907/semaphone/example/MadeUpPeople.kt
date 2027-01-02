@@ -4,9 +4,9 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -16,8 +16,8 @@ import kotlinx.coroutines.launch
  *
  * Copy the pages and [People], and write this class anew. It keeps the promises of [People] only
  * because its people are in memory: nothing else changes them, so one read is enough, and no call
- * can hang. `PhoneApps` in `apps/phone` shows only how to watch the phone for changes. It has no
- * shared value, no failures, and no saves, so the new class adds them.
+ * can hang or hold up the main thread. `PhoneApps` in `apps/phone` shows only how to watch the
+ * phone for changes. It has no shared value, no failures, and no saves, so the new class adds them.
  *
  * @param scope lives as long as the app, so that a save outlives its page. It runs on one thread,
  *   so that no two changes to [saved] overlap.
@@ -28,7 +28,11 @@ internal class MadeUpPeople(private val scope: CoroutineScope) : People {
     private var saved = firstPeople
     private var tries = 0
 
-    override val all: Flow<Reading<List<Person>>> = reading.onStart { readAgain() }
+    override val all: StateFlow<Reading<List<Person>>> = reading.asStateFlow()
+
+    init {
+        readAgain()
+    }
 
     override fun readAgain() {
         if (isReading || reading.value is Reading.Done) return

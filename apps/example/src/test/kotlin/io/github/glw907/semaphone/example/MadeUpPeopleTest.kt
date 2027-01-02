@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.example
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -19,14 +18,14 @@ class MadeUpPeopleTest {
     @Test
     fun theFirstReadIsSlowAndFailsAndTheNextWorks() = runTest {
         val people = MadeUpPeople(this)
-        watch(people.all)
         runCurrent()
-        assertEquals(Reading.Waiting, people.all.first())
+        assertEquals(Reading.Waiting, people.all.value)
         advanceTimeBy(2.seconds)
-        // Watching again reads again, so this sees the second read begin.
-        assertEquals(Reading.Failed(again = true), people.all.first())
+        assertEquals(Reading.Failed(), people.all.value)
+        people.readAgain()
+        assertEquals(Reading.Failed(again = true), people.all.value)
         advanceUntilIdle()
-        assertTrue(people.all.first() is Reading.Done)
+        assertTrue(people.all.value is Reading.Done)
     }
 
     @Test
@@ -46,11 +45,11 @@ class MadeUpPeopleTest {
     fun aSaveAboutSomebodyWhoIsGoneChangesNobodyElse() = runTest {
         val people = readPeople()
         assertEquals(SaveResult.Done, people.delete(4))
-        val left = people.all.first()
+        val left = people.all.value
         assertEquals(SaveResult.Failed, people.clearHistory(4))
         assertEquals(SaveResult.Done, people.clearHistory(4))
         assertEquals(SaveResult.Done, people.delete(4))
-        assertEquals(left, people.all.first())
+        assertEquals(left, people.all.value)
     }
 
     @Test
@@ -78,25 +77,23 @@ class MadeUpPeopleTest {
     @Test
     fun aReadKeepsASaveThatEndedDuringIt() = runTest {
         val people = MadeUpPeople(this)
-        people.readAgain()
         advanceUntilIdle()
         val save = launch { people.setRingsInQuiet(4, true) }
         advanceTimeBy(500.milliseconds)
         people.readAgain()
         save.join()
-        assertEquals(Reading.Failed(again = true), people.all.first())
+        assertEquals(Reading.Failed(again = true), people.all.value)
         advanceUntilIdle()
         assertEquals(true, people.person(4)?.ringsInQuiet)
     }
 
     /** The people, after the first read has failed and the second has worked. */
     private fun TestScope.readPeople() = MadeUpPeople(this).apply {
-        readAgain()
         advanceUntilIdle()
         readAgain()
         advanceUntilIdle()
     }
 
-    private suspend fun MadeUpPeople.person(id: Int): Person? =
-        (all.first() as Reading.Done).value.find { it.id == id }
+    private fun MadeUpPeople.person(id: Int): Person? =
+        (all.value as Reading.Done).value.find { it.id == id }
 }
