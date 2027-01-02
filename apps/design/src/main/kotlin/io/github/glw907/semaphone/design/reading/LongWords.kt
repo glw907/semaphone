@@ -2,10 +2,7 @@ package io.github.glw907.semaphone.design.reading
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
-import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -21,18 +18,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.Times
@@ -41,7 +32,6 @@ import io.github.glw907.semaphone.design.frames.ParagraphGap
 import io.github.glw907.semaphone.design.frames.Stack
 import io.github.glw907.semaphone.design.frames.spaceOverWords
 import io.github.glw907.semaphone.design.ink.InkText
-import io.github.glw907.semaphone.design.movement
 import io.github.glw907.semaphone.design.sizes
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -143,31 +133,6 @@ private fun WordsInLines(
     }
 }
 
-/** A fling that runs as far as any other, then goes on to the next line's top. */
-@Composable
-private fun settling(places: LinePlaces) = with(LocalDensity.current) {
-    val decay = rememberSplineBasedDecay<Float>()
-    val flick = Times.Flick.toPx()
-    remember(places, decay, flick) {
-        snapFlingBehavior(
-            object : SnapLayoutInfoProvider {
-                override fun calculateSnapOffset(velocity: Float) = when {
-                    velocity > flick -> places.toNext()
-                    velocity < -flick -> places.toLast()
-                    else -> places.toNearest()
-                }.toFloat()
-            },
-            decay,
-            movement(part = 1f)
-        )
-    }
-}
-
-private object NoShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
-        Outline.Rectangle(Rect.Zero)
-}
-
 /** One line, in pixels from the top of the first one. */
 internal data class LinePlace(val top: Int, val foot: Int)
 
@@ -176,7 +141,7 @@ private fun linesOf(top: Int, height: Int, count: Int) =
 
 /** Where the lines of a [LongWords] are, and where it can stop. */
 @Stable
-internal class LinePlaces(private val scroll: ScrollState) {
+internal class LinePlaces(private val scroll: ScrollState) : Stops {
     private var lines by mutableStateOf(emptyList<LinePlace>())
     private var height by mutableIntStateOf(0)
 
@@ -191,15 +156,15 @@ internal class LinePlaces(private val scroll: ScrollState) {
         this.height = height
     }
 
-    fun toNearest(): Int {
+    override fun toNearest(): Int {
         // Text that comes back where it was has a place before it has lines.
         if (lines.isEmpty()) return 0
         return stops.map { it - scroll.value }.minBy(::abs)
     }
 
-    fun toNext() = (stops.firstOrNull { it >= scroll.value } ?: lastStop()) - scroll.value
+    override fun toNext() = (stops.firstOrNull { it >= scroll.value } ?: lastStop()) - scroll.value
 
-    fun toLast() = stops.last { it <= scroll.value } - scroll.value
+    override fun toLast() = stops.last { it <= scroll.value } - scroll.value
 
     fun lastStop() = stops.last()
 

@@ -1,19 +1,31 @@
 package io.github.glw907.semaphone.design.reading
 
+import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
+import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.frames.MoreArrow
 import io.github.glw907.semaphone.design.movement
 import kotlinx.coroutines.flow.collectLatest
@@ -37,6 +49,47 @@ internal fun SettleWhenStopped(scroll: ScrollableState, distance: () -> Int) {
 }
 
 /**
+ * Where something that scrolls can stop with nothing cut off. Each answer is how many pixels it is
+ * to such a place, as [ScrollableState] counts them.
+ */
+internal interface Stops {
+    /** The nearest place, either way. */
+    fun toNearest(): Int
+
+    /** The nearest place on from here, or 0. */
+    fun toNext(): Int
+
+    /** The nearest place back from here, 0 or less. */
+    fun toLast(): Int
+}
+
+/** A fling that runs as far as any other, then goes on to the next of the [stops]. */
+@Composable
+internal fun settling(stops: Stops) = with(LocalDensity.current) {
+    val decay = rememberSplineBasedDecay<Float>()
+    val flick = Times.Flick.toPx()
+    remember(stops, decay, flick) {
+        snapFlingBehavior(
+            object : SnapLayoutInfoProvider {
+                override fun calculateSnapOffset(velocity: Float) = when {
+                    velocity > flick -> stops.toNext()
+                    velocity < -flick -> stops.toLast()
+                    else -> stops.toNearest()
+                }.toFloat()
+            },
+            decay,
+            movement(part = 1f)
+        )
+    }
+}
+
+/** Clips a layer to nothing. Nothing outside a layer's shape can be tapped. */
+internal object NoShape : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
+        Outline.Rectangle(Rect.Zero)
+}
+
+/**
  * Makes a place as high as it can be and still end with a whole entry, so that its foot cuts
  * nothing off when its top doesn't.
  *
@@ -56,11 +109,19 @@ internal fun Modifier.wholeEntriesHigh(entry: Int, gap: Int = 0) = layout { meas
  * @param under how far the lower one is under the place that scrolls.
  */
 @Composable
-internal fun BoxScope.MoreArrows(scroll: ScrollableState, under: Dp = 1.dp) {
-    if (scroll.canScrollBackward) {
-        MoreArrow(up = true, Modifier.align(Alignment.TopEnd).absoluteOffset(ArrowLeft, UpTop))
-    }
-    if (scroll.canScrollForward) {
+internal fun BoxScope.MoreArrows(scroll: ScrollableState, under: Dp = 1.dp) =
+    MoreArrows(up = scroll.canScrollBackward, down = scroll.canScrollForward, under = under)
+
+/**
+ * The small arrows for a place that is asked itself whether it has more, [up] or [down]. A list
+ * that is laid out from its foot scrolls forward to go up.
+ *
+ * @param over how far the top of the upper one is over the place that scrolls.
+ */
+@Composable
+internal fun BoxScope.MoreArrows(up: Boolean, down: Boolean, over: Dp = 12.dp, under: Dp = 1.dp) {
+    if (up) MoreArrow(up = true, Modifier.align(Alignment.TopEnd).absoluteOffset(ArrowLeft, -over))
+    if (down) {
         MoreArrow(
             up = false,
             Modifier.align(Alignment.BottomEnd).absoluteOffset(ArrowLeft, under + ArrowHeight)
@@ -70,5 +131,4 @@ internal fun BoxScope.MoreArrows(scroll: ScrollableState, under: Dp = 1.dp) {
 
 /** From the right edge of the page, for an arrow whose right side is at 401. */
 private val ArrowLeft = (-10).dp
-private val UpTop = (-12).dp
 internal val ArrowHeight = 8.dp
