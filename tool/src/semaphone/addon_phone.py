@@ -23,7 +23,7 @@ FILE_LIST = "/product/etc/semaphone/semaphone.files"
 FONT_EDIT = addon.SCRIPTS["font-edit.sh"]
 LABEL = "u:object_r:system_file:s0"
 
-# The three fonts are 13 MB, and the rest is room for the apps. `update-binary` wants twice the payload
+# The five fonts are 188 KB, and the rest is room for the apps. `update-binary` wants twice the payload
 # free and measures its own zip before it writes, so `ready` only finds a full partition early.
 PAYLOAD_KILOBYTES = 20 * 1024
 

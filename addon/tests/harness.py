@@ -60,6 +60,16 @@ FONT_FILE = """<?xml version="1.0" encoding="utf-8"?>
 </fonts-modification>
 """
 
+# What the edit adds. The order matters, because 600 is as near to 500 as to 700 and the first wins.
+SANS_SERIF = """    <family customizationType="new-named-family" name="sans-serif">
+        <font weight="300" style="normal">zen_kaku.ttf</font>
+        <font weight="400" style="normal">zen_kaku_medium.ttf</font>
+        <font weight="700" style="normal">zen_kaku_black.ttf</font>
+        <font weight="500" style="normal">zen_kaku_bold.ttf</font>
+        <font weight="900" style="normal">zen_kaku_black.ttf</font>
+    </family>
+"""
+
 APK = "/product/priv-app/SemaphoneSettings/SemaphoneSettings.apk"
 ALLOWLIST = "/product/etc/permissions/privapp-permissions-semaphone.xml"
 UPDATE_SCRIPT = "/system/addon.d/60-semaphone.sh"
@@ -71,7 +81,13 @@ KEPT = FONT + ".semaphone-orig"
 
 def payload() -> dict[str, bytes]:
     """Map each path on the phone to its content in a good zip."""
-    fonts = ("shippori_mincho", "zen_kaku", "zen_kaku_medium")
+    fonts = (
+        "shippori_mincho",
+        "zen_kaku",
+        "zen_kaku_medium",
+        "zen_kaku_bold",
+        "zen_kaku_black",
+    )
     return {
         APK: b"made-up app" * 900,
         ALLOWLIST: b"<permissions/>\n",
@@ -127,6 +143,9 @@ class Phone(unittest.TestCase):
             "FAIL_COPY": "",
             "STUCK": "",
             "RECORD": "",
+            "BREAK_SED": "",
+            "SED_LINES": "0",
+            "SED_STATUS": "1",
         }
         self.states = self.folder / "states"
         self.states.mkdir()
