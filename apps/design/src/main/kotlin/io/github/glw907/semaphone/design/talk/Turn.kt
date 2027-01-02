@@ -46,7 +46,8 @@ sealed interface Turn {
 /** How many turns at the end of [new] came after those in [old]. */
 internal fun newTurns(old: List<Turn>, new: List<Turn>): Int {
     val grown = new.size - old.size
-    if (grown >= 0 && new.subList(0, old.size) == old) return grown
+    // With the same oldest turn, what differs is a turn that changed, such as to "Not sent".
+    if (grown >= 0 && (old.isEmpty() || new.first() == old.first())) return grown
     // The caller can also have let go of the oldest turns, or read older ones from where it keeps
     // them.
     val added = (0 until new.size).firstOrNull { old.endsAs(new, without = it) }

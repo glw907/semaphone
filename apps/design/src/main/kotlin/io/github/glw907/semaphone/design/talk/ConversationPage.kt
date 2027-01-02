@@ -12,10 +12,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
@@ -27,6 +28,7 @@ import io.github.glw907.semaphone.design.reading.SettleWhenStopped
 import io.github.glw907.semaphone.design.reading.hidingAtRest
 import io.github.glw907.semaphone.design.reading.settling
 import io.github.glw907.semaphone.design.reading.untappableWhen
+import kotlin.math.roundToInt
 
 /**
  * A conversation with one person or a group, and the field to answer in. It opens at the newest
@@ -89,33 +91,37 @@ private fun Turns(
             TurnPlaces(state) { currentTurns.newest(it)?.let(linesOf) }
         }
     val arrivals = rememberArrivals(turns, state)
+    val newest = remember(arrivals, turns) { arrivals.numberOfNewest(turns) }
     val isMoving = state.isScrollInProgress || arrivals.isSliding
     val hiding by hidingAtRest(isMoving)
     val background = colors.background
     SettleWhenStopped(state) { if (arrivals.isSliding) 0 else places.toNearest() }
     Box(modifier) {
         LazyColumn(
-            Modifier.fillMaxSize().drawWithContent {
+            Modifier.fillMaxSize().clipToBounds().drawWithContent {
                 drawContent()
                 val shown = places.shown(isMoving)
                 val over = Size(size.width, size.height - shown.top)
                 drawRect(background, Offset.Zero, over, hiding)
                 val foot = Offset(0f, size.height - shown.foot)
                 drawRect(background, foot, Size(size.width, shown.foot.toFloat()), hiding)
+            }.layout { measurable, limits ->
+                val list = measurable.measure(limits)
+                // By now the list knows how high its new turns are.
+                layout(list.width, list.height) { list.place(0, arrivals.drop.roundToInt()) }
             },
             state,
             reverseLayout = true,
             flingBehavior = settling(places)
         ) {
-            items(turns.size) { index ->
+            // A row stays with its turn, and so do a finger and a screen reader.
+            items(turns.size, key = { newest - it }) { index ->
                 val turn = turns[turns.lastIndex - index]
                 TurnRow(
                     turn,
                     other = title,
                     onTap = onTurn?.let { { it(turn) } },
-                    Modifier
-                        .graphicsLayer { translationY = arrivals.drop }
-                        .untappableWhen { hiding == 1f && !places.isShown(index) }
+                    Modifier.untappableWhen { hiding == 1f && !places.isShown(index) }
                 )
             }
         }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,11 +25,13 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.talk.ConversationPage
 import io.github.glw907.semaphone.design.talk.Turn
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -71,6 +74,22 @@ class TalkTouchTest {
                 )
             }
         }
+        compose.waitForIdle()
+    }
+
+    /** Adds turns while the clock stands still, when nothing else tells the page of them. */
+    private fun add(vararg added: Turn) = compose.runOnUiThread {
+        turns = turns + added
+        Snapshot.sendApplyNotifications()
+    }
+
+    /**
+     * Lets the page come to rest. What a test leaves waiting is lost, and the pages of later tests
+     * in the same run then never draw a change.
+     */
+    @After
+    fun rest() {
+        compose.mainClock.autoAdvance = true
         compose.waitForIdle()
     }
 
@@ -130,9 +149,18 @@ class TalkTouchTest {
             val moved = turnFoot - turn("You: Mine 39").bounds().bottom / dp
             assertEquals("the turns give up the room", extra.toFloat(), moved, 1.5f)
         }
-        val semantics = field().fetchSemanticsNode().config
-        val scroll = semantics[SemanticsProperties.VerticalScrollAxisRange]
-        assertEquals("two lines are out of view", 2 * 36 * dp, scroll.maxValue(), 4f)
+        assertEquals("the first line", 0, lineTappedAtTheTop())
+        field().performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        assertEquals("two lines have gone up", 2, lineTappedAtTheTop())
+    }
+
+    /** Puts the cursor in the highest line in view and says which line of the words that is. */
+    private fun lineTappedAtTheTop(): Int {
+        field().performTouchInput { click(Offset(30 * dp, height - 3.6f * 36 * dp)) }
+        compose.waitForIdle()
+        val cursor = field().fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+        return text.take(cursor.start).count { it == '\n' }
     }
 
     @Test
@@ -179,8 +207,8 @@ class TalkTouchTest {
 
     @Test
     fun aShortTurnIsEasyToTap() {
-        show(listOf(Turn.Theirs(null, "Hi"), Turn.Mine("No")))
-        for (words in listOf("Anna: Hi", "You: No")) {
+        show(listOf(Turn.Theirs(null, "I"), Turn.Mine("K")))
+        for (words in listOf("Anna: I", "You: K")) {
             turn(words).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         }
     }
@@ -198,7 +226,7 @@ class TalkTouchTest {
         show(talk(40))
         val before = turn("You: Mine 39").bounds().top
         compose.mainClock.autoAdvance = false
-        turns = turns + Turn.Theirs(null, "I'm outside")
+        add(Turn.Theirs(null, "I'm outside"))
         compose.mainClock.advanceTimeBy(112)
         val during = turn("You: Mine 39").bounds().top
         compose.mainClock.advanceTimeBy(240)
@@ -213,9 +241,9 @@ class TalkTouchTest {
     fun aTimeComesUpWithTheTurnUnderIt() {
         show(talk(40))
         compose.mainClock.autoAdvance = false
-        turns = turns + Turn.Time("Today at 2:40 PM") + Turn.Theirs(null, "I'm outside")
+        add(Turn.Time("Today at 2:40 PM"), Turn.Theirs(null, "I'm outside"))
         compose.mainClock.advanceTimeBy(64)
-        turns = turns + Turn.Theirs(null, "By the gate")
+        add(Turn.Theirs(null, "By the gate"))
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertNewest("Anna: By the gate")
@@ -227,6 +255,44 @@ class TalkTouchTest {
         compose.runOnIdle { turns = turns + Turn.Theirs(null, "I'm outside") }
         compose.waitForIdle()
         assertNewest("Anna: I'm outside")
+    }
+
+    /** Fails if the turn from before jumps up at once, or ever goes back down. */
+    private fun assertSlidesUp(opening: List<Turn>, before: String) {
+        show(opening)
+        compose.mainClock.autoAdvance = false
+        val tops = mutableListOf(turn(before).bounds().top)
+        for (added in listOf("I'm outside", "By the gate")) {
+            add(Turn.Theirs(null, added))
+            repeat(6) {
+                compose.mainClock.advanceTimeByFrame()
+                tops += turn(before).bounds().top
+            }
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        tops += turn(before).bounds().top
+        val steps = tops.zipWithNext { one, next -> one - next }
+        assertTrue("$tops", steps.all { it > -2 } && steps.first() < 2 && tops.last() < tops[0])
+        assertNewest("Anna: By the gate")
+    }
+
+    @Test
+    fun newTurnsNeverJumpInAShortTalk() = assertSlidesUp(talk(2), "You: Mine 1")
+
+    @Test
+    fun newTurnsNeverJumpInALongTalk() = assertSlidesUp(talk(40), "You: Mine 39")
+
+    @Test
+    fun aRowStaysWithItsTurn() {
+        show(talk(4))
+        val row = turn("You: Mine 3").fetchSemanticsNode().id
+        compose.runOnIdle { turns = turns + Turn.Theirs(null, "I'm outside") }
+        compose.waitForIdle()
+        assertEquals(row, turn("You: Mine 3").fetchSemanticsNode().id)
+        compose.runOnIdle { turns = turns.drop(1) }
+        compose.waitForIdle()
+        assertEquals(row, turn("You: Mine 3").fetchSemanticsNode().id)
     }
 
     @Test

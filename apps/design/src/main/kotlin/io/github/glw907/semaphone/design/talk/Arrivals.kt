@@ -10,6 +10,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.glw907.semaphone.design.movement
@@ -33,33 +34,69 @@ internal class Arrivals(private var turns: List<Turn>, private val state: LazyLi
     var count by mutableIntStateOf(0)
         private set
 
-    /** How many turns at the foot are still coming up. */
-    private var coming by mutableIntStateOf(0)
+    private var newestNumber = 0
 
-    val isSliding get() = coming > 0
+    /** The turn that stays where it is until the slide begins, or 0 when nothing slides. */
+    private var held by mutableIntStateOf(0)
+
+    /** How far the foot of the [held] turn was under the foot of the list, as it scrolled. */
+    private var heldPast = 0
+
+    /** How far down the [held] turn was already drawn. */
+    private var heldDrop = 0f
+    private var isWaiting by mutableStateOf(false)
+    private var slidingDrop by mutableFloatStateOf(0f)
+
+    val isSliding get() = held > 0
 
     /**
-     * How far down to draw each turn while the newest ones come up, in pixels. A list that can
+     * How far down to draw the turns while the newest ones come up, in pixels. A list that can
      * scroll moves them itself, but turns that all fit in their place have nowhere to scroll.
      */
-    var drop by mutableFloatStateOf(0f)
-        private set
+    val drop get() = if (isWaiting) dropOfHeld() else slidingDrop
+
+    /** A number for the newest of the turns in [now] that stays its own when others come or go. */
+    fun numberOfNewest(now: List<Turn>) = newestNumber + newTurns(old = turns, new = now)
 
     fun take(now: List<Turn>) {
         if (now == turns) return
         val added = newTurns(old = turns, new = now)
         turns = now
+        newestNumber += added
         if (added == 0) return
         val first = state.firstVisibleItemIndex
         val past = state.firstVisibleItemScrollOffset
         val isAtNewest = first == 0 && past == 0
-        if (isAtNewest || isSliding || now.last().isMine) {
-            coming = (coming + added).coerceAtMost(MOST_COMING)
-            count++
-            state.requestScrollToItem(coming)
-        } else {
-            state.requestScrollToItem(first + added, past)
+        when {
+            isWaiting -> held += added
+
+            isSliding -> hold(first + added, past, slidingDrop)
+
+            isAtNewest || now.last().isMine -> hold(added.coerceAtMost(MOST_COMING), 0, 0f)
+
+            else -> {
+                state.requestScrollToItem(first + added, past)
+                return
+            }
         }
+        count++
+        state.requestScrollToItem(held, heldPast)
+    }
+
+    private fun hold(turn: Int, past: Int, drop: Float) {
+        held = turn
+        heldPast = past
+        heldDrop = drop
+        isWaiting = true
+    }
+
+    /** What the list couldn't scroll to keep the [held] turn where it was. */
+    private fun dropOfHeld(): Float {
+        val shown = state.layoutInfo.visibleItemsInfo
+        val turn = shown.firstOrNull { it.index == held }
+        // With no turn from before, all of them come up from under the foot.
+        val foot = turn?.offset ?: shown.lastOrNull()?.let { it.offset + it.size } ?: 0
+        return (foot + heldPast + heldDrop).coerceAtLeast(0f)
     }
 
     /** Slides the newest turns up, which moves the rest of the conversation with them. */
@@ -68,27 +105,27 @@ internal class Arrivals(private var turns: List<Turn>, private val state: LazyLi
         val mine = count
         try {
             state.scroll {
-                // The list knows how high the new turns are only once it has been to its foot.
-                scrollBy(-ANY_DISTANCE)
-                val height = heightOfComing()
+                val dropped = drop
+                // The list knows how far its foot is only once it has been there.
+                val past = -scrollBy(-ANY_DISTANCE)
+                val height =
+                    (past + dropped).coerceAtMost(state.layoutInfo.viewportSize.height * 1f)
                 var above = scrollBy(height)
+                slidingDrop = height - above
+                isWaiting = false
                 animate(1f, 0f, animationSpec = movement) { part, _ ->
                     above += scrollBy(height * part - above)
-                    drop = height * part - above
+                    slidingDrop = height * part - above
                 }
             }
         } finally {
             // Another turn that came meanwhile carries on from here.
             if (count == mine) {
-                coming = 0
-                drop = 0f
+                held = 0
+                isWaiting = false
+                slidingDrop = 0f
             }
         }
-    }
-
-    private fun heightOfComing(): Float {
-        val turns = state.layoutInfo.visibleItemsInfo.filter { it.index < coming }
-        return turns.sumOf { it.size }.coerceAtMost(state.layoutInfo.viewportSize.height).toFloat()
     }
 }
 

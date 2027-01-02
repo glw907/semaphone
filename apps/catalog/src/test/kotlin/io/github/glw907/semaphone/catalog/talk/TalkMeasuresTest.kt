@@ -45,15 +45,18 @@ class TalkMeasuresTest {
         val line = if (isLarger) 39 else 34
         // The "T" of "That". The turn's words end 18 over the field's, whose top is at 792.
         val middle = 774.dp - line.dp / 2
-        val words = inkBox(page, middle - 14.dp..middle + 9.dp)
-        assertNear("foot", middle + (size * 0.342f).dp, words.bottom)
+        val band = middle - 14.dp..middle + 9.dp
+        val words = inkBox(page, band)
+        // The "g" further on goes under the line.
+        val first = inkBox(page, band, 130.dp..200.dp)
+        assertNear("foot", middle + (size * 0.342f).dp, first.bottom)
         assertNear("right", 379.dp, words.right)
     }
 
     @Test
-    fun theUpperArrowIsInItsPlace() = atBothSizes("talk-two-people") { page, _ ->
+    fun theUpperArrowIsInItsPlace() = atBothSizes("talk-two-people") { page, isLarger ->
         val arrow = inkBox(page, 122.dp..138.dp, 384.dp..411.dp)
         assertNear("top", 128.dp, arrow.top)
-        assertNear("left", 387.dp, arrow.left)
+        assertNear("left", if (isLarger) 386.dp else 387.dp, arrow.left)
     }
 }

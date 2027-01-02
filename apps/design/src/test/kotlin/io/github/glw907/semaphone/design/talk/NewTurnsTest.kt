@@ -31,5 +31,7 @@ class NewTurnsTest {
         val failed = talk("a") + Turn.Mine("b", notSent = true)
         assertEquals(0, newTurns(waiting, failed))
         assertEquals(0, newTurns(waiting, emptyList()))
+        val twice = listOf(Turn.Mine("a"), Turn.Mine("a"))
+        assertEquals(0, newTurns(twice, twice.dropLast(1) + Turn.Mine("a", notSent = true)))
     }
 }

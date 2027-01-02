@@ -19,4 +19,7 @@ class TalkPicturesTest : PictureTest() {
 
     @Test
     fun aLongerMessage() = twoPictures("talk-long-message", keyboard = 314.dp) { LongMessage() }
+
+    @Test
+    fun aShortTalk() = twoPictures("talk-short") { ShortTalk() }
 }

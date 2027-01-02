@@ -90,7 +90,7 @@ private fun Panel(turn: Turn.Theirs, other: String, onTap: (() -> Unit)?) {
     Column(
         Modifier
             .padding(start = PageMargin - PanelSide, top = SpaceOver, bottom = SpaceUnder)
-            .widthIn(max = sizes.widestPanel)
+            .widthIn(min = NarrowestTurn, max = sizes.widestPanel)
             .clip(Rounded)
             .background(colors.panel)
             .tapped(onTap)
@@ -111,7 +111,8 @@ private fun MyWords(turn: Turn.Mine, onTap: (() -> Unit)?, modifier: Modifier = 
                 top = SpaceOver - TintPast,
                 end = PageMargin - PanelSide,
                 bottom = if (turn.notSent) 0.dp else SpaceUnder - TintPast
-            ).clip(Rounded)
+            ).widthIn(min = NarrowestTurn)
+            .clip(Rounded)
             .tapped(onTap)
             .saidAs(if (turn.notSent) "You: ${turn.said}. $NOT_SENT" else "You: ${turn.said}")
             .padding(PanelSide, TintPast, PanelSide, under),
@@ -232,6 +233,9 @@ private val PanelTop = 8.dp
 private val PanelFoot = 10.dp
 private val Rounded = RoundedCornerShape(12.dp)
 private val WidestMine = 300.dp
+
+/** A turn of one letter is still easy to tap. */
+private val NarrowestTurn = 48.dp
 
 /** How far the tint of the owner's words goes past them, which makes one line easy to tap. */
 private val TintPast = 7.dp
