@@ -72,8 +72,9 @@ internal fun spaceBelowCorners(keyboard: Dp, bar: Dp): Dp {
     return (SpaceAboveButtons - risen).coerceAtLeast(SpaceAboveKeyboard)
 }
 
+/** One of the [Corners], or a word set like them. It fills its place, and a tap counts there. */
 @Composable
-private fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modifier) {
+internal fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modifier) {
     val tap =
         if (corner == null) {
             Modifier
@@ -108,7 +109,7 @@ private fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modi
 private data class ShownWord(val word: String, val isWaiting: Boolean)
 
 private val CornerStyle = serif(34.sp, 60.sp)
-private val CornerHeight = 60.dp
+internal val CornerHeight = 60.dp
 private val SpaceAboveButtons = 24.dp
 private val SpaceAboveKeyboard = 12.dp
 

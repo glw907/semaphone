@@ -48,8 +48,9 @@ fun KeypadPage(
     }
 }
 
+/** What is typed, in the place of the title "Keypad". */
 @Composable
-private fun DialedNumber(number: String) {
+internal fun DialedNumber(number: String) {
     InkText(
         number,
         DialedStyle,
