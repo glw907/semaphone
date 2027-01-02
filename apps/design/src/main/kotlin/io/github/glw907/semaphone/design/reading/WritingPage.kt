@@ -43,8 +43,8 @@ import kotlin.math.roundToInt
  * the last word. The first line is where [TextPage] has it, and the words end above the corner word
  * and the keyboard. When there are more, they scroll.
  *
- * Two paragraphs are a whole blank line apart, where [TextPage] has them 20 apart. A field gives a
- * smaller gap only by drawing more empty lines, or a tiny cursor at the end of a paragraph.
+ * Two paragraphs are a whole blank line apart, where [TextPage] has them 20 apart. Both ways tried
+ * for a smaller gap were worse: more empty lines, or a tiny cursor at the end of a paragraph.
  *
  * ```
  * var text by rememberSaveable { mutableStateOf(note.text) }
@@ -143,7 +143,7 @@ internal class ToldWords(text: String) {
         return true
     }
 
-    /** Takes in the caller's [text]. True when it is the caller's change, and the field needs it. */
+    /** Takes in the caller's [text]. True when the field needs it, as the caller's change. */
     fun isNew(text: String): Boolean {
         val back = told.indexOf(text)
         if (back >= 0) {
