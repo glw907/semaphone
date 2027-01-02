@@ -236,7 +236,7 @@ then LineageOS as it was before the add-on.
    uv run --project tool semaphone check PHONE --addon
    ```
 
-   The check must exit 0. When it says that a color isn't ours, run the `set-priority` line again, then the check.
+   The check must exit 0. When it says that a color isn't ours, run all three again.
    To turn the theme off, run `adb -s SERIAL shell cmd overlay disable io.github.glw907.semaphone.theme`. Geoff looks at
    the typefaces and the colors across the phone.
 6. Try the way out at once, before anything rests on the add-on. Geoff starts recovery again. Send

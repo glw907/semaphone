@@ -188,6 +188,8 @@ def _pack_apps(folder: Path, levels: dict[str, list[set[str]]]) -> list[Packed]:
     for apk in _files(folder, ".apk"):
         with _signed(apk):
             package, asked = asked_permissions(apk)
+            if package == THEME_PACKAGE:
+                raise AddonError("refused: the theme isn't an app. Give it with --theme")
             if package in allowed:
                 raise AddonError(f"refused: another file is {package} too")
             allowed[package] = privileged_permissions(asked, levels)

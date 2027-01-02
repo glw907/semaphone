@@ -201,7 +201,7 @@ the first system update. To undo them, run `pm enable org.lineageos.glimpse` and
    ```
 
    `check` exits 0 when the add-on's files are in place and the phone reads our two background colors. When it says a
-   color isn't ours, run the second command again, then the check. This turns the theme off:
+   color isn't ours, run all three again. This turns the theme off:
 
    ```bash
    adb -s "$SERIAL" shell cmd overlay disable io.github.glw907.semaphone.theme

@@ -328,6 +328,14 @@ class Stops(Phone):
         self.assert_stops("leaves out", self.make_zip(files, listed=listed))
         self.assert_stops("list can't be read", self.make_zip(files, listed=listed + "abc123"))
 
+    def test_app_that_borrows_a_listed_name(self):
+        files = payload()
+        listed = "".join(
+            f"{hashlib.sha256(files[path]).hexdigest()}  {path}\n" for path in files
+        )
+        files["/product/priv-app/SemaphoneTheme/SemaphoneTheme.apk"] = b"made-up app"
+        self.assert_stops("leaves out", self.make_zip(files, listed=listed))
+
     def test_installed_list_that_is_damaged(self):
         self.install()
         self.on_phone(LIST).write_text("")

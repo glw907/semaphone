@@ -280,6 +280,7 @@ def test_the_scripts_install_and_remove_what_it_builds(
             "refused: apksigner can't accept the file:",
         ),
         (asks("com.example.good"), True, "refused: another file is com.example.good too"),
+        (asks(addon.THEME_PACKAGE), True, "refused: the theme isn't an app"),
         ("package: com.example.bad\nuses-permission: name=''\n", True, "can't be read"),
         ("uses-permission: name='android.permission.CAMERA'\n", True, "aapt2 names no package"),
         ('package: a"b\n', True, "aapt2 names no package"),

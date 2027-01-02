@@ -322,7 +322,7 @@ def colors_are_ours(phone: Phone, adb: Adb) -> str | None:
     for name, ours in BACKGROUNDS.items():
         printed = adb.shell("cmd", "overlay", "lookup", "android", f"android:color/{name}")
         # A color that names another prints as `@NUMBER -> #COLOR`. The hex has no leading zeros
-        # (OverlayManagerShellCommand.java:545-555, TypedValue.java:796-797).
+        # (OverlayManagerShellCommand.java:558, TypedValue.java:802).
         color = re.fullmatch(r"(?:\S+ -> )?#([0-9a-f]{1,8})", printed.strip())
         if not color:
             return f"{name} can't be read. The phone says {one_line(printed) or 'nothing'}"
