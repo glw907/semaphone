@@ -36,6 +36,7 @@ import io.github.glw907.semaphone.design.frames.lineDp
 import io.github.glw907.semaphone.design.frames.saidAs
 import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.frames.tappable
+import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
 import io.github.glw907.semaphone.design.pressTint
 import io.github.glw907.semaphone.design.reading.heightOfLine
@@ -118,9 +119,14 @@ private fun MyWords(turn: Turn.Mine, onTap: (() -> Unit)?, modifier: Modifier = 
             .padding(PanelSide, TintPast, PanelSide, under),
         horizontalAlignment = Alignment.End
     ) {
-        Said(turn.said, Modifier.widthIn(max = WidestMine))
+        Said(turn.said, Modifier.widthIn(max = WidestMine), InkEdge.LongestRight)
         if (turn.notSent) {
-            OchreText(NOT_SENT, sizes.small, Modifier.padding(top = SpaceOverNotSent))
+            OchreText(
+                NOT_SENT,
+                sizes.small,
+                Modifier.padding(top = SpaceOverNotSent),
+                InkEdge.Right
+            )
         }
     }
 }
@@ -159,12 +165,13 @@ private fun Who(name: String, modifier: Modifier = Modifier) =
     InkText(name, whoStyle, modifier, colors.secondText)
 
 @Composable
-private fun Said(words: String, modifier: Modifier = Modifier) {
+private fun Said(words: String, modifier: Modifier = Modifier, edge: InkEdge = InkEdge.Left) {
     val rows = words.count { it == '\n' } + 1
     InkText(
         words,
         sizes.talk,
         modifier.wideWhenWrapped(sizes.talk.lineDp * rows),
+        edge = edge,
         maxLines = Int.MAX_VALUE
     )
 }

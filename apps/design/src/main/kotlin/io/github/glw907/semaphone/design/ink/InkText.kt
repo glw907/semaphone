@@ -31,7 +31,16 @@ import io.github.glw907.semaphone.design.sizes
 import kotlin.math.ceil
 
 /** The side of its place that the ink of an [InkText] meets. */
-enum class InkEdge { Left, Right }
+enum class InkEdge {
+    /** Each line starts at the left. */
+    Left,
+
+    /** Each line ends at the right. */
+    Right,
+
+    /** The longest line ends at the right, and the others start level with it. */
+    LongestRight
+}
 
 /**
  * Text placed by the visible edge of its letters. A typeface leaves a different space before a "W"
@@ -69,9 +78,14 @@ fun InkText(
         shown,
         modifier
             .drawWithContent {
+                val widest = lines.maxOfOrNull { it.right - it.left } ?: 0f
                 lines.forEachIndexed { index, line ->
                     val shift =
-                        if (edge == InkEdge.Left) -line.left else size.width - line.right
+                        when (edge) {
+                            InkEdge.Left -> -line.left
+                            InkEdge.Right -> size.width - line.right
+                            InkEdge.LongestRight -> size.width - widest - line.left
+                        }
                     // Only the first and last lines may reach past their own height.
                     clipRect(
                         left = -size.width,
