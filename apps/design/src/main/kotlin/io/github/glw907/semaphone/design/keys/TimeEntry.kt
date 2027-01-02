@@ -81,8 +81,8 @@ data class TimeEntry private constructor(
     fun type(digit: Char): TimeEntry = if (digit in next) copy(digits = digits + digit) else this
 
     /**
-     * Takes back the last digit. Taking back the first one brings back the time from the start, with
-     * AM or PM as it is now.
+     * Takes back the last digit. Taking back the first one brings back the time from the start,
+     * with AM or PM as it is now.
      */
     fun erase(): TimeEntry = copy(digits = digits.dropLast(1))
 
