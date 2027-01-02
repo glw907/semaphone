@@ -52,7 +52,8 @@ class TalkMeasuresTest {
         val first = inkBox(page, middle - 14.dp..middle + 13.dp, 130.dp..200.dp)
         // The field and the turn each round to whole pixels, which adds up to almost 2 of them.
         assertEquals("foot", middle.value + size * 0.342f, first.bottom.value, 1f)
-        assertNear("right", 379.dp, words.right)
+        // The font leaves 38 thousandths of the size blank to the right of a "t".
+        assertNear("right", 379.dp - (size * 0.038f).dp, words.right)
     }
 
     @Test
