@@ -6,12 +6,15 @@ first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all ni
 
 ## Next
 
-The component library comes next, and needs no phone. Its design is settled with Geoff (2027-01-01), and its spec is being
-written. Start with `claude-as brainstorm` and this prompt:
+The component library comes next. Its spec is written and waits for Geoff's approval:
+`docs/specs/2027-01-01-component-library.md`. It has two halves with a phone sitting between them, and it makes the theme
+part of every Semaphone. Start with `claude-as brainstorm` and this prompt:
 
 ```text
-Read docs/STATUS.md, docs/design-rules.md, and docs/specs/2027-01-01-component-library-research.md. The library's design is settled and both reader calls for the brainstorm are used. If docs/specs/ holds no component library spec, have it written by building-from-specs. Then bring it to me for approval.
+Read docs/STATUS.md and docs/specs/2027-01-01-component-library.md. If its Status line says proposed, bring it to me for approval. If it says approved, follow building-from-specs, "After Geoff approves a spec".
 ```
+
+Until the theme is built, the first phone keeps its colors as they are (Geoff, 2027-01-01), against `settings.tsv`.
 
 The code in `apps/` still has the older look. Our Phone app follows the library (#29).
 
@@ -24,8 +27,7 @@ The first spec's sittings, in order, with the phone on the cable. `semaphone-bui
 
 1. Sitting 1's rest needs the phone's owner: signing in to the bank and travel apps not yet tried, and to music, and
    sending from Mail. Earlier results are in the private store, under `private-notes`.
-2. Sittings 2 and 3 are done (2026-12-31). A crashed home app installed over the cable leaves the home button asking
-   which home app to use.
+2. Sittings 2 and 3 are done (2026-12-31).
 3. Sitting 4 is nearly done (2026-12-31). Slauncher is on the first phone, `check` passes, and Geoff approved the
    first screen. Left: `back` and `install` again, and with real calls, that no cleared dot flashes and that a voicemail
    sets one. Sitting 5 restores the old texts and calls, about an hour and a half in airplane mode.
@@ -48,9 +50,7 @@ While in development, the first phone stays awake on USB, so it doesn't lock. Be
 
 ## What exists
 
-- `trial/`: throwaway versions of the home screen, the settings app, and `phone.py`. None has run on a phone.
-- An add-on package that has passed its checks on the laptop only. `trial/addon/` isn't in Git, and a copy is in the
-  private store under `trial-addon-2026-12-30`.
+- `trial/`: throwaway versions, none run on a phone. `trial/addon/` isn't in Git. The private store has a copy.
 - Slauncher, Quiet, "Report a problem", and the test app in `apps/`, the laptop tool in `tool/`, and `addon/`.
 
 ## Open, for later milestones
