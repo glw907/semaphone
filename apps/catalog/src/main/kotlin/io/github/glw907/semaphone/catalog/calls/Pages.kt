@@ -105,11 +105,10 @@ private fun OutOfAPocket() {
 }
 
 @Composable
-internal fun Slider(onDecline: () -> Unit = {}, onAnswer: () -> Unit = {}) =
-    DiamondSlider(
-        SlideWord("Decline", "Tap again to decline", onDecline),
-        SlideWord("Answer", "Tap again to answer", onAnswer)
-    )
+internal fun Slider(onDecline: () -> Unit = {}, onAnswer: () -> Unit = {}) = DiamondSlider(
+    SlideWord("Decline", "Tap again to decline", onDecline),
+    SlideWord("Answer", "Tap again to answer", onAnswer)
+)
 
 @Composable
 internal fun Alarm(canSnooze: Boolean = true) = UntilChosen { choose ->
