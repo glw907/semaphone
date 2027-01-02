@@ -7,6 +7,7 @@ import android.os.Process
 import android.telecom.Call
 import android.telecom.CallEndpoint
 import android.telecom.InCallService
+import android.telecom.TelecomManager
 import android.util.Log
 import io.github.glw907.semaphone.dialer.state.CurrentCalls
 import io.github.glw907.semaphone.dialer.state.OneCall
@@ -31,10 +32,18 @@ open class CallService : InCallService() {
     }
     private val watchdog by lazy {
         val main = Handler(mainLooper)
-        Watchdog(askMain = { main.post(it) }, act = ::endProcess)
+        Watchdog(
+            askMain = { main.post(it) },
+            mainIsLate = { safety.mainIsLate() },
+            act = ::endProcess
+        )
     }
     private val keeper by lazy { KeeperLink(applicationContext) }
-    private val safety by lazy { CallSafety(watchdog, keeper::hold, keeper::letGo, ::openPage) }
+    private val safety: CallSafety by lazy {
+        CallSafety(watchdog, keeper::hold, keeper::letGo, ::openPage) {
+            getSystemService(TelecomManager::class.java).isInCall
+        }
+    }
     private val notice by lazy { CallNotice(this) }
     private val calls by lazy { TelecomCalls(this, ::callsChanged) }
 

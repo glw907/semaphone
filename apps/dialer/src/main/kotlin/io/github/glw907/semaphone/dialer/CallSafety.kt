@@ -1,6 +1,7 @@
 package io.github.glw907.semaphone.dialer
 
 import io.github.glw907.semaphone.dialer.state.OneCall
+import io.github.glw907.semaphone.dialer.state.Stage
 
 /**
  * Opens the page for each call that needs one. While any does, and while one may be about to come,
@@ -8,12 +9,14 @@ import io.github.glw907.semaphone.dialer.state.OneCall
  *
  * @param hold has LineageOS's page asked for if this process dies.
  * @param letGo takes that back.
+ * @param inCall asks Telecom whether there is any call, ours to show or not.
  */
 internal class CallSafety(
     private val watchdog: Watchdog,
     private val hold: () -> Unit,
     private val letGo: () -> Unit,
-    private val openPage: () -> Unit
+    private val openPage: () -> Unit,
+    private val inCall: () -> Boolean
 ) {
     private var known = emptySet<Int>()
 
@@ -27,12 +30,28 @@ internal class CallSafety(
         watchdog.watch(true)
     }
 
+    /**
+     * The main thread is late between calls. Telecom stays connected for two seconds after the last
+     * one, and hands the next to the main thread, which can't say so while it hangs. This runs on
+     * the watchdog's thread.
+     */
+    fun mainIsLate() {
+        if (inCall()) callComing()
+    }
+
     fun changed(calls: List<OneCall>) {
         val needing = calls.filter(OneCall::needsPage).map(OneCall::id).toSet()
         val new = needing - known
         known = needing
         if (needing.isEmpty()) letGo() else hold()
-        watchdog.watch(needing.isNotEmpty())
+        when {
+            needing.isNotEmpty() -> watchdog.watch(true)
+
+            calls.all { it.stage == Stage.ENDED } -> watchdog.watchForNextCall()
+
+            // Quiet silenced the only call, and Telecom would count it as one that waits.
+            else -> watchdog.watch(false)
+        }
         if (new.isNotEmpty()) {
             watchdog.expectPage()
             openPage()

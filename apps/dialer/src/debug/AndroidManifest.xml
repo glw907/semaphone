@@ -23,7 +23,7 @@
       </intent-filter>
     </service>
 
-    <!-- The cable holds this permission, and no app that a person installs can. -->
+    <!-- The cable holds this permission. An installed app has it only if the cable grants it. -->
     <receiver
         android:name=".CallFaultReceiver"
         android:exported="true"

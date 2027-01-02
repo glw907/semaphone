@@ -13,12 +13,18 @@ import kotlin.concurrent.withLock
  * wakes with no time gone by, and isn't ended for it.
  *
  * @param askMain runs its argument on the main thread, soon.
- * @param act ends the process. It runs on this thread, because the main one may be stuck.
+ * @param mainIsLate is told, between calls, each time the main thread misses half a second.
+ * @param act ends the process. It and [mainIsLate] run on this thread, because the main one may be
+ * stuck.
  */
-internal class Watchdog(private val askMain: (() -> Unit) -> Unit, private val act: () -> Unit) {
+internal class Watchdog(
+    private val askMain: (() -> Unit) -> Unit,
+    private val mainIsLate: () -> Unit = {},
+    private val act: () -> Unit
+) {
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
-    private var watching = false
+    private var watching = Watching.NOTHING
     private var unanswered = 0
     private var ticksWithNoPage: Int? = null
     private var stopped = false
@@ -35,14 +41,22 @@ internal class Watchdog(private val askMain: (() -> Unit) -> Unit, private val a
 
     fun stop() = lock.withLock {
         stopped = true
-        watching = false
+        watching = Watching.NOTHING
         changed.signalAll()
     }
 
     /** Says whether anything would be lost if the main thread hung now. */
-    fun watch(on: Boolean) = lock.withLock {
-        if (on != watching) {
-            watching = on
+    fun watch(on: Boolean) = turnTo(if (on) Watching.ALL else Watching.NOTHING)
+
+    /**
+     * Nothing would be lost by a hang yet, but a call may come while the main thread hangs, and
+     * then only this thread can find it. It never acts from here, and says [mainIsLate] instead.
+     */
+    fun watchForNextCall() = turnTo(Watching.LATENESS)
+
+    private fun turnTo(next: Watching) = lock.withLock {
+        if (next != watching) {
+            watching = next
             unanswered = 0
             ticksWithNoPage = null
             changed.signalAll()
@@ -60,17 +74,23 @@ internal class Watchdog(private val askMain: (() -> Unit) -> Unit, private val a
 
     /** One quarter of a second has gone by. */
     fun tick() {
-        if (isOverdue()) act()
+        // Neither runs under the lock, which the main thread may be waiting for.
+        when (look()) {
+            Found.OVERDUE -> act()
+            Found.LATE -> mainIsLate()
+            Found.NOTHING -> Unit
+        }
     }
 
-    private fun isOverdue(): Boolean = lock.withLock {
-        if (!watching) return false
+    private fun look(): Found = lock.withLock {
+        if (watching == Watching.NOTHING) return Found.NOTHING
         unanswered++
         ticksWithNoPage = ticksWithNoPage?.plus(1)
         // The tick that finds the limit passed is the one after the last that was within it.
-        if (unanswered > STALL_TICKS || (ticksWithNoPage ?: 0) > PAGE_TICKS) return true
+        val overdue = unanswered > STALL_TICKS || (ticksWithNoPage ?: 0) > PAGE_TICKS
+        if (watching == Watching.ALL && overdue) return Found.OVERDUE
         askMain(::answered)
-        false
+        if (watching == Watching.LATENESS && unanswered > LATE_TICKS) Found.LATE else Found.NOTHING
     }
 
     private fun answered() = lock.withLock {
@@ -79,12 +99,17 @@ internal class Watchdog(private val askMain: (() -> Unit) -> Unit, private val a
 
     /** Returns once there is something to watch, or false once [stop] has come. */
     private fun waitForWork(): Boolean = lock.withLock {
-        while (!watching && !stopped) changed.await()
+        while (watching == Watching.NOTHING && !stopped) changed.await()
         !stopped
     }
 
+    private enum class Watching { NOTHING, LATENESS, ALL }
+
+    private enum class Found { NOTHING, LATE, OVERDUE }
+
     companion object {
         const val TICK = 250L
+        const val LATE_TICKS = 2
         const val STALL_TICKS = 12
         const val PAGE_TICKS = 16
     }

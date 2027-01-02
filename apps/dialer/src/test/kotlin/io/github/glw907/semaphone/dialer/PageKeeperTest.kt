@@ -42,7 +42,8 @@ class PageKeeperTest {
         Watchdog(askMain = {}, act = {}),
         hold = { asking.hold(token) },
         letGo = asking::letGo,
-        openPage = {}
+        openPage = {},
+        inCall = { false }
     )
 
     private val ringing = OneCall(1, "Anna Beck", Stage.RINGING)

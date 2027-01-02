@@ -12,7 +12,8 @@ The app that takes over opens its page for a ringing call, and posts only a quie
 ## Decision
 
 A thread in the calls process kills it when the main thread stalls for 3 seconds during a call, or when a call has shown
-no page after 4, unless Quiet silenced it. A service in the lists' process, `PageKeeper`, holds a token that dies with the
+no page after 4, unless Quiet silenced it. Between calls, when the main thread is late, it asks Telecom whether a call
+waits. A service in the lists' process, `PageKeeper`, holds a token that dies with the
 calls process, then asks for LineageOS's page every half second for 5 seconds. A failed start tells the keeper and gives
 Telecom no service. A start that hangs is killed, and a mark makes the next one fail.
 

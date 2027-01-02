@@ -13,8 +13,20 @@ class WatchdogTest {
     private val main = ArrayDeque<() -> Unit>()
     private var mainHangs = false
     private var ended = 0
-    private val watchdog = Watchdog(askMain = { main.add(it) }, act = { ended++ })
-    private val safety = CallSafety(watchdog, hold = {}, letGo = {}, openPage = {})
+    private var inCall = false
+    private var held = false
+    private val watchdog: Watchdog = Watchdog(
+        askMain = { main.add(it) },
+        mainIsLate = { safety.mainIsLate() },
+        act = { ended++ }
+    )
+    private val safety: CallSafety = CallSafety(
+        watchdog,
+        hold = { held = true },
+        letGo = { held = false },
+        openPage = {},
+        inCall = { inCall }
+    )
 
     /** Lets that long go by, with the main thread at work unless it hangs. */
     private fun pass(seconds: Double) = repeat((seconds * 1000 / Watchdog.TICK).toInt()) {
@@ -115,6 +127,7 @@ class WatchdogTest {
     @Test
     fun itDoesNotActForACallThatQuietSilenced() {
         safety.changed(listOf(silenced))
+        inCall = true
         pass(60.0)
         mainHangs = true
         pass(60.0)
@@ -137,6 +150,33 @@ class WatchdogTest {
         mainHangs = true
         pass(3.25)
         assertEquals(1, ended)
+    }
+
+    @Test
+    fun itActsWhenACallComesToAMainThreadThatAlreadyHangs() {
+        safety.changed(listOf(ringing))
+        safety.changed(listOf(ringing.copy(stage = Stage.ENDED)))
+        mainHangs = true
+        pass(1.5)
+        assertFalse(held)
+        // Nothing tells us of it, because Telecom only tells the main thread.
+        inCall = true
+        pass(0.25)
+        assertTrue("the keeper is held before the act", held)
+        pass(3.0)
+        assertEquals(0, ended)
+        pass(0.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun itDoesNotActBetweenCallsWhileTheMainThreadAnswers() {
+        safety.changed(listOf(ringing))
+        safety.changed(emptyList())
+        inCall = true
+        pass(60.0)
+        assertFalse(held)
+        assertEquals(0, ended)
     }
 
     @Test
