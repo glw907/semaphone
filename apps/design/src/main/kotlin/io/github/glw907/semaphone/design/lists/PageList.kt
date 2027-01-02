@@ -24,10 +24,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -75,7 +73,7 @@ fun PageList(
         }
     Box(modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.reachPastFoot().fillMaxSize(),
+            Modifier.fillMaxSize(),
             state.entries,
             contentPadding = PaddingValues(bottom = room),
             flingBehavior = settling
@@ -146,7 +144,7 @@ private fun Entry(
                 alpha = if (isWhole) 1f else moving()
                 // Nothing outside a layer's shape can be tapped.
                 clip = !isWhole && !state.isMoving
-                shape = if (clip) NoShape else RectangleShape
+                shape = NoShape
             }.drawBehind {
                 if (index == 0) return@drawBehind
                 val isFirstShown = index == state.wholeEntries().first
@@ -165,18 +163,6 @@ private object NoShape : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
         Outline.Rectangle(Rect.Zero)
 }
-
-/**
- * Lets the list go a little past the foot of its space. Twelve lines of 60 fill the space on a page
- * with no corner word, and each is laid out as much as half a pixel taller than that.
- */
-private fun Modifier.reachPastFoot() = layout { measurable, constraints ->
-    val past = PastFoot.roundToPx()
-    val list = measurable.measure(constraints.copy(maxHeight = constraints.maxHeight + past))
-    layout(list.width, list.height - past) { list.place(0, 0) }
-}
-
-private val PastFoot = 4.dp
 
 /**
  * As tall as any list, so that a list can open or come back with any entry at its top. Once the

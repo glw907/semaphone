@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.design.lists
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +30,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun OneLine(name: String, onTap: () -> Unit, modifier: Modifier = Modifier, right: String? = null) =
-    NameLine(name, onTap, "open", right?.let { Right(it, isOn = false) }, modifier)
+    NameLine(name, onTap, "open", right, modifier)
 
 /**
  * An entry of a [PageList] that is one of several to pick from. The chosen one says "Chosen" at its
@@ -47,8 +46,10 @@ fun PickLine(name: String, chosen: Boolean, onTap: () -> Unit, modifier: Modifie
         name,
         onTap,
         "choose",
-        if (chosen) Right("Chosen", isOn = true, isState = true) else null,
-        modifier.semantics { stateDescription = if (chosen) "Chosen" else "Not chosen" }
+        if (chosen) "Chosen" else null,
+        modifier,
+        isOn = chosen,
+        state = if (chosen) "Chosen" else "Not chosen"
     )
 
 /**
@@ -65,64 +66,65 @@ fun OnOffListLine(name: String, on: Boolean, onTap: () -> Unit, modifier: Modifi
         name,
         onTap,
         if (on) "turn off" else "turn on",
-        Right(word, isOn = on, isState = true),
-        modifier.semantics { stateDescription = word }
+        word,
+        modifier,
+        isOn = on,
+        state = word
     )
 }
 
 /**
- * The word at the right of a line.
- *
- * @property isOn sets it in wisteria.
- * @property isState says that the line already gives it to a screen reader as its state.
+ * @param right the word at the right, which is in wisteria when [isOn].
+ * @param state what a screen reader says in place of that word.
  */
-private class Right(val word: String, val isOn: Boolean, val isState: Boolean = false)
-
 @Composable
 private fun NameLine(
     name: String,
     onTap: () -> Unit,
     action: String,
-    right: Right?,
-    modifier: Modifier = Modifier
-) = TapRow(onTap, modifier, action) {
-    InkText(
-        name,
-        sizes.name,
-        // Each further line of the name makes the whole line that much taller.
-        Modifier
-            .weight(1f)
-            .alignByBaseline()
-            .inRow(sizes.oneRow, sizes.name.lineDp),
-        maxLines = 2
-    )
-    if (right == null) return@TapRow
-    InkText(
-        right.word,
-        if (right.isOn) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
-        Modifier
-            .alignByBaseline()
-            .padding(start = SpaceBeforeRight)
-            .then(if (right.isState) Modifier.clearAndSetSemantics {} else Modifier),
-        rightColor(right.isOn),
-        InkEdge.Right
-    )
+    right: String?,
+    modifier: Modifier = Modifier,
+    isOn: Boolean = false,
+    state: String? = null
+) {
+    val spoken =
+        if (state == null) modifier else modifier.semantics { stateDescription = state }
+    TapRow(onTap, spoken, action) {
+        InkText(
+            name,
+            sizes.name,
+            // Each further line of the name makes the whole line that much taller.
+            Modifier
+                .weight(1f)
+                .alignByBaseline()
+                .inRow(sizes.oneRow, sizes.name.lineDp),
+            maxLines = 2
+        )
+        if (right == null) return@TapRow
+        InkText(
+            right,
+            if (isOn) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
+            Modifier
+                .alignByBaseline()
+                .padding(start = SpaceBeforeRight)
+                .then(if (state == null) Modifier else Modifier.clearAndSetSemantics {}),
+            if (isOn) colors.wisteria else colors.secondText,
+            InkEdge.Right
+        )
+    }
 }
 
 /**
  * Centers text of this [line] height in a line of [row], with [line] more for each line it wraps
- * onto. The height is rounded once. Padding would round its two sides and the text up, which over a
- * page of lines leaves no room for the last one.
+ * onto. The height is rounded once, and down. Rounding up leaves a page of lines no room for the last
+ * one, and padding would round its two sides and the text up.
  */
 private fun Modifier.inRow(row: Dp, line: Dp) = layout { measurable, constraints ->
     val text = measurable.measure(constraints)
     val extraLines = (text.height / line.toPx()).roundToInt() - 1
-    val height = (row + line * extraLines).roundToPx()
+    val height = (row + line * extraLines).toPx().toInt()
     layout(text.width, height) { text.place(0, (height - text.height) / 2) }
 }
-
-@Composable
-private fun rightColor(isOn: Boolean): Color = if (isOn) colors.wisteria else colors.secondText
 
 private val SpaceBeforeRight = 16.dp
 

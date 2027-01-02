@@ -23,8 +23,8 @@ import org.robolectric.annotation.GraphicsMode
 class ListsMeasuresTest {
     private fun nameSize(isLarger: Boolean) = if (isLarger) 34f else 28f
 
-    /** A line of 60 is 157.5 pixels, and the phone draws it on 158. */
-    private fun row(isLarger: Boolean) = if (isLarger) 72.dp else 60.19.dp
+    /** A line of 60 is 157.5 pixels, and the phone draws it on 157. */
+    private fun row(isLarger: Boolean) = if (isLarger) 72.dp else 59.81.dp
 
     /**
      * The middle of the first line under a gray sentence, where the rules start the list at 186.
@@ -34,8 +34,9 @@ class ListsMeasuresTest {
 
     private fun secondRow(isLarger: Boolean) = if (isLarger) 42.dp else 36.dp
 
-    private fun nameBaseline(middle: Dp, isLarger: Boolean) =
-        middle + (nameSize(isLarger) * 0.342f).dp
+    private fun baseline(middle: Dp, size: Float) = middle + (size * 0.342f).dp
+
+    private fun nameBaseline(middle: Dp, isLarger: Boolean) = baseline(middle, nameSize(isLarger))
 
     private fun hasInk(page: Picture, rows: ClosedRange<Dp>, columns: ClosedRange<Dp>) = try {
         inkBox(page, rows, columns)
@@ -100,36 +101,30 @@ class ListsMeasuresTest {
             val capital = inkBox(page, 152.dp..188.dp, 20.dp..46.dp)
             assertNear("left edge", 32.dp, capital.left)
             val size = if (isLarger) 27.5f else 23f
-            assertNear("foot", 170.dp + (size * 0.342f).dp, capital.bottom)
+            assertNear("foot", baseline(170.dp, size), capital.bottom)
         }
 
-    /** @param entries how high the whole entries are together, by counting them in the picture. */
-    private fun assertNothingUnder(name: String, entries: (isLarger: Boolean) -> Dp) =
-        atBothSizes(name) { page, isLarger ->
-            val foot = 170.dp - row(isLarger) / 2 + entries(isLarger)
-            val lastName = inkBox(page, foot - row(isLarger) + 4.dp..foot, 20.dp..380.dp)
-            assertEquals("a name in the last line", true, lastName.top > foot - row(isLarger))
-            assertEquals(
-                "ink under the last whole entry of $name",
-                false,
-                hasInk(page, foot + 1.dp..861.dp, 0.dp..380.dp)
-            )
-        }
-
-    @Test
-    fun nothingShowsUnderTheLastWholeEntryAtTheTop() = assertNothingUnder("lists-long") {
-        if (it) 72.dp * 9 + 42.dp else 60.dp * 11 + 36.dp
+    private fun assertNothingUnder(name: String) = atBothSizes(name) { page, isLarger ->
+        // As many whole lines as the picture shows, one of them with a name that wraps.
+        val entries = row(isLarger) * (if (isLarger) 9 else 11) + secondRow(isLarger)
+        val foot = 170.dp - row(isLarger) / 2 + entries
+        val lastName = inkBox(page, foot - row(isLarger) + 4.dp..foot, 20.dp..380.dp)
+        assertEquals("a name in the last line", true, lastName.top > foot - row(isLarger))
+        assertEquals(
+            "ink under the last whole entry of $name",
+            false,
+            hasInk(page, foot + 1.dp..861.dp, 0.dp..380.dp)
+        )
     }
 
     @Test
-    fun nothingShowsUnderTheLastWholeEntryInTheMiddle() = assertNothingUnder("lists-long-middle") {
-        if (it) 72.dp * 9 + 42.dp else 60.dp * 11 + 36.dp
-    }
+    fun nothingShowsUnderTheLastWholeEntryAtTheTop() = assertNothingUnder("lists-long")
 
     @Test
-    fun nothingShowsUnderTheLastEntryAtTheEnd() = assertNothingUnder("lists-long-end") {
-        if (it) 72.dp * 9 + 42.dp else 60.dp * 11 + 36.dp
-    }
+    fun nothingShowsUnderTheLastWholeEntryInTheMiddle() = assertNothingUnder("lists-long-middle")
+
+    @Test
+    fun nothingShowsUnderTheLastEntryAtTheEnd() = assertNothingUnder("lists-long-end")
 
     /** @param up says whether there is an arrow at the top, and [down] one at the foot. */
     private fun assertArrows(name: String, up: Boolean, down: Boolean) =

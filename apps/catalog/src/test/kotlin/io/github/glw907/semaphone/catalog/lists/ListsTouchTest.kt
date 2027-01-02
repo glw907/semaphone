@@ -28,13 +28,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** What a finger does to a list. Each place is in dp from the top left of the display. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h914dp-420dpi")
 class ListsTouchTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -56,7 +54,9 @@ class ListsTouchTest {
     private fun lines(): List<SemanticsNode> =
         compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().sortedBy { it.top() }
 
-    private fun SemanticsNode.top() = positionInRoot.y / DENSITY
+    private fun SemanticsNode.top() = positionInRoot.y / compose.density.density
+
+    private fun SemanticsNode.height() = size.height / compose.density.density
 
     /** The name of the entry whose top is at the top of the list. It fails when there is none. */
     private fun entryAtTop(larger: Boolean = false): String {
@@ -105,7 +105,7 @@ class ListsTouchTest {
         val atEnd = entryAtTop(larger)
         val last = lines().last()
         assertEquals("Willow", last.spokenLines().single().substringBefore(","))
-        assertTrue("${last.top()}", last.top() + last.size.height / DENSITY <= 866f)
+        assertTrue("${last.top()}", last.top() + last.height() <= 862f)
         swipeUp(300, 400)
         assertEquals("the end holds", atEnd, entryAtTop(larger))
     }
@@ -162,7 +162,7 @@ class ListsTouchTest {
     @Test
     fun everyLineIsAtLeast48High() {
         show { ShortList() }
-        val heights = lines().map { it.size.height / DENSITY }
+        val heights = lines().map { it.height() }
         assertEquals(4, heights.size)
         assertTrue("$heights", heights.all { it >= 48f })
     }
@@ -190,8 +190,4 @@ class ListsTouchTest {
 
     @Test
     fun backReturnsToTheSameEntryAtTheEnd() = assertKeepsItsPlace(swipes = 12)
-
-    private companion object {
-        const val DENSITY = 2.625f
-    }
 }

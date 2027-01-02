@@ -1,6 +1,7 @@
 package io.github.glw907.semaphone.design.lists
 
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -10,8 +11,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 
 /**
  * Where a [PageList] is. Keep it with [rememberPageListState], so that the list is at the same
@@ -25,7 +26,7 @@ class PageListState internal constructor(internal val entries: LazyListState) {
 
     // The list itself would count the room after the last entry as more.
     internal val hasMoreBelow: Boolean by derivedStateOf {
-        val last = entries.layoutInfo.places().lastOrNull()
+        val last = lastShown()
         last != null && (!isLastOfAll(last) || last.foot > listHeight())
     }
 
@@ -37,12 +38,16 @@ class PageListState internal constructor(internal val entries: LazyListState) {
         heights.roomAfterLast(listHeight())
     }
 
-    // Not a state, because only the drawing that has just worked it out reads it.
+    private val wholeAtRest by derivedStateOf {
+        wholeEntries(entries.layoutInfo.places(), listHeight())
+    }
+
+    // Not a state, because whoever reads it has just brought it up to date.
     private var lastWhole = WholeEntries.None
 
     /** The entries that show whole. While the list moves, it is the ones that did when it began. */
     internal fun wholeEntries(): WholeEntries {
-        if (!isMoving) lastWhole = wholeEntries(entries.layoutInfo.places(), listHeight())
+        if (!isMoving) lastWhole = wholeAtRest
         return lastWhole
     }
 
@@ -55,16 +60,18 @@ class PageListState internal constructor(internal val entries: LazyListState) {
             .filter { it }
             .collect { fillFoot() }
 
-    private fun isLastShown() = entries.layoutInfo.places().lastOrNull()?.let(::isLastOfAll) == true
+    private fun lastShown() = entries.layoutInfo.visibleItemsInfo.lastOrNull()?.place()
+
+    private fun isLastShown() = lastShown()?.let(::isLastOfAll) == true
 
     private suspend fun fillFoot() {
-        val last = entries.layoutInfo.places().last()
+        val last = lastShown() ?: return
         entries.scrollBy((last.foot - listHeight()).toFloat())
         val first = entries.layoutInfo.places().first()
         if (first.top == 0) return
-        // The list now ends at its foot, with an entry cut off at its top. That entry goes once the
-        // room after the last one has been worked out and laid out.
-        withFrameNanos {}
+        // The list now ends at its foot, with an entry cut off at its top. That entry can go once
+        // the list is laid out with the room after its last one.
+        snapshotFlow { entries.layoutInfo.afterContentPadding == roomAfterLast }.first { it }
         entries.scrollToItem(first.index + 1)
     }
 
@@ -118,7 +125,7 @@ internal class EntryHeights {
             total != this.total || places.any { (known[it.index] ?: it.height) != it.height }
         if (isStale) known.clear()
         this.total = total
-        places.associateTo(known) { it.index to it.height }
+        for (place in places) known[place.index] = place.height
     }
 
     /**
@@ -139,5 +146,6 @@ internal class EntryHeights {
     }
 }
 
-private fun LazyListLayoutInfo.places() =
-    visibleItemsInfo.map { EntryPlace(it.index, it.offset, it.size) }
+private fun LazyListLayoutInfo.places() = visibleItemsInfo.map { it.place() }
+
+private fun LazyListItemInfo.place() = EntryPlace(index, offset, size)
