@@ -1,9 +1,10 @@
-"""Install Slauncher on a phone, and go back from it.
+"""Install Slauncher and our Phone app on a phone, and go back from them.
 
 Source lines cited here are from LineageOS's `lineage-24.0` branch.
 """
 
 import argparse
+import dataclasses
 import os
 import re
 import subprocess
@@ -18,6 +19,18 @@ LISTENER = f"{SLAUNCHER}/io.github.glw907.semaphone.phone.MissedListener"
 LINEAGE_LAUNCHER = "com.android.launcher3/.uioverrides.QuickstepLauncher"
 LAYOUT_KEY = "semaphone_layout"
 DND_PERMISSION = "android.permission.ACCESS_NOTIFICATION_POLICY"
+
+OUR_PHONE = "io.github.glw907.semaphone.dialer"
+OUR_PHONE_NAME = "our Phone app"
+LINEAGE_PHONE = "com.android.dialer"
+# Telecom shows this page for an emergency call, and when ours fails (Telecomm's config.xml:31).
+LINEAGE_CALL_SERVICE = f"{LINEAGE_PHONE}/com.android.incallui.InCallServiceImpl"
+PHONE_ROLE = "android.app.role.DIALER"
+CALL_LINE_KEY = "semaphone_call_line"
+VOICEMAIL_STEP = """\
+by hand: visual voicemail must be off in LineageOS's Phone app before ours takes over.
+  It is in that app's Settings, under Voicemail. A carrier without it shows nothing to turn off.
+  If it was still on, run `back`, turn it off, and run `install` again."""
 
 MOST_FIRST_SCREEN_APPS = 6
 # Android refuses a longer setting (SettingsState.java:110, 645-655).
@@ -39,6 +52,8 @@ def layout(phone: Phone) -> str:
 
     Slauncher ignores a layout with one wrong line and shows no error, so anything its `parseLayout`
     would refuse is refused here.
+
+    When our Phone app is on, it takes the place of LineageOS's, which is hidden.
     """
     count = len(phone.first_screen)
     if not 1 <= count <= MOST_FIRST_SCREEN_APPS:
@@ -47,13 +62,17 @@ def layout(phone: Phone) -> str:
         )
     renamed = [name for name in phone.names if name not in phone.first_screen]
     for names in (phone.first_screen, renamed):
-        if len({phone.app(name).package for name in names}) != len(names):
+        if len({_placed(phone, name) for name in names}) != len(names):
             raise InstallError("refused: the setup file places or renames one app twice")
 
+    hidden = [package_name(phone, name) for name in phone.hide]
+    if phone.our_phone and LINEAGE_PHONE not in hidden:
+        hidden.append(LINEAGE_PHONE)
+
     text = "\n".join(
-        [f"home {package_name(phone, name)} {_shown(phone, name)}" for name in phone.first_screen]
-        + [f"name {package_name(phone, name)} {_shown(phone, name)}" for name in renamed]
-        + [f"hide {package_name(phone, name)}" for name in phone.hide]
+        [f"home {_placed(phone, name)} {_shown(phone, name)}" for name in phone.first_screen]
+        + [f"name {_placed(phone, name)} {_shown(phone, name)}" for name in renamed]
+        + [f"hide {package}" for package in hidden]
     )
     # Android counts a character outside the first 65,536 as two.
     length = len(text.encode("utf-16-le")) // 2
@@ -70,6 +89,19 @@ def package_name(phone: Phone, name: str) -> str:
     if not PACKAGE.fullmatch(package):
         raise InstallError(f"refused: the package of {name!r} isn't an Android package name")
     return package
+
+
+def _placed(phone: Phone, name: str) -> str:
+    """Return the package an app's line names, which is ours for LineageOS's Phone app."""
+    package = package_name(phone, name)
+    return OUR_PHONE if phone.our_phone and package == LINEAGE_PHONE else package
+
+
+def call_line(phone: Phone) -> str | None:
+    """Write the line our Phone app calls on, as it reads it. None leaves the phone's first."""
+    if phone.call_line not in (None, 1, 2):
+        raise InstallError("refused: 'call_line' in the setup file must be 1 or 2")
+    return None if phone.call_line is None else str(phone.call_line)
 
 
 def _shown(phone: Phone, name: str) -> str:
@@ -136,23 +168,50 @@ def build_tool(name: str, *args: str) -> str:
     return done.stdout
 
 
-def permissions(adb: Adb) -> dict[str, bool]:
-    """Read each permission the installed Slauncher asks for, and whether it has it."""
+def permissions(adb: Adb, package: str, name: str) -> dict[str, bool]:
+    """Read each permission an installed app of ours asks for, and whether it has it."""
     # Settings.java:5677-5685 prints what it asks for, and :6110 and :6181 what it has.
-    printed = adb.shell("dumpsys", "package", SLAUNCHER)
-    if f"Package [{SLAUNCHER}]" not in printed:
-        raise InstallError("the phone doesn't list Slauncher as installed")
+    printed = adb.shell("dumpsys", "package", package)
+    if f"Package [{package}]" not in printed:
+        raise InstallError(f"the phone doesn't list {name} as installed")
     block = re.search(r"^( *)requested permissions:\n((?:\1 +\S.*\n)*)", printed, re.MULTILINE)
     # Every build asks for at least one, which AndroidX adds. `dumpsys` can also stop partway.
     if not block or "DUMP TIMEOUT" in printed:
-        raise InstallError("the phone's list of Slauncher's permissions can't be read")
+        raise InstallError(f"the phone's list of the permissions of {name} can't be read")
     asked = re.findall(r"^ *([\w.]+)", block[2], re.MULTILINE | re.ASCII)
     granted = set(re.findall(r"^ *([\w.]+): granted=true", printed, re.MULTILINE | re.ASCII))
-    return {name: name in granted for name in asked}
+    return {permission: permission in granted for permission in asked}
 
 
 def missing_permissions(asked: dict[str, bool]) -> list[str]:
     return [name for name, granted in asked.items() if not granted]
+
+
+def grant_missing(adb: Adb, package: str, name: str) -> dict[str, bool]:
+    """Grant an app what it asks for and lacks, and return what it had before."""
+    asked = permissions(adb, package, name)
+    for permission in missing_permissions(asked):
+        adb.shell("pm", "grant", package, permission)
+    return asked
+
+
+def lineage_phone_fault(adb: Adb) -> str | None:
+    """Return why LineageOS's Phone app couldn't take over a call, or None when it could."""
+    # Each command exits 0 whatever it finds, and the lists hold every package whose name contains
+    # this one (PackageManagerShellCommand.java).
+    row = f"package:{LINEAGE_PHONE}"
+    listing = ("pm", "list", "packages", "--user", "0")
+    if row not in adb.shell(*listing, LINEAGE_PHONE).splitlines():
+        return "LineageOS's Phone app isn't on the phone"
+    if row not in adb.shell(*listing, "-e", LINEAGE_PHONE).splitlines():
+        return "LineageOS's Phone app is turned off"
+    services = adb.shell(
+        *("cmd", "package", "query-services", "--user", "0", "--components"),
+        *("-a", "android.telecom.InCallService", "-p", LINEAGE_PHONE),
+    )
+    if LINEAGE_CALL_SERVICE not in services.splitlines():
+        return "LineageOS's Phone app has no call service"
+    return None
 
 
 def installed_versions(adb: Adb) -> dict[str, int]:
@@ -204,8 +263,14 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     command = commands.add_parser("install", help="install Slauncher and send it its layout")
     command.add_argument("phone", metavar="PHONE")
     command.add_argument("apk", metavar="APK", type=Path, help="Slauncher's signed release build")
+    command.add_argument(
+        "--phone-app",
+        metavar="FILE",
+        type=Path,
+        help="our Phone app's signed release build, for a phone with our_phone = true",
+    )
     command.set_defaults(run=install)
-    command = commands.add_parser("back", help="make LineageOS's launcher the home app again")
+    command = commands.add_parser("back", help="go back to LineageOS's launcher and Phone app")
     command.add_argument("phone", metavar="PHONE")
     command.set_defaults(run=back)
 
@@ -216,13 +281,16 @@ def install(args: argparse.Namespace) -> int:
     # Everything that can be refused comes before the first command to the phone.
     text = layout(phone)
     check_file(phone, apk, SLAUNCHER, "Slauncher")
+    phone_apk = _phone_file(phone, args.phone_app)
+    line = call_line(phone)
     record = read_record(phone)
 
     adb = Adb(phone.serial)
+    # First, so that Slauncher's layout never names an app that isn't there.
+    if phone_apk:
+        record[OUR_PHONE] = _install_our_phone(phone, adb, phone_apk, line, record)
     adb.run("install", "-r", str(apk), timeout=None)
-    asked = permissions(adb)
-    for permission in missing_permissions(asked):
-        adb.shell("pm", "grant", SLAUNCHER, permission)
+    asked = grant_missing(adb, SLAUNCHER, "Slauncher")
     adb.shell("settings", "put", "secure", LAYOUT_KEY, text)
     # It prints nothing when it works, and exits 0 either way (NotificationShellCmd.java:450-454).
     if adb.shell("cmd", "notification", "allow_listener", LISTENER).strip():
@@ -240,10 +308,59 @@ def install(args: argparse.Namespace) -> int:
     return 0
 
 
+def _phone_file(phone: Phone, given: Path | None) -> Path | None:
+    """Return our Phone app's file, or None on a phone that keeps LineageOS's."""
+    if not phone.our_phone:
+        if given:
+            raise InstallError(
+                "refused: the setup file doesn't say our_phone = true for this phone"
+            )
+        return None
+    if not given:
+        raise InstallError(
+            "refused: our_phone is on, so name our Phone app's file with --phone-app"
+        )
+    apk = given.absolute()
+    check_file(phone, apk, OUR_PHONE, OUR_PHONE_NAME)
+    return apk
+
+
+def _install_our_phone(
+    phone: Phone, adb: Adb, apk: Path, line: str | None, record: dict[str, int]
+) -> int:
+    """Install our Phone app, give it the phone role, and return its version."""
+    fault = lineage_phone_fault(adb)
+    if fault:
+        raise InstallError(f"refused: {fault}, and it must be there for when ours fails")
+    print(VOICEMAIL_STEP, flush=True)
+
+    adb.run("install", "-r", str(apk), timeout=None)
+    # The role itself grants most of what the app asks for.
+    adb.shell("cmd", "role", "add-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
+    grant_missing(adb, OUR_PHONE, OUR_PHONE_NAME)
+    if line:
+        adb.shell("settings", "put", "secure", CALL_LINE_KEY, line)
+    else:
+        adb.shell("settings", "delete", "secure", CALL_LINE_KEY)
+    version = record_version(phone, adb, record, OUR_PHONE, OUR_PHONE_NAME)
+    print(f"ok: our Phone app version {version} is installed and has the phone role")
+    return version
+
+
 def back(args: argparse.Namespace) -> int:
-    adb = Adb(config.load(args.config, args.phone).serial)
+    phone = config.load(args.config, args.phone)
+    adb = Adb(phone.serial)
+    # Before all that could fail, because a phone that can't take a call matters most.
+    if phone.our_phone:
+        # LineageOS gives the role to its own Phone app when nobody holds it (roles.xml).
+        adb.shell("cmd", "role", "remove-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
+        print("ok: LineageOS's Phone app has the phone role, and ours is still installed")
     adb.shell("cmd", "package", "set-home-activity", LINEAGE_LAUNCHER)
     # The phone was dark before Slauncher was installed.
     adb.shell("cmd", "uimode", "night", "yes")
+    if phone.our_phone:
+        adb.shell("settings", "delete", "secure", CALL_LINE_KEY)
+        kept = layout(dataclasses.replace(phone, our_phone=False))
+        adb.shell("settings", "put", "secure", LAYOUT_KEY, kept)
     print("ok: LineageOS's launcher is the home app, and Slauncher is still installed")
     return 0

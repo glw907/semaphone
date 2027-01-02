@@ -34,13 +34,32 @@ uv run --project tool semaphone check PHONE
 | `check` | Checks the phone's setup and changes nothing |
 | `copy` | Copies what is on the phone to the laptop |
 | `restore-texts` | Puts old texts and calls back on the phone |
-| `install` | Installs the home screen, Slauncher, and makes it the home app |
-| `back` | Makes LineageOS's launcher the home app again |
+| `install` | Installs the home screen, Slauncher, and makes it the home app. With `--phone-app FILE`, installs our Phone app too |
+| `back` | Goes back to LineageOS's launcher, and to its Phone app on a phone that uses ours |
 | `update` | Updates the phone's apps from GitHub, then one app from Google's store if you name it |
 
 The setup file is `~/Backups/semaphone/phones.toml`, or the one you name with `--config`.
 `tool/tests/fixtures/update/setup.toml` is a made-up example. A phone's serial and apps are private, so keep the real
 file out of this repo.
+
+A phone keeps LineageOS's Phone app until its own table in the setup file turns ours on. On a phone with two lines,
+`call_line` picks the one to call on, and without it our Phone app uses the first:
+
+```toml
+[phone.example]
+our_phone = true
+call_line = 2
+```
+
+1. In LineageOS's Phone app, open **Settings**, then **Voicemail**, and turn off **Visual voicemail**. No command can do
+   this, and `install` reminds you. Skip it if the carrier offers none.
+2. Run `uv run --project tool semaphone install PHONE SLAUNCHER_FILE --phone-app PHONE_FILE`. It refuses, and changes
+   nothing, unless LineageOS's Phone app is there to take a call when ours fails.
+3. Run `uv run --project tool semaphone check PHONE`.
+
+To return to LineageOS's Phone app, run `back` while `our_phone = true` is still there, then delete that line. `back`
+leaves the phone role alone on a phone without it. It also brings back LineageOS's launcher, so run `install` again, with
+no `--phone-app`, to keep Slauncher.
 
 ## Test the apps
 

@@ -184,13 +184,13 @@ def layout_matches(phone: Phone, adb: Adb) -> str | None:
 
 
 def permissions_are_granted(phone: Phone, adb: Adb) -> str | None:
-    missing = install.missing_permissions(install.permissions(adb))
+    missing = install.missing_permissions(install.permissions(adb, install.SLAUNCHER, "Slauncher"))
     return f"Slauncher lacks {', '.join(missing)}" if missing else None
 
 
 def dnd_access_is_allowed(phone: Phone, adb: Adb) -> str | None:
     # A build from before Quiet doesn't ask, and `install` doesn't allow it.
-    if install.DND_PERMISSION not in install.permissions(adb):
+    if install.DND_PERMISSION not in install.permissions(adb, install.SLAUNCHER, "Slauncher"):
         return None
     if _slauncher_may_use_dnd(_dnd_listing(adb)):
         return None
@@ -212,6 +212,30 @@ def night_follows_the_sun(phone: Phone, adb: Adb) -> str | None:
     return None if mode == "Night mode: auto" else "light and dark don't follow the sun"
 
 
+def our_phone_has_the_role(phone: Phone, adb: Adb) -> str | None:
+    holders = adb.shell("cmd", "role", "get-role-holders", "--user", "0", install.PHONE_ROLE)
+    return None if holders.strip() == install.OUR_PHONE else "another app has the phone role"
+
+
+def our_phone_has_its_permissions(phone: Phone, adb: Adb) -> str | None:
+    missing = install.missing_permissions(
+        install.permissions(adb, install.OUR_PHONE, install.OUR_PHONE_NAME)
+    )
+    return f"our Phone app lacks {', '.join(missing)}" if missing else None
+
+
+def lineage_phone_can_take_over(phone: Phone, adb: Adb) -> str | None:
+    return install.lineage_phone_fault(adb)
+
+
+def call_line_matches(phone: Phone, adb: Adb) -> str | None:
+    held = adb.shell("settings", "get", "secure", install.CALL_LINE_KEY).strip()
+    # `settings get` prints this for a key that isn't set.
+    if held == (install.call_line(phone) or "null"):
+        return None
+    return "the line to call on isn't the one the setup file names"
+
+
 # Each check returns None when it passes, or the reason it failed.
 CHECKS: dict[str, addon_phone.Check] = {
     "calls ring": calls_ring,
@@ -222,6 +246,15 @@ CHECKS: dict[str, addon_phone.Check] = {
     "Do Not Disturb access": dnd_access_is_allowed,
     "installed versions": versions_match,
     "light and dark": night_follows_the_sun,
+}
+
+
+# These run only on a phone whose table says our_phone = true.
+OUR_PHONE_CHECKS: dict[str, addon_phone.Check] = {
+    "our Phone app has the phone role": our_phone_has_the_role,
+    "our Phone app's permissions": our_phone_has_its_permissions,
+    "LineageOS's Phone app can take over": lineage_phone_can_take_over,
+    "line to call on": call_line_matches,
 }
 
 
@@ -268,7 +301,8 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
 def run(args: argparse.Namespace) -> int:
     phone = config.load(args.config, args.phone)
     adb = Adb(phone.serial)
-    passed = _report(CHECKS, phone, adb, (ConfigError, install.InstallError, CheckError))
+    checks = CHECKS | OUR_PHONE_CHECKS if phone.our_phone else CHECKS
+    passed = _report(checks, phone, adb, (ConfigError, install.InstallError, CheckError))
     if args.addon:
         # A missing file makes `adb` fail, and that is a finding here.
         passed = _report(addon_phone.CHECKS, phone, adb, SemaphoneError) and passed

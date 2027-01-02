@@ -238,7 +238,7 @@ def test_permissions_that_cant_be_read_are_a_failure(
     )
     stand_in(str(folder))
     with pytest.raises(install.InstallError, match="can't be read"):
-        install.permissions(Adb("EXAMPLE0001"))
+        install.permissions(Adb("EXAMPLE0001"), install.SLAUNCHER, "Slauncher")
 
 
 def test_neither_command_drops_the_dnd_access(stand_in: Phones, built: SignedBy):
