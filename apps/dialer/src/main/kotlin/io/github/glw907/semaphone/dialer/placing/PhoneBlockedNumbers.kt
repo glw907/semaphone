@@ -26,7 +26,7 @@ internal class PhoneBlockedNumbers(
 ) : BlockedNumbers {
     private val resolver = context.contentResolver
 
-    override val all: Flow<List<String>?> = callbackFlow {
+    private val changes: Flow<Unit> = callbackFlow {
         val observer =
             object : ContentObserver(null) {
                 override fun onChange(selfChange: Boolean) {
@@ -36,9 +36,9 @@ internal class PhoneBlockedNumbers(
         resolver.registerContentObserver(Table.CONTENT_URI, true, observer)
         trySend(Unit)
         awaitClose { resolver.unregisterContentObserver(observer) }
-    }.conflate().map { read() }.distinctUntilChanged().flowOn(io)
+    }.conflate()
 
-    private fun read(): List<String>? = try {
+    override val all: Flow<List<String>?> = atEachChange {
         resolver.query(
             Table.CONTENT_URI,
             arrayOf(Table.COLUMN_ORIGINAL_NUMBER),
@@ -46,9 +46,19 @@ internal class PhoneBlockedNumbers(
             null,
             "${Table.COLUMN_ID} DESC"
         )?.use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
-    } catch (_: SecurityException) {
-        null
     }
+
+    override fun isBlocked(number: String): Flow<Boolean?> = atEachChange {
+        waysToWrite(number).any { BlockedNumberContract.isBlocked(context, it) }
+    }
+
+    private fun <T> atEachChange(read: () -> T?): Flow<T?> = changes.map {
+        try {
+            read()
+        } catch (_: SecurityException) {
+            null
+        }
+    }.distinctUntilChanged().flowOn(io)
 
     override suspend fun block(number: String) = change {
         val full = withCountryCode(number, countries()) ?: return@change Blocking.NOT_A_NUMBER
@@ -65,11 +75,13 @@ internal class PhoneBlockedNumbers(
     }
 
     override suspend fun unblock(number: String) = change {
-        // The text comes first, because LineageOS's Phone app may have written it another way.
-        listOfNotNull(number, withCountryCode(number, countries())).distinct()
-            .forEach { BlockedNumberContract.unblock(context, it) }
+        waysToWrite(number).forEach { BlockedNumberContract.unblock(context, it) }
         Blocking.DONE
     }
+
+    /** LineageOS's Phone app may have stored the text as it was given, so both are looked for. */
+    private fun waysToWrite(number: String): List<String> =
+        listOfNotNull(number, withCountryCode(number, countries())).distinct()
 
     private suspend fun change(write: () -> Blocking): Blocking = withContext(io) {
         try {

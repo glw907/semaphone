@@ -10,6 +10,12 @@ internal interface BlockedNumbers {
      */
     val all: Flow<List<String>?>
 
+    /**
+     * Sends at once whether [number] is blocked, however it is written, then each change. It sends
+     * null when that can't be read.
+     */
+    fun isBlocked(number: String): Flow<Boolean?>
+
     /** Blocks [number] with its country code. It is safe to repeat. */
     suspend fun block(number: String): Blocking
 

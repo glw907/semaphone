@@ -50,7 +50,7 @@ class PlacingTest {
     @Test
     fun anEmergencyNumberSkipsEveryCheck() {
         dialing.emergency = true
-        lines.inPhone = emptyList()
+        chosen = 2
         for (signal in Signal.entries) {
             lines.signal = signal
             assertEquals(Placed.Calling, placing.callTyped("555"))
@@ -61,10 +61,10 @@ class PlacingTest {
     }
 
     @Test
-    fun anEmergencyNumberNamesNoLine() {
+    fun anEmergencyNumberIsCalledWithNoLineChosen() {
         dialing.emergency = true
-        chosen = 2
-        placing.callTyped("555")
+        lines.inPhone = emptyList()
+        assertEquals(Placed.Calling, placing.callTyped("555"))
         assertEquals(listOf(Asked.Call("555", null)), dialing.asked)
     }
 
@@ -178,25 +178,23 @@ class PlacingTest {
     @Test
     fun theMailboxIsCalledOnTheChosenLine() {
         chosen = 2
-        lines.mailbox = "+19075550100"
+        lines.hasMailbox = true
         assertEquals(Placed.Calling, placing.callMailbox())
         assertEquals(listOf(Asked.Mailbox(second)), dialing.asked)
     }
 
     @Test
     fun anEmptyMailboxNumberGivesASentence() {
-        for (none in listOf(null, "")) {
-            lines.mailbox = none
-            val answer = placing.callMailbox() as NotPlaced
-            assertEquals(NotPlaced.NO_MAILBOX, answer)
-            assertTrue(answer.sentence.isNotEmpty())
-        }
+        assertFalse(placing.hasMailbox())
+        val answer = placing.callMailbox() as NotPlaced
+        assertEquals(NotPlaced.NO_MAILBOX, answer)
+        assertTrue(answer.sentence.isNotEmpty())
         assertEquals(emptyList<Asked>(), dialing.asked)
     }
 
     @Test
     fun theMailboxWaitsForSignalToo() {
-        lines.mailbox = "+19075550100"
+        lines.hasMailbox = true
         lines.signal = Signal.AIRPLANE_MODE
         assertEquals(NotPlaced.AIRPLANE_MODE, placing.callMailbox())
     }
@@ -204,8 +202,9 @@ class PlacingTest {
     @Test
     fun voicemailIsHeardFromTheChosenLine() = runTest {
         lines.waiting.value = setOf(second)
-        assertFalse(placing.voicemailWaiting().first())
+        val waiting = placing.voicemailWaiting()
+        assertFalse(waiting.first())
         chosen = 2
-        assertTrue(placing.voicemailWaiting().first())
+        assertTrue(waiting.first())
     }
 }

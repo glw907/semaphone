@@ -15,8 +15,8 @@ internal interface Lines {
 
     fun signal(line: Line?): Signal
 
-    /** The number that reaches the mailbox, or null when the SIM and the carrier gave none. */
-    fun mailbox(line: Line?): String?
+    /** Whether the SIM or the carrier gave a number that reaches the mailbox. */
+    fun hasMailbox(line: Line?): Boolean
 
     /** Sends at once whether the carrier says that a voicemail waits, then each change. */
     fun voicemailWaiting(line: Line?): Flow<Boolean>

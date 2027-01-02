@@ -52,8 +52,8 @@ internal class PhoneLines(private val context: Context) : Lines {
     private fun NetworkRegistrationInfo.carriesData() =
         domain and NetworkRegistrationInfo.DOMAIN_PS != 0
 
-    override fun mailbox(line: Line?): String? =
-        readOrNull { telecom.getVoiceMailNumber(line?.handle) }
+    override fun hasMailbox(line: Line?): Boolean =
+        !readOrNull { telecom.getVoiceMailNumber(line?.handle) }.isNullOrEmpty()
 
     override fun voicemailWaiting(line: Line?): Flow<Boolean> = callbackFlow {
         val from = telephonyOf(line)

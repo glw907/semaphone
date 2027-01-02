@@ -1,6 +1,12 @@
 package io.github.glw907.semaphone.dialer.placing
 
+import android.content.Context
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+
+private val simPin = Regex("""\*\*0[45].*#""")
+private val secret = Regex("""\*#\*#(.+)#\*#\*""")
 
 /**
  * Places every call that the Phone app makes.
@@ -18,7 +24,7 @@ internal class Placing(
         val number = numberIn(text) ?: return NotPlaced.NOT_A_NUMBER
         // When telephony can't say, the number may be an emergency number, so nothing stops it.
         if (dialing.isEmergency(number) != false) return placeNow(number)
-        return codeIn(number)?.let(::run) ?: placeChecked(number)
+        return runCode(number) ?: placeChecked(number)
     }
 
     /**
@@ -28,22 +34,21 @@ internal class Placing(
     fun callNumber(text: String): Placed {
         val number = numberIn(text) ?: return NotPlaced.NOT_A_NUMBER
         val emergency = dialing.isEmergency(number)
-        return when {
-            emergency == true -> placeNow(number)
-            holdsCode(number) -> NotPlaced.SAVED_CODE
-            emergency == null -> placeNow(number)
-            else -> placeChecked(number)
-        }
+        if (emergency != true && holdsCode(number)) return NotPlaced.SAVED_CODE
+        return if (emergency == false) placeChecked(number) else placeNow(number)
     }
+
+    /** Whether there is a mailbox to call. Without one, a page shows [NotPlaced.NO_MAILBOX]. */
+    fun hasMailbox(): Boolean = lines.hasMailbox(line())
 
     fun callMailbox(): Placed {
         val line = line()
-        if (lines.mailbox(line).isNullOrEmpty()) return NotPlaced.NO_MAILBOX
+        if (!lines.hasMailbox(line)) return NotPlaced.NO_MAILBOX
         return stopped(line) ?: outcome(dialing.placeToMailbox(line))
     }
 
-    /** Whether a voicemail waits on the line that calls go out on. Collect it again on return. */
-    fun voicemailWaiting(): Flow<Boolean> = lines.voicemailWaiting(line())
+    /** Whether a voicemail waits on the line that calls go out on, picked at each collection. */
+    fun voicemailWaiting(): Flow<Boolean> = flow { emitAll(lines.voicemailWaiting(line())) }
 
     private fun line() = pickLine(lines.all(), chosenLine())
 
@@ -63,13 +68,25 @@ internal class Placing(
 
     private fun outcome(taken: Boolean) = if (taken) Placed.Calling else NotPlaced.NOT_ALLOWED
 
-    private fun run(code: KeypadCode): Placed {
-        val ran = when (code) {
-            KeypadCode.Identifier -> return Placed.NothingToDo
-            KeypadCode.Regulatory -> dialing.showRegulatory()
-            is KeypadCode.Secret -> dialing.runSecret(code.digits)
-            is KeypadCode.SimPin -> dialing.runSimPin(code.text, line())
-        }
-        return if (ran) Placed.CodeRan else NotPlaced.CODE_FAILED
+    /**
+     * Runs a code that LineageOS runs inside its Phone app, and so leaves to us. It is null for any
+     * other number. The carrier's codes, call forwarding included, are placed like numbers.
+     */
+    private fun runCode(number: String): Placed? = when {
+        // It asks for the phone's own identifier, which the dialer role may not read.
+        number == "*#06#" -> Placed.NothingToDo
+
+        number == "*#07#" -> ran(dialing.showRegulatory())
+
+        simPin.matches(number) -> ran(dialing.runSimPin(number, line()))
+
+        else -> secret.matchEntire(number)?.let { ran(dialing.runSecret(it.groupValues[1])) }
+    }
+
+    private fun ran(taken: Boolean) = if (taken) Placed.CodeRan else NotPlaced.CODE_FAILED
+
+    companion object {
+        fun of(context: Context) =
+            Placing(PhoneLines(context), PhoneDialing(context)) { chosenLine(context) }
     }
 }

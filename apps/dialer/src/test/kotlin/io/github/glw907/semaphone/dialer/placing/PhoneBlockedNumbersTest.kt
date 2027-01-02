@@ -53,6 +53,22 @@ class PhoneBlockedNumbersTest {
     }
 
     @Test
+    fun aNumberIsBlockedHoweverItIsWritten() = runTest {
+        assertEquals(false, blocked.isBlocked("907-555-0142").first())
+        blocked.block("907-555-0142")
+        for (text in listOf("907-555-0142", "(907) 555-0142", "+19075550142")) {
+            assertEquals(text, true, blocked.isBlocked(text).first())
+        }
+        assertEquals(false, blocked.isBlocked("907-555-0143").first())
+    }
+
+    @Test
+    fun aRowThatLineageWroteAsTypedIsFound() = runTest {
+        store.rows += ContentValues().apply { put(Table.COLUMN_ORIGINAL_NUMBER, "907-555-0142") }
+        assertEquals(true, blocked.isBlocked("907-555-0142").first())
+    }
+
+    @Test
     fun aRowThatIsNoNumberCanStillBeUnblocked() = runTest {
         store.rows += ContentValues().apply { put(Table.COLUMN_ORIGINAL_NUMBER, "a@example.com") }
         assertEquals(Blocking.DONE, blocked.unblock("a@example.com"))
@@ -77,6 +93,7 @@ class PhoneBlockedNumbersTest {
         assertEquals(Blocking.NOT_ALLOWED, blocked.block("907-555-0142"))
         assertEquals(Blocking.NOT_ALLOWED, blocked.unblock("907-555-0142"))
         assertEquals(null, blocked.all.first())
+        assertEquals(null, blocked.isBlocked("907-555-0142").first())
     }
 
     @Test
@@ -114,8 +131,12 @@ class FakeStore : ContentProvider() {
             answer.putBoolean("can_block", mainUser)
         } else {
             check()
-            check(method == "unblock")
-            rows.removeAll { it.getAsString(Table.COLUMN_ORIGINAL_NUMBER) == arg }
+            val found = rows.filter { it.getAsString(Table.COLUMN_ORIGINAL_NUMBER) == arg }
+            when (method) {
+                "is_blocked" -> answer.putBoolean("blocked", found.isNotEmpty())
+                "unblock" -> rows.removeAll(found)
+                else -> error(method)
+            }
         }
         return answer
     }

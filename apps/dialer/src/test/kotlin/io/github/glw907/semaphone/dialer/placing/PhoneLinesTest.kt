@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -71,8 +73,10 @@ class PhoneLinesTest {
         putIn(slot = 0)
         putIn(slot = 1)
         shadowOf(telecom).setVoicemailNumber(line(2).handle, "+19075550100")
-        assertEquals("+19075550100", lines.mailbox(line(2)))
-        assertEquals(null, lines.mailbox(line(1)))
+        assertTrue(lines.hasMailbox(line(2)))
+        assertFalse(lines.hasMailbox(line(1)))
+        shadowOf(telecom).setVoicemailNumber(line(1).handle, "")
+        assertFalse(lines.hasMailbox(line(1)))
     }
 
     @Test
@@ -81,7 +85,7 @@ class PhoneLinesTest {
         telephony.setReadPhoneStatePermission(false)
         assertEquals(emptyList<Line>(), lines.all())
         assertEquals(Signal.READY, lines.signal(null))
-        assertEquals(null, lines.mailbox(null))
+        assertFalse(lines.hasMailbox(null))
     }
 
     /** Puts a made-up SIM in the phone. Its account is the one that [line] names. */
