@@ -4,11 +4,12 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 from conftest import FIXTURES, Phones, StandIn, write_replies
 
-from semaphone import probe
+from semaphone import addon, addon_phone, check, probe
 
 REPO = Path(__file__).parents[2]
 SCRIPTS = REPO / "addon"
@@ -299,3 +300,87 @@ def test_no_command_restarts_the_phone(
         assert any(command.startswith(expected) for command in said)
     assert any("disallow_dnd" in command for command in said)
     assert not any("reboot" in command for command in said)
+
+
+LOOKUP = "shell cmd overlay lookup android android:color/system_background_{}"
+LIGHT, DARK = "#ffdfd9d1", "#ff151310"
+
+
+@pytest.fixture
+def themed(answer: Answer, monkeypatch: pytest.MonkeyPatch) -> Callable[..., StandIn]:
+    """Set up a phone with these two colors, where `check` makes only the theme's two checks."""
+    monkeypatch.setattr(check, "CHECKS", {})
+    monkeypatch.setattr(check, "NOTES", {})
+    kept = {
+        name: made
+        for name, made in addon_phone.CHECKS.items()
+        if made in (addon_phone.theme_is_there, addon_phone.colors_are_ours)
+    }
+    monkeypatch.setattr(addon_phone, "CHECKS", kept)
+
+    def write(light: str, dark: str, there: bool = True) -> StandIn:
+        missing = f"ls: {addon.THEME_PATH}: No such file or directory\n"
+        return answer(
+            {
+                f"shell ls {addon.THEME_PATH}": f"{addon.THEME_PATH}\n"
+                if there
+                else {"stderr": missing, "exit": 1},
+                LOOKUP.format("light"): f"{light}\n",
+                LOOKUP.format("dark"): f"{dark}\n",
+            }
+        )
+
+    return write
+
+
+@pytest.mark.parametrize("light", [LIGHT, f"@17170490 -> {LIGHT}"])
+def test_check_passes_for_a_theme_on_top(
+    themed: Callable[..., StandIn], capsys: pytest.CaptureFixture[str], light: str
+):
+    assert themed(light, DARK).run("check", "example", "--addon") == 0
+    assert capsys.readouterr().out == "ok add-on's theme\nok add-on's colors\n"
+
+
+def test_check_fails_for_a_missing_theme(
+    themed: Callable[..., StandIn], capsys: pytest.CaptureFixture[str]
+):
+    # The colors can't stand in for the file, so this fails even where they still read as ours.
+    assert themed(LIGHT, DARK, there=False).run("check", "example", "--addon") == 1
+    said = capsys.readouterr().out
+    assert f"FAIL add-on's theme: adb shell ls failed with exit 1: ls: {addon.THEME_PATH}" in said
+
+
+@pytest.mark.parametrize(
+    ("light", "dark", "reason"),
+    [
+        # Off, so both are LineageOS's.
+        ("#fffaf9fd", "#ff121316", "system_background_light reads #fffaf9fd, not our #DFD9D1"),
+        # Covered by LineageOS's black theme, which changes the dark colors alone.
+        (LIGHT, "#ff000000", "system_background_dark reads #ff000000, not our #151310"),
+        (LIGHT, "@17170444 -> #ff000000", "system_background_dark reads #ff000000, not our"),
+        # Our color, half clear. The phone drops the alpha's leading zero.
+        ("#fdfd9d1", DARK, "system_background_light reads #fdfd9d1, not our"),
+        ("", DARK, "system_background_light can't be read. The phone says nothing"),
+        ("TypedValue{made up}", DARK, "The phone says TypedValue{made up}"),
+    ],
+    ids=["off", "covered", "covered by a name", "half clear", "nothing", "no color"],
+)
+def test_check_fails_for_a_theme_that_is_off_or_covered(
+    themed: Callable[..., StandIn],
+    capsys: pytest.CaptureFixture[str],
+    light: str,
+    dark: str,
+    reason: str,
+):
+    assert themed(light, dark).run("check", "example", "--addon") == 1
+    said = capsys.readouterr().out
+    assert "ok add-on's theme\n" in said
+    assert "FAIL add-on's colors: " in said
+    assert reason in said
+
+
+def test_the_tools_two_colors_are_the_themes():
+    root = ElementTree.parse(REPO / "apps/theme/src/main/res/values/colors.xml").getroot()
+    colors = {color.attrib["name"]: color.text for color in root.iter("color")}
+    names = ("system_background_light", "system_background_dark")
+    assert addon_phone.BACKGROUNDS == {name: colors[name] for name in names}

@@ -405,8 +405,12 @@ What that build showed, for the finished add-on to follow:
 - **Recovery has no `awk` and no `/sbin`,** and a here-document failed there because it needs a temporary file. The
   scripts are plain shell and start with `#!/system/bin/sh`.
 - **The color setting takes one starting color** for both backgrounds and controls (`ThemeOverlayController.java`,
-  `createOverlays`). Warm backgrounds with wisteria controls therefore need a color overlay in the add-on, which the
-  trial zip doesn't have yet.
+  `createOverlays`). Warm backgrounds with wisteria controls therefore need a color overlay. The trial zip has none. The
+  finished add-on requires one, the theme, at `/product/overlay/SemaphoneTheme/SemaphoneTheme.apk`. Files there get the
+  label `system_file`, like the add-on's others (`private/file_contexts`, `lineage-24.0`).
+- **The phone can say which color it uses.** `cmd overlay lookup android android:color/system_background_light` prints it
+  as `#ffdfd9d1`, or as `@NUMBER -> #ffdfd9d1` when the color names another (`OverlayManagerShellCommand.java`,
+  `TypedValue.java`, `lineage-24.0`). `check --addon` reads two colors this way. It hasn't run on a phone.
 - **The startup screen has two files,** `bootanimation.zip` and `bootanimation-dark.zip` in `/product/media`. Replace both.
 
 `../trial/phone.py` asks whether the bootloader can be unlocked, sets the phone up after the add-on is installed, sends the

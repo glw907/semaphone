@@ -68,7 +68,24 @@ an emergency call". Our keypad may still dial an emergency number (`NewOutgoingC
 
 **Telecom lets our service open a page from the background** (`BIND_ALLOW_BACKGROUND_ACTIVITY_STARTS`, IC:412-414).
 
-*Unproved:* all of it by running: the handover after a kill, the handover after our own process ends itself, how long it
+**LineageOS's page doesn't always open by itself after the handover.** For a ringing call its notice carries a full-screen
+intent, which opens the page on a locked phone. On an unlocked one we expect a pop-up with its two answers, and haven't
+read that part. For an answered call it posts a quiet ongoing notice and opens nothing (Dialer
+`StatusBarNotifier.java:284-351`). `TelecomManager.showInCallScreen` opens the page whenever there is a call and it isn't
+showing (`TelecomServiceImpl.java:1809`, IC:2052, Dialer `InCallPresenter.java:1053-1064`). The holder of the phone role
+may call it. The caller must outlive `:call`, and a process nothing uses may be frozen after 10 seconds (Base
+`config_defaultFreezerDebounceTimeout`). Our own dead page can't ask, because a crash finishes it
+(Base `AppErrors.java:998`).
+
+**A crash before Telecom connects isn't reported to it.** The system reports a death only for a service that had
+connected. It starts ours again after about a second, and after a second crash within 2 minutes the next try may be 30
+minutes off. That wait rests on the process counting as foreground, which we didn't confirm. A service that returns null from
+`onBind` is different: Telecom drops it, posts a notice that it isn't responding, and connects LineageOS's app (IC:279-291,
+445-450, 525-537).
+
+These two were read on 2027-01-01 at Telecomm `d75099ec2`, Dialer `2ef6b575d`, and Base `5aa1254b8`.
+
+*Unproved:* all of it by running: the handover after a kill, LineageOS's page after an answered call, a start that fails, the handover after our own process ends itself, how long it
 takes, and whether the call goes on meanwhile. The spec's `skeleton` task and sitting 12 settle these.
 
 ## The emulator

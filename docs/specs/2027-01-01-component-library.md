@@ -15,8 +15,9 @@ semaphone." "We should be looking to find holes or weaknesses in the library to 
 something." Asked whether our extended Zen Kaku should be the typeface of our pages and the default on every Semaphone:
 "Yes". Asked, after three reviews, whether to go ahead with repairs to it and Nunito Sans as the fallback: "Yes."
 
-The chain builds the seven things he agreed to, the theme, and the typefaces. It works in two halves with a phone
-sitting between them, so that what feels wrong is fixed before the second half copies it:
+The chain builds the seven things he agreed to, the theme, and the typefaces. It works in two halves. A phone sitting
+was to come between them, until Geoff said on 2027-01-01: "Save the sittings for the end." Both sittings now follow the
+last task, and what feels wrong is fixed then, in both halves:
 
 1. A Kotlin part in `apps/design` for each row of "Components" in `docs/design-rules.md`, with every color, size, and
    time in one place, at both text sizes.
@@ -74,16 +75,14 @@ changes the phone. No sitting wipes anything. Sittings 1 to 9 belong to the earl
 
 | Sitting | What happens | Merged first | It worked when | The way back | Geoff's part |
 | --- | --- | --- | --- | --- | --- |
-| 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More, and the way back from each, for the fade. In the catalog, each group there so far with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off, and its letters in our typeface. In the apps used every day, small gray print, a £ price, a + phone number, a hyphenated line, and words cut off. A web page beside an app. The report page with the keyboard open. Last, the catalog is uninstalled | The first half: every task before `keys` | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, the default typeface, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The default typeface goes back to Roboto with an add-on built without that one family. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
+| 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More, and the way back from each, for the fade. In the catalog, each group of the first half with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off, and its letters in our typeface. In the apps used every day, small gray print, a £ price, a + phone number, a hyphenated line, and words cut off. A web page beside an app. The report page with the keyboard open. Last, the catalog is uninstalled | Every task | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, the default typeface, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The default typeface goes back to Roboto with an add-on built without that one family. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
 | 11 | The catalog's debug build goes on again. In each group of the second half, with "Dark" and "Larger text" turned on its "Look" page, by hand: the first second of a ringing page, Answer and Decline unlocked, the slide and the second tap locked, the keypad's letters, the months, a conversation with the keyboard open, and the grid of pictures. Slauncher and the report app are signed and installed again. Last, the catalog is uninstalled | Every task | `check` passes, and Geoff accepts each group or names what is wrong | As sitting 10 | Plug the phone in, give a yes for each step, and try each thing by hand |
 
-Sitting 10 closes #27 and #28, and sitting 11 closes the milestone. `keys` is the first task of the second half. It may
-be built before sitting 10, but its merge waits for Geoff until the sitting has passed, and no later task starts before
-that merge. If the theme fails at sitting 10 and the cause isn't found there, it is turned off and the failure is filed,
-and the second half goes on.
+Sitting 10 closes #27 and #28, and sitting 11 closes the milestone. Both come after the last task, and no merge waits
+for either. If the theme fails at sitting 10 and the cause isn't found there, it is turned off and the failure is filed.
 
 Sittings 7 to 9 haven't run. Sitting 10 comes after sitting 9's Quiet checks or in the same sitting, and doesn't repeat
-them. If sitting 9 runs after the first half, it tries the rebuilt Quiet.
+them. If sitting 9 runs after `quiet` merges, it tries the rebuilt Quiet.
 
 ## Approaches
 
@@ -331,14 +330,14 @@ with the choices that didn't pass the screen in "Choices screened out".
 The 25 tasks plan 1,845 minutes. The foundations run in series, with `fonts` and `fonts-addon` beside them, and reach
 `lists` at 535. Side by side with them, `theme` and `theme-addon` end at 425. `choices` and `keys` start beside `lists`.
 `first-screen` to `home`, `quiet`, `example`, and `typing` to `report` then run together, and the first half ends with
-`home` at 690. Sitting 10 comes there. Once `keys` merges, `calls`, `month`, `lines`, and `reading` start together,
+`home` at 690. Once `keys` merges, `calls`, `month`, `lines`, and `reading` start together,
 `talk` follows `reading`, and `close` ends the longest path at 920. Code needs only some of this order: `report` needs
 `typing`, `home` needs `first-screen`, `quiet` and `example` need `choices`, `calls` needs `keys`, and `talk` needs the
-picture from `reading`. The rest keeps apart tasks that share a file, and keeps the second half behind the sitting.
+picture from `reading`. The rest keeps apart tasks that share a file.
 Geoff approved this order on 2027-01-01 in place of the first one ("yes"). The minutes come from `task-report`, in
 `research`, "Minutes and spend". The goal's time clause is twice those minutes.
 
-No task changes a hook, a settings file, or the merge or launch script, so only `keys` waits for Geoff, for sitting 10.
+No task changes a hook, a settings file, or the merge or launch script, so none waits for Geoff.
 No two tasks that can run side by side share a file. The build skill has no close checklist, so `close` carries none.
 
 `standards:diff-reviewer` reads every task. Visual is `standards:visual-verifier`, which compares the saved pictures
@@ -748,7 +747,6 @@ installs it on a phone. The drawings are `docs/mockups/design-lists.png`, `desig
 Name: keys
 Files: `apps/design/src/**/design/keys/**`, `apps/catalog/src/**/catalog/keys/**`, `apps/catalog/src/test/snapshots/keys-*.png`
 Parent: frames
-Wait: sitting 10 has passed, or Geoff has said to go on without it
 
 The group `keys`: the grid of keys, the keypad page, the PIN page, and the time page, with the time's rules as plain
 Kotlin from "Picking a day or a time". `TimePage` also takes `onErase` and the digits that can come next, and its `save`
@@ -886,7 +884,7 @@ Start conditions:
    2027-01-01. No task installs it.
 5. No other chain is building in `apps/`. `git worktree list` showed only the main checkout on 2027-01-01.
 
-Sittings 7 to 9 needn't have passed for the chain to start. Sitting 10 must pass before `keys` merges.
+No sitting need have passed for the chain to start or to go on.
 
 This spec waives glw907/semaphone at launch check 3. The repo has no workflow, so that check has no run to read.
 
@@ -898,4 +896,4 @@ and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Ru
 docs/specs/2027-01-01-component-library.md, by building-from-specs "Chains".`
 ```
 
-The chain stops for Geoff only at `keys`, until sitting 10 has passed.
+The chain has no planned stop for Geoff. Sittings 10 and 11 follow its last task.

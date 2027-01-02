@@ -12,7 +12,8 @@ defect in the files. Fix the file first, then run the step from it.
 failed. The Hotspot button was added to step 6 on 2026-12-30 and Quiet's switch on 2026-12-31, and neither has run. On
 2026-12-30 the Do Not Disturb command left step 6, and no real call has been tested since. In step 7, microG, the
 launcher, the wallpaper, and the mail, contacts, and calendar accounts are set up. Sending mail, the rest of step 7,
-steps 8 and 9, and the photo commands are untested. The laptop tool now does part of steps 2, 4, and 7. Its commands
+steps 8 and 9, and the photo commands are untested. The add-on joined step 7 on 2027-01-01, and neither it nor the
+theme's commands have run on a phone. The laptop tool now does part of steps 2, 4, and 7. Its commands
 haven't run on a phone.
 
 | File | Holds |
@@ -189,7 +190,23 @@ the first system update. To undo them, run `pm enable org.lineageos.glimpse` and
 
    `check` exits 0 when calls ring, Slauncher is the home app with its permissions and layout, and the versions match the
    phone's record.
-5. If the phone was in use, put its old texts and calls back. Turn on airplane mode first. `--probe` tries it with made-up
+5. Install the add-on, by steps 2 to 4 of "Sitting 7, in order" in the `semaphone-build` skill. It puts our fonts and the
+   theme on the phone, and Geoff starts recovery for it. **Not yet run on a phone:** the install, and every command
+   below. The theme stays off until the first command, and the second puts it above LineageOS's own colors:
+
+   ```bash
+   adb -s "$SERIAL" shell cmd overlay enable io.github.glw907.semaphone.theme
+   adb -s "$SERIAL" shell cmd overlay set-priority io.github.glw907.semaphone.theme highest
+   uv run --project tool semaphone check PHONE --addon
+   ```
+
+   `check` exits 0 when the add-on's files are in place and the phone reads our two background colors. When it says a
+   color isn't ours, run all three again. This turns the theme off:
+
+   ```bash
+   adb -s "$SERIAL" shell cmd overlay disable io.github.glw907.semaphone.theme
+   ```
+6. If the phone was in use, put its old texts and calls back. Turn on airplane mode first. `--probe` tries it with made-up
    rows, and `--dry-run` prints the counts and changes nothing. Then run it without either:
 
    ```bash

@@ -10,3 +10,12 @@ exit = 1
 [[reply]]
 pattern = "shell sh /product/etc/semaphone/font-edit.sh .*"
 stdout = "127\n"
+
+[[reply]]
+command = "shell ls /product/overlay/SemaphoneTheme/SemaphoneTheme.apk"
+stderr = "ls: /product/overlay/SemaphoneTheme/SemaphoneTheme.apk: No such file or directory\n"
+exit = 1
+
+[[reply]]
+command = "shell cmd overlay lookup android android:color/system_background_light"
+stdout = "#fffaf9fd\n"

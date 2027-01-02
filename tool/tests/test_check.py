@@ -379,15 +379,19 @@ def test_favorites_that_cant_be_read_fail_and_show_nothing(
     )
 
 
+NOT_OURS = "system_background_light reads #fffaf9fd, not our #DFD9D1. The theme is off or covered"
 ADDON_BAD = [
     "the test app's system copy isn't privileged",
     "/product/priv-app/Probe/Probe.apk isn't the file the add-on installed",
     "/product/priv-app/Probe/Probe.apk doesn't have the label u:object_r:system_file:s0",
     "the phone's font file doesn't name our fonts",
+    None,
+    NOT_OURS,
 ]
 NO_APP = [
     *addon.SCRIPTS.values(),
     addon.ALLOWLIST_PATH,
+    addon.THEME_PATH,
     *(f"{addon.FONT_FOLDER}/{name}" for name in addon.FONTS),
 ]
 NO_LIST = (
@@ -399,7 +403,7 @@ NO_LIST = (
 @pytest.mark.parametrize(
     ("state", "reasons"),
     [
-        ("addon-good", [None] * 4),
+        ("addon-good", [None] * 6),
         ("addon-bad", ADDON_BAD),
         (
             "addon-missing",
@@ -408,6 +412,8 @@ NO_LIST = (
                 NO_LIST,
                 NO_LIST,
                 "the phone's font file doesn't name our fonts",
+                f"adb shell ls failed with exit 1: ls: {addon.THEME_PATH}: No such file or directory",
+                NOT_OURS,
             ],
         ),
     ],

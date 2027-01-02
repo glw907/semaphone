@@ -6,8 +6,8 @@ first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all te
 
 ## Next
 
-The component library comes next: `docs/specs/2027-01-01-component-library.md`, approved 2027-01-01. A chain builds its 25
-tasks in two halves and stops before the second for sitting 10. Start it with `claude-as chain` and this prompt:
+The component library comes next: `docs/specs/2027-01-01-component-library.md`, approved 2027-01-01. A chain builds its
+25 tasks, and sittings 10 and 11 follow the last one. Start it with `claude-as chain` and this prompt:
 
 ```text
 Start the chain for docs/specs/2027-01-01-component-library.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2027-01-01-component-library.md, by building-from-specs "Chains".`
@@ -16,7 +16,9 @@ Start the chain for docs/specs/2027-01-01-component-library.md by building-from-
 Until the theme is built, the first phone keeps its colors as they are (Geoff, 2027-01-01), against `settings.tsv`.
 
 The code in `apps/` still has the older look. Our Phone app follows the library. Its spec,
-`docs/specs/2027-01-01-phone-app.md`, was approved 2027-01-01, and nothing is built yet.
+`docs/specs/2027-01-01-phone-app.md`, was approved 2027-01-01, and a second chain is building it.
+Sittings 12 to 14 follow its last task. Sitting 12 runs first, because it proves that LineageOS's Phone app takes a call
+over when ours dies, and the app goes on no phone until it passes.
 
 Part one's sittings are 7 to 9, in that spec's "Task sessions and sittings", and they come after the first spec's.
 Sitting 7 tries the add-on and the test app, 8 follows a LineageOS update, and 9 tries Quiet. Part two is a second spec,
