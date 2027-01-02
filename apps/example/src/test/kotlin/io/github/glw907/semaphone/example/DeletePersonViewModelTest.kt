@@ -2,6 +2,7 @@ package io.github.glw907.semaphone.example
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -9,7 +10,12 @@ class DeletePersonViewModelTest {
     @get:Rule val mainThread = MainThread()
 
     private val people = TestPeople().apply { finishRead(listOf(anna, sam)) }
-    private val viewModel = DeletePersonViewModel(sam.id, people)
+    private lateinit var viewModel: DeletePersonViewModel
+
+    @Before
+    fun makeViewModel() {
+        viewModel = DeletePersonViewModel(sam.id, people)
+    }
 
     @Test
     fun deletesThePerson() = runTest {
@@ -17,7 +23,7 @@ class DeletePersonViewModelTest {
         viewModel.delete()
         assertEquals(Work.Going, viewModel.state.value)
         assertEquals(Reading.Done(listOf(anna, sam)), people.all.value)
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         assertEquals(Work.Done, viewModel.state.value)
         assertEquals(Reading.Done(listOf(anna)), people.all.value)
     }
@@ -25,11 +31,11 @@ class DeletePersonViewModelTest {
     @Test
     fun deletesAgainAfterAFailure() = runTest {
         viewModel.delete()
-        people.finishSave(Saving.Failed)
+        people.finishSave(SaveResult.Failed)
         assertEquals(Work.Failed, viewModel.state.value)
         assertEquals(Reading.Done(listOf(anna, sam)), people.all.value)
         viewModel.delete()
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         assertEquals(Work.Done, viewModel.state.value)
     }
 

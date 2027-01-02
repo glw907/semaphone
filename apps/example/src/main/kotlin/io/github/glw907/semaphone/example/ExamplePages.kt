@@ -9,7 +9,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data object Contacts : NavKey
 
-// A key carries the name too, so that a page has its title before anything is read.
+// A key carries the name too, so that a page has its title before anything is read. After that, the
+// page shows the name it read.
 
 @Serializable
 internal data class OnePerson(val id: Int, val name: String) : NavKey
@@ -20,7 +21,7 @@ internal data class ClearHistory(val id: Int, val name: String) : NavKey
 @Serializable
 internal data class DeletePerson(val id: Int, val name: String) : NavKey
 
-/** Every page of the app. Only this function changes the stack. */
+/** Every page of the app. No page changes the stack itself. */
 @Composable
 internal fun ExamplePages(people: People) {
     val stack = rememberPageStack(Contacts)

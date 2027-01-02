@@ -37,7 +37,7 @@ class ExamplePagesTest {
         people.finishRead(listOf(anna.copy(ringsInQuiet = true), sam))
         assertSpoken(
             "Contacts, heading",
-            "Anna, Always rings, Button, tap to open",
+            "Anna, Rings, Button, tap to open",
             "Sam, Button, tap to open"
         )
     }
@@ -45,8 +45,8 @@ class ExamplePagesTest {
     @Test
     fun theListSaysItFailedAndReadsAgain() {
         people.failRead()
-        assertSpoken("Contacts, heading", CONTACTS_FAILED, "Try again, Button")
-        tap("Try again")
+        assertSpoken("Contacts, heading", CONTACTS_FAILED, "Retry, Button")
+        tap("Retry")
         assertSpoken("Contacts, heading", "Trying…, Button, disabled")
         people.finishRead(emptyList())
         assertSpoken("Contacts, heading", "Nobody is in your contacts.")
@@ -56,23 +56,49 @@ class ExamplePagesTest {
     fun aPersonSavesAChoiceAndTheListShowsIt() {
         openSam()
         assertSpoken(*samsPage)
-        tap("Always rings")
+        tap("Rings during Quiet")
         assertLine(
-            "Always rings, Even during Quiet., state Saving…, Switch, disabled, tap to turn on"
+            "Rings during Quiet, state Saving…, Switch, disabled, tap to turn on"
         )
-        people.finishSave(Saving.Failed)
+        people.finishSave(SaveResult.Failed)
         assertLine(
-            "Always rings, Couldn't save that. Try again., state Off, Switch, tap to turn on"
+            "Rings during Quiet, Couldn't save that. Try again., state Off, Switch, tap to turn on"
         )
-        tap("Always rings")
-        people.finishSave(Saving.Done)
-        assertLine("Always rings, Even during Quiet., state On, Switch, tap to turn off")
+        tap("Rings during Quiet")
+        people.finishSave(SaveResult.Done)
+        assertLine("Rings during Quiet, state On, Switch, tap to turn off")
         back()
         assertSpoken(
             "Contacts, heading",
             "Anna, Button, tap to open",
-            "Sam, Always rings, Button, tap to open"
+            "Sam, Rings, Button, tap to open"
         )
+    }
+
+    @Test
+    fun aPersonWaitsAndReadsAgainAfterAFailure() {
+        openSam()
+        people.all.value = Reading.Waiting
+        assertSpoken("Sam, heading", "Opening…")
+        people.failRead()
+        assertSpoken(
+            "Sam, heading",
+            "Couldn't open this person. Wait a moment, then try again.",
+            "Retry, Button"
+        )
+        tap("Retry")
+        assertSpoken("Sam, heading", "Trying…, Button, disabled")
+        people.finishRead(listOf(anna, sam))
+        assertSpoken(*samsPage)
+    }
+
+    @Test
+    fun aPersonWhoIsGoneIsSaidToBeGone() {
+        openSam()
+        people.finishRead(listOf(anna))
+        assertSpoken("Sam, heading", "Sam isn't in your contacts.")
+        back()
+        assertSpoken("Contacts, heading", "Anna, Button, tap to open")
     }
 
     @Test
@@ -85,10 +111,11 @@ class ExamplePagesTest {
         // Back does nothing until the work has ended.
         back()
         assertLine("Clearing…, Button, disabled")
-        people.finishSave(Saving.Failed)
+        people.finishSave(SaveResult.Failed)
+        assertLine("It can't be undone.")
         assertLine("Couldn't clear the history. Try again.")
         tap("Clear")
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         assertLine("Clear history, There are no texts or calls., disabled")
     }
 
@@ -99,10 +126,12 @@ class ExamplePagesTest {
         assertSpoken(*deleteQuestion)
         tap("Delete")
         assertLine("Deleting…, Button, disabled")
-        people.finishSave(Saving.Failed)
+        back()
+        assertLine("Deleting…, Button, disabled")
+        people.finishSave(SaveResult.Failed)
         assertLine("Couldn't delete Sam. Try again.")
         tap("Delete")
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         assertSpoken("Contacts, heading", "Anna, Button, tap to open")
     }
 
@@ -121,8 +150,9 @@ class ExamplePagesTest {
     }
 
     @Test
-    fun backFromTheListClosesTheApp() {
+    fun backFromTheListIsLeftToTheSystem() {
         back()
+        // LineageOS keeps an activity that the home app opened, and only moves it out of sight.
         assertTrue(compose.activity.isFinishing)
     }
 
@@ -148,7 +178,7 @@ class ExamplePagesTest {
     private val samsPage =
         arrayOf(
             "Sam, heading",
-            "Always rings, Even during Quiet., state Off, Switch, tap to turn on",
+            "Rings during Quiet, state Off, Switch, tap to turn on",
             "Clear history, 12 texts and 3 calls, Button, tap to open",
             "Delete this person, Button, tap to open"
         )

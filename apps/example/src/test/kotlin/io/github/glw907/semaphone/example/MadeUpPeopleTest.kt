@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.example
 
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -31,13 +32,13 @@ class MadeUpPeopleTest {
     @Test
     fun keepsEachSave() = runTest {
         val people = readPeople()
-        assertEquals(Saving.Done, people.setRingsInQuiet(4, true))
+        assertEquals(SaveResult.Done, people.setRingsInQuiet(4, true))
         assertEquals(true, people.person(4)?.ringsInQuiet)
-        assertEquals(Saving.Failed, people.clearHistory(4))
+        assertEquals(SaveResult.Failed, people.clearHistory(4))
         assertEquals(12, people.person(4)?.texts)
-        assertEquals(Saving.Done, people.clearHistory(4))
+        assertEquals(SaveResult.Done, people.clearHistory(4))
         assertEquals(0, people.person(4)?.texts)
-        assertEquals(Saving.Done, people.delete(4))
+        assertEquals(SaveResult.Done, people.delete(4))
         assertEquals(null, people.person(4))
     }
 
@@ -47,6 +48,20 @@ class MadeUpPeopleTest {
         val page = launch { people.setRingsInQuiet(4, true) }
         runCurrent()
         page.cancel()
+        advanceUntilIdle()
+        assertEquals(true, people.person(4)?.ringsInQuiet)
+    }
+
+    @Test
+    fun aReadKeepsASaveThatEndedDuringIt() = runTest {
+        val people = MadeUpPeople(this)
+        people.readAgain()
+        advanceUntilIdle()
+        val save = launch { people.setRingsInQuiet(4, true) }
+        advanceTimeBy(500.milliseconds)
+        people.readAgain()
+        save.join()
+        assertEquals(Reading.Failed(again = true), people.all.first())
         advanceUntilIdle()
         assertEquals(true, people.person(4)?.ringsInQuiet)
     }

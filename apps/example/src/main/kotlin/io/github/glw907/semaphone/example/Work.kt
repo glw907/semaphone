@@ -8,14 +8,14 @@ import kotlinx.coroutines.launch
 internal enum class Work { None, Going, Failed, Done }
 
 /** Runs [save] once for a question, which closes when it works. A second tap does nothing. */
-internal fun MutableStateFlow<Work>.answer(scope: CoroutineScope, save: suspend () -> Saving) {
+internal fun MutableStateFlow<Work>.answer(scope: CoroutineScope, save: suspend () -> SaveResult) {
     if (value == Work.Going || value == Work.Done) return
     value = Work.Going
     scope.launch {
         value =
             when (save()) {
-                Saving.Done -> Work.Done
-                Saving.Failed -> Work.Failed
+                SaveResult.Done -> Work.Done
+                SaveResult.Failed -> Work.Failed
             }
     }
 }

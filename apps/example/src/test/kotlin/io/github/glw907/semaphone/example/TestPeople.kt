@@ -10,7 +10,7 @@ internal val anna = Person(1, "Anna", texts = 40, calls = 6)
 internal class TestPeople : People {
     override val all = MutableStateFlow<Reading<List<Person>>>(Reading.Waiting)
 
-    private val answers = Channel<Saving>(Channel.UNLIMITED)
+    private val answers = Channel<SaveResult>(Channel.UNLIMITED)
 
     /** How many saves were asked for. */
     var asked = 0
@@ -25,7 +25,7 @@ internal class TestPeople : People {
     }
 
     /** Ends the save that is going on. */
-    fun finishSave(how: Saving) {
+    fun finishSave(how: SaveResult) {
         answers.trySend(how)
     }
 
@@ -43,11 +43,11 @@ internal class TestPeople : People {
 
     override suspend fun delete(id: Int) = save { people -> people.filter { it.id != id } }
 
-    private suspend fun save(change: (List<Person>) -> List<Person>): Saving {
+    private suspend fun save(change: (List<Person>) -> List<Person>): SaveResult {
         asked++
         val how = answers.receive()
         val now = all.value
-        if (how == Saving.Done && now is Reading.Done) finishRead(change(now.value))
+        if (how == SaveResult.Done && now is Reading.Done) finishRead(change(now.value))
         return how
     }
 }

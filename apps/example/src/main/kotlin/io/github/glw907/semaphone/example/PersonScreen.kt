@@ -12,6 +12,8 @@ import io.github.glw907.semaphone.design.choices.Group
 import io.github.glw907.semaphone.design.choices.LineStatus
 import io.github.glw907.semaphone.design.choices.OnOffLine
 import io.github.glw907.semaphone.design.choices.OpenLine
+import io.github.glw907.semaphone.design.frames.PlainPage
+import io.github.glw907.semaphone.design.lists.EmptySentence
 
 @Composable
 internal fun PersonPage(
@@ -32,11 +34,15 @@ internal fun PersonPage(
     )
 }
 
-/** One person, and what can be changed about them. */
+/**
+ * One person, and what can be changed about them.
+ *
+ * @param name the title until the person is read, which may bring a newer name.
+ */
 @Composable
 internal fun PersonScreen(
     name: String,
-    state: Reading<PersonState>,
+    state: Reading<PersonState?>,
     onRingsInQuiet: (Boolean) -> Unit,
     onClearHistory: () -> Unit,
     onDelete: () -> Unit,
@@ -53,25 +59,28 @@ internal fun PersonScreen(
                 onReadAgain
             )
 
-        is Reading.Done -> Choices(name, state.value, onRingsInQuiet, onClearHistory, onDelete)
+        is Reading.Done ->
+            if (state.value == null) {
+                PlainPage(name) { EmptySentence("$name isn't in your contacts.") }
+            } else {
+                Choices(state.value, onRingsInQuiet, onClearHistory, onDelete)
+            }
     }
 }
 
 @Composable
 private fun Choices(
-    name: String,
     state: PersonState,
     onRingsInQuiet: (Boolean) -> Unit,
     onClearHistory: () -> Unit,
     onDelete: () -> Unit
-) = ChoicesPage(name) {
+) = ChoicesPage(state.person.name) {
     val person = state.person
     Group {
         OnOffLine(
-            "Always rings",
+            "Rings during Quiet",
             on = person.ringsInQuiet,
             onTap = { onRingsInQuiet(!person.ringsInQuiet) },
-            note = "Even during Quiet.",
             status = state.saving.onTheLine()
         )
     }

@@ -27,7 +27,7 @@ class PicturesTest : PictureTest() {
     fun contactsEmpty() = contacts("contacts-empty", Reading.Done(emptyList()))
 
     @Test
-    fun person() = person("person", PersonState(sam))
+    fun person() = person("person", PersonState(sam.copy(ringsInQuiet = true)))
 
     @Test
     fun personSaving() =

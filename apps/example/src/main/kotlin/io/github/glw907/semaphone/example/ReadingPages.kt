@@ -7,6 +7,8 @@ import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.frames.Words
 
+// The two pages here stand in for a part that `design` lacks. An app that needs one moves it there.
+
 /** A page whose first read is still going on. */
 @Composable
 internal fun WaitingPage(title: String) = PlainPage(title, sentence = "Opening…") {}
@@ -19,7 +21,7 @@ internal fun FailedPage(
     reading: Reading.Failed,
     onReadAgain: () -> Unit
 ) {
-    val word = if (reading.again) "Trying…" else "Try again"
+    val word = if (reading.again) "Trying…" else "Retry"
     PlainPage(title, yes = Corner(word, onReadAgain, waiting = reading.again)) {
         if (!reading.again) Words(emptyList(), warning = failure)
     }

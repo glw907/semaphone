@@ -50,7 +50,7 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit) {
             OneLine(
                 person.name,
                 onTap = { onOpen(person) },
-                right = if (person.ringsInQuiet) "Always rings" else null
+                right = if (person.ringsInQuiet) "Rings" else null
             )
         }
     }

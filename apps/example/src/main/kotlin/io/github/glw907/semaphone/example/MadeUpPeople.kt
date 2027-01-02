@@ -45,11 +45,11 @@ internal class MadeUpPeople(private val scope: CoroutineScope) : People {
 
     override suspend fun delete(id: Int) = save { people -> people.filter { it.id != id } }
 
-    private suspend fun save(change: (List<Person>) -> List<Person>): Saving = scope.async {
-        if (!works()) return@async Saving.Failed
+    private suspend fun save(change: (List<Person>) -> List<Person>): SaveResult = scope.async {
+        if (!works()) return@async SaveResult.Failed
         saved = change(saved)
         reading.update { if (it is Reading.Done) Reading.Done(saved) else it }
-        Saving.Done
+        SaveResult.Done
     }.await()
 
     private suspend fun works(): Boolean {

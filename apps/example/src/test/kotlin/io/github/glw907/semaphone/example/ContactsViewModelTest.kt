@@ -2,6 +2,7 @@ package io.github.glw907.semaphone.example
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -10,8 +11,12 @@ class ContactsViewModelTest {
 
     private val people = TestPeople()
 
-    // Made in the test itself, because it starts on the thread that the rule stands in for.
-    private val viewModel by lazy { ContactsViewModel(people) }
+    private lateinit var viewModel: ContactsViewModel
+
+    @Before
+    fun makeViewModel() {
+        viewModel = ContactsViewModel(people)
+    }
 
     @Test
     fun waitsForASlowRead() = runTest {
@@ -36,7 +41,7 @@ class ContactsViewModelTest {
     fun showsAChoiceThatAnotherPageSaved() = runTest {
         watch(viewModel.state)
         people.finishRead(listOf(anna, sam))
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         people.setRingsInQuiet(sam.id, true)
         assertEquals(
             Reading.Done(listOf(anna, sam.copy(ringsInQuiet = true))),

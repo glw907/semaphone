@@ -2,6 +2,7 @@ package io.github.glw907.semaphone.example
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -10,8 +11,12 @@ class PersonViewModelTest {
 
     private val people = TestPeople()
 
-    // Made in the test itself, because it starts on the thread that the rule stands in for.
-    private val viewModel by lazy { PersonViewModel(sam.id, people) }
+    private lateinit var viewModel: PersonViewModel
+
+    @Before
+    fun makeViewModel() {
+        viewModel = PersonViewModel(sam.id, people)
+    }
 
     @Test
     fun waitsForASlowRead() = runTest {
@@ -38,7 +43,7 @@ class PersonViewModelTest {
         people.finishRead(listOf(sam))
         viewModel.setRingsInQuiet(true)
         assertEquals(Reading.Done(PersonState(sam, Work.Going)), viewModel.state.value)
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         assertEquals(
             Reading.Done(PersonState(sam.copy(ringsInQuiet = true))),
             viewModel.state.value
@@ -50,10 +55,10 @@ class PersonViewModelTest {
         watch(viewModel.state)
         people.finishRead(listOf(sam))
         viewModel.setRingsInQuiet(true)
-        people.finishSave(Saving.Failed)
+        people.finishSave(SaveResult.Failed)
         assertEquals(Reading.Done(PersonState(sam, Work.Failed)), viewModel.state.value)
         viewModel.setRingsInQuiet(true)
-        people.finishSave(Saving.Done)
+        people.finishSave(SaveResult.Done)
         assertEquals(
             Reading.Done(PersonState(sam.copy(ringsInQuiet = true))),
             viewModel.state.value
@@ -70,10 +75,9 @@ class PersonViewModelTest {
     }
 
     @Test
-    fun keepsTheLastOfAPersonWhoIsDeleted() = runTest {
+    fun saysThatNobodyIsThere() = runTest {
         watch(viewModel.state)
-        people.finishRead(listOf(anna, sam))
         people.finishRead(listOf(anna))
-        assertEquals(Reading.Done(PersonState(sam)), viewModel.state.value)
+        assertEquals(Reading.Done(null), viewModel.state.value)
     }
 }

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- No backup, because the people are made up. An app with data to keep decides for itself. -->
   <application
       android:name=".ExampleApp"
       android:allowBackup="false"
       android:label="Example"
       android:theme="@style/Semaphone">
+    <!-- Kept out of the recent apps, like the report app and the catalog. -->
     <activity
         android:name=".ExampleActivity"
         android:excludeFromRecents="true"
