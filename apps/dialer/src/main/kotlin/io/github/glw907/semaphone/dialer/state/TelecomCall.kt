@@ -56,16 +56,19 @@ internal class TelecomCall(private val call: Call, findCountry: () -> String) : 
     }
 }
 
-/** Answers a wish for pictures in the middle of a call with the sound alone. */
+/**
+ * Answers a wish for pictures in the middle of a call with the sound alone. Any profile here can be
+ * null, because Telecom passes on what the carrier, or the app that carries the call, sent.
+ */
 internal class SoundOnly(private val video: InCallService.VideoCall) :
     InCallService.VideoCall.Callback() {
-    override fun onSessionModifyRequestReceived(videoProfile: VideoProfile) =
+    override fun onSessionModifyRequestReceived(videoProfile: VideoProfile?) =
         video.sendSessionModifyResponse(VideoProfile(VideoProfile.STATE_AUDIO_ONLY))
 
     override fun onSessionModifyResponseReceived(
         status: Int,
-        requestedProfile: VideoProfile,
-        responseProfile: VideoProfile
+        requestedProfile: VideoProfile?,
+        responseProfile: VideoProfile?
     ) = Unit
 
     override fun onCallSessionEvent(event: Int) = Unit
@@ -76,7 +79,7 @@ internal class SoundOnly(private val video: InCallService.VideoCall) :
 
     override fun onCallDataUsageChanged(dataUsage: Long) = Unit
 
-    override fun onCameraCapabilitiesChanged(capabilities: VideoProfile.CameraCapabilities) = Unit
+    override fun onCameraCapabilitiesChanged(capabilities: VideoProfile.CameraCapabilities?) = Unit
 }
 
 private fun reportOf(details: Call.Details, country: () -> String): Report {
@@ -96,7 +99,7 @@ private fun reportOf(details: Call.Details, country: () -> String): Report {
         canHold = details.can(Call.Details.CAPABILITY_HOLD),
         silenced = isSilenced(details.extras),
         endsLive = endsLive(details.extras),
-        // In any other state the list is not Telecom's. The app that placed the call can write one.
+        // Telecom writes the list when it asks. Before that, the app that placed the call can.
         lines = if (details.state == Call.STATE_SELECT_PHONE_ACCOUNT) {
             linesIn(details.intentExtras)
         } else {

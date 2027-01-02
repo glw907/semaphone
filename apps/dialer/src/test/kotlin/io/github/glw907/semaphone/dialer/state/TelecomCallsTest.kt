@@ -118,6 +118,18 @@ class TelecomCallsTest {
         )
         assertEquals(listOf(VideoProfile.STATE_AUDIO_ONLY), answers)
     }
+
+    /** Telecom passes these on as the carrier sent them, and a null among them ended the call. */
+    @Test
+    fun anEmptyReportAboutPicturesIsPassedOver() {
+        val answers = mutableListOf<Int>()
+        val reports: InCallService.VideoCall.Callback = SoundOnly(
+            FakeVideo { answers += it.videoState }
+        )
+        reports.onSessionModifyResponseReceived(0, null, null)
+        reports.onCameraCapabilitiesChanged(null)
+        assertEquals(emptyList<Int>(), answers)
+    }
 }
 
 /** The pictures of a call. It passes on what the phone answers, and does nothing else. */
