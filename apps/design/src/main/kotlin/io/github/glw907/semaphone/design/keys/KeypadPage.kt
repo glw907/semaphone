@@ -44,12 +44,17 @@ fun KeypadPage(
         yes.takeIf { number.isNotEmpty() },
         no
     ) {
-        if (number.isEmpty()) Title("Keypad") else DialedNumber(number)
+        DialedNumber(number)
     }
 }
 
+/** What is typed, in the place of the title "Keypad", which shows while there is nothing. */
 @Composable
-private fun DialedNumber(number: String) {
+internal fun DialedNumber(number: String) {
+    if (number.isEmpty()) {
+        Title("Keypad")
+        return
+    }
     InkText(
         number,
         DialedStyle,

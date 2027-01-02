@@ -86,10 +86,10 @@ fun InkText(
                             InkEdge.Right -> size.width - line.right
                             InkEdge.LongestRight -> size.width - widest - line.left
                         }
-                    // Only the first and last lines may reach past their own height.
+                    // Each line's strip starts where the ink of the line above it ends.
                     clipRect(
                         left = -size.width,
-                        top = if (index == 0) -size.height else line.top,
+                        top = if (index == 0) -size.height else lines[index - 1].bottom,
                         right = 2 * size.width,
                         bottom = if (index == lines.lastIndex) 2 * size.height else line.bottom
                     ) {
@@ -108,8 +108,8 @@ fun InkText(
     )
 }
 
-/** Where one line's ink starts and ends, and its height, in pixels from the text's corner. */
-private class LineInk(val left: Float, val right: Float, val top: Float, val bottom: Float)
+/** Where one line's ink starts, ends, and stops below, in pixels from the text's corner. */
+private class LineInk(val left: Float, val right: Float, val bottom: Float)
 
 private fun inkOfLines(
     result: TextLayoutResult,
@@ -132,8 +132,11 @@ private fun inkOfLines(
         LineInk(
             left = result.getLineLeft(line) + ink.left * size + overhang,
             right = result.getLineRight(line) - ink.right * size,
-            top = result.getLineTop(line),
-            bottom = result.getLineBottom(line)
+            // In a large name set close, the foot of a "p" reaches below the line's own height.
+            bottom = maxOf(
+                result.getLineBottom(line),
+                ceil(result.getLineBaseline(line) + ink.foot * size)
+            )
         )
     }
 }
