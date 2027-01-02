@@ -1,5 +1,7 @@
 package io.github.glw907.semaphone.design.first
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.FirstBaseline
@@ -7,6 +9,22 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.glw907.semaphone.design.sizes
+
+/** Where the time stands on the first screen and while an alarm rings, from the display's top. */
+internal val ClockBaseline = 211.dp
+
+/** Where the day stands under the time. Larger text moves it down. */
+internal val dayBaseline: Dp
+    @Composable @ReadOnlyComposable
+    get() = if (sizes.day.fontSize > 25.sp) 269.dp else 265.dp
+
+/** Where the date stands under the day. Larger text sets the two further apart. */
+internal val dateBaseline: Dp
+    @Composable @ReadOnlyComposable
+    get() = if (sizes.day.fontSize > 25.sp) 311.dp else 301.dp
 
 /**
  * Stands the words in this on a baseline this far from its top. Compose's `paddingFromBaseline`

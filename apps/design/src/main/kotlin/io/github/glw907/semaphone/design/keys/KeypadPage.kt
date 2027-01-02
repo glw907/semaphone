@@ -13,8 +13,8 @@ import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.SpaceOverTitle
 import io.github.glw907.semaphone.design.frames.Title
-import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.ink.InkText
+import io.github.glw907.semaphone.design.serif
 
 /**
  * The page for typing a phone number. The number takes the place of the title "Keypad" from its

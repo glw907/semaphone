@@ -32,6 +32,29 @@ internal fun sans(
     lineHeightStyle = Centered
 )
 
+/**
+ * Words in the serif on lines of [line], which can be lower than the typeface is tall. Compose then
+ * makes the first and last lines too tall, unless it trims them. On a higher line, trimming would
+ * take away the space above and below.
+ */
+internal fun serif(size: TextUnit, line: TextUnit): TextStyle {
+    val isLow = line.value < size.value * SERIF_HEIGHT
+    return TextStyle(
+        fontFamily = Serif,
+        fontSize = size,
+        lineHeight = line,
+        lineHeightStyle =
+            LineHeightStyle(
+                LineHeightStyle.Alignment.Center,
+                if (isLow) LineHeightStyle.Trim.Both else LineHeightStyle.Trim.None,
+                LineHeightStyle.Mode.Tight
+            )
+    )
+}
+
+/** From the top of the serif's tallest letters to the foot of its lowest, as part of its size. */
+private const val SERIF_HEIGHT = 1.448f
+
 internal val TimeStyle =
     TextStyle(
         fontFamily = Serif,
@@ -45,53 +68,6 @@ internal val TimeStyle =
                 LineHeightStyle.Mode.Tight
             )
     )
-val DateStyle =
-    TextStyle(
-        fontFamily = Sans,
-        fontSize = 25.sp,
-        lineHeight = 35.sp,
-        lineHeightStyle = Centered
-    )
-
-/** What the first screen says under the date, about something that is on. */
-val UnderDateStyle = DateStyle.copy(fontWeight = FontWeight.Medium)
-val BatteryStyle = TextStyle(fontFamily = Sans, fontSize = 20.sp)
 
 /** An app's name on the first screen. */
-val AppNameStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp)
-
-/** The word "More", on the first screen and as the title of the page it opens. */
-internal val MoreStyle =
-    TextStyle(
-        fontFamily = Sans,
-        fontSize = 28.sp,
-        lineHeight = 57.sp,
-        lineHeightStyle = Centered
-    )
-
-/** A settings page's title. [SettingsPage] sets it on its line. */
-internal val TitleStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp)
-
-/** A title wider than [TitleWidest]. */
-internal val LongTitleStyle = TitleStyle.copy(fontSize = 40.sp)
-
-/** The name of a line on a settings page. */
-internal val LineNameStyle = TextStyle(fontFamily = Sans, fontSize = 34.sp)
-
-/** The word at the right of a line on a settings page. */
-internal val LineWordStyle = TextStyle(fontFamily = Sans, fontSize = 23.sp)
-
-/** What a person types on a settings page. */
-internal val TypedStyle =
-    TextStyle(
-        fontFamily = Sans,
-        fontSize = 28.sp,
-        lineHeight = 42.sp,
-        lineHeightStyle = Centered
-    )
-
-/** The note under a line on a settings page. */
-internal val NoteStyle = TextStyle(fontFamily = Sans, fontSize = 20.sp)
-
-/** An app's name in the list under More. */
-val ListNameStyle = TextStyle(fontFamily = Serif, fontSize = 30.sp)
+internal val AppNameStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp)

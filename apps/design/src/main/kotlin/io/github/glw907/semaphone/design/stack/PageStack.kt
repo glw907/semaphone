@@ -21,8 +21,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.SettingsPage
 import io.github.glw907.semaphone.design.Times
+import io.github.glw907.semaphone.design.frames.PlainPage
 
 /**
  * The pages of one activity. It draws the last of [stack], and fades when that changes. Back takes
@@ -125,7 +125,7 @@ private fun pageFade(): ContentTransform =
 
 @Composable
 private fun PageStackPreviewPage(dark: Boolean) = PreviewPage(dark) {
-    PageStack(remember { mutableStateListOf("Cities", "Lisbon") }) { SettingsPage(it) {} }
+    PageStack(remember { mutableStateListOf("Cities", "Lisbon") }) { PlainPage(it) {} }
 }
 
 @Preview(widthDp = 411, heightDp = 914)

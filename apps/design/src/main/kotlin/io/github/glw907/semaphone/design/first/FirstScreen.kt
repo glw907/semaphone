@@ -19,7 +19,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.glw907.semaphone.design.AppNameStyle
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.cameraHole
@@ -42,20 +41,15 @@ internal fun FirstScreen(
     rise: () -> Float,
     modifier: Modifier = Modifier
 ) {
-    val isLarger = sizes.day.fontSize > 25.sp
-    val dayBaseline = if (isLarger) 269.dp else 265.dp
-    val dateBaseline = if (isLarger) 311.dp else 301.dp
-
     fun Modifier.fadingAt(baseline: Dp) = fading { firstScreenAlpha(rise(), baseline) }
 
-    fun Modifier.atMargin(baseline: Dp) =
-        fadingAt(baseline).padding(start = PageMargin).standingOn(baseline)
+    fun Modifier.at(baseline: Dp) = fadingAt(baseline).standingOn(baseline)
     Box(modifier.fillMaxSize()) {
         look.battery?.let { BatteryWords(it, Modifier.fadingAt(ClockBaseline)) }
-        Clock(look.time, Modifier.atMargin(ClockBaseline))
+        Clock(look.time, Modifier.at(ClockBaseline))
         val gray = colors.secondText
-        InkText(look.day, sizes.day, Modifier.atMargin(dayBaseline), gray)
-        InkText(look.date, sizes.day, Modifier.atMargin(dateBaseline), gray)
+        InkText(look.day, sizes.day, Modifier.at(dayBaseline).padding(start = PageMargin), gray)
+        InkText(look.date, sizes.day, Modifier.at(dateBaseline).padding(start = PageMargin), gray)
         look.apps.forEachIndexed { index, app ->
             val baseline = LowBaseline - NameStep * (look.apps.size - index)
             FirstApp(
@@ -115,8 +109,6 @@ internal fun heightOfLetter(character: Char, style: TextStyle): Dp {
     val share = remember(character, typeface) { heightOf(character, typeface) }
     return with(LocalDensity.current) { (style.fontSize * share).toDp() }
 }
-
-private val ClockBaseline = 211.dp
 
 /** From the top of a line that can be tapped to the baseline of its words. */
 internal val RowBaseline = 56.8.dp

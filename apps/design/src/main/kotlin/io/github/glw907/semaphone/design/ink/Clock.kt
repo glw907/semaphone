@@ -1,19 +1,21 @@
 package io.github.glw907.semaphone.design.ink
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TimeStyle
 import io.github.glw907.semaphone.design.colors
 
 /**
- * The time in the largest type. Its first digit's ink starts at the left of its place, and each
- * pair of characters has its own space between, so that the time looks evenly set.
+ * The time in the largest type, at the page's left margin. Each pair of characters has its own
+ * space between, so that the time looks evenly set.
  *
  * ```
- * Clock("2:29", Modifier.padding(start = PageMargin).paddingFromBaseline(top = 211.dp))
+ * Clock("2:29", Modifier.paddingFromBaseline(top = 211.dp))
  * ```
  *
  * @param time digits and a colon, such as `2:29`. A screen reader reads it as it is.
@@ -31,7 +33,14 @@ fun Clock(time: String, modifier: Modifier = Modifier) {
             }
         }
     val width = if (time.isEmpty()) 0f else lefts.last() + characters.last().width
-    PlacedText(time, time, TimeStyle.copy(color = colors.mainText), lefts, width, modifier)
+    PlacedText(
+        time,
+        time,
+        TimeStyle.copy(color = colors.mainText),
+        lefts,
+        width,
+        modifier.padding(start = PageMargin)
+    )
 }
 
 /** What a digit adds to the space beside it, in thousandths of the text's size. */

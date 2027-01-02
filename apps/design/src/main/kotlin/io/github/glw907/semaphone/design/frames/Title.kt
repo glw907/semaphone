@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.ink.InkText
+import io.github.glw907.semaphone.design.serif
 
 /**
  * A page's title, with its first letter's ink on the margin. One too long for its line is set

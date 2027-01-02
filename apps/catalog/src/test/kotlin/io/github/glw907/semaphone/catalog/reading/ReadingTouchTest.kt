@@ -33,10 +33,10 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.choices.OpenLine
 import io.github.glw907.semaphone.design.frames.Corner
+import io.github.glw907.semaphone.design.given
 import io.github.glw907.semaphone.design.reading.Picture
 import io.github.glw907.semaphone.design.reading.PicturesPage
 import io.github.glw907.semaphone.design.reading.TextPage
@@ -187,7 +187,7 @@ class ReadingTouchTest {
 
     @Composable
     private fun Lines(onUnder: () -> Unit = {}) = TextPage("Lines", LINES) {
-        OpeningLine("Under", "", onUnder)
+        OpenLine("Under", onTap = onUnder)
     }
 
     @Test
@@ -222,7 +222,7 @@ class ReadingTouchTest {
     fun whatIsCutOffUnderATextTakesNoTap() {
         var taps = 0
         // Twelve lines and their spaces end at 804, so what is under them is cut off at 862.
-        show { TextPage("Lines", LINES.take(12)) { OpeningLine("Under", "", { taps++ }) } }
+        show { TextPage("Lines", LINES.take(12)) { OpenLine("Under", onTap = { taps++ }) } }
         touch { click(at(100, 845)) }
         assertEquals(0, taps)
     }
@@ -311,7 +311,7 @@ class ReadingTouchTest {
         val text = List(40) { "Line ${it + 1}" }.joinToString("\n")
         compose.setContent {
             PreviewPage(dark = false, keyboard = keyboard) {
-                wisteria = colors.wisteria
+                wisteria = given.wisteria
                 WritingPage("Lines", text, onType = {}, yes = Corner("Save", onTap = {}))
             }
         }

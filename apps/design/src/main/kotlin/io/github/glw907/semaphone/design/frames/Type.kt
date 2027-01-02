@@ -9,35 +9,10 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
-import io.github.glw907.semaphone.design.TitleStyle
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
-
-/**
- * Words in the serif on lines of [line], which can be lower than the typeface is tall. Compose then
- * makes the first and last lines too tall, unless it trims them. On a higher line, trimming would
- * take away the space above and below.
- */
-internal fun serif(size: TextUnit, line: TextUnit): TextStyle {
-    val isLow = line.value < size.value * SERIF_HEIGHT
-    return TitleStyle.copy(
-        fontSize = size,
-        lineHeight = line,
-        lineHeightStyle =
-            LineHeightStyle(
-                LineHeightStyle.Alignment.Center,
-                if (isLow) LineHeightStyle.Trim.Both else LineHeightStyle.Trim.None,
-                LineHeightStyle.Mode.Tight
-            )
-    )
-}
-
-/** From the top of the serif's tallest letters to the foot of its lowest, as part of its size. */
-private const val SERIF_HEIGHT = 1.448f
 
 /**
  * These words with each "…" written as three dots. The serif draws its own "…" at the middle of the

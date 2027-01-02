@@ -68,7 +68,7 @@ fun TimePage(
     ) {
         Title(title)
         Box(Modifier.padding(top = SpaceOverTime).fillMaxWidth().height(TimeHeight)) {
-            BigDigits(time, time.ifEmpty { "No time" }, Modifier.padding(start = PageMargin))
+            BigDigits(time, time.ifEmpty { "No time" })
             if (half != null) HalfWord(half, onHalf)
         }
         SentenceOverKeys(says, Modifier.padding(top = SpaceOverSentence), mistake)

@@ -24,7 +24,7 @@ class RingingPagesTest {
         val now = calls.all.value
         compose.setContent { Page { RingingPages(now, calls) } }
 
-        compose.onNodeWithText("Answer. Calling you").performClick()
+        compose.onNodeWithText("Answer").performClick()
         compose.onNodeWithText("Decline").performClick()
 
         assertEquals(listOf(1), calls.answered)

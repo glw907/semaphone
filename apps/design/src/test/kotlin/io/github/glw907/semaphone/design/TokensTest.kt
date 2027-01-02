@@ -73,7 +73,7 @@ class TokensTest {
         assertEquals(120, Times.SHORTEST_MOVE)
         assertEquals(100, Times.TINT)
         assertEquals(1000, Times.TAP_GUARD)
-        assertEquals(500f, FlickSpeed.value)
+        assertEquals(500f, Times.Flick.value)
     }
 
     @Test

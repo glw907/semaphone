@@ -721,17 +721,3 @@ evidence and which are judgment. Where beauty and ease of use pull apart, ease o
 | A More that changes size on its way up | It is one word in two places, so it stays one size |
 | A line running from More's title to the right margin | It draws more attention than the apps |
 
-## What the apps don't match yet
-
-The code in `apps/` was built to the older rules. The component library, which is the next milestone in `BACKLOG.md`,
-brings it level. Until then, follow this file and not the code for anything in this table.
-
-| In the code | In these rules |
-| --- | --- |
-| Settings names are 34 on lines of 64, with gaps of 44 | 28 on lines of 60, with gaps of 46, or a list with thin lines |
-| One text size | Two, with a "Larger text" line in Display |
-| A long list fades over 56 at its end | Whole entries and an arrow |
-| No corner word, question page, slider, keypad, conversation, or list entry of two or three lines | All of them |
-| Quiet and Report a problem are drawn the older way | As in the pictures |
-| The first screen and More have their older sizes, spacing, and movement | [The first screen and More](#the-first-screen-and-more) |
-| Opening an app uses Android's movement | The 150 ms fade |

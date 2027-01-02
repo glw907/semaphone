@@ -27,10 +27,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.catalog.frames.spoken
-import io.github.glw907.semaphone.design.Colors
+import io.github.glw907.semaphone.design.Given
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.Corner
+import io.github.glw907.semaphone.design.given
 import io.github.glw907.semaphone.design.keys.Key
 import io.github.glw907.semaphone.design.keys.KeyGrid
 import io.github.glw907.semaphone.design.keys.KeypadPage
@@ -55,13 +55,13 @@ class KeysTouchTest {
     /** Each key as it acts, with "lift" for a call to `onLift`. */
     private val log = mutableListOf<String>()
 
-    /** The colors that the page on the display is drawn in. */
-    private lateinit var palette: Colors
+    /** What the page on the display gave its parts. */
+    private lateinit var read: Given
 
     private fun show(page: @Composable BoxScope.() -> Unit) {
         compose.setContent {
             PreviewPage(dark = false) {
-                palette = colors
+                read = given
                 page()
             }
         }
@@ -251,8 +251,8 @@ class KeysTouchTest {
     @Test
     fun aKeyThatDoesNothingIsLighter() {
         show { KeyGrid(listOf(Key("1"), Key("2", isOn = false)), columns = 1, onKey = {}) }
-        assertEquals("the key that is on", true, shows(palette.mainText, 0, 104))
-        assertEquals("the key that is off", false, shows(palette.mainText, 104, 208))
+        assertEquals("the key that is on", true, shows(read.mainText, 0, 104))
+        assertEquals("the key that is off", false, shows(read.mainText, 104, 208))
     }
 
     @Test
@@ -346,12 +346,12 @@ class KeysTouchTest {
         }
         tap(340, 812)
         assertLog("save")
-        assertEquals("ochre before the mistake", false, shows(palette.ochre))
+        assertEquals("ochre before the mistake", false, shows(read.ochre))
         isMistake = true
         compose.waitForIdle()
         tap(340, 812)
         assertLog("save")
-        assertEquals("ochre after it", true, shows(palette.ochre))
+        assertEquals("ochre after it", true, shows(read.ochre))
     }
 
     @Test

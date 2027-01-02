@@ -11,11 +11,19 @@ It isn't ready to use. `trial` holds throwaway apps that test the risky parts on
 - `.claude/skills/provisioning-a-phone/`: how a phone is set up today, by hand and by script.
 - `tool/`: the laptop tool that installs, checks, copies, and updates a phone.
 - `apps/slauncher/`: Slauncher, the home screen.
+- `apps/dialer/`: our Phone app.
 - `apps/report/`: the app that reports a problem as a public GitHub issue.
+- `apps/design/`: the shared parts that every screen is drawn with, such as a list page. `docs/parts.md` lists them.
+- `apps/phone/`: the calls that Slauncher makes to LineageOS, such as the one that reads the battery.
+- `apps/theme/`: our colors for LineageOS's own screens. The add-on, in `addon/`, puts them on a phone.
+- `apps/catalog/`: an app that shows each part in its states.
+- `apps/example/`: a small contacts app with made-up people, to copy from when you build an app.
 - `apps/probe/`: a test app that shows which system calls work on a phone.
 - `addon/`: the add-on, which puts Semaphone's parts into LineageOS and survives its updates.
 - `trial/`: the throwaway home screen and settings app.
 - `docs/apps.md`: the apps seen working on a Semaphone.
+
+To change the code, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Run the laptop tool
 

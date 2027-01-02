@@ -24,7 +24,7 @@ class DuringPagesTest {
         val now = calls.all.value
         compose.setContent { Page { DuringPages(now, calls, onLeave = {}) } }
 
-        compose.onNodeWithText("End. In a call").performClick()
+        compose.onNodeWithText("End").performClick()
 
         assertEquals(listOf(1), calls.ended)
     }

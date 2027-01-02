@@ -27,6 +27,7 @@ import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
 import io.github.glw907.semaphone.design.keyboardHeight
 import io.github.glw907.semaphone.design.pressTint
+import io.github.glw907.semaphone.design.serif
 
 /**
  * A word in a bottom corner of a page, and what a tap on it does.
