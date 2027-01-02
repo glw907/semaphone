@@ -496,13 +496,14 @@ The catalog module follows `research`, "How the catalog is laid out": an index o
 ### Task 6: `tokens`
 
 Name: tokens
-Files: `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/*.kt`, `apps/design/src/test/kotlin/io/github/glw907/semaphone/design/*.kt`, `apps/design/src/main/res/**`, `apps/design/src/testFixtures/**`, `apps/.editorconfig`, `apps/catalog/src/**/catalog/tokens/**`, `apps/catalog/src/test/snapshots/tokens-*.png`
+Files: `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/*.kt`, `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/stack/PageStack.kt`, `apps/design/build.gradle.kts`, `apps/design/src/test/kotlin/io/github/glw907/semaphone/design/*.kt`, `apps/design/src/main/res/**`, `apps/design/src/testFixtures/**`, `apps/.editorconfig`, `apps/catalog/src/**/catalog/tokens/**`, `apps/catalog/src/test/snapshots/tokens-*.png`
 Parent: stack
 
 Built as `research`, "Tokens", gives it: the nine color roles, `Page` with `larger`, `cameraHole`, and `keyboard`,
 `LocalSizes`, `Times`, and the flick speed of 500. `PictureTest` gains `twoPictures`. The old parts keep their look, so
 no app's picture changes. The catalog's pages show each text color and each pair of sizes as lines of words. The
-drawings are `docs/mockups/design-larger-text.png` and `design-at-night.png`.
+drawings are `docs/mockups/design-larger-text.png` and `design-at-night.png`. `PageStack` takes its fade from `Times`.
+The build file names the XML files that `TokensTest` reads as inputs of the test.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -564,13 +565,14 @@ Parent: tokens
 
 The group `ink`: text placed by the visible edge of its letters, at the left and the right, by its baseline, and over
 two lines, then `Clock` with its spacing for each pair of characters, and `BigDigits` with a fixed space for each digit.
-The rules are "Measures", "Long names", and "Letters and digits". `inkBox`, in the test fixtures, reads a saved picture.
-`EdgeText.kt` stays until `close`. The drawings are `docs/mockups/design-the-first-screen.png` and `design-clock.png`.
+The rules are "Measures", "The first screen and More", "Long names", and "Letters and digits". `inkBox`, in the test
+fixtures, reads a saved picture. `EdgeText.kt` stays until `close`. The drawings are
+`docs/mockups/design-the-first-screen.png` and `design-clock.png`.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The spacing and the measuring are right | `(cd apps && ./gradlew -q :design:testDebugUnitTest --tests '*.ink.*')` | No tests | Exit 0. The clock's spacing for each pair. `inkBox` on a picture the test made |
-| 2 | Ink sits at its measures | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.ink.*')` | No project | Exit 0. In the saved pictures, at both sizes and within 0.5 dp of "Measures": the clock's left edge and foot, a word's right edge, a two-line name's baselines. A changed digit moves no other digit. The spoken words of `Clock` and `BigDigits` |
+| 1 | The spacing and the measuring are right | `(cd apps && ./gradlew -q :design:testDebugUnitTest --tests '*.ink.*')` | No tests | Exit 0. The clock's spacing for each pair. `inkBox` on pixels the test made |
+| 2 | Ink sits at its measures | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.ink.*')` | No project | Exit 0. In the saved pictures, at both sizes and within 0.5 dp of the rules: the clock's left edge, its foot from where the test places it, a word's right edge, a two-line name's baselines. A changed digit moves no other digit. The spoken words of `Clock` and `BigDigits` |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/ink-*.png \| wc -l` | `0` | 2 to 12 |
 
 ### Task 10: `frames`
@@ -580,13 +582,13 @@ Files: `apps/design/src/**/design/frames/**`, `apps/catalog/src/**/catalog/frame
 Parent: ink
 
 The group `frames`: the title, the sentence under it, words to read, the progress line, the plain page, the question
-page, corner words, the plain layout parts, and the internal tap row, tint, and tap guard. The rules are "Measures",
-"Where actions go", and "Touch". Every later group copies this one's shape. The drawings are
+page, corner words, the plain layout parts, and the internal tap row, tint, tap guard, and small arrow for more. The
+rules are "Measures", "Where actions go", and "Touch". Every later group copies this one's shape. The drawings are
 `docs/mockups/design-questions.png` and `design-waiting.png`.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The frames behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.frames.*')` | No project | Exit 0. A tap acts when the finger lifts, and not when it slides off. The tint stays at least 100 ms. A guarded page ignores taps in its first second and takes one after. Back on a question page is its `no`. A waiting corner word takes no tap. Each part's spoken words. The title's and the corner words' ink within 0.5 dp of "Measures", at both sizes |
+| 1 | The frames behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.frames.*')` | No project | Exit 0. A tap acts when the finger lifts, and not when it slides off. The tint stays at least 100 ms. Back on a question page is its `no`. A waiting corner word takes no tap. Each part's spoken words. The title's and the corner words' ink within 0.5 dp of "Measures", at both sizes |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/frames-*.png \| wc -l` | `0` | 2 to 16 |
 
 ### Task 11: `lists`
@@ -617,7 +619,7 @@ The group `choices`: the page of choices, groups and their headings, and the sev
 as `LineStatus`. The rules are "List or choices", "What goes at the right of a line", and "When something fails". The
 drawings are `docs/mockups/design-choices.png` and `design-waiting.png`. A note wraps onto as many lines as it needs,
 and each line after the first adds 28, or 33 with Larger text. The middle of the arrow is level with the middle of the
-value beside it, as in the drawing.
+value beside it, as in the drawing. A page of choices too long for the screen scrolls, with the small arrow for more.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -715,7 +717,7 @@ on" in `docs/mockups/design-choices.png`, and "Morning starts" in `design-lists.
 | 1 | Quiet has a separate task | `grep -c 'taskAffinity' apps/slauncher/src/main/AndroidManifest.xml` | `0` | `1` |
 | 2 | The second activity is gone | `grep -rl 'MorningActivity' apps/slauncher/src \| wc -l` | `4` | `0` |
 | 3 | Back and the stack are right | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*QuietStackTest')` | No tests | Exit 0. Back at Quiet finishes the activity. Back at "Morning starts" returns to Quiet. `onNewIntent` leaves the stack at Quiet alone. Both pages are there after `recreate()`. `onResume` reads Quiet again |
-| 4 | The manifest's promises hold | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*QuietManifestTest')` | Exit 0 | Exit 0, with a new test that Quiet's affinity differs from the package's, and every test of today still in it |
+| 4 | The manifest's promises hold | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*QuietManifestTest')` | Exit 0 | Exit 0, with a new test that Quiet's affinity differs from the package's, and every test of today still in it, less the line for `MorningActivity` |
 | 5 | Quiet's pages are drawn twice in each state | `ls apps/slauncher/src/test/snapshots/{quiet,morning}-*.png` | Four paths | 4 to 12 paths: a `-light` and a `-dark-larger` for each state, and no other. Quiet's note shows whole, and the arrow beside a time is level with it |
 
 ### Task 18: `example`
@@ -736,7 +738,7 @@ installs it on a phone. The drawings are `docs/mockups/design-lists.png`, `desig
 | --- | --- | --- | --- | --- |
 | 1 | The example's tests pass | `(cd apps && ./gradlew -q :example:testDebugUnitTest)` | No project | Exit 0. Each ViewModel, with a load that is slow, one that fails and is tried again, and a choice that is saved. Back from each page. The stack after `recreate()`. Each page's spoken words |
 | 2 | The module is in the build | `grep -c ':example' apps/settings.gradle.kts` | `0` | `1` |
-| 3 | Each page is drawn twice in each state | `ls apps/example/src/test/snapshots/*.png \| wc -l` | `0` | 8 to 12 |
+| 3 | Each page is drawn twice in each state | `ls apps/example/src/test/snapshots/*.png \| wc -l` | `0` | 8 to 20 |
 
 ### Task 19: `keys`
 
@@ -746,13 +748,15 @@ Parent: frames
 Wait: sitting 10 has passed, or Geoff has said to go on without it
 
 The group `keys`: the grid of keys, the keypad page, the PIN page, and the time page, with the time's rules as plain
-Kotlin from "Picking a day or a time". The drawings are the keypad in `docs/mockups/design-typing.png`, picking a time
-in `design-clock.png`, and a wrong PIN in `design-waiting.png`.
+Kotlin from "Picking a day or a time". `TimePage` also takes `onErase` and the digits that can come next, and its `save`
+may be null. Before the merge, the branch takes in `main`, and the gate passes again on the new head. The drawings are
+the keypad in `docs/mockups/design-typing.png`, picking a time in `design-clock.png`, and a wrong PIN in
+`design-waiting.png`.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | The time's rules hold | `(cd apps && ./gradlew -q :design:testDebugUnitTest --tests '*.keys.*')` | No tests | Exit 0, with a test for each rule of "Picking a day or a time" that concerns a time |
-| 2 | The keys behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.keys.*')` | No project | Exit 0. Each key acts once, on lift, and is at least 48 dp each way. The PIN page shows and speaks how many digits are typed and never a digit. A time that can't be right turns the sentence ochre and stops "Save". Each page's spoken words. Digits' ink within 0.5 dp of the drawing's grid |
+| 2 | The keys behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.keys.*')` | No project | Exit 0. Each key acts once, on lift, and is at least 48 dp each way. The PIN page shows and speaks how many digits are typed and never a digit. A time that can't be right turns the sentence ochre and stops "Save". "Save" shows only for a whole time. A digit that can't come next is lighter and does nothing. Each page's spoken words. Digits' ink within 0.5 dp of the drawing's grid |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/keys-*.png \| wc -l` | `0` | 2 to 18 |
 
 ### Task 20: `calls`
@@ -784,7 +788,7 @@ The group `month`: the page of months, from made-up dates. The rule is "Picking 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | A month's days fall on the right weekdays | `(cd apps && ./gradlew -q :design:testDebugUnitTest --tests '*.month.*')` | No tests | Exit 0, with a February of 28 days, one of 29, and a month of six weeks |
-| 2 | The page behaves and measures right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.month.*')` | No project | Exit 0. A tap on a day calls `onDay` with its date. Today and the chosen day are marked and spoken. Each day is at least 48 dp each way. The months settle as a list does. Digits' ink within 0.5 dp of the drawing's columns |
+| 2 | The page behaves and measures right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.month.*')` | No project | Exit 0. A tap on a day calls `onDay` with its date. Today and the chosen day are marked and spoken. Each day is at least 48 dp each way. The weeks settle as a list's entries do. Digits' ink within 0.5 dp of the drawing's columns |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/month-*.png \| wc -l` | `0` | 2 to 12 |
 
 ### Task 22: `lines`
@@ -841,15 +845,16 @@ Parent: calls
 Hold: month, lines, talk, reading
 
 What nothing uses is deleted: the old flat parts, `thinLine`, and the old flick-speed name. The raw sizes and styles
-become internal to `design`, and the catalog's first pages move to the new frames. `scripts/one-color.sh` copies `apps/`
-to a temporary folder, changes Main text plainly in both sets, runs the picture check there, and fails unless every
-module with saved pictures fails it.
+become internal to `design`, and the catalog's first pages move to the new frames. The catalog's `ink` and `tokens`
+pages show the same things through public parts. `scripts/one-color.sh` copies `apps/` to a temporary folder, changes
+Main text plainly in both sets, runs the picture check there with `--continue`, and fails unless every module with saved
+pictures fails it.
 
 `docs/parts.md` is the parts table as built. The skill stays under 400 words and points at it, the two rule files, the
 catalog, and the example, repeating none of them. Its last step sends the builder to "Improving the parts" in the code
 rules. `CONTRIBUTING.md` is a short start for a new developer, and `README.md` lists the new modules. The design rules
-lose only "What the apps don't match yet". The code rules lose the line about one activity a page, and their model table
-points at the rebuilt report page and Quiet.
+lose only "What the apps don't match yet", and the blank line before it stays. The code rules lose the line about one
+activity a page, and their model table points at the rebuilt report page and Quiet.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
@@ -883,7 +888,9 @@ This spec waives glw907/semaphone at launch check 3. The repo has no workflow, s
 Geoff opens the tab with `claude-as chain --tab docs/specs/2027-01-01-component-library.md` and enters this line:
 
 ```text
-Start the chain for docs/specs/2027-01-01-component-library.md by building-from-specs "Chains": run the launch checks and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for docs/specs/2027-01-01-component-library.md, by building-from-specs "Chains".`
+Start the chain for docs/specs/2027-01-01-component-library.md by building-from-specs "Chains": run the launch checks
+and the usage read, under 85 percent of the weekly usage, then arm `/loop 15m Run one chain tick for
+docs/specs/2027-01-01-component-library.md, by building-from-specs "Chains".`
 ```
 
 The chain stops for Geoff only at `keys`, until sitting 10 has passed.
