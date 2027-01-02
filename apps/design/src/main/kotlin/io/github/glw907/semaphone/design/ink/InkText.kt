@@ -31,7 +31,7 @@ import io.github.glw907.semaphone.design.sizes
 import kotlin.math.ceil
 
 /** The side of its place that the ink of an [InkText] meets. */
-enum class InkEdge {
+internal enum class InkEdge {
     /** Each line starts at the left. */
     Left,
 
@@ -58,7 +58,7 @@ enum class InkEdge {
  * @param maxLines how many lines it can wrap onto. Anything longer ends in three dots.
  */
 @Composable
-fun InkText(
+internal fun InkText(
     text: String,
     style: TextStyle,
     modifier: Modifier = Modifier,

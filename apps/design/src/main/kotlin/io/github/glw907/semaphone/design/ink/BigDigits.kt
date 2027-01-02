@@ -1,10 +1,12 @@
 package io.github.glw907.semaphone.design.ink
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TimeStyle
 import io.github.glw907.semaphone.design.colors
@@ -12,10 +14,10 @@ import io.github.glw907.semaphone.design.colors
 /**
  * A large number that changes while it is on screen, such as a timer or a sum. Each digit has a
  * space of one fixed width, so a new digit moves no other. The first character's ink starts at the
- * left of its place.
+ * page's left margin.
  *
  * ```
- * BigDigits("8:42", spoken = "8 minutes 42 seconds", Modifier.padding(start = PageMargin))
+ * BigDigits("8:42", spoken = "8 minutes 42 seconds")
  * ```
  *
  * It stays on one line at one size. A page between two margins has room for ten digits.
@@ -54,7 +56,7 @@ fun BigDigits(text: String, spoken: String, modifier: Modifier = Modifier) {
         BigDigitsStyle.copy(color = colors.mainText),
         lefts,
         width,
-        modifier
+        modifier.padding(start = PageMargin)
     )
 }
 

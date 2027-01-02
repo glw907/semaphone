@@ -3,9 +3,10 @@ package io.github.glw907.semaphone.dialer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import io.github.glw907.semaphone.design.ActionLine
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.SettingsPage
+import io.github.glw907.semaphone.design.choices.ActLine
+import io.github.glw907.semaphone.design.choices.ChoicesPage
+import io.github.glw907.semaphone.design.choices.Group
 import io.github.glw907.semaphone.dialer.state.OneCall
 import io.github.glw907.semaphone.dialer.state.Stage
 
@@ -20,14 +21,16 @@ internal fun PlainCallPage(
     onEnd: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SettingsPage(titleOf(calls), modifier) {
+    ChoicesPage(titleOf(calls), modifier) {
         for (call in calls) {
             val note = if (calls.size == 1) wordsFor(call) else "${call.who}. ${wordsFor(call)}"
-            if (call.isRinging) {
-                ActionLine("Answer", "answer", { onAnswer(call.id) }, note = note)
-                ActionLine("Decline", "decline", { onEnd(call.id) })
-            } else {
-                ActionLine("End", "end the call", { onEnd(call.id) }, note = note)
+            Group {
+                if (call.isRinging) {
+                    ActLine("Answer", onTap = { onAnswer(call.id) }, note = note)
+                    ActLine("Decline", onTap = { onEnd(call.id) })
+                } else {
+                    ActLine("End", onTap = { onEnd(call.id) }, note = note)
+                }
             }
         }
     }

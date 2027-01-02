@@ -3,8 +3,9 @@ package io.github.glw907.semaphone.catalog.stack
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavKey
 import io.github.glw907.semaphone.catalog.CatalogPage
-import io.github.glw907.semaphone.design.OpeningLine
-import io.github.glw907.semaphone.design.SettingsPage
+import io.github.glw907.semaphone.design.frames.PlainPage
+import io.github.glw907.semaphone.design.lists.ListPage
+import io.github.glw907.semaphone.design.lists.OneLine
 import io.github.glw907.semaphone.design.stack.PageStack
 import io.github.glw907.semaphone.design.stack.rememberPageStack
 import kotlinx.serialization.Serializable
@@ -28,11 +29,13 @@ private fun CityStack(vararg above: NavKey) {
     PageStack(stack) { key ->
         when (key) {
             Cities ->
-                SettingsPage("Cities") {
-                    OpeningLine("Lisbon", "9:41", onOpen = { stack.add(City("Lisbon")) })
+                ListPage("Cities") {
+                    entry {
+                        OneLine("Lisbon", onTap = { stack.add(City("Lisbon")) }, right = "9:41")
+                    }
                 }
 
-            is City -> SettingsPage(key.name) {}
+            is City -> PlainPage(key.name) {}
 
             else -> error("No page for $key")
         }

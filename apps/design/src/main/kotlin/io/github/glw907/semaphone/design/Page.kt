@@ -31,15 +31,15 @@ import androidx.compose.ui.unit.dp
  * The page every screen sits in. It fills the display with the background and keeps [content] above
  * the navigation bar and the keyboard. Text has one of two sizes, whatever Android's text size is.
  *
- * It adds no side margin, because a row can be tapped across the whole width. A screen insets its
- * text by [PageMargin].
+ * It adds no side margin, because a row can be tapped across the whole width. Each part insets its
+ * words by [PageMargin].
  *
  * ```
  * setContent { Page { CitiesScreen() } }
  * ```
  *
- * Each of the other parameters follows the phone, and [content] reads what it was given through
- * [colors], [sizes], [cameraHole], and [keyboardHeight]. A preview sets them, through
+ * Each of the other parameters follows the phone, and the parts in [content] read what it was given
+ * through [colors], [sizes], [cameraHole], and [keyboardHeight]. A preview sets them, through
  * [PreviewPage].
  *
  * @param larger draws with the larger of the two sizes.
@@ -85,12 +85,12 @@ private val LocalCameraHole = compositionLocalOf<DpOffset?> { error("A screen dr
 private val LocalKeyboardHeight = compositionLocalOf<Dp> { error("A screen draws inside Page") }
 
 /** The middle of the camera's hole, as the [Page] being drawn was given it. */
-val cameraHole: DpOffset?
+internal val cameraHole: DpOffset?
     @Composable @ReadOnlyComposable
     get() = LocalCameraHole.current
 
 /** How much the keyboard covers of the [Page] being drawn. The page's content is above it. */
-val keyboardHeight: Dp
+internal val keyboardHeight: Dp
     @Composable @ReadOnlyComposable
     get() = LocalKeyboardHeight.current
 

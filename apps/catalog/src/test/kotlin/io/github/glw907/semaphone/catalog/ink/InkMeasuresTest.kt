@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.catalog.ink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
-import io.github.glw907.semaphone.design.ListTop
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
 import io.github.glw907.semaphone.design.ink.savedPicture
@@ -30,14 +29,26 @@ class InkMeasuresTest {
     private fun assertNear(what: String, rule: Dp, measured: Dp) =
         assertEquals(what, rule.value, measured.value, 0.5f)
 
-    /** From one clock to the next: its row, then the 44 between two groups. */
-    private fun clockStep(isLarger: Boolean) = if (isLarger) 186.dp else 164.dp
+    /** Where the parts of a plain page start: half a line over the first line's middle, at 170. */
+    private fun partsTop(isLarger: Boolean) = if (isLarger) 134.dp else 140.dp
 
-    /** The rows of one line on the page of edges. */
+    /** The rows that hold one clock's digits. The next clock is a clock and a gap of 46 down. */
+    private fun clockRows(row: Int, isLarger: Boolean): ClosedRange<Dp> {
+        val top = partsTop(isLarger) + CLOCK_STEP * row
+        return top + 20.dp..top + 145.dp
+    }
+
+    /** The rows that hold one line of the page of changing digits. */
+    private fun digitRows(row: Int, isLarger: Boolean): ClosedRange<Dp> {
+        val top = partsTop(isLarger) + 76.dp * row
+        return top + 5.dp..top + 70.dp
+    }
+
+    /** The rows of one short entry on the page of edges, without the lines between the entries. */
     private fun edgeRow(row: Int, isLarger: Boolean): ClosedRange<Dp> {
         val height = if (isLarger) 72.dp else 60.dp
-        val top = ListTop + height * row
-        return top..top + height
+        val top = partsTop(isLarger) + height * row
+        return top + 10.dp..top + height - 10.dp
     }
 
     /** From one baseline of a wrapped name to the next. */
@@ -47,8 +58,7 @@ class InkMeasuresTest {
     fun theClockStartsOnTheMargin() = atBothSizes("ink-clock") { picture, isLarger ->
         val lefts =
             List(3) { row ->
-                val top = ListTop + clockStep(isLarger) * row
-                inkBox(picture, top + 15.dp..top + 140.dp).left
+                inkBox(picture, clockRows(row, isLarger)).left
             }
         assertNear("2:29", 32.dp, lefts[0])
         assertNear("10:45", 32.dp, lefts[1])
@@ -70,8 +80,7 @@ class InkMeasuresTest {
      */
     @Test
     fun theColonSitsAtTheMiddleOfTheDigits() = atBothSizes("ink-clock") { picture, isLarger ->
-        val top = ListTop + clockStep(isLarger) * 2
-        val rows = top + 15.dp..top + 140.dp
+        val rows = clockRows(2, isLarger)
         val hour = inkBox(picture, rows, 20.dp..100.dp)
         val colon = inkBox(picture, rows, 102.dp..130.dp)
         val minutes = inkBox(picture, rows, 132.dp..208.dp)
@@ -91,7 +100,7 @@ class InkMeasuresTest {
 
     @Test
     fun wordsAtTheRightEndOnTheMargin() = atBothSizes("ink-edges") { picture, isLarger ->
-        for (row in 3..4) {
+        for (row in 0..1) {
             val word = inkBox(picture, edgeRow(row, isLarger))
             assertNear("line $row", 32.dp, picture.width - word.right)
         }
@@ -148,7 +157,6 @@ class InkMeasuresTest {
     /** Each other line differs from 8:42 in one digit, and a 1 is the narrowest there is. */
     @Test
     fun aChangedDigitMovesNoOther() = atBothSizes("ink-changing-digits") { picture, isLarger ->
-        val height = if (isLarger) 102.dp else 86.dp
         val eight = 25.dp..62.dp
         val colon = 63.dp..74.dp
         val four = 75.dp..107.dp
@@ -161,11 +169,15 @@ class InkMeasuresTest {
             )
         for ((line, places) in unchanged) {
             for (columns in places) {
-                val before = inkBox(picture, 160.dp..225.dp, columns)
-                val after = inkBox(picture, 160.dp + height * line..225.dp + height * line, columns)
+                val before = inkBox(picture, digitRows(0, isLarger), columns)
+                val after = inkBox(picture, digitRows(line, isLarger), columns)
                 assertNear("left in $columns of line $line", before.left, after.left)
                 assertNear("right in $columns of line $line", before.right, after.right)
             }
         }
+    }
+
+    private companion object {
+        val CLOCK_STEP = 190.dp
     }
 }

@@ -48,14 +48,13 @@ internal fun FirstScreen(
 
     fun Modifier.fadingAt(baseline: Dp) = fading { firstScreenAlpha(rise(), baseline) }
 
-    fun Modifier.atMargin(baseline: Dp) =
-        fadingAt(baseline).padding(start = PageMargin).standingOn(baseline)
+    fun Modifier.at(baseline: Dp) = fadingAt(baseline).standingOn(baseline)
     Box(modifier.fillMaxSize()) {
         look.battery?.let { BatteryWords(it, Modifier.fadingAt(ClockBaseline)) }
-        Clock(look.time, Modifier.atMargin(ClockBaseline))
+        Clock(look.time, Modifier.at(ClockBaseline))
         val gray = colors.secondText
-        InkText(look.day, sizes.day, Modifier.atMargin(dayBaseline), gray)
-        InkText(look.date, sizes.day, Modifier.atMargin(dateBaseline), gray)
+        InkText(look.day, sizes.day, Modifier.at(dayBaseline).padding(start = PageMargin), gray)
+        InkText(look.date, sizes.day, Modifier.at(dateBaseline).padding(start = PageMargin), gray)
         look.apps.forEachIndexed { index, app ->
             val baseline = LowBaseline - NameStep * (look.apps.size - index)
             FirstApp(

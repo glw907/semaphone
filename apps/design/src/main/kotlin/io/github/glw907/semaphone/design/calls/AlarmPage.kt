@@ -44,7 +44,7 @@ fun AlarmPage(
 ) {
     BackHandler {}
     Box(modifier.fillMaxSize().tapGuard()) {
-        Clock(time, Modifier.standsAt(ClockFoot))
+        Clock(time, Modifier.paddingFromBaseline(top = ClockFoot))
         // Larger text moves both lines down, and sets them further apart.
         val extra = (sizes.oneRow - 60.dp) / 6
         InkText(day, sizes.day, Modifier.standsAt(DayFoot + extra * 2), colors.secondText)

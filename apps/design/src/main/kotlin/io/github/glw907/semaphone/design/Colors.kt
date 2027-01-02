@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
  * @property wisteria is for what is on or chosen.
  * @property ochre is for what needs attention.
  */
-class Colors(
+internal class Colors(
     val background: Color,
     val panel: Color,
     val mainText: Color,
@@ -26,9 +26,6 @@ class Colors(
 ) {
     /** The line between two entries of a list, and a slider's track. */
     val line = arrow.copy(alpha = 0.45f)
-
-    /** The old name of [arrow], for the parts that still draw their lines in it. */
-    val thinLine get() = arrow
 }
 
 /** [Colors.background] is also in `res/values/colors.xml`, which Android reads at launch. */
@@ -64,6 +61,6 @@ internal val Colors.pressTint: Color
     get() = mainText.copy(alpha = 0.08f)
 
 /** The colors of the [Page] being drawn. */
-val colors: Colors
+internal val colors: Colors
     @Composable @ReadOnlyComposable
     get() = LocalColors.current

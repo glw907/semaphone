@@ -18,9 +18,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavKey
 import io.github.glw907.semaphone.catalog.back
-import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.Page
-import io.github.glw907.semaphone.design.SettingsPage
+import io.github.glw907.semaphone.design.choices.OpenLine
+import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.stack.PageStack
 import io.github.glw907.semaphone.design.stack.rememberPageStack
 import org.junit.Assert.assertEquals
@@ -41,7 +41,7 @@ class PageStackTest {
     private val stack = mutableStateListOf(FIRST)
 
     private fun show(onBackAtFirst: (() -> Unit)? = null) = compose.setContent {
-        Page { PageStack(stack, onBackAtFirst = onBackAtFirst) { SettingsPage(it) {} } }
+        Page { PageStack(stack, onBackAtFirst = onBackAtFirst) { PlainPage(it) {} } }
     }
 
     private fun drawn(page: String) =
@@ -154,8 +154,8 @@ class PageStackTest {
         compose.setContent {
             Page {
                 PageStack(stack) { name ->
-                    SettingsPage(name) {
-                        if (name == FIRST) OpeningLine(LINE, "", onOpen = { stack.add(SECOND) })
+                    PlainPage(name) {
+                        if (name == FIRST) OpenLine(LINE, onTap = { stack.add(SECOND) })
                     }
                 }
             }
@@ -190,8 +190,8 @@ class PageStackTest {
         compose.setContent {
             Page {
                 PageStack(stack) { name ->
-                    SettingsPage(name) {
-                        if (name == SECOND) OpeningLine(LINE, "", onOpen = { taps++ })
+                    PlainPage(name) {
+                        if (name == SECOND) OpenLine(LINE, onTap = { taps++ })
                     }
                 }
             }
@@ -241,7 +241,7 @@ class PageStackTest {
             Page {
                 PageStack(stack, onBackAtFirst = { atFirst++ }) { name ->
                     BackHandler { own++ }
-                    SettingsPage(name) {}
+                    PlainPage(name) {}
                 }
             }
         }
@@ -259,7 +259,7 @@ class PageStackTest {
             Page {
                 PageStack(stack) { name ->
                     val kept = rememberSaveable { "$name ${++made}" }
-                    SettingsPage(kept) {}
+                    PlainPage(kept) {}
                 }
             }
         }
@@ -275,7 +275,7 @@ class PageStackTest {
         lateinit var opened: MutableList<NavKey>
         compose.setContent {
             opened = rememberPageStack(Cities, City(SECOND))
-            Page { PageStack(opened) { SettingsPage(if (it is City) it.name else FIRST) {} } }
+            Page { PageStack(opened) { PlainPage(if (it is City) it.name else FIRST) {} } }
         }
         compose.onNodeWithText(SECOND).assertIsDisplayed()
         compose.back()
@@ -291,7 +291,7 @@ class PageStackTest {
                 PageStack(stack) { name ->
                     val owner = checkNotNull(LocalViewModelStoreOwner.current)
                     seen[name] = ViewModelProvider.create(owner)[Model::class]
-                    SettingsPage(name) {}
+                    PlainPage(name) {}
                 }
             }
         }
@@ -315,7 +315,7 @@ class PageStackTest {
             activity.setContent {
                 saved = rememberPageStack(Cities)
                 Page {
-                    PageStack(saved) { SettingsPage(if (it is City) it.name else FIRST) {} }
+                    PageStack(saved) { PlainPage(if (it is City) it.name else FIRST) {} }
                 }
             }
         }
