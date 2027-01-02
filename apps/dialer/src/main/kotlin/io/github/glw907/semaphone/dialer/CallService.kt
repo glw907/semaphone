@@ -40,9 +40,7 @@ open class CallService : InCallService() {
     }
     private val keeper by lazy { KeeperLink(applicationContext) }
     private val safety: CallSafety by lazy {
-        CallSafety(watchdog, keeper::hold, keeper::letGo, ::openPage) {
-            getSystemService(TelecomManager::class.java).isInCall
-        }
+        CallSafety(watchdog, keeper::hold, keeper::letGo, ::openPage, ::inCall)
     }
     private val notice by lazy { CallNotice(this) }
     private val calls by lazy { TelecomCalls(this, ::callsChanged) }
@@ -117,6 +115,14 @@ open class CallService : InCallService() {
     private fun callsChanged(now: List<OneCall>) {
         safety.changed(now)
         notice.show(now)
+    }
+
+    /** Runs on the watchdog's thread, where a failure would end the process. */
+    private fun inCall() = try {
+        getSystemService(TelecomManager::class.java).isInCall
+    } catch (_: SecurityException) {
+        // We just lost the phone role, and with it the next call.
+        false
     }
 
     /** Runs on the watchdog's thread. */

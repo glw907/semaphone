@@ -53,7 +53,7 @@ internal class ToDial(val number: String)
 private fun toDial(intent: Intent): ToDial? {
     val link = intent.data?.takeIf { it.scheme == "tel" }
     return when {
-        link != null -> ToDial(dialable(link.schemeSpecificPart))
+        link != null -> ToDial(dialable(link.schemeSpecificPart.orEmpty()))
         intent.action == Intent.ACTION_DIAL -> ToDial("")
         else -> null
     }
