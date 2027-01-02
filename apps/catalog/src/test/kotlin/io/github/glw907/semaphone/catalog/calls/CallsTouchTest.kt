@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.catalog.calls
 
+import android.os.Looper
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -31,6 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -40,7 +42,17 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CallsTouchTest {
-    @get:Rule
+    /**
+     * Runs what Compose leaves waiting when a page closes with the clock held. Robolectric throws
+     * it away after each test, and Compose goes on waiting for it, so no page that a later class
+     * opens would ever change. It goes outside [compose], which closes the page.
+     */
+    @get:Rule(order = 0)
+    val nothingLeftWaiting = object : ExternalResource() {
+        override fun after() = shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     /** What the page was told to do, in order. */
