@@ -1,4 +1,4 @@
-"""Build the add-on's two zips from the signed apps and the fonts.
+"""Build the add-on's two zips from the signed apps, the theme, and the fonts.
 
 `addon/update-binary` installs what this writes, and refuses a zip whose list, names, or required
 files differ from what it expects.
@@ -28,6 +28,10 @@ SCRIPTS = {
     "font-edit.sh": "/product/etc/semaphone/font-edit.sh",
 }
 ALLOWLIST_PATH = f"/product/etc/permissions/{ALLOWLIST}"
+# The package that gives LineageOS's named colors ours.
+THEME = "SemaphoneTheme.apk"
+THEME_PATH = f"/product/overlay/SemaphoneTheme/{THEME}"
+THEME_PACKAGE = "io.github.glw907.semaphone.theme"
 # The fonts that font-edit.sh names.
 FONTS = (
     "shippori_mincho.ttf",
@@ -184,6 +188,20 @@ def _pack_apps(folder: Path, levels: dict[str, list[set[str]]]) -> list[Packed]:
     return [*packed, Packed(ALLOWLIST, ALLOWLIST_PATH, allowlist(allowed))]
 
 
+def _pack_theme(apk: Path) -> Packed:
+    """Check that a file is the signed theme, and give it the one name the phone takes."""
+    content = _read(apk)
+    try:
+        if not signers(apk):
+            raise AddonError("refused: it isn't signed")
+        package = build_tool("aapt2", "dump", "packagename", str(apk)).strip()
+        if package != THEME_PACKAGE:
+            raise AddonError(f"refused: its package is {package!r}, not {THEME_PACKAGE}")
+    except (AddonError, InstallError) as error:
+        raise AddonError(f"stopped at {apk.name}: {error}") from None
+    return Packed(THEME, THEME_PATH, content)
+
+
 def _pack_fonts(folder: Path) -> list[Packed]:
     fonts = _files(folder, ".ttf")
     for name in FONTS:
@@ -197,6 +215,9 @@ def add_build(actions: argparse._SubParsersAction) -> None:
     action = actions.add_parser("build", help="write the add-on zip and the removal zip")
     action.add_argument(
         "--apks", type=Path, required=True, metavar="DIR", help="the signed apps, as NAME.apk"
+    )
+    action.add_argument(
+        "--theme", type=Path, required=True, metavar="FILE", help="the signed theme"
     )
     action.add_argument(
         "--fonts", type=Path, required=True, metavar="DIR", help="the fonts, as NAME.ttf"
@@ -218,6 +239,7 @@ def build(args: argparse.Namespace) -> int:
     script = (f"META-INF/com/google/android/{UPDATE_BINARY}", _read(args.scripts / UPDATE_BINARY))
     packed = [
         *_pack_apps(args.apks, read_levels(args.scripts / LEVELS)),
+        _pack_theme(args.theme),
         *_pack_fonts(args.fonts),
         *(Packed(name, path, _read(args.scripts / name)) for name, path in SCRIPTS.items()),
     ]

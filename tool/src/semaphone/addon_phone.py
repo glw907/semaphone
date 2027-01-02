@@ -23,12 +23,19 @@ FILE_LIST = "/product/etc/semaphone/semaphone.files"
 FONT_EDIT = addon.SCRIPTS["font-edit.sh"]
 LABEL = "u:object_r:system_file:s0"
 
-# The five fonts are 188 KB, and the rest is room for the apps. `update-binary` wants twice the payload
-# free and measures its own zip before it writes, so `ready` only finds a full partition early.
+# The five fonts are 188 KB, and the rest is room for the theme and the apps. `update-binary` wants
+# twice the payload free and measures its own zip before it writes, so `ready` only finds a full
+# partition early.
 PAYLOAD_KILOBYTES = 20 * 1024
 
 # What font-edit.sh exits with when the file already names our fonts.
 ALREADY_EDITED = 3
+
+# Our light and dark backgrounds, as the theme's colors.xml gives them to LineageOS's names.
+BACKGROUNDS = {
+    "system_background_light": "#DFD9D1",
+    "system_background_dark": "#151310",
+}
 
 # The permissions in the test app's manifest that Android calls dangerous.
 GRANTS = (
@@ -285,6 +292,7 @@ def _listed_files(adb: Adb) -> dict[str, str]:
     required = [
         *addon.SCRIPTS.values(),
         addon.ALLOWLIST_PATH,
+        addon.THEME_PATH,
         *(f"{addon.FONT_FOLDER}/{name}" for name in addon.FONTS),
     ]
     missing = [path for path in required if path not in listed]
@@ -303,10 +311,32 @@ def font_file_is_edited(phone: Phone, adb: Adb) -> str | None:
     return "the phone's font file doesn't name our fonts"
 
 
+def theme_is_there(phone: Phone, adb: Adb) -> str | None:
+    # `ls` fails when the file is missing, and its error is the reason.
+    adb.shell("ls", addon.THEME_PATH)
+    return None
+
+
+def colors_are_ours(phone: Phone, adb: Adb) -> str | None:
+    """Read two colors, which are ours only while the theme is on and above every other overlay."""
+    for name, ours in BACKGROUNDS.items():
+        printed = adb.shell("cmd", "overlay", "lookup", "android", f"android:color/{name}")
+        # A color that names another prints as `@NUMBER -> #COLOR`. The hex has no leading zeros
+        # (OverlayManagerShellCommand.java:545-555, TypedValue.java:796-797).
+        color = re.fullmatch(r"(?:\S+ -> )?#([0-9a-f]{1,8})", printed.strip())
+        if not color:
+            return f"{name} can't be read. The phone says {one_line(printed) or 'nothing'}"
+        if int(color[1], 16) != int(f"ff{ours[1:]}", 16):
+            return f"{name} reads #{color[1]}, not our {ours}. The theme is off or covered"
+    return None
+
+
 # What `check --addon` adds. Each returns None when it passes, or the reason it failed.
 CHECKS: dict[str, Check] = {
     "add-on's test app": app_is_privileged,
     "add-on's files": files_match,
     "add-on's labels": labels_are_set,
     "add-on's font file": font_file_is_edited,
+    "add-on's theme": theme_is_there,
+    "add-on's colors": colors_are_ours,
 }

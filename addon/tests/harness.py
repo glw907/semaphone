@@ -73,6 +73,7 @@ SANS_SERIF = """    <family customizationType="new-named-family" name="sans-seri
 APK = "/product/priv-app/SemaphoneSettings/SemaphoneSettings.apk"
 ALLOWLIST = "/product/etc/permissions/privapp-permissions-semaphone.xml"
 UPDATE_SCRIPT = "/system/addon.d/60-semaphone.sh"
+THEME = "/product/overlay/SemaphoneTheme/SemaphoneTheme.apk"
 FONT_EDIT = "/product/etc/semaphone/font-edit.sh"
 LIST = "/product/etc/semaphone/semaphone.files"
 FONT = "/product/etc/fonts_customization.xml"
@@ -92,13 +93,14 @@ def payload() -> dict[str, bytes]:
         APK: b"made-up app" * 900,
         ALLOWLIST: b"<permissions/>\n",
         **{f"/product/fonts/{name}.ttf": name.encode() * 500 for name in fonts},
+        THEME: b"made-up theme" * 300,
         UPDATE_SCRIPT: (ADDON / "60-semaphone.sh").read_bytes(),
         FONT_EDIT: (ADDON / "font-edit.sh").read_bytes(),
     }
 
 
 def zip_name(path: str) -> str:
-    folder = {".apk": "apps/", ".ttf": "fonts/"}.get(Path(path).suffix, "")
+    folder = {"priv-app": "apps/", "fonts": "fonts/"}.get(path.split("/")[2], "")
     return folder + Path(path).name
 
 
@@ -164,6 +166,7 @@ class Phone(unittest.TestCase):
         write(product / "etc/fonts_customization.xml", FONT_FILE)
         write(product / "etc/permissions/privapp-permissions-product.xml", "<permissions/>\n")
         write(product / "fonts/GoogleSansFlex-Regular.ttf", "made-up font")
+        write(product / "overlay/Other/Other.apk", "made-up overlay")
         write(product / "priv-app/Dialer/Dialer.apk", "made-up app")
         write(system / "system/addon.d/50-lineage.sh", "# made-up script\n")
 
@@ -241,7 +244,7 @@ class Phone(unittest.TestCase):
             elif FONT in path:
                 kind = "font file back"
             else:
-                kind = "app" if path.endswith(".apk") else "list" if path.endswith(LIST) else "file"
+                kind = "app" if "/priv-app/" in path else "list" if path.endswith(LIST) else "file"
             if kind == "rename" or (kind != last and (kind, last) != ("copy", "rename")):
                 self.assertTrue(flushed, f"{last}, then {line}")
             changes, last, flushed = changes + 1, kind, False

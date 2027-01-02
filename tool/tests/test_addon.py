@@ -16,7 +16,7 @@ SCRIPTS = REPO / "addon"
 sys.path.insert(0, str(SCRIPTS / "tests"))
 import harness
 
-DIGEST = "ab" * 32
+SIGNER = f"V2 Signer: certificate SHA-256 digest: {'ab' * 32}\n"
 UPDATE_BINARY = "META-INF/com/google/android/update-binary"
 PROBE = "io.github.glw907.semaphone.probe"
 
@@ -40,6 +40,7 @@ def add_app(tmp_path: Path, program: Program) -> AddApp:
         f'"dump permissions 3") {answer.format("aapt2")} ;;\n'
         f'"dump xmltree 5") [ "$3 $4" = "--file AndroidManifest.xml" ] || exit 99\n'
         f"{answer.format('tree')} ;;\n"
+        f'"dump packagename 3") {answer.format("package")} ;;\n'
         "*) exit 99 ;;\nesac\n",
     )
     program("apksigner", f'[ "$1" = verify ] || exit 99\n{answer.format("signer")}\n')
@@ -50,8 +51,7 @@ def add_app(tmp_path: Path, program: Program) -> AddApp:
         Path(f"{apk}.aapt2").write_text(printed)
         Path(f"{apk}.tree").write_text(tree("uses-permission", "uses-permission-sdk-23"))
         if signed:
-            line = f"V2 Signer: certificate SHA-256 digest: {DIGEST}\n"
-            Path(f"{apk}.signer").write_text(line)
+            Path(f"{apk}.signer").write_text(SIGNER)
         return apk
 
     return add
@@ -59,14 +59,18 @@ def add_app(tmp_path: Path, program: Program) -> AddApp:
 
 @pytest.fixture
 def build(tmp_path: Path) -> Build:
-    """Run `addon build` on the made-up apps, into `out`."""
+    """Run `addon build` on the made-up apps and theme, into `out`."""
+    theme = tmp_path / "theme.apk"
+    theme.write_bytes(b"made-up theme" * 500)
+    Path(f"{theme}.package").write_text(f"{addon.THEME_PACKAGE}\n")
+    Path(f"{theme}.signer").write_text(SIGNER)
     fonts = tmp_path / "fonts"
     fonts.mkdir()
     for name in addon.FONTS:
         (fonts / name).write_bytes(name.encode() * 500)
 
     def run(out: str = "out") -> int:
-        folders = {"--apks": "apks", "--fonts": "fonts", "--out": out}
+        folders = {"--apks": "apks", "--theme": "theme.apk", "--fonts": "fonts", "--out": out}
         paths = [part for flag, name in folders.items() for part in (flag, str(tmp_path / name))]
         return cli.main(["addon", "build", *paths, "--scripts", str(SCRIPTS)])
 
@@ -112,6 +116,7 @@ def test_the_zip_holds_the_files_and_a_list_of_them(tmp_path: Path, add_app: Add
         "semaphone.files",
         "apps/Probe.apk",
         "privapp-permissions-semaphone.xml",
+        "SemaphoneTheme.apk",
         "fonts/shippori_mincho.ttf",
         "fonts/zen_kaku.ttf",
         "fonts/zen_kaku_medium.ttf",
@@ -121,6 +126,7 @@ def test_the_zip_holds_the_files_and_a_list_of_them(tmp_path: Path, add_app: Add
         "font-edit.sh",
     }
     assert files["apps/Probe.apk"] == apk.read_bytes()
+    assert files["SemaphoneTheme.apk"] == (tmp_path / "theme.apk").read_bytes()
     for name in ("60-semaphone.sh", "font-edit.sh"):
         assert files[name] == (SCRIPTS / name).read_bytes()
     assert files[UPDATE_BINARY] == (SCRIPTS / "update-binary").read_bytes()
@@ -129,6 +135,7 @@ def test_the_zip_holds_the_files_and_a_list_of_them(tmp_path: Path, add_app: Add
     paths = {
         "/product/priv-app/Probe/Probe.apk": "apps/Probe.apk",
         harness.ALLOWLIST: "privapp-permissions-semaphone.xml",
+        harness.THEME: "SemaphoneTheme.apk",
         "/product/fonts/shippori_mincho.ttf": "fonts/shippori_mincho.ttf",
         "/product/fonts/zen_kaku.ttf": "fonts/zen_kaku.ttf",
         "/product/fonts/zen_kaku_medium.ttf": "fonts/zen_kaku_medium.ttf",
@@ -235,6 +242,8 @@ def test_the_scripts_install_and_remove_what_it_builds(
             if said == "installed":
                 installed = phone.on_phone("/product/priv-app/Probe/Probe.apk")
                 assert installed.read_bytes() == apk.read_bytes()
+                theme = (tmp_path / "theme.apk").read_bytes()
+                assert phone.on_phone(harness.THEME).read_bytes() == theme
                 listed = phone.on_phone(harness.LIST).read_text()
                 for line in listed.splitlines():
                     digest, path = line.split("  ")
@@ -328,6 +337,57 @@ def test_an_app_with_no_certificate_is_refused(tmp_path: Path, add_app: AddApp, 
     Path(f"{apk}.signer").write_text("")
     assert build() == 2
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    ("ending", "content", "reason"),
+    [
+        ("", None, "can't read {}: No such file or directory"),
+        (".signer", None, "stopped at theme.apk: refused: apksigner can't accept the file:"),
+        (".signer", "", "stopped at theme.apk: refused:"),
+        (".package", "com.example.other\n", "its package is 'com.example.other'"),
+        # The debug build of the theme.
+        (".package", f"{addon.THEME_PACKAGE}.debug\n", f"is '{addon.THEME_PACKAGE}.debug'"),
+        (".package", "", "its package is ''"),
+    ],
+    ids=["missing", "unsigned", "no certificate", "another package", "debug build", "no package"],
+)
+def test_a_wrong_theme_is_refused_before_a_zip_is_written(
+    ending: str,
+    content: str | None,
+    reason: str,
+    tmp_path: Path,
+    add_app: AddApp,
+    build: Build,
+    capsys: pytest.CaptureFixture[str],
+):
+    add_app("Probe", probe())
+    changed = tmp_path / f"theme.apk{ending}"
+    if content is None:
+        changed.unlink()
+    else:
+        changed.write_text(content)
+    assert build() == 2
+    assert reason.format(changed) in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+def test_build_refuses_with_no_theme_named(
+    tmp_path: Path, add_app: AddApp, capsys: pytest.CaptureFixture[str]
+):
+    add_app("Probe", probe())
+    paths = [f"--{name}={tmp_path / name}" for name in ("apks", "fonts", "out")]
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["addon", "build", *paths, "--scripts", str(SCRIPTS)])
+    assert stopped.value.code == 2
+    assert "the following arguments are required: --theme" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+def test_the_theme_is_the_one_apps_theme_builds():
+    gradle = (REPO / "apps/theme/build.gradle.kts").read_text()
+    assert f'"{addon.THEME_PACKAGE}"' in gradle
+    assert harness.THEME == addon.THEME_PATH
 
 
 def test_a_name_update_binary_wouldnt_take_is_refused(

@@ -32,11 +32,13 @@ LIST=/product/etc/semaphone/semaphone.files
 EDIT=/product/etc/semaphone/font-edit.sh
 ALLOWLIST=/product/etc/permissions/privapp-permissions-semaphone.xml
 UPDATE_SCRIPT=/system/addon.d/60-semaphone.sh
+# The package that gives LineageOS's named colors ours.
+THEME=/product/overlay/SemaphoneTheme/SemaphoneTheme.apk
 # The fonts that font-edit.sh names. A test holds the two to each other.
 FONTS="/product/fonts/shippori_mincho.ttf /product/fonts/zen_kaku.ttf
   /product/fonts/zen_kaku_medium.ttf /product/fonts/zen_kaku_bold.ttf
   /product/fonts/zen_kaku_black.ttf"
-REQUIRED="$EDIT $ALLOWLIST $UPDATE_SCRIPT $FONTS"
+REQUIRED="$EDIT $ALLOWLIST $UPDATE_SCRIPT $THEME $FONTS"
 
 work=""
 mounted=""
@@ -97,7 +99,7 @@ packed() {
   name="${1##*/}"
   case "$1" in
     *[!A-Za-z0-9/._-]* | */.*) return 1 ;;
-    "$EDIT" | "$ALLOWLIST" | "$UPDATE_SCRIPT") echo "$name" ;;
+    "$EDIT" | "$ALLOWLIST" | "$UPDATE_SCRIPT" | "$THEME") echo "$name" ;;
     "/product/fonts/${name%.ttf}.ttf") echo "fonts/$name" ;;
     "/product/priv-app/${name%.apk}/${name%.apk}.apk") echo "apps/$name" ;;
     *) return 1 ;;
