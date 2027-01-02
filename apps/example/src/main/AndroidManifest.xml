@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- No backup to a server, because the people are made up. An app with data to keep decides for
+       itself. This also stops a copy from phone to phone, but only for a system app, which is what
+       the add-on installs. Any other app needs dataExtractionRules for that. -->
+  <application
+      android:name=".ExampleApp"
+      android:allowBackup="false"
+      android:label="Example"
+      android:theme="@style/Semaphone">
+    <!-- Recent apps lists this app. With excludeFromRecents, LineageOS can remove its task once it
+         is out of sight, and the saved stack of pages goes with it. -->
+    <activity
+        android:name=".ExampleActivity"
+        android:exported="true"
+        android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
