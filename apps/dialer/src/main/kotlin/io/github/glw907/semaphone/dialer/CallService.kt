@@ -121,6 +121,6 @@ open class CallService : InCallService() {
     }
 
     internal companion object {
-        private const val TAG = "semaphone-calls"
+        const val TAG = "semaphone-calls"
     }
 }

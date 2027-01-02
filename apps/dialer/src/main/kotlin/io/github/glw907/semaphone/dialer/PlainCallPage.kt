@@ -51,14 +51,15 @@ private val Ringing = OneCall(2, "Anna Beck", Stage.RINGING)
 private val Live = OneCall(1, "(907) 555-0142", Stage.LIVE)
 
 @Composable
-private fun PlainCallPreviewPage(dark: Boolean, vararg calls: OneCall) = PreviewPage(dark) {
-    PlainCallPage(calls.asList(), onAnswer = {}, onEnd = {})
-}
+private fun PlainCallPreviewPage(night: Boolean, vararg calls: OneCall) =
+    PreviewPage(dark = night, larger = night) {
+        PlainCallPage(calls.asList(), onAnswer = {}, onEnd = {})
+    }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun PlainRingingPreview() = PlainCallPreviewPage(dark = false, Ringing)
+internal fun PlainRingingPreview() = PlainCallPreviewPage(night = false, Ringing)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun PlainTwoCallsNightPreview() = PlainCallPreviewPage(dark = true, Live, Ringing)
+internal fun PlainTwoCallsNightPreview() = PlainCallPreviewPage(night = true, Live, Ringing)

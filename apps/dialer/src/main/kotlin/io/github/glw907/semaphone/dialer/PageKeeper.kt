@@ -9,6 +9,7 @@ import android.os.IBinder
 import android.os.Message
 import android.os.Messenger
 import android.telecom.TelecomManager
+import android.util.Log
 
 /**
  * Outlives the calls process, in the process of the lists, and has LineageOS's page opened when it
@@ -18,7 +19,7 @@ class PageKeeper : Service() {
     override fun onBind(intent: Intent): IBinder? {
         val keeping = keeping(applicationContext)
         if (intent.action == START_FAILED) {
-            keeping.post { asking.startFailed() }
+            keeping.post { keeping.asking.startFailed() }
             return null
         }
         return Messenger(keeping).binder
@@ -47,10 +48,20 @@ private class Keeping(private val context: Context) :
     Handler(HandlerThread("page keeper").apply { start() }.looper) {
     val asking = PageAsking(
         later = { delay, then -> postDelayed(then, delay) },
-        ask = { context.getSystemService(TelecomManager::class.java).showInCallScreen(false) },
+        ask = ::ask,
         // Nobody else takes back the notice of a process that is gone.
         onDeath = { CallNotice(context).clear() }
     )
+
+    private fun ask() {
+        try {
+            context.getSystemService(TelecomManager::class.java).showInCallScreen(false)
+        } catch (failure: SecurityException) {
+            // Telecom lets the phone role's holder ask with no permission. Ours may have just lost
+            // the role, and then LineageOS's app is the one that Telecom opens for a call anyway.
+            Log.w(CallService.TAG, "LineageOS's page can't be asked for", failure)
+        }
+    }
 
     override fun handleMessage(message: Message) {
         when (message.what) {

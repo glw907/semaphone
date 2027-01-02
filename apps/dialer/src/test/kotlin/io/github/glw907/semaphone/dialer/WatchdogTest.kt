@@ -1,0 +1,149 @@
+package io.github.glw907.semaphone.dialer
+
+import io.github.glw907.semaphone.dialer.state.OneCall
+import io.github.glw907.semaphone.dialer.state.Stage
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class WatchdogTest {
+    private val main = ArrayDeque<() -> Unit>()
+    private var mainHangs = false
+    private var ended = 0
+    private val watchdog = Watchdog(askMain = { main.add(it) }, act = { ended++ })
+    private val safety = CallSafety(watchdog, hold = {}, letGo = {}, openPage = {})
+
+    /** Lets that long go by, with the main thread at work unless it hangs. */
+    private fun pass(seconds: Double) = repeat((seconds * 1000 / Watchdog.TICK).toInt()) {
+        if (ended > 0) return
+        watchdog.tick()
+        if (!mainHangs) while (main.isNotEmpty()) main.removeFirst()()
+    }
+
+    private val ringing = OneCall(1, "Anna Beck", Stage.RINGING)
+    private val silenced = ringing.copy(silenced = true)
+
+    @Test
+    fun itActsAfterThreeSecondsOfStallWithACall() {
+        safety.changed(listOf(ringing))
+        watchdog.pageShown()
+        pass(1.0)
+        mainHangs = true
+        pass(3.0)
+        assertEquals(0, ended)
+        pass(0.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun aStallThatEndsInTimeStartsTheCountAgain() {
+        safety.changed(listOf(ringing))
+        watchdog.pageShown()
+        repeat(3) {
+            mainHangs = true
+            pass(2.5)
+            mainHangs = false
+            pass(0.5)
+        }
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun itActsAfterFourSecondsWithNoPage() {
+        safety.changed(listOf(ringing))
+        pass(4.0)
+        assertEquals(0, ended)
+        pass(0.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun itNeverActsForAPageThatHasShown() {
+        safety.changed(listOf(ringing))
+        pass(3.5)
+        watchdog.pageShown()
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun aSecondCallNeedsThePageAgain() {
+        safety.changed(listOf(ringing))
+        watchdog.pageShown()
+        safety.changed(listOf(ringing.copy(stage = Stage.LIVE), ringing.copy(id = 2)))
+        pass(4.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun aCallThatOnlyChangesNeedsNoNewPage() {
+        safety.changed(listOf(ringing))
+        watchdog.pageShown()
+        safety.changed(listOf(ringing.copy(stage = Stage.LIVE)))
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun itActsOnAStartThatHangsBeforeAnyCall() {
+        watchdog.watch(true)
+        mainHangs = true
+        pass(3.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun itDoesNotActWithNoCall() {
+        mainHangs = true
+        safety.changed(emptyList())
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun itStopsOnceTheLastCallHasEnded() {
+        safety.changed(listOf(ringing))
+        safety.changed(listOf(ringing.copy(stage = Stage.ENDED)))
+        mainHangs = true
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun itDoesNotActForACallThatQuietSilenced() {
+        safety.changed(listOf(silenced))
+        pass(60.0)
+        mainHangs = true
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun aSilencedCallThatIsAnsweredNeedsAPage() {
+        safety.changed(listOf(silenced))
+        safety.changed(listOf(silenced.copy(stage = Stage.LIVE)))
+        pass(4.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun aPhoneThatSleptHasLostNoTime() {
+        // No tick came in between, whatever the clock says, so nothing is counted.
+        safety.changed(listOf(ringing))
+        watchdog.pageShown()
+        mainHangs = true
+        pass(3.0)
+        mainHangs = false
+        while (main.isNotEmpty()) main.removeFirst()()
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun itDoesNotActOnceStopped() {
+        safety.changed(listOf(ringing))
+        watchdog.stop()
+        mainHangs = true
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+}
