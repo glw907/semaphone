@@ -172,6 +172,6 @@ class QuietViewModelTest {
         val on = QuietState.On(QuietChoice.MORNING, Instant.parse("2026-12-31T12:00:00Z"))
 
         assertEquals("Off", tileWord(QuietState.Off, zone))
-        assertEquals("Until 7:00", tileWord(on, zone))
+        assertEquals("Until 7:00 AM", tileWord(on, zone))
     }
 }

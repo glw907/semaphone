@@ -1,5 +1,9 @@
 package io.github.glw907.semaphone.slauncher
 
+import io.github.glw907.semaphone.design.first.AppName
+import io.github.glw907.semaphone.design.first.Battery
+import io.github.glw907.semaphone.design.first.FirstLook
+import io.github.glw907.semaphone.design.first.SmallLine
 import io.github.glw907.semaphone.phone.Charge
 import io.github.glw907.semaphone.phone.QuietChoice
 import io.github.glw907.semaphone.phone.QuietState
@@ -42,12 +46,13 @@ class FirstScreenViewModelTest {
         watch(viewModel.state)
 
         assertEquals(
-            FirstScreenState(
+            FirstLook(
                 time = "2:29",
-                date = "Wednesday afternoon\nDecember 30",
-                quiet = null,
-                battery = Charge(percent = 62, low = false),
-                apps = listOf(FirstScreenApp("org.example.music", "Music", missed = false))
+                day = "Wednesday afternoon",
+                date = "December 30",
+                apps = listOf(AppName("org.example.music", "Music", dot = false)),
+                small = null,
+                battery = Battery(percent = 62, low = false)
             ),
             viewModel.state.value
         )
@@ -60,7 +65,7 @@ class FirstScreenViewModelTest {
     fun theBatteryFollowsThePhoneAndMayBeUnknown() = runTest {
         watch(viewModel.state)
         battery.charge.value = Charge(percent = 12, low = true)
-        assertEquals(Charge(percent = 12, low = true), viewModel.state.value?.battery)
+        assertEquals(Battery(percent = 12, low = true), viewModel.state.value?.battery)
 
         battery.charge.value = null
         assertEquals("2:29", viewModel.state.value?.time)
@@ -68,32 +73,32 @@ class FirstScreenViewModelTest {
     }
 
     @Test
-    fun theLineUnderTheDateSaysWhenQuietEndsAndGoesWithIt() = runTest {
+    fun theSmallLineSaysWhenQuietEndsAndGoesWithIt() = runTest {
         watch(viewModel.state)
         quiet.turnOn(QuietChoice.MORNING, until = Instant.parse("2026-12-31T12:00:00Z"))
-        assertEquals("Quiet until 7:00", viewModel.state.value?.quiet)
+        assertEquals(SmallLine("Quiet until", "7:00 AM"), viewModel.state.value?.small)
 
         quiet.turnOff()
-        assertNull(viewModel.state.value?.quiet)
+        assertNull(viewModel.state.value?.small)
     }
 
     @Test
-    fun theLineUnderTheDateFollowsANewHourForMorning() = runTest {
+    fun theSmallLineFollowsANewHourForMorning() = runTest {
         watch(viewModel.state)
         quiet.turnOn(QuietChoice.MORNING, until = Instant.parse("2026-12-31T12:00:00Z"))
         MorningViewModel(TestMorningStart(), quiet, instants, { zone }).choose(LocalTime.of(8, 0))
 
-        assertEquals("Quiet until 8:00", viewModel.state.value?.quiet)
+        assertEquals(SmallLine("Quiet until", "8:00 AM"), viewModel.state.value?.small)
     }
 
     @Test
-    fun theLineUnderTheDateFollowsTheTimeZone() = runTest {
+    fun theSmallLineFollowsTheTimeZone() = runTest {
         quiet.turnOn(QuietChoice.MORNING, until = Instant.parse("2026-12-31T12:00:00Z"))
         watch(viewModel.state)
         zone = ZoneId.of("America/Chicago")
         clock.now.value = clock.now.value.minusHours(1)
 
-        assertEquals("Quiet until 6:00", viewModel.state.value?.quiet)
+        assertEquals(SmallLine("Quiet until", "6:00 AM"), viewModel.state.value?.small)
     }
 
     @Test
@@ -171,8 +176,7 @@ class FirstScreenViewModelTest {
         assertEquals(emptyList<String>(), missed())
     }
 
-    private fun missed() =
-        viewModel.state.value?.apps?.filter(FirstScreenApp::missed)?.map(FirstScreenApp::name)
+    private fun missed() = viewModel.state.value?.apps?.filter(AppName::dot)?.map(AppName::name)
 
-    private fun names() = viewModel.state.value?.apps?.map(FirstScreenApp::name)
+    private fun names() = viewModel.state.value?.apps?.map(AppName::name)
 }

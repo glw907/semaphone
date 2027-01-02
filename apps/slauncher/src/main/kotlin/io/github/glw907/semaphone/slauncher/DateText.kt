@@ -9,9 +9,11 @@ import java.util.Locale
 private val DAY = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
 private val MONTH_AND_DATE = DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH)
 
-/** The date's two lines, such as `Wednesday afternoon` and `December 30`. */
-fun dateText(now: LocalDateTime): String =
-    "${DAY.format(now)} ${partOfDay(now.toLocalTime())}\n${MONTH_AND_DATE.format(now)}"
+/** The day and its part, such as `Wednesday afternoon`. */
+fun dayText(now: LocalDateTime): String = "${DAY.format(now)} ${partOfDay(now.toLocalTime())}"
+
+/** The date with no year, such as `December 30`. */
+fun dateText(now: LocalDateTime): String = MONTH_AND_DATE.format(now)
 
 private fun partOfDay(time: LocalTime): String = when (time.hour) {
     in 0..<12 -> "morning"

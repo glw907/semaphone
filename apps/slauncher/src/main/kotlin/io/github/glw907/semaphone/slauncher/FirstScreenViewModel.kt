@@ -2,8 +2,11 @@ package io.github.glw907.semaphone.slauncher
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.glw907.semaphone.design.first.AppName
+import io.github.glw907.semaphone.design.first.Battery as BatteryLook
+import io.github.glw907.semaphone.design.first.FirstLook
+import io.github.glw907.semaphone.design.first.SmallLine
 import io.github.glw907.semaphone.phone.Battery
-import io.github.glw907.semaphone.phone.Charge
 import io.github.glw907.semaphone.phone.Clock
 import io.github.glw907.semaphone.phone.MissedMarks
 import io.github.glw907.semaphone.phone.Quiet
@@ -16,21 +19,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * Everything the first screen shows. [quiet] is the line under the date, and null while Quiet is
- * off. [battery] is null while the phone doesn't know it.
- */
-data class FirstScreenState(
-    val time: String,
-    val date: String,
-    val quiet: String?,
-    val battery: Charge?,
-    val apps: List<FirstScreenApp>
-)
-
-/** One name on the first screen. [missed] marks the app with a missed call or text. */
-data class FirstScreenApp(val packageName: String, val name: String, val missed: Boolean)
-
 class FirstScreenViewModel(
     clock: Clock,
     battery: Battery,
@@ -40,8 +28,11 @@ class FirstScreenViewModel(
     private val instants: InstantSource,
     private val zone: () -> ZoneId
 ) : ViewModel() {
-    /** It is null until every part is known, so that the screen draws once and whole. */
-    val state: StateFlow<FirstScreenState?> =
+    /**
+     * It is null until every part is known, so that the screen draws once and whole. The phone may
+     * answer that it doesn't know the battery, and the screen doesn't wait for that.
+     */
+    val state: StateFlow<FirstLook?> =
         combine(
             clock.now,
             battery.charge,
@@ -49,14 +40,15 @@ class FirstScreenViewModel(
             missedMarks.packages,
             quiet.state
         ) { now, charge, layout, missed, quiet ->
-            FirstScreenState(
+            FirstLook(
                 time = timeText(now.toLocalTime()),
+                day = dayText(now),
                 date = dateText(now),
-                quiet = quietLine(quiet, zone()),
-                battery = charge,
                 apps = layout.firstScreen.map {
-                    FirstScreenApp(it.packageName, it.name, it.packageName in missed)
-                }
+                    AppName(it.packageName, it.name, dot = it.packageName in missed)
+                },
+                small = quietLine(quiet, zone()),
+                battery = charge?.let { BatteryLook(it.percent, it.low) }
             )
         }.stateIn(viewModelScope, WhileSubscribed(5_000), initialValue = null)
 
@@ -69,7 +61,7 @@ class FirstScreenViewModel(
     }
 }
 
-private fun quietLine(quiet: QuietState, zone: ZoneId): String? = when (quiet) {
+private fun quietLine(quiet: QuietState, zone: ZoneId): SmallLine? = when (quiet) {
     QuietState.Off -> null
-    is QuietState.On -> "Quiet until ${quietEndText(quiet.until, zone)}"
+    is QuietState.On -> SmallLine("Quiet until", quietEndText(quiet.until, zone))
 }

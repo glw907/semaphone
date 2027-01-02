@@ -1,23 +1,30 @@
 package io.github.glw907.semaphone.slauncher
 
+import androidx.compose.runtime.Composable
 import io.github.glw907.semaphone.design.PictureTest
+import io.github.glw907.semaphone.design.first.FirstLook
+import io.github.glw907.semaphone.design.first.HomePages
 import io.github.glw907.semaphone.phone.QuietChoice
 import io.github.glw907.semaphone.phone.STARTING_MORNING
 import org.junit.Test
 
 class ScreenPicturesTest : PictureTest() {
     @Test
-    fun firstScreenInLight() = picture("first-screen-light") { FirstScreenPreview() }
+    fun firstScreen() = twoPictures("first-screen") { Home(previewLook) }
 
     @Test
-    fun firstScreenInDark() = picture("first-screen-dark") { FirstScreenNightPreview() }
+    fun firstScreenInQuiet() = twoPictures("first-screen-quiet") { Home(previewQuietLook) }
+
+    /** LineageOS doesn't always know how full the battery is. */
+    @Test
+    fun firstScreenWithNoBattery() =
+        twoPictures("first-screen-no-battery") { Home(previewLook.copy(battery = null)) }
 
     @Test
-    fun moreInLight() = picture("more-light") { MorePreview() }
+    fun more() = twoPictures("more") { OpenMore(previewApps) }
 
-    /** Enough apps that the rows close up to fit the page. */
     @Test
-    fun moreInDark() = picture("more-dark") { MoreLongPreview() }
+    fun moreWithMoreThanFit() = twoPictures("more-longer") { OpenMore(previewLongApps) }
 
     @Test
     fun quietOff() = quiet("quiet-off", previewOn.copy(on = null))
@@ -31,4 +38,7 @@ class ScreenPicturesTest : PictureTest() {
     private fun quiet(name: String, state: QuietScreenState) = twoPictures(name) {
         QuietScreen(state, onChoose = {}, onOpenMorning = {})
     }
+
+    @Composable
+    private fun Home(look: FirstLook) = HomePages(look, previewApps, onOpen = {})
 }

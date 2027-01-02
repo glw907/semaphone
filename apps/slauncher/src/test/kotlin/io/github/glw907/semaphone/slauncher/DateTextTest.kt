@@ -6,38 +6,38 @@ import org.junit.Test
 
 class DateTextTest {
     @Test
-    fun theDateIsTwoLines() {
-        assertEquals("Wednesday afternoon\nDecember 30", dateAt(14, 29))
+    fun theDateHasNoYear() {
+        assertEquals("December 30", dateText(LocalDateTime.of(2026, 12, 30, 14, 29)))
     }
 
     @Test
     fun theDayStartsWithMorningAtMidnight() {
-        assertEquals("Wednesday morning\nDecember 30", dateAt(0, 0))
+        assertEquals("Wednesday morning", dayAt(0, 0))
     }
 
     @Test
     fun morningEndsAtNoon() {
-        assertEquals("Wednesday morning\nDecember 30", dateAt(11, 59))
-        assertEquals("Wednesday afternoon\nDecember 30", dateAt(12, 0))
+        assertEquals("Wednesday morning", dayAt(11, 59))
+        assertEquals("Wednesday afternoon", dayAt(12, 0))
     }
 
     @Test
     fun afternoonEndsAtFive() {
-        assertEquals("Wednesday afternoon\nDecember 30", dateAt(16, 59))
-        assertEquals("Wednesday evening\nDecember 30", dateAt(17, 0))
+        assertEquals("Wednesday afternoon", dayAt(16, 59))
+        assertEquals("Wednesday evening", dayAt(17, 0))
     }
 
     @Test
     fun eveningEndsAtNine() {
-        assertEquals("Wednesday evening\nDecember 30", dateAt(20, 59))
-        assertEquals("Wednesday night\nDecember 30", dateAt(21, 0))
+        assertEquals("Wednesday evening", dayAt(20, 59))
+        assertEquals("Wednesday night", dayAt(21, 0))
     }
 
     @Test
     fun nightLastsUntilMidnight() {
-        assertEquals("Wednesday night\nDecember 30", dateAt(23, 59))
+        assertEquals("Wednesday night", dayAt(23, 59))
     }
 
-    private fun dateAt(hour: Int, minute: Int) =
-        dateText(LocalDateTime.of(2026, 12, 30, hour, minute))
+    private fun dayAt(hour: Int, minute: Int) =
+        dayText(LocalDateTime.of(2026, 12, 30, hour, minute))
 }

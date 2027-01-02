@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.toArgb
 import io.github.glw907.semaphone.design.Colors
 import io.github.glw907.semaphone.design.DarkColors
 import io.github.glw907.semaphone.design.LightColors
+import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.pressTint
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -15,7 +16,8 @@ import org.junit.Test
 import org.w3c.dom.Element
 
 /**
- * Holds `apps/theme`, which sets LineageOS's named colors, to the colors of this module.
+ * Holds `apps/theme`, which sets LineageOS's named colors and its four animations between apps, to
+ * the colors and the fade of this module.
  *
  * `system-colors.txt` lists LineageOS's names, without `system_` in front or `_light` and `_dark`
  * behind.
@@ -26,6 +28,14 @@ class ThemeTest {
     private val leftOut = setOf("scrim", "shadow") // LineageOS's black stays.
     private val themed = names - leftOut
     private val theme = colorsInTheme()
+
+    /** LineageOS's four animations between apps. The page that fades is the one on top. */
+    private val fades = mapOf(
+        "task_open_enter" to fade(from = 0, to = 1, onTop = true),
+        "task_open_exit" to fade(from = 1, to = 1),
+        "task_close_enter" to fade(from = 1, to = 1),
+        "task_close_exit" to fade(from = 1, to = 0, onTop = true)
+    )
     private val sets = mapOf("light" to LightColors, "dark" to DarkColors)
 
     @Test
@@ -42,9 +52,26 @@ class ThemeTest {
     }
 
     @Test
-    fun theThemeSetsNothingButThoseColors() {
+    fun theThemeHoldsThoseColorsAndTheFourAnimationsAndNothingElse() {
         val files = res.walk().filter { it.isFile }.map { it.toRelativeString(res) }
-        assertEquals(listOf("values/colors.xml"), files.toList())
+        val expected = fades.keys.map { "anim/$it.xml" } + "values/colors.xml"
+        assertEquals(expected.sorted(), files.toList().sorted())
+    }
+
+    /** Naming every attribute leaves no room for a movement, a delay, or a rounded corner. */
+    @Test
+    fun eachAnimationOnlyFadesAndLastsAsLongAsAPageChange() {
+        for ((name, fade) in fades) {
+            val animation = rootOf("anim/$name.xml")
+            assertEquals(name, "alpha", animation.tagName)
+            assertEquals(name, 0, animation.getElementsByTagName("*").length)
+            val attributes = (0 until animation.attributes.length)
+                .map { animation.attributes.item(it) }
+                .filter { it.nodeName != "xmlns:android" }
+                .associate { it.nodeName to it.nodeValue }
+            val expected = mapOf("android:duration" to Times.FADE.toString()) + fade
+            assertEquals(name, expected, attributes)
+        }
     }
 
     @Test
@@ -82,12 +109,20 @@ class ThemeTest {
         return (lighter + 0.05f) / (darker + 0.05f)
     }
 
+    private fun fade(from: Int, to: Int, onTop: Boolean = false) = buildMap {
+        put("android:fromAlpha", "$from")
+        put("android:toAlpha", "$to")
+        if (onTop) put("android:zAdjustment", "top")
+    }
+
+    private fun rootOf(file: String): Element = DocumentBuilderFactory
+        .newInstance()
+        .newDocumentBuilder()
+        .parse(File(res, file))
+        .documentElement
+
     private fun colorsInTheme(): List<Pair<String, String>> {
-        val resources = DocumentBuilderFactory
-            .newInstance()
-            .newDocumentBuilder()
-            .parse(File(res, "values/colors.xml"))
-            .documentElement
+        val resources = rootOf("values/colors.xml")
         val children = (0 until resources.childNodes.length).map { resources.childNodes.item(it) }
         return children.filterIsInstance<Element>().map {
             assertEquals("color", it.tagName)

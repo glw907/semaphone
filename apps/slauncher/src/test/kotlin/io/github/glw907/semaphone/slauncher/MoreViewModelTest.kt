@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.slauncher
 
+import io.github.glw907.semaphone.design.first.AppName
 import io.github.glw907.semaphone.phone.InstalledApp
 import io.github.glw907.semaphone.phone.TestApps
 import io.github.glw907.semaphone.phone.TestLayoutSetting
@@ -30,7 +31,7 @@ class MoreViewModelTest {
 
         assertEquals(
             listOf("Atlas", "eBook", "Étude", "Fax", "Zoo"),
-            moreApps(installed, STARTING_LAYOUT).map(NamedApp::name)
+            moreApps(installed, STARTING_LAYOUT).map(AppName::name)
         )
     }
 
@@ -39,7 +40,7 @@ class MoreViewModelTest {
         val installed = listOf(InstalledApp("b", "Notes"), InstalledApp("a", "Notes"))
 
         assertEquals(
-            listOf(NamedApp("a", "Notes"), NamedApp("b", "Notes")),
+            listOf(AppName("a", "Notes"), AppName("b", "Notes")),
             moreApps(installed, STARTING_LAYOUT)
         )
     }
@@ -73,7 +74,7 @@ class MoreViewModelTest {
     @Test
     fun theStateIsEmptyUntilSomeoneWatches() = assertNull(viewModel.state.value)
 
-    private fun names() = viewModel.state.value?.map(NamedApp::name)
+    private fun names() = viewModel.state.value?.map(AppName::name)
 
     private fun app(name: String) = InstalledApp("org.example.${name.lowercase()}", name)
 }
