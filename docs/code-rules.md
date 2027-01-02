@@ -51,8 +51,7 @@ Claude and new developers copy the code they see, so every example here has to b
   that state and knows nothing of the `ViewModel`.
 - Tests use stand-ins we write, not a mocking library.
 - Our apps pass dependencies by hand, which Google accepts for simple apps, so there is no Hilt.
-- Every app moves between its pages with Navigation 3 (Geoff, 2027-01-01). Slauncher, Quiet, and "Report a problem"
-  still give each page its own activity. The component library's work changes that, so don't copy it.
+- Every app moves between its pages with Navigation 3 (Geoff, 2027-01-01).
 - An app moves between pages with `PageStack` from `apps/design`, and never with `NavDisplay`, a second activity, or a
   Back handler in the app. Two apps have a second activity: Quiet's, by record 0010, and `CallActivity`, which shows a
   call over the lock screen from a process of its own, by record 0015. A page's key is a `@Serializable` object or class,
@@ -89,7 +88,9 @@ Take the shape, and write the code for this project. Read each at the commit nam
 | A line with a state word, and a line that is one of a set | `LineageOS/android_frameworks_base` at `a13cf5bff16adc794aabde96c1855f2851fcbd4f`: `packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/preference/SwitchPreference.kt` and `RadioPreferences.kt` | The role, state, and label each gives a screen reader | Material, and the switch and the round mark: ours are words |
 | An alarm that survives a restart | `LineageOS/android_packages_apps_DeskClock` at `3061ca2ac906e84a4bb53cf900efca96a2c2c09d`: `src/com/android/deskclock/AlarmInitReceiver.java` | Which broadcasts to answer, and setting the alarm again from saved state | Its wake lock and its database |
 | A part | A merged part of the same group in `apps/design` | The parameter order and the two pictures | Nothing |
-| A page of an app | `apps/example`, once it is merged | Its keys, its ViewModel for each page, and its tests | Its made-up data |
+| One page of an app | `apps/report`: `ReportScreen.kt` and its tests | An outer function that collects state, an inner one that only draws, its previews, and its pictures | Nothing |
+| A page whose lines change something on the phone | `apps/slauncher`: `QuietScreen.kt` and `QuietViewModel.kt` | A state that is null until everything is read, so the page draws once, and a fresh read for each tap | Its separate activity, which only Quiet needs |
+| An app with several pages | `apps/example` | Its keys, its ViewModel for each page, and its tests | Its made-up data |
 
 - nowinandroid is `android/nowinandroid` at `2982e63cb691ad49cd009aab43dc206fee6699c2`.
 - androidx is `androidx/androidx` at `35c039a510f61d107b3d6d3abc110e730960613d`.
