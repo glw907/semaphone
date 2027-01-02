@@ -1,0 +1,53 @@
+package io.github.glw907.semaphone.example
+
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+
+internal val sam = Person(4, "Sam", texts = 12, calls = 3)
+internal val anna = Person(1, "Anna", texts = 40, calls = 6)
+
+/** People whose reads and saves each end when the test says so, and as it says. */
+internal class TestPeople : People {
+    override val all = MutableStateFlow<Reading<List<Person>>>(Reading.Waiting)
+
+    private val answers = Channel<Saving>(Channel.UNLIMITED)
+
+    /** How many saves were asked for. */
+    var asked = 0
+        private set
+
+    fun finishRead(people: List<Person>) {
+        all.value = Reading.Done(people)
+    }
+
+    fun failRead() {
+        all.value = Reading.Failed()
+    }
+
+    /** Ends the save that is going on. */
+    fun finishSave(how: Saving) {
+        answers.trySend(how)
+    }
+
+    override fun readAgain() {
+        all.value = Reading.Failed(again = true)
+    }
+
+    override suspend fun setRingsInQuiet(id: Int, rings: Boolean) = save { people ->
+        people.map { if (it.id == id) it.copy(ringsInQuiet = rings) else it }
+    }
+
+    override suspend fun clearHistory(id: Int) = save { people ->
+        people.map { if (it.id == id) it.copy(texts = 0, calls = 0) else it }
+    }
+
+    override suspend fun delete(id: Int) = save { people -> people.filter { it.id != id } }
+
+    private suspend fun save(change: (List<Person>) -> List<Person>): Saving {
+        asked++
+        val how = answers.receive()
+        val now = all.value
+        if (how == Saving.Done && now is Reading.Done) finishRead(change(now.value))
+        return how
+    }
+}

@@ -1,0 +1,125 @@
+package io.github.glw907.semaphone.example
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.glw907.semaphone.design.PreviewPage
+import io.github.glw907.semaphone.design.choices.ChoicesPage
+import io.github.glw907.semaphone.design.choices.DimLine
+import io.github.glw907.semaphone.design.choices.Group
+import io.github.glw907.semaphone.design.choices.LineStatus
+import io.github.glw907.semaphone.design.choices.OnOffLine
+import io.github.glw907.semaphone.design.choices.OpenLine
+
+@Composable
+internal fun PersonPage(
+    key: OnePerson,
+    people: People,
+    onClearHistory: () -> Unit,
+    onDelete: () -> Unit,
+    viewModel: PersonViewModel = viewModel { PersonViewModel(key.id, people) }
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    PersonScreen(
+        key.name,
+        state,
+        onRingsInQuiet = viewModel::setRingsInQuiet,
+        onClearHistory = onClearHistory,
+        onDelete = onDelete,
+        onReadAgain = viewModel::readAgain
+    )
+}
+
+/** One person, and what can be changed about them. */
+@Composable
+internal fun PersonScreen(
+    name: String,
+    state: Reading<PersonState>,
+    onRingsInQuiet: (Boolean) -> Unit,
+    onClearHistory: () -> Unit,
+    onDelete: () -> Unit,
+    onReadAgain: () -> Unit
+) {
+    when (state) {
+        Reading.Waiting -> WaitingPage(name)
+
+        is Reading.Failed ->
+            FailedPage(
+                name,
+                "Couldn't open this person. Wait a moment, then try again.",
+                state,
+                onReadAgain
+            )
+
+        is Reading.Done -> Choices(name, state.value, onRingsInQuiet, onClearHistory, onDelete)
+    }
+}
+
+@Composable
+private fun Choices(
+    name: String,
+    state: PersonState,
+    onRingsInQuiet: (Boolean) -> Unit,
+    onClearHistory: () -> Unit,
+    onDelete: () -> Unit
+) = ChoicesPage(name) {
+    val person = state.person
+    Group {
+        OnOffLine(
+            "Always rings",
+            on = person.ringsInQuiet,
+            onTap = { onRingsInQuiet(!person.ringsInQuiet) },
+            note = "Even during Quiet.",
+            status = state.saving.onTheLine()
+        )
+    }
+    Group {
+        val history = historyWords(person.texts, person.calls)
+        if (history == null) {
+            DimLine("Clear history", note = "There are no texts or calls.")
+        } else {
+            OpenLine("Clear history", onTap = onClearHistory, note = history)
+        }
+    }
+    Group { OpenLine("Delete this person", onTap = onDelete) }
+}
+
+private fun Work.onTheLine(): LineStatus = when (this) {
+    Work.None, Work.Done -> LineStatus.None
+    Work.Going -> LineStatus.Waiting("Saving…")
+    Work.Failed -> LineStatus.Failed("Couldn't save that. Try again.")
+}
+
+/** Such as "1 text and 3 calls", or null when there are neither. */
+internal fun historyWords(texts: Int, calls: Int): String? =
+    listOfNotNull(counted(texts, "text"), counted(calls, "call"))
+        .joinToString(" and ")
+        .ifEmpty { null }
+
+private fun counted(count: Int, one: String) = when (count) {
+    0 -> null
+    1 -> "1 $one"
+    else -> "$count ${one}s"
+}
+
+@Composable
+private fun PersonPreviewScreen(saving: Work) = PersonScreen(
+    "Sam",
+    Reading.Done(PersonState(Person(4, "Sam", texts = 12, calls = 3), saving)),
+    onRingsInQuiet = {},
+    onClearHistory = {},
+    onDelete = {},
+    onReadAgain = {}
+)
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+private fun PersonPreview() = PreviewPage(dark = false) { PersonPreviewScreen(Work.None) }
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+private fun PersonNightPreview() = PreviewPage(dark = true, larger = true) {
+    PersonPreviewScreen(Work.Failed)
+}
