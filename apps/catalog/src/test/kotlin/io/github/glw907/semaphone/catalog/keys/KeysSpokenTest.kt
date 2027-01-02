@@ -29,31 +29,32 @@ class KeysSpokenTest {
 
     private val digits = "1234567890".map { "$it, button" }.toTypedArray()
 
-    @Test
-    fun aBlankPlaceSaysNothing() = assertSays("star, button", "Undo, button, disabled") {
-        KeyGrid(listOf(Key("*", "star"), Key.Blank, Key("Undo", isOn = false)), 3, onKey = {})
-    }
-
-    @Test
-    fun aKeyThatActsAtTheTouchSaysTheSame() = assertSays("star, button", "Undo, button, disabled") {
-        KeyGrid(
-            listOf(Key("*", "star"), Key.Blank, Key("Undo", isOn = false)),
-            3,
-            onKey = {},
-            onLift = {}
-        )
-    }
+    private val timeKeys =
+        (digits.dropLast(1) + "0, button, disabled" + "Undo, button, disabled").toTypedArray()
 
     private val phoneKeys =
-        "123456789".map { "$it, button" } + "star, button" + "0, button" + "pound, button"
+        ("123456789".map { "$it, button" } + "star, button" + "0, button" + "pound, button")
+            .toTypedArray()
+
+    private fun assertGridSays(onLift: (() -> Unit)?) =
+        assertSays("star, button", "Undo, button, disabled") {
+            val keys = listOf(Key("*", "star"), Key.Blank, Key("Undo", isOn = false))
+            KeyGrid(keys, columns = 3, onKey = {}, onLift = onLift)
+        }
 
     @Test
-    fun anEmptyKeypad() = assertSays("Keypad, heading", *phoneKeys.toTypedArray()) { Keypad("") }
+    fun aBlankPlaceSaysNothing() = assertGridSays(onLift = null)
+
+    @Test
+    fun aKeyThatActsAtTheTouchSaysTheSame() = assertGridSays(onLift = {})
+
+    @Test
+    fun anEmptyKeypad() = assertSays("Keypad, heading", *phoneKeys) { Keypad("") }
 
     @Test
     fun aNumberTyped() = assertSays(
         "(907) 555-01, heading",
-        *phoneKeys.toTypedArray(),
+        *phoneKeys,
         "Undo, button",
         "Call, button"
     ) { Keypad("(907) 555-01") }
@@ -80,9 +81,7 @@ class KeysSpokenTest {
         "Time, heading",
         "No time",
         "AM, button, tap to change",
-        *digits.dropLast(1).toTypedArray(),
-        "0, button, disabled",
-        "Undo, button, disabled"
+        *timeKeys
     ) { Time("Time", start = null) }
 
     @Test
@@ -91,9 +90,7 @@ class KeysSpokenTest {
         "7:30",
         "AM, button, tap to change",
         "In the morning",
-        *digits.dropLast(1).toTypedArray(),
-        "0, button, disabled",
-        "Undo, button, disabled",
+        *timeKeys,
         "Save, button"
     ) { Time("Time", LocalTime.of(7, 30)) }
 
@@ -103,8 +100,6 @@ class KeysSpokenTest {
         "8:30",
         "AM, button, tap to change",
         "That's before it starts.",
-        *digits.dropLast(1).toTypedArray(),
-        "0, button, disabled",
-        "Undo, button, disabled"
+        *timeKeys
     ) { Time("Ends", LocalTime.of(8, 30), earliest = LocalTime.of(9, 30)) }
 }

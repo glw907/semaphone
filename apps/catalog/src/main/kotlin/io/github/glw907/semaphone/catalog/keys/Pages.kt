@@ -1,19 +1,16 @@
 package io.github.glw907.semaphone.catalog.keys
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.catalog.CatalogPage
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.Corner
+import io.github.glw907.semaphone.design.frames.Gap
 import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.keys.Key
 import io.github.glw907.semaphone.design.keys.KeyGrid
@@ -21,6 +18,8 @@ import io.github.glw907.semaphone.design.keys.KeypadPage
 import io.github.glw907.semaphone.design.keys.PinPage
 import io.github.glw907.semaphone.design.keys.TimeEntry
 import io.github.glw907.semaphone.design.keys.TimePage
+import io.github.glw907.semaphone.design.keys.mistakeInEnd
+import java.time.LocalDate
 import java.time.LocalTime
 
 internal val keysPages =
@@ -39,11 +38,10 @@ internal val keysPages =
 /** Digits, then digits with words, then four columns. Everything is lighter that can't be used. */
 @Composable
 internal fun Keys() = PlainPage("Keys") {
-    Column {
-        KeyGrid(listOf(Key("1"), Key("2"), Key("3", isOn = false)), columns = 3, onKey = {})
-        KeyGrid(listOf(Key("Clear"), Key("0"), Key("Undo", isOn = false)), columns = 3, onKey = {})
-        KeyGrid(CalculatorKeys, columns = 4, onKey = {}, Modifier.padding(top = 30.dp))
-    }
+    KeyGrid(listOf(Key("1"), Key("2"), Key("3", isOn = false)), columns = 3, onKey = {})
+    KeyGrid(listOf(Key("Clear"), Key("0"), Key("Undo", isOn = false)), columns = 3, onKey = {})
+    Gap()
+    KeyGrid(CalculatorKeys, columns = 4, onKey = {})
 }
 
 private val CalculatorKeys =
@@ -88,21 +86,22 @@ internal fun Pin(start: Int, mistake: String? = null) {
 @Composable
 internal fun Time(title: String, start: LocalTime?, earliest: LocalTime = LocalTime.MIDNIGHT) {
     var entry by remember { mutableStateOf(TimeEntry(start, is24Hour = false)) }
-    val isTooEarly = entry.time?.isBefore(earliest) == true
+    val mistake = entry.time?.let { mistakeInEnd(Day.atTime(earliest), Day.atTime(it)) }
     TimePage(
         title,
         entry.text,
         entry.half,
-        if (isTooEarly) "That's before it starts." else entry.says,
+        mistake ?: entry.says,
         entry.next,
         onKey = { entry = entry.type(it) },
         onErase = { entry = entry.erase() }.takeIf { entry.canErase },
         onHalf = { entry = entry.turnHalf() },
         save = entry.time?.let { Corner("Save", onTap = {}) },
-        mistake = isTooEarly
+        mistake = mistake != null
     )
 }
 
+private val Day = LocalDate.of(2027, 3, 1)
 private val Start = LocalTime.of(9, 30)
 
 @Preview(widthDp = 411, heightDp = 914)

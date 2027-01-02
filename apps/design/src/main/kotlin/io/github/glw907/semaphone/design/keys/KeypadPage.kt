@@ -1,7 +1,5 @@
 package io.github.glw907.semaphone.design.keys
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,6 +11,7 @@ import androidx.compose.ui.unit.sp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.Corner
+import io.github.glw907.semaphone.design.frames.SpaceOverTitle
 import io.github.glw907.semaphone.design.frames.Title
 import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.ink.InkText
@@ -41,7 +40,7 @@ fun KeypadPage(
 ) {
     KeysPage(
         KeysTop,
-        keys = { KeyGrid(PhoneKeys, KEYPAD_COLUMNS, onKey = { onKey(it.face.single()) }) },
+        keys = { PhoneGrid(onKey) },
         modifier,
         yes.takeIf { number.isNotEmpty() },
         no
@@ -62,15 +61,12 @@ private fun DialedNumber(number: String) {
     )
 }
 
-private val PhoneKeys =
-    ('1'..'9').map { Key("$it") } + Key("*", "star") + Key("0") + Key("#", "pound")
-
 /** Leaves room for a number of three lines, so that the keys never move under a finger. */
 private val KeysTop = 230.dp
 
 /** The size and place of a title that is too long for its line, whatever the number's length. */
 private val DialedStyle = serif(40.sp, 50.sp)
-private val SpaceOverNumber = 11.dp
+private val SpaceOverNumber = SpaceOverTitle + 7.dp
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

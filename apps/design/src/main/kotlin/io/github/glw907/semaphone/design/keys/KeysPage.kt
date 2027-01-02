@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -68,6 +67,19 @@ internal fun SentenceOverKeys(
     Sentence(text, modifier.then(said), mistake)
 }
 
+/** The twelve keys of a phone. [onKey] gets a digit, "*", or "#". */
+@Composable
+internal fun PhoneGrid(
+    onKey: (Char) -> Unit,
+    modifier: Modifier = Modifier,
+    onLift: (() -> Unit)? = null
+) {
+    KeyGrid(PhoneKeys, KEYPAD_COLUMNS, onKey = { onKey(it.face.single()) }, modifier, onLift)
+}
+
+private val PhoneKeys =
+    ('1'..'9').map { Key("$it") } + Key("*", "star") + Key("0") + Key("#", "pound")
+
 /** 1 to 9, then 0 and Undo. A digit not in [next] is lighter, and so is Undo without [canErase]. */
 internal fun digitsAndUndo(next: Set<Char>, canErase: Boolean): List<Key> {
     fun key(digit: Char) = Key("$digit", isOn = digit in next)
@@ -91,7 +103,7 @@ internal fun DigitGrid(
 }
 
 private const val UNDO = "Undo"
-internal const val KEYPAD_COLUMNS = 3
+private const val KEYPAD_COLUMNS = 3
 internal val AllDigits = ('0'..'9').toSet()
 
 @Preview(widthDp = 411, heightDp = 914)

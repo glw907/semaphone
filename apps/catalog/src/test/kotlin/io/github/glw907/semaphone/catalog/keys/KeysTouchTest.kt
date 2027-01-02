@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -202,13 +203,6 @@ class KeysTouchTest {
         bitmap.getPixel((x * density).toInt(), (y * density).toInt())
     }
 
-    /** Whether any of the display's pixels is ochre. */
-    private fun showsOchre(): Boolean = draw { bitmap, _ ->
-        val pixels = IntArray(bitmap.width * bitmap.height)
-        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-        palette.ochre.toArgb() in pixels
-    }
-
     private fun <T> draw(read: (Bitmap, density: Float) -> T): T = compose.runOnUiThread {
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
@@ -216,20 +210,21 @@ class KeysTouchTest {
         read(bitmap, view.resources.displayMetrics.density)
     }
 
-    /** Whether anything is in the color of main text, between two heights in dp. */
-    private fun showsMainText(top: Int, bottom: Int): Boolean = draw { bitmap, density ->
-        val first = (top * density).toInt()
-        val rows = (bottom * density).toInt() - first
-        val pixels = IntArray(bitmap.width * rows)
-        bitmap.getPixels(pixels, 0, bitmap.width, 0, first, bitmap.width, rows)
-        palette.mainText.toArgb() in pixels
-    }
+    /** Whether any pixel is this color, between two heights in dp. No [bottom] is the whole way. */
+    private fun shows(color: Color, top: Int = 0, bottom: Int? = null): Boolean =
+        draw { bitmap, density ->
+            val first = (top * density).toInt()
+            val rows = (bottom?.let { (it * density).toInt() } ?: bitmap.height) - first
+            val pixels = IntArray(bitmap.width * rows)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, first, bitmap.width, rows)
+            color.toArgb() in pixels
+        }
 
     @Test
     fun aKeyThatDoesNothingIsLighter() {
         show { KeyGrid(listOf(Key("1"), Key("2", isOn = false)), columns = 1, onKey = {}) }
-        assertEquals("the key that is on", true, showsMainText(0, 104))
-        assertEquals("the key that is off", false, showsMainText(104, 208))
+        assertEquals("the key that is on", true, shows(palette.mainText, 0, 104))
+        assertEquals("the key that is off", false, shows(palette.mainText, 104, 208))
     }
 
     @Test
@@ -323,12 +318,12 @@ class KeysTouchTest {
         }
         tap(340, 812)
         assertLog("save")
-        assertEquals("ochre before the mistake", false, showsOchre())
+        assertEquals("ochre before the mistake", false, shows(palette.ochre))
         isMistake = true
         compose.waitForIdle()
         tap(340, 812)
         assertLog("save")
-        assertEquals("ochre after it", true, showsOchre())
+        assertEquals("ochre after it", true, shows(palette.ochre))
     }
 
     @Test
