@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.dialer.history
 
+import android.annotation.SuppressLint
 import android.content.ContentResolver
 import android.content.Context
 import android.database.ContentObserver
@@ -40,6 +41,8 @@ internal class PhoneHistory(
     }.distinctUntilChanged().flowOn(io)
 
     /** It does nothing when Phone doesn't hold the phone role. The calls then stay new. */
+    // Lint asks for a permission only system apps get. LineageOS takes the phone role in its place.
+    @SuppressLint("MissingPermission")
     override fun clearMissedNotice() {
         try {
             context.getSystemService(TelecomManager::class.java).cancelMissedCallsNotification()
