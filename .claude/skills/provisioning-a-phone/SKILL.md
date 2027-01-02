@@ -231,7 +231,8 @@ Run every row that applies. Record what happened, not what should have.
 | Every app on the person's list | Opens, signs in, and does its main job |
 | Photos, if set to `immich` | A new photo reaches the server over Wi-Fi without opening Immich. The camera's thumbnail opens that photo in Immich, both unlocked and, after the PIN, from the lock screen. In Messages and in one other app, the photo picker shows a photo that is only on the server, and it attaches and sends. The picker still shows it after a restart |
 | Photos, if set to `phone only` | The camera's thumbnail opens the photo in Glimpse, and Glimpse is in the longer menu |
-| Music app, if on the list | A downloaded album and playlist still open and play after a restart, first in airplane mode, then on mobile data with the music server out of reach. If the server has more than one library, switching between them changes what is shown. If Tempus fails the offline half, test DSub2000 (`paroj/DSub2000`) the same way |
+| Auxio, if on the list | It lists every song copied to the phone, with covers, and a song plays after a restart in airplane mode |
+| Tempus, if on the list | A downloaded album and playlist still open and play after a restart, first in airplane mode, then on mobile data with the music server out of reach. If the server has more than one library, switching between them changes what is shown. If Tempus fails the offline half, test DSub2000 (`paroj/DSub2000`) the same way |
 | Bank and payment apps | Sign in, and approve a real payment or transfer that Geoff chooses and makes |
 | Restart the phone | `scripts/settings.sh check` still exits 0 |
 

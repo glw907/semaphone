@@ -47,6 +47,7 @@ they own, such as bank and airline apps, are listed in the private data and neve
 | Immich | yes | `app.alextran.immich` | GitHub `immich-app/immich` |
 | Immich Cloud Photos (Immich in the photo picker) | yes | `codes.dreaming.cloudmedia` | GitHub `Dreaming-Codes/immich-cloud-media`, `ImmichCloudMedia-v*.apk`. Goes with Immich whenever `photos` is `immich` |
 | Thunderbird | yes | `net.thunderbird.android` | GitHub `thunderbird/thunderbird-android`. Pick a release named Thunderbird, because the repo also publishes K-9 builds |
+| Auxio (music kept on the phone) | no | `org.oxycblt.auxio` | GitHub `OxygenCobalt/Auxio`, `Auxio_v*.apk`. "Music on the phone" below has its setup |
 | Tempus (music from an OpenSubsonic server) | yes | `com.eddyizm.degoogled.tempus` | GitHub `eddyizm/tempus`, the `app-degoogled-release.apk` file. After signing in, turn on **Download only on Wi-Fi**, **Sync starred tracks for offline use**, and **Sync starred albums for offline use** |
 | FMD | yes | `de.nulide.findmydevice` | F-Droid |
 | Proton Pass | yes | `proton.android.pass.fdroid` | F-Droid |
@@ -78,9 +79,34 @@ The person's file sets `photos`.
   should win over the reset. If this app fails, backup and the gallery still work.
 - **`phone only`, the default:** Glimpse stays enabled and shows in the longer menu, so there is a way to look at photos.
 
+## Music on the phone
+
+Auxio plays the files on the phone. It has no account, needs no server, and can't reach the internet. Tempus shows
+nothing until it signs in to a server, even when the files are on the phone.
+
+1. Copy the music into `/sdcard/Music/Library` with `adb push`.
+2. Have the phone read the songs' tags. Files copied over the cable are listed without a title, artist, or album until
+   this runs:
+
+   ```bash
+   adb -s "$SERIAL" shell 'content call --uri content://media --method scan_volume --arg external_primary'
+   ```
+
+3. Let Auxio read music and show its player:
+
+   ```bash
+   adb -s "$SERIAL" shell pm grant org.oxycblt.auxio android.permission.READ_MEDIA_AUDIO
+   adb -s "$SERIAL" shell pm grant org.oxycblt.auxio android.permission.POST_NOTIFICATIONS
+   ```
+
+4. Open Auxio. Under **Music sources**, choose **System**, then **Save**. With **File picker**, version 4.1.5 doesn't
+   keep the album covers (Auxio issue #1519).
+
+After adding music later, run step 2 again and refresh the library in Auxio.
+
 ## Launcher lists
 
-**First screen, in order:** Phone, Messages, Camera. A person's music app goes between Messages and Camera. Tempus is shown as "Music" (Geoff, 2026-12-29). The person's
+**First screen, in order:** Phone, Messages, Camera. A person's music app goes between Messages and Camera. Auxio or Tempus, whichever the person has, is shown as "Music" (Geoff, 2026-12-29). The person's
 file can replace the list.
 
 **Hidden:** every first-screen app, LineageOS's Settings (Geoff, 2026-12-29), and microG and its companion, the updater, the link viewer, DAVx⁵, FMD, Immich Cloud Photos, and LineageOS's
@@ -105,7 +131,7 @@ One flat JSON object. Its keys are the names in mLauncher's `PrefsKeys.kt`. Valu
 | `LAUNCHER_FONT` | `"Custom"`, after loading Shippori Mincho (Google Fonts) by hand: **Features** > **Font Family** > **Custom**, then force-stop the launcher. Geoff asked for a classic, "gently zen" serif, and found the default font too heavy at size 40 (2026-12-29) |
 | `STATUS_BAR` | `false`: no status bar on the home screen or app list (Geoff, 2026-12-29) |
 | `HOME_ALIGNMENT_BOTTOM` | `false`, which centers the first-screen apps vertically (Geoff, 2026-12-29) |
-| `PACKAGE_ALIAS`, with the real package name | A different name for an app, such as `"Music"` for Tempus, `"Mail"` for Thunderbird, and `"Maps"` for Vela (Geoff, 2026-12-29) |
+| `PACKAGE_ALIAS`, with the real package name | A different name for an app, such as `"Music"` for the music app, `"Mail"` for Thunderbird, and `"Maps"` for Vela (Geoff, 2026-12-29) |
 | `HOME_APPS_NUM` | The number of first-screen apps |
 | `HOME_PAGES_NUM` | `1` |
 | `HIDE_SEARCH_VIEW`, `HOME_LOCKED`, `SHOW_BATTERY` | `true` |
