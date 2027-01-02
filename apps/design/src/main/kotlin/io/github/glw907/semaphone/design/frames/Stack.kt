@@ -22,16 +22,19 @@ import io.github.glw907.semaphone.design.PreviewPage
  * ```
  */
 @Composable
-fun Stack(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
+fun Stack(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) { content() }
+}
 
 /** The one space between two groups in a [Stack]. It is the same with Larger text. */
 // It has no modifier, because there is only one space and nothing to change about it.
 @Suppress("ktlint:compose:modifier-missing-check")
 @Composable
-fun Gap() = Spacer(Modifier.height(GroupGap))
+fun Gap() {
+    Spacer(Modifier.height(SpaceBetweenGroups))
+}
 
-private val GroupGap = 46.dp
+private val SpaceBetweenGroups = 46.dp
 
 @Composable
 private fun TwoGroups() = Stack {

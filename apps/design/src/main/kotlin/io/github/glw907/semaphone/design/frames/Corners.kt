@@ -3,15 +3,19 @@ package io.github.glw907.semaphone.design.frames
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,12 +53,19 @@ internal fun Corners(yes: Corner?, no: Corner?, modifier: Modifier = Modifier) {
 }
 
 /** How high [Corners] are, from their top to the foot of the page. */
-internal val CornersHeight
+internal val cornersHeight
     @Composable get() = CornerHeight + spaceBelow
 
-/** Under the words. It closes up as the keyboard comes, with no jump. */
-private val spaceBelow
-    @Composable get() = (SpaceAboveButtons - keyboardHeight).coerceAtLeast(SpaceAboveKeyboard)
+/**
+ * Under the words. It closes up as the keyboard rises past the navigation bar, so that the words
+ * wait for the keyboard and then ride on it.
+ */
+private val spaceBelow: Dp
+    @Composable get() {
+        val bar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val risen = (keyboardHeight - bar).coerceAtLeast(0.dp)
+        return (SpaceAboveButtons - risen).coerceAtLeast(SpaceAboveKeyboard)
+    }
 
 @Composable
 private fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modifier) {
@@ -73,11 +84,11 @@ private fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modi
         val side = if (edge == InkEdge.Left) Alignment.CenterStart else Alignment.CenterEnd
         if (shown != null) {
             InkText(
-                // The serif draws its own "…" at the middle of the line, as Japanese does.
-                shown.word.replace("…", "..."),
+                shown.word.withLowDots(),
                 CornerStyle,
                 // A long word reaches past the half of the page that can be tapped.
                 Modifier
+                    .saidAs(shown.word)
                     .fillMaxSize()
                     .padding(horizontal = PageMargin)
                     .wrapContentSize(side, unbounded = true),

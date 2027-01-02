@@ -44,7 +44,7 @@ fun PlainPage(
     content: @Composable () -> Unit
 ) {
     Box(modifier.fillMaxSize()) {
-        val foot = if (yes == null && no == null) FootWithoutCorners else CornersHeight + FootGap
+        val foot = if (yes == null && no == null) FootWithoutCorners else cornersHeight + FootGap
         Column(Modifier.padding(top = HeadTop, bottom = foot)) {
             Title(title, onOpen = onTitle)
             if (sentence != null) Sentence(sentence)
@@ -62,7 +62,7 @@ fun PlainPage(
 private fun spaceUnderHead(hasSentence: Boolean): Dp {
     val underTitle = FirstMiddle - sizes.oneRow / 2 - HeadEnd
     if (!hasSentence) return underTitle
-    return underTitle + SentenceDrop - sizes.small.lineHeight.value.dp
+    return underTitle + SentenceDrop - sizes.small.lineDp
 }
 
 /** The top of what can be tapped of a title. */

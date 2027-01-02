@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.frames.QuestionPage
 import io.github.glw907.semaphone.design.frames.guarded
+import io.github.glw907.semaphone.design.stack.PageStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
@@ -129,6 +131,20 @@ class FramesTouchTest {
     }
 
     @Test
+    fun aSecondBackBeforeTheQuestionLeavesKeepsThePageUnderIt() {
+        val stack = mutableStateListOf("Calls", "Sam", "Delete Sam?")
+        show {
+            PageStack(stack) { page ->
+                val leave = Corner("Cancel", onTap = { stack.remove("Delete Sam?") })
+                if (page == "Delete Sam?") QuestionPage(page, yes, leave) else PlainPage(page) {}
+            }
+        }
+        compose.back(times = 2)
+        compose.waitForIdle()
+        assertEquals(listOf("Calls", "Sam"), stack)
+    }
+
+    @Test
     fun backDoesNothingWhileTheNoWaits() {
         show { QuestionPage("Delete Sam?", yes, no.copy(waiting = true)) }
         compose.back()
@@ -156,7 +172,7 @@ class FramesTouchTest {
 
     /**
      * Taps the word at the right for 16 ms, and reads a place beside it. The test's clock moves in
-     * whole frames of 16 ms, and rounds any other time up.
+     * whole frames of 16 ms, and rounds any other time up unless it is told not to.
      */
     private fun assertTintStaysAfterAQuickTap() {
         val plain = colorAt(x = 220, y = 790)
@@ -166,10 +182,10 @@ class FramesTouchTest {
         val tinted = colorAt(x = 220, y = 790)
         assertNotEquals("tinted at once", plain, tinted)
         touch { up() }
-        compose.mainClock.advanceTimeBy(80)
-        assertEquals("after 96 ms", tinted, colorAt(x = 220, y = 790))
+        compose.mainClock.advanceTimeBy(83, ignoreFrameDuration = true)
+        assertEquals("after 99 ms", tinted, colorAt(x = 220, y = 790))
         compose.mainClock.advanceTimeBy(48)
-        assertEquals("after 144 ms", plain, colorAt(x = 220, y = 790))
+        assertEquals("once it is over", plain, colorAt(x = 220, y = 790))
     }
 
     @Test

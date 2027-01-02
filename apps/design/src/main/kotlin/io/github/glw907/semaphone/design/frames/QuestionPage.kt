@@ -13,7 +13,7 @@ import io.github.glw907.semaphone.design.PreviewPage
  * QuestionPage(
  *     "Clear history?",
  *     yes = Corner("Clear", onTap = ::clear),
- *     no = Corner("Cancel", onTap = { stack.removeLast() }),
+ *     no = Corner("Cancel", onTap = { stack.remove(ClearHistory) }),
  *     words = listOf("All calls leave Phone's history."),
  *     warning = "It can't be undone."
  * )
@@ -21,6 +21,7 @@ import io.github.glw907.semaphone.design.PreviewPage
  *
  * @param yes the word at the bottom right, which says what it does: "Delete", not "Yes".
  * @param no the word at the bottom left, such as "Cancel". While it waits, Back does nothing.
+ * A second Back can come before the page is gone, so its tap is safe to run twice.
  * @param words what answering will do, a paragraph each.
  * @param warning a last paragraph, in ochre, for a loss that can't be undone.
  * @param content anything else the page needs, under the words.

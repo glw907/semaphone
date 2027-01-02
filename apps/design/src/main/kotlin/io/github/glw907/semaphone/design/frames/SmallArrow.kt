@@ -10,51 +10,65 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.sizes
 
-/** What a [SmallArrow] says. [Opens] is beside a title or on a line. The others end a list. */
-internal enum class ArrowKind(val size: DpSize) {
-    Opens(DpSize(8.dp, 14.dp)),
-    MoreAbove(DpSize(14.dp, 8.dp)),
-    MoreBelow(DpSize(14.dp, 8.dp))
-}
-
 /**
- * A thin arrow for the right margin. With Larger text it is drawn a fifth larger about its middle,
- * and takes the same place. A screen reader passes it by, so the line it is on says what it means.
+ * The thin arrow beside a title or on a line, for something a tap opens. With Larger text it is
+ * drawn a fifth larger about its middle, and takes the same place. A screen reader passes it by, so
+ * the line it is on says what it means.
  *
  * ```
- * SmallArrow(ArrowKind.MoreBelow, Modifier.align(Alignment.BottomEnd))
+ * OpensArrow(Modifier.align(Alignment.CenterEnd))
  * ```
  */
 @Composable
-internal fun SmallArrow(kind: ArrowKind, modifier: Modifier = Modifier) {
+internal fun OpensArrow(modifier: Modifier = Modifier) {
+    ThinArrow(8.dp, 14.dp, Offset(0f, 0f), Offset(1f, 0.5f), Offset(0f, 1f), modifier)
+}
+
+/**
+ * The thin arrow at an end of a list that has more past it, above when [up] and below when not. It
+ * grows as [OpensArrow] does, and a screen reader passes it by.
+ *
+ * ```
+ * MoreArrow(up = false, Modifier.align(Alignment.BottomEnd))
+ * ```
+ */
+@Composable
+internal fun MoreArrow(up: Boolean, modifier: Modifier = Modifier) {
+    val point = if (up) 0f else 1f
+    val ends = 1f - point
+    ThinArrow(14.dp, 8.dp, Offset(0f, ends), Offset(0.5f, point), Offset(1f, ends), modifier)
+}
+
+/** A line through three places, each given as parts of the width and height. */
+@Composable
+private fun ThinArrow(
+    width: Dp,
+    height: Dp,
+    start: Offset,
+    point: Offset,
+    end: Offset,
+    modifier: Modifier = Modifier
+) {
     val color = colors.arrow
     val growth = sizes.small.fontSize.value / NORMAL_SMALL
-    Canvas(modifier.size(kind.size)) {
+    Canvas(modifier.size(width, height)) {
         val inset = Inset.toPx()
-        val right = size.width - inset
-        val bottom = size.height - inset
-        val (start, point, end) =
-            when (kind) {
-                ArrowKind.Opens ->
-                    Triple(Offset(inset, inset), Offset(right, center.y), Offset(inset, bottom))
 
-                ArrowKind.MoreAbove ->
-                    Triple(Offset(inset, bottom), Offset(center.x, inset), Offset(right, bottom))
-
-                ArrowKind.MoreBelow ->
-                    Triple(Offset(inset, inset), Offset(center.x, bottom), Offset(right, inset))
-            }
+        fun place(part: Offset) = Offset(
+            inset + part.x * (size.width - 2 * inset),
+            inset + part.y * (size.height - 2 * inset)
+        )
         val path =
             Path().apply {
-                moveTo(start.x, start.y)
-                lineTo(point.x, point.y)
-                lineTo(end.x, end.y)
+                moveTo(place(start).x, place(start).y)
+                lineTo(place(point).x, place(point).y)
+                lineTo(place(end).x, place(end).y)
             }
         scale(growth) { drawPath(path, color, style = Stroke(Thickness.toPx())) }
     }
@@ -67,14 +81,17 @@ private val Thickness = 1.6.dp
 /** The size of small text that the arrow's measures go with. */
 private const val NORMAL_SMALL = 20f
 
-@Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun SmallArrowPreview() = PreviewPage(dark = false) {
-    Row { for (kind in ArrowKind.entries) SmallArrow(kind) }
+private fun EachArrow() = Row {
+    OpensArrow()
+    MoreArrow(up = true)
+    MoreArrow(up = false)
 }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun SmallArrowNightPreview() = PreviewPage(dark = true, larger = true) {
-    Row { for (kind in ArrowKind.entries) SmallArrow(kind) }
-}
+private fun SmallArrowPreview() = PreviewPage(dark = false) { EachArrow() }
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+private fun SmallArrowNightPreview() = PreviewPage(dark = true, larger = true) { EachArrow() }

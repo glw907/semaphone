@@ -4,8 +4,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
-import io.github.glw907.semaphone.design.ink.savedPicture
-import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,15 +20,6 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FramesMeasuresTest {
-    /** Reads the page [name] at normal size, then at Larger. */
-    private fun atBothSizes(name: String, measure: (Picture, isLarger: Boolean) -> Unit) {
-        measure(savedPicture("$name-light"), false)
-        measure(savedPicture("$name-dark-larger"), true)
-    }
-
-    private fun assertNear(what: String, rule: Dp, measured: Dp) =
-        assertEquals(what, rule.value, measured.value, 0.5f)
-
     /** Where a serif capital stands on a line with its middle at [middle]. */
     private fun serifBaseline(middle: Dp, size: Float) = middle + (size * 0.436f).dp
 

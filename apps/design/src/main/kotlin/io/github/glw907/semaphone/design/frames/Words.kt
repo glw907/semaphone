@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.ink.InkText
 import io.github.glw907.semaphone.design.sizes
 
@@ -29,20 +27,13 @@ import io.github.glw907.semaphone.design.sizes
 @Composable
 fun Words(paragraphs: List<String>, modifier: Modifier = Modifier, warning: String? = null) {
     val style = sizes.reading
-    val space = (sizes.oneRow - style.lineHeight.value.dp) / 2
+    val space = (sizes.oneRow - style.lineDp) / 2
     Column(
         modifier.padding(horizontal = PageMargin, vertical = space),
         Arrangement.spacedBy(ParagraphGap)
     ) {
         for (paragraph in paragraphs) InkText(paragraph, style, maxLines = Int.MAX_VALUE)
-        if (warning != null) {
-            InkText(
-                warning,
-                style.copy(fontWeight = FontWeight.Medium),
-                color = colors.ochre,
-                maxLines = Int.MAX_VALUE
-            )
-        }
+        if (warning != null) OchreText(warning, style)
     }
 }
 

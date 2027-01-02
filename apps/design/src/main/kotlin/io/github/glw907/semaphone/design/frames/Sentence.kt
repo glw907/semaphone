@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.design.frames
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
@@ -24,13 +23,14 @@ import io.github.glw907.semaphone.design.sizes
  * @param mistake sets it in ochre, for something that went wrong and that the person can mend.
  */
 @Composable
-fun Sentence(text: String, modifier: Modifier = Modifier, mistake: Boolean = false) = InkText(
-    text,
-    if (mistake) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
-    modifier.padding(horizontal = PageMargin),
-    if (mistake) colors.ochre else colors.secondText,
-    maxLines = Int.MAX_VALUE
-)
+fun Sentence(text: String, modifier: Modifier = Modifier, mistake: Boolean = false) {
+    val atMargins = modifier.padding(horizontal = PageMargin)
+    if (mistake) {
+        OchreText(text, sizes.small, atMargins)
+    } else {
+        InkText(text, sizes.small, atMargins, colors.secondText, maxLines = Int.MAX_VALUE)
+    }
+}
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

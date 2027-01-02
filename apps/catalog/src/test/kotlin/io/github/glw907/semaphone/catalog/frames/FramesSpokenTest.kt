@@ -2,11 +2,6 @@ package io.github.glw907.semaphone.catalog.frames
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import io.github.glw907.semaphone.design.Page
@@ -37,22 +32,6 @@ class FramesSpokenTest {
         assertEquals(items.toList(), said)
     }
 
-    /** Each item's words, then what it is, whether it is off, and what a tap does. */
-    private fun SemanticsNode.spoken(): List<String> {
-        val words =
-            config.getOrNull(SemanticsProperties.ContentDescription)
-                ?: config.getOrNull(SemanticsProperties.Text)?.map { it.text }
-        val extras =
-            listOfNotNull(
-                "heading".takeIf { SemanticsProperties.Heading in config },
-                "button".takeIf { config.getOrNull(SemanticsProperties.Role) == Role.Button },
-                "disabled".takeIf { SemanticsProperties.Disabled in config },
-                config.getOrNull(SemanticsActions.OnClick)?.label?.let { "tap to $it" }
-            )
-        val own = words?.let { listOf((it + extras).joinToString()) }.orEmpty()
-        return own + children.flatMap { it.spoken() }
-    }
-
     @Test
     fun aTitle() = assertSays("Anna, heading") { Title("Anna") }
 
@@ -66,6 +45,12 @@ class FramesSpokenTest {
         val title = "Bring a chair, a dish to share, and a game for the neighbors on the corner"
         assertSays("$title, heading") { Title(title) }
     }
+
+    @Test
+    fun aTitleWithThreeDots() = assertSays("Wait…, heading") { Title("Wait…") }
+
+    @Test
+    fun aTitleThatEndsInALineBreak() = assertSays("a\nb\nc, heading") { Title("a\nb\nc\n") }
 
     @Test
     fun aSentence() = assertSays("Mobile, 4:12", "Too early") {
@@ -92,7 +77,7 @@ class FramesSpokenTest {
         "Mobile",
         "Words.",
         "Cancel, button",
-        "Sending..., button, disabled"
+        "Sending…, button, disabled"
     ) {
         PlainPage(
             "Anna",
