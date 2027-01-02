@@ -23,10 +23,9 @@ internal interface People {
     /** Reads again after a failure. The result arrives in [all]. */
     fun readAgain()
 
-    // Each of these finishes even when the page that asked for it has closed. Nobody is then told of a
-    // failure, and the line still shows what is true. Data that a person must not lose needs its
+    // Each of these finishes even when the page that asked for it has closed. Nobody then hears of
+    // a failure, and the line still shows what is true. Data that a person must not lose needs its
     // failure kept here, for the next page to show.
-
     suspend fun setRingsInQuiet(id: Int, rings: Boolean): SaveResult
 
     suspend fun clearHistory(id: Int): SaveResult
@@ -44,5 +43,5 @@ internal sealed interface Reading<out T> {
     data class Done<T>(val value: T) : Reading<T>
 }
 
-/** What came of a save. A failed one changed nothing. With several ways to fail, each has a name. */
+/** What came of a save. A failed one changed nothing. If it can fail in several ways, name each. */
 internal enum class SaveResult { Done, Failed }
