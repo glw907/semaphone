@@ -27,6 +27,9 @@ abstract standards." A rule marked "build" fails the gate when it is broken. A r
 8. The first stage has no database, network code, or dependency-injection framework. The one exception is
    `apps/report`, which sends a report to GitHub with the platform's own connection class.
 9. The version list names only what a module uses.
+10. A screen is built only from the parts in `apps/design`. The gate's `72-parts.sh` refuses any other Compose name in
+    an app. A look the library lacks is added to `apps/design` with its catalog page and pictures, in the same pull
+    request.
 
 ### Google's standards
 
@@ -50,6 +53,11 @@ Claude and new developers copy the code they see, so every example here has to b
 - Our apps pass dependencies by hand, which Google accepts for simple apps, so there is no Hilt.
 - Every app moves between its pages with Navigation 3 (Geoff, 2027-01-01). Slauncher, Quiet, and "Report a problem"
   still give each page its own activity. The component library's work changes that, so don't copy it.
+- An app moves between pages with `PageStack` from `apps/design`, and never with `NavDisplay`, a second activity, or a
+  Back handler in the app. Quiet is the one exception, by record 0010. A page's key is a `@Serializable` object or class,
+  and no key is built from what an intent carries.
+- A one-page app keeps its stack in a remembered list. An app with more pages uses `rememberPageStack`, so the stack
+  outlives the app being ended.
 
 ## Style
 
@@ -79,6 +87,8 @@ Take the shape, and write the code for this project. Read each at the commit nam
 | What recovery gives a zip | `LineageOS/android_bootable_recovery` at `c0d862b4094df9890755dee23f05617d5bd37132`: `install/install.cpp:340-375` | The three arguments, and the pipe for messages | |
 | A line with a state word, and a line that is one of a set | `LineageOS/android_frameworks_base` at `a13cf5bff16adc794aabde96c1855f2851fcbd4f`: `packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/preference/SwitchPreference.kt` and `RadioPreferences.kt` | The role, state, and label each gives a screen reader | Material, and the switch and the round mark: ours are words |
 | An alarm that survives a restart | `LineageOS/android_packages_apps_DeskClock` at `3061ca2ac906e84a4bb53cf900efca96a2c2c09d`: `src/com/android/deskclock/AlarmInitReceiver.java` | Which broadcasts to answer, and setting the alarm again from saved state | Its wake lock and its database |
+| A part | A merged part of the same group in `apps/design` | The parameter order and the two pictures | Nothing |
+| A page of an app | `apps/example`, once it is merged | Its keys, its ViewModel for each page, and its tests | Its made-up data |
 
 - nowinandroid is `android/nowinandroid` at `2982e63cb691ad49cd009aab43dc206fee6699c2`.
 - androidx is `androidx/androidx` at `35c039a510f61d107b3d6d3abc110e730960613d`.

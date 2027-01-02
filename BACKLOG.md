@@ -31,9 +31,14 @@ spec when it is next. A milestone's spec sweeps its items at design.
 3. `component library`: every part of the Semaphone look, built once in `apps/design`, with an app that shows them all.
    It comes before the rest of `settings app`, which is built from it (Geoff, 2026-12-31: "our next project can be to
    build this, in order to easy the ongoing development of the rest of the tools").
-   Done when: Each row of "Components" in `docs/design-rules.md` is a working part in the catalog app, at both text
-   sizes, the gate refuses a screen that goes around them, Slauncher, Quiet, and "Report a problem" are rebuilt from
-   them, and one changed color in `apps/design` changes the saved pictures of every app.
+   Done when: On the laptop, each row of "Components" in `docs/design-rules.md` is a working part in the catalog app. A
+   working part is drawn in each of its states from made-up data, in light at normal size and in dark at Larger, with its
+   taps, Back, and spoken words tested. The gate refuses app code that goes around the parts, with no exemption left.
+   Slauncher, Quiet, and "Report a problem" are rebuilt from the parts on Navigation 3. The gate lints and builds every
+   app. `scripts/one-color.sh` shows one changed color changing every app's pictures. The add-on can't be built without
+   the theme, and it makes our typeface the phone's default. On the first phone, sittings 10 and 11 pass: the theme holds
+   after a restart, the rebuilt apps and the catalog are installed, and the keyboard's look (#27) and the fade between
+   apps (#28) are accepted.
 4. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.
