@@ -221,7 +221,9 @@ and Larger text makes it 72.
 | Chosen day | A wisteria circle 46 wide, with a line of 1.5. Today is underlined |
 | Small line on the first screen | Sans 20 in the main color, ending at the right margin on More's baseline. See [The first screen and More](#the-first-screen-and-more) |
 
-- A list shows whole entries. It settles on one, and nothing at either end is half shown or faded.
+- At rest, a list shows whole entries. It settles on one, and nothing at either end is half shown or faded.
+- While a list moves, it scrolls as people expect: entries slide past both edges, cut off where the list ends. Once it
+  stops, an entry that doesn't fit fades out in 150 ms, and it fades back in when the list moves again.
 - A list keeps its place when Back returns to it. A conversation opens at its newest message.
 - Slauncher's two screens have measures of their own, in [The first screen and More](#the-first-screen-and-more).
 
@@ -597,6 +599,7 @@ to be used less, so the fit to Semaphone is our judgment.
 | "On" and "Off" in place of a switch | Words were [read right 93 percent of the time, and a drawn switch 98](https://doi.org/10.1177/00187208261504219). We accept the small loss |
 | 20 as the smallest text | On a Pixel 8a it is larger than the [smallest size read at full speed](https://pmc.ncbi.nlm.nih.gov/articles/PMC4961000) by the average healthy eye at 81. Larger text is for eyes that need more |
 | A plain corner word | The weakest point. Plain controls [can be missed](https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/), and Google's tests of its own design found [bolder buttons faster](https://design.google/library/expressive-material-design-google-research). Watch someone new use it |
+| A list moves under the finger like any other, and hides a cut-off entry only at rest | Our judgment. We found no study of entries that appear whole. Pages that take over scrolling [left testers at least mildly disoriented](https://www.nngroup.com/articles/scrolljacking-101/). A cut-off entry [tells people there is more](https://www.nngroup.com/articles/principle-closure/), and at rest our arrow does that |
 | Question pages before deleting | They are for [rare, serious steps](https://www.nngroup.com/articles/confirmation-dialog/), so nothing ordinary gets one |
 
 Still open until there is code or a phone: letters on the keypad, Android's
