@@ -1,6 +1,7 @@
 """What every command's tests share: a made-up setup file, and a phone that isn't there."""
 
 import json
+import shlex
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -8,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from semaphone import cli
+from semaphone import addon_phone, check, cli
+from semaphone.adb import Adb
 
 TESTS = Path(__file__).parent
 FIXTURES = TESTS / "fixtures"
@@ -87,3 +89,23 @@ def edit(setup: Path, old: str, new: str) -> None:
     text = setup.read_text()
     assert old in text
     setup.write_text(text.replace(old, new))
+
+
+def commands(phone: StandIn) -> list[str]:
+    """What the phone was told, after checking that each call named it."""
+    assert all(call[:2] == ["-s", "EXAMPLE0001"] for call in phone.calls())
+    return [" ".join(call[2:]) for call in phone.calls()]
+
+
+def signed(program: Program, cert: str) -> None:
+    program("apksigner", f"echo {shlex.quote(f'V2 Signer: certificate SHA-256 digest: {cert}')}\n")
+
+
+def only(
+    monkeypatch: pytest.MonkeyPatch,
+    checks: dict[str, addon_phone.Check],
+    notes: dict[str, Callable[[Adb], bool]] | None = None,
+):
+    """Run only these, so that a new check or note needs no replies in its tests."""
+    monkeypatch.setattr(check, "CHECKS", checks)
+    monkeypatch.setattr(check, "NOTES", notes or {})
