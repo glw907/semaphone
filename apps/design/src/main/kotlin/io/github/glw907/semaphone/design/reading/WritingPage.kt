@@ -1,0 +1,146 @@
+package io.github.glw907.semaphone.design.reading
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.PageMargin
+import io.github.glw907.semaphone.design.PreviewPage
+import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.frames.Corner
+import io.github.glw907.semaphone.design.frames.PlainPage
+import io.github.glw907.semaphone.design.frames.lineDp
+import io.github.glw907.semaphone.design.sizes
+import kotlin.math.roundToInt
+
+/**
+ * A page to write something long on, such as a note. It opens ready to type, with the cursor after
+ * the last word. The first line is where [TextPage] has it, and the words end above the corner word
+ * and the keyboard. When there are more, they scroll.
+ *
+ * ```
+ * var text by rememberSaveable { mutableStateOf(note.text) }
+ * WritingPage("Porch paint", text, onType = { text = it }, yes = Corner("Save", onTap = onSave))
+ * ```
+ *
+ * The caller keeps the words. Keep them with `rememberSaveable` or somewhere safer, so that Back or
+ * a restart doesn't lose them.
+ *
+ * @param yes the word at the bottom right, such as "Save".
+ */
+@Composable
+fun WritingPage(
+    title: String,
+    text: String,
+    onType: (String) -> Unit,
+    yes: Corner,
+    modifier: Modifier = Modifier
+) {
+    PlainPage(title, modifier, yes = yes) { WritingPlace(text, onType) }
+}
+
+@Composable
+private fun WritingPlace(text: String, onType: (String) -> Unit) {
+    val style = sizes.reading.copy(color = colors.mainText)
+    val line = rememberTextMeasurer().measure("", style).size.height
+    val wisteria = colors.wisteria
+    // A field can't place each line by its ink, so the space beside a usual letter comes off here.
+    val beside = with(LocalDensity.current) { (style.fontSize * 0.033f).toDp() }
+    val scroll = rememberScrollState()
+    val focus = remember { FocusRequester() }
+    val typed = rememberTextFieldState(text)
+    KeepInStep(typed, text, onType)
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    SettleWhenStopped(scroll) {
+        val nearest = (scroll.value.toFloat() / line).roundToInt() * line
+        nearest.coerceAtMost(scroll.maxValue) - scroll.value
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(top = (sizes.oneRow - style.lineDp) / 2)
+            .wholeEntriesHigh(line)
+    ) {
+        CompositionLocalProvider(
+            LocalTextSelectionColors provides
+                TextSelectionColors(wisteria, wisteria.copy(alpha = 0.4f))
+        ) {
+            BasicTextField(
+                typed,
+                Modifier.fillMaxSize().focusRequester(focus),
+                textStyle = style,
+                keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
+                cursorBrush = SolidColor(wisteria),
+                decorator = { words ->
+                    Box(Modifier.padding(start = PageMargin - beside, end = PageMargin)) { words() }
+                },
+                scrollState = scroll
+            )
+        }
+        MoreArrows(scroll)
+    }
+}
+
+/**
+ * Tells the caller what is typed, and takes in a [text] that the caller changes itself. The field
+ * can be a letter ahead of [text], so a [text] that only repeats what the caller was told is left.
+ */
+@Composable
+private fun KeepInStep(typed: TextFieldState, text: String, onType: (String) -> Unit) {
+    val currentOnType by rememberUpdatedState(onType)
+    var told by remember { mutableStateOf(text) }
+    LaunchedEffect(text) {
+        if (text != told) {
+            told = text
+            typed.setTextAndPlaceCursorAtEnd(text)
+        }
+    }
+    LaunchedEffect(typed) {
+        snapshotFlow { typed.text.toString() }.collect { words ->
+            if (words != told) {
+                told = words
+                currentOnType(words)
+            }
+        }
+    }
+}
+
+private const val NOTE =
+    "Two gallons, satin. The color is 4417.\n\nScrape the north rail first. It peeled last year"
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+private fun WritingPagePreview() = PreviewPage(dark = false, keyboard = 314.dp) {
+    WritingPage("Porch paint", NOTE, onType = {}, yes = Corner("Save", onTap = {}))
+}
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+private fun WritingPageNightPreview() = PreviewPage(dark = true, larger = true, keyboard = 314.dp) {
+    WritingPage("Porch paint", NOTE, onType = {}, yes = Corner("Save", onTap = {}))
+}
