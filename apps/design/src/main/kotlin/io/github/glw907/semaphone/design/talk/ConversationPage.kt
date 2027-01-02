@@ -100,7 +100,8 @@ private fun Turns(
         LazyColumn(
             Modifier.fillMaxSize().clipToBounds().drawWithContent {
                 drawContent()
-                val shown = places.shown(isMoving)
+                // A new turn is drawn once before the page is told that it slides.
+                val shown = places.shown(isMoving || arrivals.isSliding)
                 val over = Size(size.width, size.height - shown.top)
                 drawRect(background, Offset.Zero, over, hiding)
                 val foot = Offset(0f, size.height - shown.foot)

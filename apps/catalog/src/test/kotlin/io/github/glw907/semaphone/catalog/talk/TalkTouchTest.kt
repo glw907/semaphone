@@ -1,5 +1,8 @@
 package io.github.glw907.semaphone.catalog.talk
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.lazy.LazyListState
@@ -282,6 +285,37 @@ class TalkTouchTest {
 
     @Test
     fun newTurnsNeverJumpInALongTalk() = assertSlidesUp(talk(40), "You: Mine 39")
+
+    /** Whether any words are drawn where a turn is, and not only the page's color. */
+    private fun isDrawn(words: String): Boolean {
+        val place = turn(words).bounds()
+        val view = compose.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        val page = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(page)) }
+        val rows = place.top.toInt() until place.bottom.toInt()
+        val columns = place.left.toInt() until place.right.toInt()
+        return rows.flatMap { y -> columns.map { x -> page.getPixel(x, y) } }.distinct().size > 1
+    }
+
+    @Test
+    fun theFirstTurnThatDoesNotFitHidesNoOther() {
+        show(talk(2))
+        while (!state.canScrollForward) {
+            compose.runOnIdle { turns = talk(turns.size + 2) }
+            compose.waitForIdle()
+        }
+        // There is now room for one or two more turns of a line, and the next takes six.
+        compose.runOnIdle { turns = talk(turns.size - 2) }
+        compose.waitForIdle()
+        val last = "You: Mine ${turns.lastIndex}"
+        assertTrue("at rest", isDrawn(last))
+        compose.mainClock.autoAdvance = false
+        add(Turn.Theirs(null, List(6) { "Line $it" }.joinToString("\n")))
+        repeat(4) {
+            compose.mainClock.advanceTimeByFrame()
+            assertTrue("frame $it", isDrawn(last))
+        }
+    }
 
     @Test
     fun aRowStaysWithItsTurn() {
