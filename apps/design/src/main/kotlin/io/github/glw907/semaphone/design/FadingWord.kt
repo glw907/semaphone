@@ -9,9 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
-/** How many milliseconds a changed word takes. A page's own fade is in `res/anim`. */
-private const val WORD_FADE = 150
-
 /**
  * Fades from one [word] to the next in place, where null is no word. The first is there from the
  * start. Two words of different lengths meet at [alignment].
@@ -27,7 +24,7 @@ fun FadingWord(
         word,
         modifier,
         transitionSpec = {
-            fadeIn(tween(WORD_FADE)) togetherWith fadeOut(tween(WORD_FADE)) using null
+            fadeIn(tween(Times.FADE)) togetherWith fadeOut(tween(Times.FADE)) using null
         },
         contentAlignment = alignment,
         label = "word"

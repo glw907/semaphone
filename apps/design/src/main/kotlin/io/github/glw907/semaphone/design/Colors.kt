@@ -6,25 +6,40 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * One version of the look, light or dark. [thinLine] is for arrows too, [wisteria] for what is on
- * or chosen, and [ochre] for what needs attention.
+ * One version of the look, light or dark. Each color is a use in the design rules' "Color".
+ *
+ * @property panel goes behind another person's message and nowhere else.
+ * @property faintText is for times and ghost words.
+ * @property arrow is also the line under typed words.
+ * @property wisteria is for what is on or chosen.
+ * @property ochre is for what needs attention.
  */
 class Colors(
     val background: Color,
+    val panel: Color,
     val mainText: Color,
     val secondText: Color,
-    val thinLine: Color,
+    val faintText: Color,
+    val arrow: Color,
     val wisteria: Color,
     val ochre: Color
-)
+) {
+    /** The line between two entries of a list, and a slider's track. */
+    val line = arrow.copy(alpha = 0.45f)
+
+    /** The old name of [arrow], for the parts that still draw their lines in it. */
+    val thinLine get() = arrow
+}
 
 /** [Colors.background] is also in `res/values/colors.xml`, which Android reads at launch. */
 internal val LightColors =
     Colors(
         background = Color(0xFFDFD9D1),
+        panel = Color(0xFFEAE4DD),
         mainText = Color(0xFF1F1C19),
         secondText = Color(0xFF47423C),
-        thinLine = Color(0xFF7E7870),
+        faintText = Color(0xFF625C55),
+        arrow = Color(0xFF7E7870),
         wisteria = Color(0xFF614B73),
         ochre = Color(0xFF6A4F13)
     )
@@ -33,9 +48,11 @@ internal val LightColors =
 internal val DarkColors =
     Colors(
         background = Color(0xFF151310),
+        panel = Color(0xFF221F1C),
         mainText = Color(0xFFD0CDCA),
         secondText = Color(0xFFAEABA6),
-        thinLine = Color(0xFF6B6660),
+        faintText = Color(0xFF918D87),
+        arrow = Color(0xFF6B6660),
         wisteria = Color(0xFFC3AED4),
         ochre = Color(0xFFD3B178)
     )
