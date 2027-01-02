@@ -108,7 +108,7 @@ internal fun Line(
             Fading(shownNote, Modifier.raised(NoteRise)) { if (it != null) Note(it) }
         }
         if (opens) {
-            val top = middleOfRight - ArrowHeight / 2
+            val top = middleOfWord - ArrowHeight / 2
             Fading(
                 resultWord == null,
                 Modifier
@@ -177,11 +177,11 @@ private fun Note(note: Note) {
 }
 
 /**
- * From the top of a line to the middle of what is at its right, 34 on a line of 60. That is
- * a little under the line's own middle, and close to the middle of the word beside it.
+ * From the top of a line to the middle of the capitals and figures at its right. The word stands on
+ * the name's baseline, so that is a little under the line's own middle, at both text sizes.
  */
-internal val middleOfRight: Dp
-    @Composable get() = sizes.oneRow * (34f / 60)
+private val middleOfWord: Dp
+    @Composable get() = sizes.oneRow * (32.6f / 60)
 
 /** The least space between a name and what is at its right. */
 internal val SpaceBeforeRight = 16.dp

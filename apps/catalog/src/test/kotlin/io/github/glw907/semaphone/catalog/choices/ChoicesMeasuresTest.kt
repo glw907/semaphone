@@ -34,13 +34,16 @@ class ChoicesMeasuresTest {
         val small = if (isLarger) 24f else 20f
         val noteLine = if (isLarger) 33.dp else 28.dp
         val headingLine = if (isLarger) 34.dp else 30.dp
-        val arrowMiddle = if (isLarger) 40.8.dp else 34.dp
+        val trackMiddle = if (isLarger) 40.8.dp else 34.dp
 
         /** The top of a note on a line of 60, from the top of the line. */
         val note = line - 11.dp
 
         /** From the top of a line to where its name stands. */
         val nameFoot = line / 2 + foot(name)
+
+        /** From the top of a line to the middle of the capitals of a value. */
+        val valueMiddle = nameFoot - (small * 0.35f).dp
 
         fun foot(size: Float) = (size * 0.342f).dp
     }
@@ -98,13 +101,22 @@ class ChoicesMeasuresTest {
         }
     }
 
-    /** Beside "January 4" on a line with no note, and beside a name alone on one with a note. */
+    /** Beside the "M" of "7:00 AM". */
     @Test
-    fun theArrowIsInTheMarginAndLevelWithTheValue() = measure("choices-event") { page ->
+    fun theArrowIsLevelWithTheValueBesideIt() = measure("choices-quiet") { page ->
+        val top = first + line * 3 + noteLine * 2 + gap
+        val value = inkIn(page, top, 368.dp..385.dp)
+        val arrow = inkIn(page, top, 385.dp..411.dp)
+        assertNear("middle", (value.top + value.bottom) / 2, (arrow.top + arrow.bottom) / 2)
+    }
+
+    /** Beside a name alone on a line with a note, and beside "January 4" on one with no note. */
+    @Test
+    fun theArrowIsInTheMarginAtOneHeightOnEveryLine() = measure("choices-event") { page ->
         for (top in listOf(first, first + (line + noteLine) * 2 + gap)) {
             val arrow = inkIn(page, top, 384.dp..411.dp)
             assertNear("across", 394.dp, (arrow.left + arrow.right) / 2)
-            assertNear("down", top + arrowMiddle, (arrow.top + arrow.bottom) / 2)
+            assertNear("down", top + valueMiddle, (arrow.top + arrow.bottom) / 2)
         }
     }
 
@@ -115,7 +127,7 @@ class ChoicesMeasuresTest {
         assertNear("left", 221.dp, full.left)
         assertNear("right", 379.dp, full.right)
         assertNear("height when full", 7.dp, full.bottom - full.top)
-        assertNear("down", first + line + arrowMiddle, (full.top + full.bottom) / 2)
+        assertNear("down", first + line + trackMiddle, (full.top + full.bottom) / 2)
         val empty = inkIn(page, first + line * 2, 210.dp..385.dp)
         assertNear("width", 158.dp, empty.right - empty.left)
         assertNear("height when empty", 5.dp, empty.bottom - empty.top)
