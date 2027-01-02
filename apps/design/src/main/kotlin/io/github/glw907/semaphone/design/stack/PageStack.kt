@@ -29,8 +29,9 @@ private const val PAGE_FADE = 150
 /**
  * The pages of one activity. It draws the last of [stack], and fades when that changes. Back takes
  * the last page off. Each page keeps its saved state and its ViewModels until it leaves the stack.
- * A page that is fading out takes no touch, so a double tap never opens the same page twice. The
- * page fading in does take touches.
+ * A page that is fading out takes no touch, so a double tap never opens the same page twice. A new
+ * page takes touches as it fades in. After Back, the page below takes none until the fade ends,
+ * because the page that leaves is still on top.
  *
  * It goes inside a `Page`, and each key in the stack names one page:
  *

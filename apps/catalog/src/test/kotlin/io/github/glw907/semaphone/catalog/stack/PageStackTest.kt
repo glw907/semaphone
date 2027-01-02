@@ -126,7 +126,7 @@ class PageStackTest {
     }
 
     @Test
-    fun thePreviewOfBackFadesToo() {
+    fun thePreviewOfBackKeepsThePagesSize() {
         stack.add(SECOND)
         show()
         val width = widthOf(SECOND)
@@ -180,6 +180,43 @@ class PageStackTest {
         tapLine()
         waitFor(SECOND)
         compose.mainClock.advanceTimeBy(64)
+        tapLine()
+        assertEquals(listOf(FIRST, SECOND), stack)
+    }
+
+    @Test
+    fun aNewPageTakesATapDuringTheFade() {
+        var taps = 0
+        compose.setContent {
+            Page {
+                PageStack(stack) { name ->
+                    SettingsPage(name) {
+                        if (name == SECOND) OpeningLine(LINE, "", onOpen = { taps++ })
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { stack.add(SECOND) }
+        waitFor(SECOND)
+        compose.mainClock.advanceTimeBy(64)
+        tapLine()
+        assertTrue("still fading", drawn(FIRST))
+        assertEquals(1, taps)
+    }
+
+    @Test
+    fun thePageBelowTakesNoTapUntilTheFadeEnds() {
+        stack.add(SECOND)
+        showLine()
+        compose.back()
+        waitFor(FIRST)
+        compose.mainClock.advanceTimeBy(64)
+        tapLine()
+        assertTrue("still fading", drawn(SECOND))
+        assertEquals(listOf(FIRST), stack)
+        compose.mainClock.advanceTimeBy(200)
         tapLine()
         assertEquals(listOf(FIRST, SECOND), stack)
     }
