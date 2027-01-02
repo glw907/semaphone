@@ -10,6 +10,17 @@
 
 ## Now
 
+- [ ] **#32** Run one Gradle build at a time across worktrees `#bug` `#claude` *(2027-01-02)*
+  The gate's `./gradlew` calls in `scripts/gate.d/70-apps.sh` and `75-pictures.sh` take no lock, and neither does a
+  build a session starts by hand. Each build can start a Gradle and a Kotlin process with a 2 GB heap each, plus test
+  workers. Sessions in several worktrees share one 9.5 GB limit on the laptop, and one command's limit is 5.1 GB. On
+  the night of 2027-01-01 the kernel stopped 30 commands that way, most of them builds. Until this is fixed, gates fail
+  for no fault in the code. Put every build behind one machine-wide lock. Also try compiling Kotlin inside Gradle's
+  process (`kotlin.compiler.execution.strategy=in-process`), since some kills hit one command's limit, which a lock
+  doesn't help. #23 holds the earlier sightings. The workstation no longer shows a desktop notice for these kills, so
+  look for them with `journalctl -k -b | grep 'Memory cgroup out of memory'`.
+  Placement: now.
+
 ## Milestones
 
 The end goal is a full set of Semaphone apps (Geoff, 2026-12-31: "a full complement of semaphone apps, so that a stock
