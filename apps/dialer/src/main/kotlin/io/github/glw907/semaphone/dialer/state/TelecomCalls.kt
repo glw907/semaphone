@@ -5,9 +5,14 @@ import android.os.Bundle
 import android.telecom.Call
 import android.telecom.InCallService
 import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
+import io.github.glw907.semaphone.dialer.placing.Line
+import io.github.glw907.semaphone.dialer.placing.PhoneLines
+import io.github.glw907.semaphone.dialer.placing.chosenLine
+import io.github.glw907.semaphone.dialer.placing.pickLine
 import java.util.Locale
 
 /**
@@ -23,6 +28,7 @@ internal class TelecomCalls(private val service: InCallService, onChange: (List<
         sound,
         { arrival(service) },
         ContactKinds(service.applicationContext),
+        { offered -> pickOffered(offered, PhoneLines(service).all(), chosenLine(service)) },
         onChange
     )
     val calls: Calls = board
@@ -67,6 +73,17 @@ internal class TelecomCalls(private val service: InCallService, onChange: (List<
         known[call]?.let(what)
     }
 }
+
+/**
+ * The one of [offered] that a call from our own keypad would take, or the first when none of them is
+ * among the phone's [lines].
+ */
+internal fun pickOffered(
+    offered: List<PhoneAccountHandle>,
+    lines: List<Line>,
+    chosen: Int?
+): PhoneAccountHandle? =
+    pickLine(lines.filter { it.handle in offered }, chosen)?.handle ?: offered.firstOrNull()
 
 /** The country that a number without a country code belongs to. */
 private fun countryNow(service: InCallService): String {

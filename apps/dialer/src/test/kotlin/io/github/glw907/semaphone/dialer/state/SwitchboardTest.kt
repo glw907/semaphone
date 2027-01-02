@@ -138,6 +138,14 @@ class SwitchboardTest {
     }
 
     @Test
+    fun theLineThatIsPickedIsChosen() {
+        exchange.picks = 1
+        val waiting = dialed().copy(state = Call.STATE_SELECT_PHONE_ACCOUNT)
+        val call = exchange.add(waiting.copy(lines = listOf(line("one"), line("two"))))
+        assertEquals(listOf("line two"), call.asked)
+    }
+
+    @Test
     fun linesThatComeLateAreStillChosen() {
         val call = exchange.add(dialed().copy(state = Call.STATE_CONNECTING))
         assertTrue(call.asked.isEmpty())
@@ -354,6 +362,7 @@ class SwitchboardTest {
             FakeSound(),
             { Arrival(screenOff = false, lockShown = false) },
             { _, found -> answers += found },
+            { null },
             {}
         )
         val call = FakePhoneCall(incoming().copy(number = "+19075550142"))

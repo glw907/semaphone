@@ -1,11 +1,15 @@
 package io.github.glw907.semaphone.dialer.state
 
 import android.os.Bundle
+import android.provider.Settings
 import android.telecom.Call
 import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
+import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
+import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import io.github.glw907.semaphone.dialer.CallActivity
 import io.github.glw907.semaphone.dialer.CallService
@@ -21,6 +25,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowSubscriptionManager.SubscriptionInfoBuilder
 
 /** The real service and LineageOS's real [Call], from the binder to what a page asks for. */
 @RunWith(RobolectricTestRunner::class)
@@ -119,6 +124,42 @@ class CallServiceTest {
         calls.unhold(checkNotNull(during.held).id)
         calls.end(during.call.id)
         assertEquals(listOf("unholdCall TC@1", "disconnectCall TC@2"), asked())
+    }
+
+    @Test
+    fun withTwoLinesTheOneInTheSetupFileDials() {
+        val lines = listOf(line("one"), line("two"))
+        putIn(lines)
+        Settings.Secure.putString(app.contentResolver, "semaphone_call_line", "2")
+        telecom.adds(
+            ringing.copy(
+                state = Call.STATE_SELECT_PHONE_ACCOUNT,
+                incoming = false,
+                intentExtras = offering(*lines.toTypedArray())
+            )
+        )
+        assertEquals(listOf("phoneAccountSelected TC@1 ${line("two")} false"), asked())
+    }
+
+    /** Puts a made-up SIM in the phone for each of [lines]. */
+    private fun putIn(lines: List<PhoneAccountHandle>) {
+        val phone = shadowOf(app.getSystemService(TelephonyManager::class.java))
+        val telecom = app.getSystemService(TelecomManager::class.java)
+        val sims = lines.mapIndexed { slot, line ->
+            phone.setPhoneAccountHandleSubscriptionId(line, 10 + slot)
+            telecom.registerPhoneAccount(
+                PhoneAccount.builder(line, "made up")
+                    .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
+                    .build()
+            )
+            shadowOf(telecom).enablePhoneAccount(line, true)
+            SubscriptionInfoBuilder.newBuilder()
+                .setId(10 + slot)
+                .setSimSlotIndex(slot)
+                .buildSubscriptionInfo()
+        }
+        shadowOf(app.getSystemService(SubscriptionManager::class.java))
+            .setActiveSubscriptionInfoList(sims)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.glw907.semaphone.dialer.state
 
 import android.telecom.Call
+import android.telecom.PhoneAccountHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -10,12 +11,14 @@ import kotlinx.coroutines.flow.StateFlow
  * main thread.
  *
  * @param arrival how the phone is now, read once for each call.
+ * @param pickLine picks one of the lines that Telecom offers, or null when it offers none.
  * @param onChange runs after each change, with what [all] now holds.
  */
 internal class Switchboard(
     override val sound: CallSound,
     private val arrival: () -> Arrival,
     private val kinds: NumberKinds,
+    private val pickLine: (List<PhoneAccountHandle>) -> PhoneAccountHandle?,
     private val onChange: (List<OneCall>) -> Unit
 ) : Calls {
     private val lines = mutableListOf<Line>()
@@ -145,15 +148,15 @@ internal class Switchboard(
     }
 
     /**
-     * Telecom asks when it finds more than one line for a call. The first is the fallback, and with
-     * none at all the call would wait for ever.
+     * Telecom asks when it finds more than one line for a call. With none to pick, the call
+     * could only hang there, so it ends now.
      */
     private fun chooseLine(line: Line) {
         val report = line.call.report
         if (report.state != Call.STATE_SELECT_PHONE_ACCOUNT || line.lineChosen) return
         line.lineChosen = true
-        val first = report.lines.firstOrNull()
-        if (first != null) line.call.chooseLine(first) else line.call.disconnect()
+        val picked = pickLine(report.lines)
+        if (picked != null) line.call.chooseLine(picked) else line.call.disconnect()
     }
 
     private fun oneCall(line: Line): OneCall {

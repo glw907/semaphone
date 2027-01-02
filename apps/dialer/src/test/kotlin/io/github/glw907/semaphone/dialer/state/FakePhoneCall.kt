@@ -44,11 +44,15 @@ internal fun dialed(who: String = "Anna Beck") =
 internal class Exchange {
     var arrival = Arrival(screenOff = false, lockShown = false)
     val kinds = mutableMapOf<String, String>()
+
+    /** Which of the lines on offer is picked, counted from 0. */
+    var picks = 0
     val told = mutableListOf<List<OneCall>>()
     val board = Switchboard(
         FakeSound(),
         { arrival },
         { number, found -> kinds[number]?.let(found) },
+        { offered -> offered.getOrNull(picks) },
         told::add
     )
 

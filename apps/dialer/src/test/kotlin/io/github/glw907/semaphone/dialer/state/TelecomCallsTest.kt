@@ -9,6 +9,7 @@ import android.telecom.InCallService
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.view.Surface
+import io.github.glw907.semaphone.dialer.placing.Line
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -74,6 +75,21 @@ class TelecomCallsTest {
         assertEquals(listOf(one, two), linesIn(offering(one, two)))
         assertTrue(linesIn(Bundle()).isEmpty())
         assertTrue(linesIn(null).isEmpty())
+    }
+
+    @Test
+    fun theSetupFilesLineIsPickedFromThoseOnOffer() {
+        val (one, two, other) = listOf(line("one"), line("two"), line("other"))
+        val inPhone = listOf(Line(2, two), Line(1, one))
+        assertEquals(two, pickOffered(listOf(one, two), inPhone, chosen = 2))
+        assertEquals(one, pickOffered(listOf(two, one), inPhone, chosen = 1))
+        // The file names none, or one that isn't there, or one that isn't on offer.
+        assertEquals(one, pickOffered(listOf(two, one), inPhone, chosen = null))
+        assertEquals(one, pickOffered(listOf(two, one), inPhone, chosen = 3))
+        assertEquals(one, pickOffered(listOf(one, other), inPhone, chosen = 2))
+        // The phone's lines can't be read.
+        assertEquals(two, pickOffered(listOf(two, one), emptyList(), chosen = 1))
+        assertNull(pickOffered(emptyList(), inPhone, chosen = 1))
     }
 
     @Test
