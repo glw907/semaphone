@@ -20,19 +20,15 @@ class ScreenPicturesTest : PictureTest() {
     fun moreInDark() = picture("more-dark") { MoreLongPreview() }
 
     @Test
-    fun quietOff() = quiet("quiet-off", on = null)
+    fun quietOff() = quiet("quiet-off", previewOn.copy(on = null))
 
     @Test
-    fun quietOn() = quiet("quiet-on", ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"))
+    fun quietOn() = quiet("quiet-on", previewOn)
 
     @Test
     fun morning() = twoPictures("morning") { MorningScreen(STARTING_MORNING, onChoose = {}) }
 
-    private fun quiet(name: String, on: ChosenQuiet?) = twoPictures(name) {
-        QuietScreen(
-            QuietScreenState(on, morningStarts = "7:00"),
-            onChoose = {},
-            onOpenMorning = {}
-        )
+    private fun quiet(name: String, state: QuietScreenState) = twoPictures(name) {
+        QuietScreen(state, onChoose = {}, onOpenMorning = {})
     }
 }
