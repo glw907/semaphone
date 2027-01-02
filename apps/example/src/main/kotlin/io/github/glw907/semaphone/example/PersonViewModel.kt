@@ -16,13 +16,15 @@ internal data class PersonState(val person: Person, val saving: Work = Work.None
 internal class PersonViewModel(private val id: Int, private val people: People) : ViewModel() {
     private val saving = MutableStateFlow(Work.None)
 
-    // This starts from what is already read, and it keeps up while a question covers the page. So
-    // the first thing that the page draws is always true. The people are in memory, so it is cheap.
+    // This starts from what is already read, so a page that opens has its values in place. It reads
+    // while the page is shown and five seconds longer, so that a new activity needn't start over.
+    // After a longer stay on a question, the page can briefly show its old value as it returns.
+    // Reading all that time would mend that, but a class that watches the phone could never stop.
     val state: StateFlow<Reading<PersonState?>> =
         combine(people.all, saving, ::stateOf)
             .stateIn(
                 viewModelScope,
-                SharingStarted.Eagerly,
+                SharingStarted.WhileSubscribed(5_000),
                 stateOf(people.all.value, saving.value)
             )
 

@@ -28,7 +28,8 @@ internal interface People {
      * The people in the order the list shows them, then again after each change, including one that
      * another app made. Every page shares one value, kept while the app's process lives, so a
      * page opens with it in place. The first read begins by itself. Until one has worked, a read
-     * that can't be done is a [Reading.Failed]. None throws.
+     * that can't be done is a [Reading.Failed]. None throws. A class that watches the phone stops
+     * watching when nobody reads this, and reads the phone again when somebody does.
      *
      * A later read that fails leaves the people already read in place, and nothing here says that
      * they may be old. So a class that reads the phone tries that read again by itself. Where old

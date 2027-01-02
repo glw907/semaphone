@@ -1,8 +1,12 @@
 package io.github.glw907.semaphone.example
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
@@ -42,11 +46,19 @@ class PersonViewModelTest {
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun keepsUpWhileNobodyWatches() = runTest {
+    fun stopsReadingWhenNobodyWatchesAndCatchesUpAfter() = runTest {
         people.finishRead(listOf(sam))
+        val page = launch { viewModel.state.collect {} }
+        runCurrent()
+        assertEquals(1, people.all.subscriptionCount.value)
+        page.cancel()
+        advanceTimeBy(6.seconds)
+        assertEquals(0, people.all.subscriptionCount.value)
         people.finishSave(SaveResult.Done)
         people.clearHistory(sam.id)
+        watch(viewModel.state)
         assertEquals(
             Reading.Done(PersonState(sam.copy(texts = 0, calls = 0))),
             viewModel.state.value
