@@ -21,6 +21,7 @@ import org.w3c.dom.Element
  * behind.
  */
 class ThemeTest {
+    private val res = File("../theme/src/main/res")
     private val names = File("../theme/system-colors.txt").readLines()
     private val leftOut = setOf("scrim", "shadow") // LineageOS's black stays.
     private val themed = names - leftOut
@@ -42,7 +43,6 @@ class ThemeTest {
 
     @Test
     fun theThemeSetsNothingButThoseColors() {
-        val res = File("../theme/src/main/res")
         val files = res.walk().filter { it.isFile }.map { it.toRelativeString(res) }
         assertEquals(listOf("values/colors.xml"), files.toList())
     }
@@ -86,7 +86,7 @@ class ThemeTest {
         val resources = DocumentBuilderFactory
             .newInstance()
             .newDocumentBuilder()
-            .parse(File("../theme/src/main/res/values/colors.xml"))
+            .parse(File(res, "values/colors.xml"))
             .documentElement
         val children = (0 until resources.childNodes.length).map { resources.childNodes.item(it) }
         return children.filterIsInstance<Element>().map {
@@ -104,27 +104,36 @@ class ThemeTest {
 }
 
 /**
- * Our color for one of LineageOS's names. The first line that fits wins, so the order counts.
+ * Our color for one of LineageOS's names. The first branch that fits wins, so the order counts.
  *
  * A raised surface gets the panel's color, because LineageOS draws its tiles and dialogs as boxes,
  * and a box needs an edge.
  */
 private fun Colors.forName(name: String): Color = when {
     name == "inverse_surface" -> mainText
-    name in setOf("inverse_on_surface", "inverse_primary") -> background
-    name.startsWith("text_") && "inverse" in name -> background
+
+    name in setOf("inverse_on_surface", "inverse_primary") ||
+        (name.startsWith("text_") && "inverse" in name) -> background
+
     name in setOf("on_surface", "on_background", "on_shade_inactive") -> mainText
-    name in setOf("on_surface_variant", "on_shade_inactive_variant") -> secondText
-    name in setOf("outline", "control_normal") -> secondText
-    name.startsWith("palette_key_color_neutral") -> secondText
+
+    name in setOf("on_surface_variant", "on_shade_inactive_variant", "outline", "control_normal") ||
+        name.startsWith("palette_key_color_neutral") -> secondText
+
     name in setOf("outline_variant", "shade_disabled") -> line
+
     name.startsWith("on_") -> background
+
     name in setOf("error", "error_container", "error_dim", "palette_key_color_error") -> ochre
-    name.startsWith("surface_container_high") || name.startsWith("surface_effect_") -> panel
-    name in setOf("surface_variant", "shade_inactive") -> panel
-    name in setOf("background", "overview_background", "widget_background") -> background
-    name == "under_surface" -> background
-    name.startsWith("surface") && name != "surface_tint" -> background
+
+    name in setOf("surface_container_high", "surface_container_highest") ||
+        name in setOf("surface_variant", "shade_inactive") ||
+        name.startsWith("surface_effect_") -> panel
+
+    name in setOf("background", "overview_background", "widget_background", "under_surface") ||
+        (name.startsWith("surface") && name != "surface_tint") -> background
+
     name == "control_highlight" -> pressTint
+
     else -> wisteria
 }
