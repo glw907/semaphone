@@ -1,6 +1,8 @@
 package io.github.glw907.semaphone.report
 
+import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
@@ -9,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,9 +32,17 @@ class ReportLaunchTest {
             .fetchSemanticsNodes()
             .size
 
+    /** Puts [words] in each place where an intent can carry them. */
+    private fun Intent.plant(words: String) {
+        putExtra(ReportViewModel.TYPED, words)
+        putExtra(Intent.EXTRA_TEXT, words)
+        setData(Uri.fromParts("report", words, null))
+        setClipData(ClipData.newPlainText(words, words))
+    }
+
     private fun open(sent: String? = null, then: (ActivityScenario<ReportActivity>) -> Unit) {
         val intent = Intent(ApplicationProvider.getApplicationContext(), ReportActivity::class.java)
-        if (sent != null) intent.putExtra(ReportViewModel.TYPED, sent)
+        if (sent != null) intent.plant(sent)
         ActivityScenario.launch<ReportActivity>(intent).use(then)
     }
 
@@ -39,6 +50,16 @@ class ReportLaunchTest {
     fun wordsSentWithTheIntentReachNoNode() = open(sent = "planted words") {
         field.assertIsFocused()
         assertTrue("the page is up", nodesWith("Report a problem") > 0)
+        assertTrue("nodes with the planted words", nodesWith("planted words") == 0)
+    }
+
+    @Test
+    fun wordsSentToTheOpenPageReachNoNode() = open { scenario ->
+        scenario.onActivity {
+            val second = Intent(it, ReportActivity::class.java).apply { plant("planted words") }
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, second)
+        }
+        field.assertIsFocused()
         assertTrue("nodes with the planted words", nodesWith("planted words") == 0)
     }
 

@@ -1,12 +1,14 @@
 package io.github.glw907.semaphone.report
 
-import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.DrawnKeyboard
 import io.github.glw907.semaphone.design.PictureTest
 import org.junit.Test
 
 class ScreenPicturesTest : PictureTest() {
     private fun twoPictures(name: String, state: ReportState) =
-        twoPictures(name, keyboard = 314.dp) { ReportScreen(state, onType = {}, onSend = {}) }
+        twoPictures(name, keyboard = DrawnKeyboard) {
+            ReportScreen(state, onType = {}, onSend = {})
+        }
 
     @Test
     fun nothingTyped() = twoPictures("report-empty", ReportState())

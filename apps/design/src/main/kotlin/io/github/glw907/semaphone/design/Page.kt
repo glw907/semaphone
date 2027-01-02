@@ -113,7 +113,7 @@ private fun displayCameraHole(): DpOffset? {
 /**
  * A [Page] for a preview, which has no phone to follow. It leaves the room that the phone's
  * navigation bar takes, or [keyboard] when that is taller, and puts the camera's hole where the
- * drawings have it.
+ * drawings have it. A page that is typed on passes [DrawnKeyboard].
  */
 @Composable
 fun PreviewPage(
@@ -133,6 +133,9 @@ fun PreviewPage(
         )
     }
 }
+
+/** The height of LineageOS's keyboard in the drawings, for a preview of a page that is typed on. */
+val DrawnKeyboard: Dp = 314.dp
 
 private val DrawnCameraHole = DpOffset(205.5.dp, 29.5.dp)
 
