@@ -45,7 +45,8 @@ class Phone:
 
     A list or a table in `[phone.ID]` replaces the default one whole. `store` is the private store,
     the folder that holds the setup file, so a test's stand-in file keeps its writes out of the
-    real one.
+    real one. `our_phone` says that our Phone app holds the phone role. `call_line` is the line it
+    calls on, or None for the first.
     """
 
     id: str
@@ -57,6 +58,8 @@ class Phone:
     hide: list[str]
     password_manager: str | None
     release_cert_sha256: str | None
+    our_phone: bool
+    call_line: int | None
     _app_tables: Table = field(repr=False)
 
     def app(self, name: str) -> App:
@@ -106,6 +109,9 @@ def load(path: Path, phone_id: str) -> Phone:
         hide=_strings(merged, "hide", where),
         password_manager=_optional(merged, "password_manager", str, where),
         release_cert_sha256=_optional(merged, "release_cert_sha256", str, where),
+        # From the phone's own table, because each phone moves when its owner is ready.
+        our_phone=_optional(own, "our_phone", bool, where) or False,
+        call_line=_optional(merged, "call_line", int, where),
         _app_tables=_table(setup, "app", "the setup file", default={}),
     )
 
@@ -119,10 +125,13 @@ def _table(parent: Table, key: str, where: str, default: Table | None = None) ->
     return value
 
 
+KINDS = {str: "text", int: "a number", bool: "true or false"}
+
+
 def _optional[T](table: Table, key: str, kind: type[T], where: str) -> T | None:
     value = table.get(key)
     if value is not None and type(value) is not kind:
-        raise ConfigError(f"{key!r} in {where} must be {'text' if kind is str else 'a number'}")
+        raise ConfigError(f"{key!r} in {where} must be {KINDS[kind]}")
     return value
 
 

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -108,7 +109,7 @@ internal fun Line(
             Fading(shownNote, Modifier.raised(NoteRise)) { if (it != null) Note(it) }
         }
         if (opens) {
-            val top = middleOfRight - ArrowHeight / 2
+            val top = middleOfWord - ArrowHeight / 2
             Fading(
                 resultWord == null,
                 Modifier
@@ -177,11 +178,23 @@ private fun Note(note: Note) {
 }
 
 /**
- * From the top of a line to the middle of what is at its right, 34 on a line of 60. That is
- * a little under the line's own middle, and close to the middle of the word beside it.
+ * From the top of a line to the middle of the capitals and figures at its right, which stand on the
+ * name's baseline. It follows the sizes of both, so that the arrow stays level at either text size.
  */
-internal val middleOfRight: Dp
-    @Composable get() = sizes.oneRow * (34f / 60)
+private val middleOfWord: Dp
+    @Composable get() {
+        val nameFoot = sizes.name.fontSize * BASELINE
+        val halfCapital = sizes.small.fontSize * (CAPITAL / 2)
+        return with(LocalDensity.current) {
+            sizes.oneRow / 2 + nameFoot.toDp() - halfCapital.toDp()
+        }
+    }
+
+/** How far the baseline is under the middle of a line of text, as a share of the text's size. */
+private const val BASELINE = 0.342f
+
+/** The height of a capital, as a share of the text's size. */
+private const val CAPITAL = 0.7f
 
 /** The least space between a name and what is at its right. */
 internal val SpaceBeforeRight = 16.dp

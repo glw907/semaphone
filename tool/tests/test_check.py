@@ -1,23 +1,12 @@
 import shutil
 import tomllib
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from conftest import FIXTURES, Phones, write_replies
+from conftest import FIXTURES, Phones, only, write_replies
 
 from semaphone import SemaphoneError, addon, addon_phone, check, config, install
 from semaphone.adb import Adb
-
-
-def only(
-    monkeypatch: pytest.MonkeyPatch,
-    checks: dict[str, addon_phone.Check],
-    notes: dict[str, Callable[[Adb], bool]] | None = None,
-):
-    """Run only these, so that a new check or note needs no replies here."""
-    monkeypatch.setattr(check, "CHECKS", checks)
-    monkeypatch.setattr(check, "NOTES", notes or {})
 
 
 # The spec's four states come first. The rest are other ways a call stays silent.
