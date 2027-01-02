@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LineageOS's named colors, each set to one of ours from docs/design-rules.md, "Color". LineageOS has a light and a
+  dark name for each, so both are here and there is no values-night. system-colors.txt lists the names, from
+  core/res/res/values/colors.xml in LineageOS/android_frameworks_base, branch lineage-24.0. Its system_scrim_* and
+  system_shadow_* aren't set, and stay black.
+-->
+<resources>
+  <!-- Background -->
+  <color name="system_background_light">#DFD9D1</color>
+  <color name="system_background_dark">#151310</color>
+  <color name="system_inverse_on_surface_light">#DFD9D1</color>
+  <color name="system_inverse_on_surface_dark">#151310</color>
+  <color name="system_inverse_primary_light">#DFD9D1</color>
+  <color name="system_inverse_primary_dark">#151310</color>
+  <color name="system_on_error_light">#DFD9D1</color>
+  <color name="system_on_error_dark">#151310</color>
+  <color name="system_on_error_container_light">#DFD9D1</color>
+  <color name="system_on_error_container_dark">#151310</color>
+  <color name="system_on_primary_light">#DFD9D1</color>
+  <color name="system_on_primary_dark">#151310</color>
+  <color name="system_on_primary_container_light">#DFD9D1</color>
+  <color name="system_on_primary_container_dark">#151310</color>
+  <color name="system_on_primary_fixed_light">#DFD9D1</color>
+  <color name="system_on_primary_fixed_dark">#151310</color>
+  <color name="system_on_primary_fixed_variant_light">#DFD9D1</color>
+  <color name="system_on_primary_fixed_variant_dark">#151310</color>
+  <color name="system_on_secondary_light">#DFD9D1</color>
+  <color name="system_on_secondary_dark">#151310</color>
+  <color name="system_on_secondary_container_light">#DFD9D1</color>
+  <color name="system_on_secondary_container_dark">#151310</color>
+  <color name="system_on_secondary_fixed_light">#DFD9D1</color>
+  <color name="system_on_secondary_fixed_dark">#151310</color>
+  <color name="system_on_secondary_fixed_variant_light">#DFD9D1</color>
+  <color name="system_on_secondary_fixed_variant_dark">#151310</color>
+  <color name="system_on_shade_active_light">#DFD9D1</color>
+  <color name="system_on_shade_active_dark">#151310</color>
+  <color name="system_on_shade_active_variant_light">#DFD9D1</color>
+  <color name="system_on_shade_active_variant_dark">#151310</color>
+  <color name="system_on_tertiary_light">#DFD9D1</color>
+  <color name="system_on_tertiary_dark">#151310</color>
+  <color name="system_on_tertiary_container_light">#DFD9D1</color>
+  <color name="system_on_tertiary_container_dark">#151310</color>
+  <color name="system_on_tertiary_fixed_light">#DFD9D1</color>
+  <color name="system_on_tertiary_fixed_dark">#151310</color>
+  <color name="system_on_tertiary_fixed_variant_light">#DFD9D1</color>
+  <color name="system_on_tertiary_fixed_variant_dark">#151310</color>
+  <color name="system_on_theme_app_light">#DFD9D1</color>
+  <color name="system_on_theme_app_dark">#151310</color>
+  <color name="system_overview_background_light">#DFD9D1</color>
+  <color name="system_overview_background_dark">#151310</color>
+  <color name="system_surface_light">#DFD9D1</color>
+  <color name="system_surface_dark">#151310</color>
+  <color name="system_surface_bright_light">#DFD9D1</color>
+  <color name="system_surface_bright_dark">#151310</color>
+  <color name="system_surface_container_light">#DFD9D1</color>
+  <color name="system_surface_container_dark">#151310</color>
+  <color name="system_surface_container_low_light">#DFD9D1</color>
+  <color name="system_surface_container_low_dark">#151310</color>
+  <color name="system_surface_container_lowest_light">#DFD9D1</color>
+  <color name="system_surface_container_lowest_dark">#151310</color>
+  <color name="system_surface_dim_light">#DFD9D1</color>
+  <color name="system_surface_dim_dark">#151310</color>
+  <color name="system_text_hint_inverse_light">#DFD9D1</color>
+  <color name="system_text_hint_inverse_dark">#151310</color>
+  <color name="system_text_primary_inverse_light">#DFD9D1</color>
+  <color name="system_text_primary_inverse_dark">#151310</color>
+  <color name="system_text_primary_inverse_disable_only_light">#DFD9D1</color>
+  <color name="system_text_primary_inverse_disable_only_dark">#151310</color>
+  <color name="system_text_secondary_and_tertiary_inverse_light">#DFD9D1</color>
+  <color name="system_text_secondary_and_tertiary_inverse_dark">#151310</color>
+  <color name="system_text_secondary_and_tertiary_inverse_disabled_light">#DFD9D1</color>
+  <color name="system_text_secondary_and_tertiary_inverse_disabled_dark">#151310</color>
+  <color name="system_under_surface_light">#DFD9D1</color>
+  <color name="system_under_surface_dark">#151310</color>
+  <color name="system_widget_background_light">#DFD9D1</color>
+  <color name="system_widget_background_dark">#151310</color>
+
+  <!-- Panels -->
+  <color name="system_shade_inactive_light">#EAE4DD</color>
+  <color name="system_shade_inactive_dark">#221F1C</color>
+  <color name="system_surface_container_high_light">#EAE4DD</color>
+  <color name="system_surface_container_high_dark">#221F1C</color>
+  <color name="system_surface_container_highest_light">#EAE4DD</color>
+  <color name="system_surface_container_highest_dark">#221F1C</color>
+  <color name="system_surface_effect_0_light">#EAE4DD</color>
+  <color name="system_surface_effect_0_dark">#221F1C</color>
+  <color name="system_surface_effect_0_fallback_light">#EAE4DD</color>
+  <color name="system_surface_effect_0_fallback_dark">#221F1C</color>
+  <color name="system_surface_effect_1_light">#EAE4DD</color>
+  <color name="system_surface_effect_1_dark">#221F1C</color>
+  <color name="system_surface_effect_2_light">#EAE4DD</color>
+  <color name="system_surface_effect_2_dark">#221F1C</color>
+  <color name="system_surface_effect_3_light">#EAE4DD</color>
+  <color name="system_surface_effect_3_dark">#221F1C</color>
+  <color name="system_surface_variant_light">#EAE4DD</color>
+  <color name="system_surface_variant_dark">#221F1C</color>
+
+  <!-- Main text -->
+  <color name="system_inverse_surface_light">#1F1C19</color>
+  <color name="system_inverse_surface_dark">#D0CDCA</color>
+  <color name="system_on_background_light">#1F1C19</color>
+  <color name="system_on_background_dark">#D0CDCA</color>
+  <color name="system_on_shade_inactive_light">#1F1C19</color>
+  <color name="system_on_shade_inactive_dark">#D0CDCA</color>
+  <color name="system_on_surface_light">#1F1C19</color>
+  <color name="system_on_surface_dark">#D0CDCA</color>
+
+  <!-- Secondary text -->
+  <color name="system_control_normal_light">#47423C</color>
+  <color name="system_control_normal_dark">#AEABA6</color>
+  <color name="system_on_shade_inactive_variant_light">#47423C</color>
+  <color name="system_on_shade_inactive_variant_dark">#AEABA6</color>
+  <color name="system_on_surface_variant_light">#47423C</color>
+  <color name="system_on_surface_variant_dark">#AEABA6</color>
+  <color name="system_outline_light">#47423C</color>
+  <color name="system_outline_dark">#AEABA6</color>
+  <color name="system_palette_key_color_neutral_light">#47423C</color>
+  <color name="system_palette_key_color_neutral_dark">#AEABA6</color>
+  <color name="system_palette_key_color_neutral_variant_light">#47423C</color>
+  <color name="system_palette_key_color_neutral_variant_dark">#AEABA6</color>
+
+  <!-- Thin lines: the arrow color at 45 percent -->
+  <color name="system_outline_variant_light">#737E7870</color>
+  <color name="system_outline_variant_dark">#736B6660</color>
+  <color name="system_shade_disabled_light">#737E7870</color>
+  <color name="system_shade_disabled_dark">#736B6660</color>
+
+  <!-- The press tint: main text at 8 percent -->
+  <color name="system_control_highlight_light">#141F1C19</color>
+  <color name="system_control_highlight_dark">#14D0CDCA</color>
+
+  <!-- Wisteria -->
+  <color name="system_brand_a_light">#614B73</color>
+  <color name="system_brand_a_dark">#C3AED4</color>
+  <color name="system_brand_b_light">#614B73</color>
+  <color name="system_brand_b_dark">#C3AED4</color>
+  <color name="system_brand_c_light">#614B73</color>
+  <color name="system_brand_c_dark">#C3AED4</color>
+  <color name="system_brand_d_light">#614B73</color>
+  <color name="system_brand_d_dark">#C3AED4</color>
+  <color name="system_clock_hour_light">#614B73</color>
+  <color name="system_clock_hour_dark">#C3AED4</color>
+  <color name="system_clock_minute_light">#614B73</color>
+  <color name="system_clock_minute_dark">#C3AED4</color>
+  <color name="system_clock_second_light">#614B73</color>
+  <color name="system_clock_second_dark">#C3AED4</color>
+  <color name="system_control_activated_light">#614B73</color>
+  <color name="system_control_activated_dark">#C3AED4</color>
+  <color name="system_palette_key_color_primary_light">#614B73</color>
+  <color name="system_palette_key_color_primary_dark">#C3AED4</color>
+  <color name="system_palette_key_color_secondary_light">#614B73</color>
+  <color name="system_palette_key_color_secondary_dark">#C3AED4</color>
+  <color name="system_palette_key_color_tertiary_light">#614B73</color>
+  <color name="system_palette_key_color_tertiary_dark">#C3AED4</color>
+  <color name="system_primary_light">#614B73</color>
+  <color name="system_primary_dark">#C3AED4</color>
+  <color name="system_primary_container_light">#614B73</color>
+  <color name="system_primary_container_dark">#C3AED4</color>
+  <color name="system_primary_dim_light">#614B73</color>
+  <color name="system_primary_dim_dark">#C3AED4</color>
+  <color name="system_primary_fixed_light">#614B73</color>
+  <color name="system_primary_fixed_dark">#C3AED4</color>
+  <color name="system_primary_fixed_dim_light">#614B73</color>
+  <color name="system_primary_fixed_dim_dark">#C3AED4</color>
+  <color name="system_secondary_light">#614B73</color>
+  <color name="system_secondary_dark">#C3AED4</color>
+  <color name="system_secondary_container_light">#614B73</color>
+  <color name="system_secondary_container_dark">#C3AED4</color>
+  <color name="system_secondary_dim_light">#614B73</color>
+  <color name="system_secondary_dim_dark">#C3AED4</color>
+  <color name="system_secondary_fixed_light">#614B73</color>
+  <color name="system_secondary_fixed_dark">#C3AED4</color>
+  <color name="system_secondary_fixed_dim_light">#614B73</color>
+  <color name="system_secondary_fixed_dim_dark">#C3AED4</color>
+  <color name="system_shade_active_light">#614B73</color>
+  <color name="system_shade_active_dark">#C3AED4</color>
+  <color name="system_surface_tint_light">#614B73</color>
+  <color name="system_surface_tint_dark">#C3AED4</color>
+  <color name="system_tertiary_light">#614B73</color>
+  <color name="system_tertiary_dark">#C3AED4</color>
+  <color name="system_tertiary_container_light">#614B73</color>
+  <color name="system_tertiary_container_dark">#C3AED4</color>
+  <color name="system_tertiary_dim_light">#614B73</color>
+  <color name="system_tertiary_dim_dark">#C3AED4</color>
+  <color name="system_tertiary_fixed_light">#614B73</color>
+  <color name="system_tertiary_fixed_dark">#C3AED4</color>
+  <color name="system_tertiary_fixed_dim_light">#614B73</color>
+  <color name="system_tertiary_fixed_dim_dark">#C3AED4</color>
+  <color name="system_theme_app_light">#614B73</color>
+  <color name="system_theme_app_dark">#C3AED4</color>
+  <color name="system_theme_app_ring_light">#614B73</color>
+  <color name="system_theme_app_ring_dark">#C3AED4</color>
+  <color name="system_theme_notif_light">#614B73</color>
+  <color name="system_theme_notif_dark">#C3AED4</color>
+  <color name="system_weather_temp_light">#614B73</color>
+  <color name="system_weather_temp_dark">#C3AED4</color>
+
+  <!-- Ochre -->
+  <color name="system_error_light">#6A4F13</color>
+  <color name="system_error_dark">#D3B178</color>
+  <color name="system_error_container_light">#6A4F13</color>
+  <color name="system_error_container_dark">#D3B178</color>
+  <color name="system_error_dim_light">#6A4F13</color>
+  <color name="system_error_dim_dark">#D3B178</color>
+  <color name="system_palette_key_color_error_light">#6A4F13</color>
+  <color name="system_palette_key_color_error_dark">#D3B178</color>
+</resources>

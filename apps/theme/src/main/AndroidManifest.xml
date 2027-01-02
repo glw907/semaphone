@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shaped like LineageOS's black theme, but in none of its theme groups. LineageOS turns off any overlay in a group that
+  its settings don't name.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <overlay
+      android:priority="1"
+      android:targetPackage="android" />
+  <application
+      android:hasCode="false"
+      android:label="Semaphone theme" />
+</manifest>
