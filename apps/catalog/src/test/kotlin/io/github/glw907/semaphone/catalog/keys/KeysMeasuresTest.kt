@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.catalog.frames.assertNear
 import io.github.glw907.semaphone.catalog.frames.atBothSizes
+import io.github.glw907.semaphone.catalog.frames.partsTop
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
 import org.junit.Assert.assertTrue
@@ -92,8 +93,7 @@ class KeysMeasuresTest {
 
     @Test
     fun fourColumnsShareTheSameWidth() = atBothSizes("keys-grids") { page, isLarger ->
-        // `PlainPage` centers a first row at 170, in a line of 60, or of 72 at Larger.
-        val top = (if (isLarger) 134.dp else 140.dp) + 104.dp * 2 + 30.dp
+        val top = partsTop(isLarger) + 104.dp * 2 + 30.dp
         "789".forEachIndexed { column, digit ->
             assertDigit(page, digit, row = 0, column, top, columns = 4)
         }

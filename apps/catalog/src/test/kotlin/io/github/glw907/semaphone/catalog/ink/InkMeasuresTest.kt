@@ -3,10 +3,10 @@ package io.github.glw907.semaphone.catalog.ink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
-import io.github.glw907.semaphone.design.ink.Picture
+import io.github.glw907.semaphone.catalog.frames.assertNear
+import io.github.glw907.semaphone.catalog.frames.atBothSizes
+import io.github.glw907.semaphone.catalog.frames.partsTop
 import io.github.glw907.semaphone.design.ink.inkBox
-import io.github.glw907.semaphone.design.ink.savedPicture
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,18 +20,6 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class InkMeasuresTest {
-    /** Reads the page [name] at normal size, then at Larger. */
-    private fun atBothSizes(name: String, measure: (Picture, isLarger: Boolean) -> Unit) {
-        measure(savedPicture("$name-light"), false)
-        measure(savedPicture("$name-dark-larger"), true)
-    }
-
-    private fun assertNear(what: String, rule: Dp, measured: Dp) =
-        assertEquals(what, rule.value, measured.value, 0.5f)
-
-    /** Where the parts of a plain page start: half a line over the first line's middle, at 170. */
-    private fun partsTop(isLarger: Boolean) = if (isLarger) 134.dp else 140.dp
-
     /** The rows that hold one clock's digits. The next clock is a clock and a gap of 46 down. */
     private fun clockRows(row: Int, isLarger: Boolean): ClosedRange<Dp> {
         val top = partsTop(isLarger) + CLOCK_STEP * row

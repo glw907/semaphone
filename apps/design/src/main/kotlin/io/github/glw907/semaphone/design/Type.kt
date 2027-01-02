@@ -32,6 +32,29 @@ internal fun sans(
     lineHeightStyle = Centered
 )
 
+/**
+ * Words in the serif on lines of [line], which can be lower than the typeface is tall. Compose then
+ * makes the first and last lines too tall, unless it trims them. On a higher line, trimming would
+ * take away the space above and below.
+ */
+internal fun serif(size: TextUnit, line: TextUnit): TextStyle {
+    val isLow = line.value < size.value * SERIF_HEIGHT
+    return TextStyle(
+        fontFamily = Serif,
+        fontSize = size,
+        lineHeight = line,
+        lineHeightStyle =
+            LineHeightStyle(
+                LineHeightStyle.Alignment.Center,
+                if (isLow) LineHeightStyle.Trim.Both else LineHeightStyle.Trim.None,
+                LineHeightStyle.Mode.Tight
+            )
+    )
+}
+
+/** From the top of the serif's tallest letters to the foot of its lowest, as part of its size. */
+private const val SERIF_HEIGHT = 1.448f
+
 internal val TimeStyle =
     TextStyle(
         fontFamily = Serif,
@@ -48,15 +71,3 @@ internal val TimeStyle =
 
 /** An app's name on the first screen. */
 internal val AppNameStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp)
-
-/** The word "More", on the first screen and as the title of the page it opens. */
-internal val MoreStyle =
-    TextStyle(
-        fontFamily = Sans,
-        fontSize = 28.sp,
-        lineHeight = 57.sp,
-        lineHeightStyle = Centered
-    )
-
-/** A page's title. */
-internal val TitleStyle = TextStyle(fontFamily = Serif, fontSize = 48.sp)

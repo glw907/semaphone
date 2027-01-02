@@ -23,9 +23,9 @@ import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.Corners
 import io.github.glw907.semaphone.design.frames.FittedWords
 import io.github.glw907.semaphone.design.frames.Sentence
-import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.frames.tapGuard
 import io.github.glw907.semaphone.design.ink.InkText
+import io.github.glw907.semaphone.design.serif
 import io.github.glw907.semaphone.design.sizes
 
 /**

@@ -33,9 +33,9 @@ import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.Tint
 import io.github.glw907.semaphone.design.frames.saidAs
-import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.frames.tappable
 import io.github.glw907.semaphone.design.pressTint
+import io.github.glw907.semaphone.design.serif
 
 /**
  * One key of a [KeyGrid].

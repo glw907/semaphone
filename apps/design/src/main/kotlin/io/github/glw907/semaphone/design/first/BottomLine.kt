@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.sp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.saidAs
-import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.frames.tappable
 import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
 import io.github.glw907.semaphone.design.pressTint
+import io.github.glw907.semaphone.design.serif
 import io.github.glw907.semaphone.design.sizes
 import kotlin.math.roundToInt
 

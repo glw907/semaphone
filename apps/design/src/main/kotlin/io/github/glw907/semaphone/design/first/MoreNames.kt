@@ -27,11 +27,11 @@ import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.MoreArrow
-import io.github.glw907.semaphone.design.frames.serif
 import io.github.glw907.semaphone.design.frames.tappable
 import io.github.glw907.semaphone.design.movement
 import io.github.glw907.semaphone.design.pressTint
 import io.github.glw907.semaphone.design.reading.SettleWhenStopped
+import io.github.glw907.semaphone.design.serif
 import kotlin.math.abs
 
 /**

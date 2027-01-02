@@ -78,5 +78,5 @@ internal val PageMargin = 32.dp
 /** From the top of the display to a page's title. */
 internal val TitleTop = 54.dp
 
-/** The line a title sits in, which is also the line of "More". */
+/** The line a title sits in. */
 internal val TitleLine = 57.dp

@@ -11,8 +11,8 @@ import io.github.glw907.semaphone.design.TimeStyle
 import io.github.glw907.semaphone.design.colors
 
 /**
- * The time in the largest type, at the page's left margin. Each pair of characters has its own space
- * between, so that the time looks evenly set.
+ * The time in the largest type, at the page's left margin. Each pair of characters has its own
+ * space between, so that the time looks evenly set.
  *
  * ```
  * Clock("2:29", Modifier.paddingFromBaseline(top = 211.dp))

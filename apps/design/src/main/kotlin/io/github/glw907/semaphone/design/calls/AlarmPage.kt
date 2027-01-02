@@ -14,6 +14,9 @@ import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.first.ClockBaseline
+import io.github.glw907.semaphone.design.first.dateBaseline
+import io.github.glw907.semaphone.design.first.dayBaseline
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.Corners
 import io.github.glw907.semaphone.design.frames.tapGuard
@@ -44,11 +47,9 @@ fun AlarmPage(
 ) {
     BackHandler {}
     Box(modifier.fillMaxSize().tapGuard()) {
-        Clock(time, Modifier.paddingFromBaseline(top = ClockFoot))
-        // Larger text moves both lines down, and sets them further apart.
-        val extra = (sizes.oneRow - 60.dp) / 6
-        InkText(day, sizes.day, Modifier.standsAt(DayFoot + extra * 2), colors.secondText)
-        InkText(date, sizes.day, Modifier.standsAt(DateFoot + extra * 5), colors.secondText)
+        Clock(time, Modifier.paddingFromBaseline(top = ClockBaseline))
+        InkText(day, sizes.day, Modifier.standsAt(dayBaseline), colors.secondText)
+        InkText(date, sizes.day, Modifier.standsAt(dateBaseline), colors.secondText)
         if (onSnooze != null) {
             LineOverCorners("Snooze for 10 minutes", sizes.name, onSnooze)
         }
@@ -59,11 +60,6 @@ fun AlarmPage(
 /** Puts text at the margin, standing on a line this far from the top of the display. */
 private fun Modifier.standsAt(foot: Dp) =
     padding(horizontal = PageMargin).paddingFromBaseline(top = foot)
-
-// From the first screen, in the design rules' "Measures".
-private val ClockFoot = 211.dp
-private val DayFoot = 265.dp
-private val DateFoot = 301.dp
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
