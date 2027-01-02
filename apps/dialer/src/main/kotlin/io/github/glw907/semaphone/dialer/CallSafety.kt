@@ -5,7 +5,7 @@ import io.github.glw907.semaphone.dialer.state.Stage
 
 /**
  * Opens the page for each call that needs one. While any does, and while one may be about to come,
- * the watchdog and the keeper stand by.
+ * the watchdog and the keeper stand by. For a call that Quiet silenced, only the watchdog does.
  *
  * @param hold has LineageOS's page asked for if this process dies.
  * @param letGo takes that back.
@@ -43,14 +43,18 @@ internal class CallSafety(
         val needing = calls.filter(OneCall::needsPage).map(OneCall::id).toSet()
         val new = needing - known
         known = needing
-        if (needing.isEmpty()) letGo() else hold()
-        when {
-            needing.isNotEmpty() -> watchdog.watch(true)
-
-            calls.all { it.stage == Stage.ENDED } -> watchdog.watchForNextCall()
-
-            // Quiet silenced the only call, and Telecom would count it as one that waits.
-            else -> watchdog.watch(false)
+        if (needing.isEmpty()) {
+            letGo()
+            // The page of a call that ended first may still be awaited, and the rest need none.
+            watchdog.expectNoPage()
+        } else {
+            hold()
+        }
+        // A call that Quiet silenced counts too, or the next one could ring with no page.
+        if (calls.any { it.stage != Stage.ENDED }) {
+            watchdog.watch(true)
+        } else {
+            watchdog.watchForNextCall()
         }
         if (new.isNotEmpty()) {
             watchdog.expectPage()

@@ -125,11 +125,31 @@ class WatchdogTest {
     }
 
     @Test
-    fun itDoesNotActForACallThatQuietSilenced() {
+    fun itActsAfterThreeSecondsOfStallWhenTheOnlyCallIsSilenced() {
         safety.changed(listOf(silenced))
-        inCall = true
-        pass(60.0)
+        pass(1.0)
         mainHangs = true
+        pass(3.0)
+        assertEquals(0, ended)
+        pass(0.25)
+        assertEquals(1, ended)
+        assertFalse("LineageOS's page isn't asked for", held)
+    }
+
+    @Test
+    fun aSilencedCallNeedsNoPage() {
+        safety.callComing()
+        safety.changed(listOf(silenced))
+        pass(60.0)
+        assertEquals(0, ended)
+    }
+
+    @Test
+    fun aSilencedCallDoesNotInheritTheWaitForAnotherCallsPage() {
+        val other = ringing.copy(id = 2)
+        safety.changed(listOf(silenced, other))
+        pass(3.0)
+        safety.changed(listOf(silenced, other.copy(stage = Stage.ENDED)))
         pass(60.0)
         assertEquals(0, ended)
     }

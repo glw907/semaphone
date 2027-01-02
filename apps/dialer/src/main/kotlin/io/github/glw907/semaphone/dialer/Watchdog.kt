@@ -68,7 +68,10 @@ internal class Watchdog(
         ticksWithNoPage = 0
     }
 
-    fun pageShown() = lock.withLock {
+    fun pageShown() = expectNoPage()
+
+    /** Takes back [expectPage], once no call is left that needs one. */
+    fun expectNoPage() = lock.withLock {
         ticksWithNoPage = null
     }
 
