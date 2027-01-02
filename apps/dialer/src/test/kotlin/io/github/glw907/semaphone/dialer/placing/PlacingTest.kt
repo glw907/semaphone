@@ -152,7 +152,7 @@ class PlacingTest {
 
     @Test
     fun aShortNumberNobodyTypedRunsNoCodeButMayBeAnEmergency() {
-        val short = listOf("2", "55", "1,,5")
+        val short = listOf("2", "55", "1,,5", "++2")
         short.forEach { assertEquals(it, NotPlaced.SAVED_CODE, placing.callNumber(it)) }
         assertEquals(emptyList<Asked>(), dialing.asked)
         for (emergency in listOf(true, null)) {

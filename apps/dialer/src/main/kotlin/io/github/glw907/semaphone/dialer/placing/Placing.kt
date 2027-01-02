@@ -21,7 +21,7 @@ internal class Placing(
 ) {
     /**
      * Calls what a person typed on the keypad, or runs it when it is a code. Text that a link put
-     * there goes to [callNumber] until the person changes it, because a link could hold a code.
+     * there goes to [callNumber] until the keypad is emptied, because a link could hold a code.
      */
     fun callTyped(text: String): Placed {
         val number = numberIn(text) ?: return NotPlaced.NOT_A_NUMBER

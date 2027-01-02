@@ -87,6 +87,14 @@ class PhoneBlockedNumbersTest {
     }
 
     @Test
+    fun anEmptyNumberMatchesNoBlockedShortCode() = runTest {
+        blocked.block("7726")
+        assertEquals(false, blocked.isBlocked("").first())
+        assertEquals(Blocking.DONE, blocked.unblock(""))
+        assertEquals(listOf("7726"), blocked.all.first())
+    }
+
+    @Test
     fun lettersAreNeverTurnedIntoANumber() = runTest {
         blocked.block("7726")
         for (text in listOf("SPAM", "907-555-0142 x12")) {
@@ -183,7 +191,10 @@ class FakeStore : ContentProvider() {
     override fun insert(uri: Uri, values: ContentValues?): Uri {
         check()
         if (full) return ContentUris.withAppendedId(uri, -1)
-        rows += checkNotNull(values)
+        rows += checkNotNull(values).apply {
+            // LineageOS keeps an empty international form, never a null one.
+            put(Table.COLUMN_E164_NUMBER, getAsString(Table.COLUMN_E164_NUMBER).orEmpty())
+        }
         tell(uri)
         return ContentUris.withAppendedId(uri, rows.size.toLong())
     }

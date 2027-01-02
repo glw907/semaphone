@@ -42,7 +42,8 @@ internal class PhoneBlockedNumbers(
     override val all: Flow<List<String>?> = atEachChange { read(null) }
 
     override fun isBlocked(number: String): Flow<Boolean?> = atEachChange {
-        read(waysToWrite(number))?.isNotEmpty()
+        val numbers = waysToWrite(number)
+        if (numbers.isEmpty()) false else read(numbers)?.isNotEmpty()
     }
 
     /** The rows that hold one of [numbers], or every row when it is null. */
@@ -92,13 +93,21 @@ internal class PhoneBlockedNumbers(
      */
     override suspend fun unblock(number: String) = change {
         val numbers = waysToWrite(number)
-        resolver.delete(Table.CONTENT_URI, holding(numbers), twice(numbers))
+        if (numbers.isNotEmpty()) {
+            resolver.delete(Table.CONTENT_URI, holding(numbers), twice(numbers))
+        }
         Blocking.DONE
     }
 
-    /** LineageOS's Phone app may have stored the text as it was given, so both are looked for. */
+    /**
+     * LineageOS's Phone app may have stored the text as it was given, so both are looked for. An
+     * empty number, such as a hidden caller's, has none. LineageOS keeps an empty international
+     * form for each short code, so looking for one would find them all.
+     */
     private fun waysToWrite(number: String): List<String> =
-        listOfNotNull(number, withCountryCode(number, countries())).distinct()
+        listOfNotNull(number, withCountryCode(number, countries()))
+            .filter(String::isNotEmpty)
+            .distinct()
 
     private suspend fun change(write: () -> Blocking): Blocking = withContext(io) {
         try {

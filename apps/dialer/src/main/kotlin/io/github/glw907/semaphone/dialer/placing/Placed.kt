@@ -5,7 +5,7 @@ internal sealed interface Placed {
     /** Telecom has the call, and the pages during a call say the rest. */
     data object Calling : Placed
 
-    /** The number was a code, and LineageOS took it and shows its own answer. */
+    /** The number was a code, and LineageOS was given it and shows its own answer. */
     data object CodeRan : Placed
 
     /** The number was a code that does nothing here, so there is nothing to say. */
