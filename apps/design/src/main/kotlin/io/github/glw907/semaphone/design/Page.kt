@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -26,7 +25,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 
 /**
@@ -82,7 +80,8 @@ fun Page(
 
 private val LocalCameraHole = compositionLocalOf<DpOffset?> { error("A screen draws inside Page") }
 
-// The height changes with each frame while the keyboard moves. Only what reads it is drawn again.
+// The height changes with each frame while the keyboard moves. What is on the page is composed
+// again only where it reads this.
 private val LocalKeyboardHeight = compositionLocalOf<Dp> { error("A screen draws inside Page") }
 
 /** The middle of the camera's hole, as the [Page] being drawn was given it. */
@@ -128,7 +127,8 @@ fun PreviewPage(
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(bottom = (NavigationBarHeight - keyboard).coerceAtLeast(0.dp)),
+                // Page has left room for the keyboard, so this adds only what the bar lacks.
+                .windowInsetsPadding(WindowInsets(bottom = NavigationBarHeight)),
             content = content
         )
     }

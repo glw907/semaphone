@@ -9,15 +9,16 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.assertIsEqualTo
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -63,8 +64,7 @@ class PageTest {
     }
 
     private fun showAtTextSize(scale: Float) = show {
-        val density = LocalDensity.current.density
-        CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
+        DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(scale)) {
             Page { Content() }
         }
     }
@@ -72,9 +72,6 @@ class PageTest {
     /** How much of the page is left empty below its content. */
     private fun roomAtFoot(): Dp = compose.onRoot().getBoundsInRoot().bottom -
         compose.onNodeWithTag("content").getBoundsInRoot().bottom
-
-    private fun assertNear(expected: Dp, actual: Dp) =
-        assertEquals(expected.value, actual.value, 0.5f)
 
     @Test
     fun aTextSizeAboveOneGivesLarger() {
@@ -104,7 +101,7 @@ class PageTest {
         show { Page(cameraHole = hole, keyboard = 314.dp) { Content() } }
         assertEquals(hole, given.hole)
         assertEquals(314.dp, given.keyboard)
-        assertNear(314.dp, roomAtFoot())
+        roomAtFoot().assertIsEqualTo(314.dp, "the room at the foot")
     }
 
     @Test
@@ -125,7 +122,7 @@ class PageTest {
         val height = with(compose.density) { 840.toDp() }
         assertEquals(height, given.keyboard)
         // The bar's height is part of the keyboard's.
-        assertNear(height, roomAtFoot())
+        roomAtFoot().assertIsEqualTo(height, "the room at the foot")
     }
 
     @Test
@@ -146,9 +143,9 @@ class PageTest {
     @Test
     fun aPreviewLeavesTheTallerOfTheBarAndTheKeyboard() {
         show { PreviewPage(dark = false) { Content() } }
-        assertNear(48.dp, roomAtFoot())
+        roomAtFoot().assertIsEqualTo(48.dp, "the room at the foot")
         show { PreviewPage(dark = false, keyboard = 314.dp) { Content() } }
-        assertNear(314.dp, roomAtFoot())
+        roomAtFoot().assertIsEqualTo(314.dp, "the room at the foot")
         assertEquals(DpOffset(205.5.dp, 29.5.dp), given.hole)
     }
 }

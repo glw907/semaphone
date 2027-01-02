@@ -20,9 +20,14 @@ private val Centered =
     LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 /** Words in the sans, on the typeface's natural line when the rules give no [line]. */
-internal fun sans(size: TextUnit, line: TextUnit = TextUnit.Unspecified) = TextStyle(
+internal fun sans(
+    size: TextUnit,
+    line: TextUnit = TextUnit.Unspecified,
+    weight: FontWeight? = null
+) = TextStyle(
     fontFamily = Sans,
     fontSize = size,
+    fontWeight = weight,
     lineHeight = line,
     lineHeightStyle = Centered
 )

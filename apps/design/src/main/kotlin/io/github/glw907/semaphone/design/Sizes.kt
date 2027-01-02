@@ -39,7 +39,7 @@ class Sizes(
 
 internal val NormalSizes =
     Sizes(
-        name = sans(28.sp, 36.sp).copy(fontWeight = FontWeight.Medium),
+        name = sans(28.sp, 36.sp, FontWeight.Medium),
         day = sans(25.sp),
         reading = sans(23.sp, 36.sp),
         talk = sans(23.sp, 34.sp),
@@ -53,7 +53,7 @@ internal val NormalSizes =
 
 internal val LargerSizes =
     Sizes(
-        name = sans(34.sp, 42.sp).copy(fontWeight = FontWeight.Medium),
+        name = sans(34.sp, 42.sp, FontWeight.Medium),
         day = sans(30.sp),
         reading = sans(27.5.sp, 42.sp),
         talk = sans(27.5.sp, 39.sp),
