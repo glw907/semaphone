@@ -37,8 +37,8 @@ internal class OpenHistory(private val history: History, io: CoroutineDispatcher
         if (entries == null) return
         val new = entries.flatMap(Entry::calls).filter(LoggedCall::isNew)
             .map(LoggedCall::id)
-        // The first time, the notice goes even with nothing new. LineageOS also puts one up for a call
-        // that Contacts sends to voicemail, which is logged as blocked.
+        // The first time, the notice goes even with nothing new. LineageOS also puts one up for a
+        // call that Contacts sends to voicemail, which is logged as blocked.
         if (seen.value?.containsAll(new) == true) return
         // Remembered first, because clearing the notice takes the marks out of LineageOS's record.
         seen.update { it.orEmpty() + new }
