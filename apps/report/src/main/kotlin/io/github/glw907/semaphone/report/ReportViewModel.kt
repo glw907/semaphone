@@ -10,11 +10,15 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** What the page shows. [note] is what happened to the last report, until the words change. */
+/**
+ * What the page shows. [note] is what happened to the last report, until the words change, and
+ * [failed] says that it wasn't sent.
+ */
 data class ReportState(
     val typed: String = "",
     val sending: Boolean = false,
-    val note: String? = null
+    val note: String? = null,
+    val failed: Boolean = false
 )
 
 /**
@@ -32,22 +36,23 @@ class ReportViewModel(
         private set
 
     fun type(words: String) {
-        if (words != state.typed) show(state.copy(typed = words, note = null))
+        if (words != state.typed) show(ReportState(words, state.sending))
     }
 
     fun send() {
         if (state.sending) return
         val words = state.typed
         if (words.isBlank()) {
-            show(state.copy(note = "Nothing to send. Type a few words."))
+            show(state.copy(note = "Nothing to send. Type a few words.", failed = true))
             return
         }
-        show(state.copy(sending = true, note = null))
+        show(ReportState(words, sending = true))
         viewModelScope.launch {
             val outcome = withContext(background) { send(words, phone, gitHub) }
             // Words typed while it was sending are a new report.
-            val done = outcome == Outcome.Sent && state.typed == words
-            show(ReportState(if (done) "" else state.typed, note = outcome.said))
+            val isSent = outcome == Outcome.Sent
+            val left = if (isSent && state.typed == words) "" else state.typed
+            show(ReportState(left, note = outcome.said, failed = !isSent))
         }
     }
 
@@ -56,7 +61,8 @@ class ReportViewModel(
         saved[TYPED] = next.typed
     }
 
-    private companion object {
+    internal companion object {
+        /** The name the words are saved under. */
         const val TYPED = "typed"
     }
 }
