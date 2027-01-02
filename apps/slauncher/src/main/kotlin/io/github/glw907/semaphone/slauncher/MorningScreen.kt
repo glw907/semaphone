@@ -27,7 +27,7 @@ internal fun MorningScreen(
 ) {
     ListPage("Morning starts", modifier) {
         entries(MORNING_HOURS, key = { it.toSecondOfDay() }) { hour ->
-            PickLine(timeText(hour), chosen = hour == chosen, onTap = { onChoose(hour) })
+            PickLine(fullTimeText(hour), chosen = hour == chosen, onTap = { onChoose(hour) })
         }
     }
 }

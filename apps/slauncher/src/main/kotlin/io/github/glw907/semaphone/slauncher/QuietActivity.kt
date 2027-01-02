@@ -25,6 +25,7 @@ import java.time.InstantSource
 import java.time.ZoneId
 import kotlinx.serialization.Serializable
 
+// LineageOS saves these two names with the stack, so a rename breaks a stack saved before it.
 @Serializable
 internal data object QuietKey : NavKey
 
@@ -35,7 +36,7 @@ internal data object MorningKey : NavKey
 /**
  * Quiet's page, and "Morning starts" over it. The first screen's line, the switch in the pull-down
  * panel, and LineageOS's page for the rule all open it. LineageOS refuses a do-not-disturb rule
- * that names no page. Nothing here reads what an intent carries.
+ * that names neither a page nor a service. Nothing here reads what an intent carries.
  */
 class QuietActivity : ComponentActivity() {
     private val quiet: QuietViewModel by viewModels {

@@ -29,7 +29,7 @@ import org.robolectric.Shadows.shadowOf
 
 /** A line that only Quiet's page has, and one that only "Morning starts" has. */
 private const val ON_QUIET = "Until morning"
-private const val ON_MORNING = "5:00"
+private const val ON_MORNING = "5:00 AM"
 
 /** Quiet's two pages in its one activity, opened and left as a person does it. */
 @RunWith(RobolectricTestRunner::class)

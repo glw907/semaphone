@@ -32,8 +32,9 @@
     </service>
     <!-- LineageOS runs its page for the rule as the system, so it can open this unexported. The
          pull-down panel can too. A long press on Quiet's switch looks for the page that answers
-         QS_TILE_PREFERENCES, and with none it opens LineageOS's page about the app. Opened from the panel, the page is in a task
-         of its own, over the app the person was in, and Back returns there. -->
+         QS_TILE_PREFERENCES, and with none it opens LineageOS's page about the app. Opened from
+         the panel over another app, the page is in a task of its own, and Back returns to that
+         app. -->
     <activity
         android:name=".QuietActivity"
         android:excludeFromRecents="true"

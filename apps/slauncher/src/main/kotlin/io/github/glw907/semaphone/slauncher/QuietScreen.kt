@@ -69,7 +69,7 @@ private fun QuietLine(
 
 /** A sample for the previews and the saved pictures. */
 internal val previewOn =
-    QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"), morningStarts = "7:00")
+    QuietScreenState(ChosenQuiet(QuietChoice.MORNING, "Ends at 7:00 AM"), morningStarts = "7:00 AM")
 
 @Composable
 private fun QuietPreviewPage(state: QuietScreenState, dark: Boolean = false) =
