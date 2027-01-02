@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.TitleTop
@@ -26,13 +25,10 @@ import io.github.glw907.semaphone.design.frames.Title
 /**
  * The frame of a page of keys. Its [head] is a column that starts where a title does. Unlike
  * `PlainPage`, it has [keys] that stay where they are whatever the head holds. Only a head too tall
- * for its space moves them down.
- *
- * @param keysTop from the top of the display to the keys.
+ * for its space moves them down. Every page of keys has them at the same height.
  */
 @Composable
 internal fun KeysPage(
-    keysTop: Dp,
     keys: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     yes: Corner? = null,
@@ -42,7 +38,7 @@ internal fun KeysPage(
     Box(modifier.fillMaxSize()) {
         Column(Modifier.padding(top = HeadTop)) {
             // One height for the whole head. Each part's own would round, and the keys would drift.
-            Column(Modifier.heightIn(min = keysTop - HeadTop), content = head)
+            Column(Modifier.heightIn(min = KeysTop - HeadTop), content = head)
             keys()
         }
         Corners(yes, no, Modifier.align(Alignment.BottomCenter))
@@ -50,6 +46,13 @@ internal fun KeysPage(
 }
 
 private val HeadTop = TitleTop - SpaceOverTitle
+
+/**
+ * From the top of the display to the keys. Here each key's middle is where a thumb reaches without
+ * a new grip, with 9 mm to spare at the hardest one. At 230 the 1 had 2 mm. The head still has room
+ * for a number of three lines. "Where a thumb reaches" in `docs/design-rules.md` has the numbers.
+ */
+private val KeysTop = 292.dp
 
 /**
  * The sentence between what is typed and the keys. Nothing is drawn for an empty one.
@@ -110,7 +113,6 @@ internal val AllDigits = ('0'..'9').toSet()
 @Composable
 private fun KeysPagePreview() = PreviewPage(dark = false) {
     KeysPage(
-        270.dp,
         keys = { DigitGrid(AllDigits, onKey = {}, onErase = {}) },
         yes = Corner("Save", onTap = {})
     ) { Title("Time") }
@@ -119,7 +121,7 @@ private fun KeysPagePreview() = PreviewPage(dark = false) {
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
 private fun KeysPageNightPreview() = PreviewPage(dark = true, larger = true) {
-    KeysPage(250.dp, keys = { DigitGrid(AllDigits, onKey = {}, onErase = null) }) {
+    KeysPage(keys = { DigitGrid(AllDigits, onKey = {}, onErase = null) }) {
         Title("PIN")
         SentenceOverKeys("That's not it. Try again.", mistake = true)
     }

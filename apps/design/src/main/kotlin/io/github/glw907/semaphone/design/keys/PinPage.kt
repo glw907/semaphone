@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -20,8 +21,8 @@ import io.github.glw907.semaphone.design.frames.Title
 import io.github.glw907.semaphone.design.sizes
 
 /**
- * The page for typing a PIN. It shows a dot for each digit, and a screen reader says how many there
- * are. Nothing on it tells which digits they were.
+ * The page for typing a PIN. A line shows where it goes before anyone types, and a dot stands on it
+ * for each digit. A screen reader says how many there are. Nothing tells which digits they were.
  *
  * ```
  * PinPage("PIN", pin.length, onKey = { pin += it }, onErase = { pin = pin.dropLast(1) })
@@ -41,7 +42,6 @@ fun PinPage(
     mistake: String? = null
 ) {
     KeysPage(
-        KeysTop,
         keys = { DigitGrid(AllDigits, onKey, onErase.takeIf { typed > 0 }) },
         modifier
     ) {
@@ -58,6 +58,7 @@ fun PinPage(
 @Composable
 private fun Dots(count: Int, modifier: Modifier = Modifier) {
     val color = colors.mainText
+    val lineColor = colors.faintText
     val points = sizes.name.fontSize.value
     val step = DotStep * points
     val dot = Dot * points
@@ -70,6 +71,11 @@ private fun Dots(count: Int, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(DotsHeight)
     ) {
+        drawRect(
+            lineColor,
+            Offset(0f, LineTop.toPx()),
+            Size(size.width, LineThickness.toPx())
+        )
         // A PIN too long for the line has smaller dots, so that each digit still adds one.
         val whole = step * (count - 1) + dot
         val scale = (size.width / whole.toPx()).coerceAtMost(1f)
@@ -87,17 +93,19 @@ internal fun howManyTyped(count: Int): String = when (count) {
     else -> "$count digits typed"
 }
 
-private val KeysTop = 250.dp
-
 /** For each point of a name's size. The dots are as large and as far apart as the sans's "●". */
 private val Dot = 0.879.dp
 private val DotStep = 1.279.dp
 
 private val SpaceOverDots = 4.dp
-private val DotsHeight = 76.dp
-private val DotsMiddle = 36.5.dp
+private val DotsHeight = 88.dp
+private val DotsMiddle = 50.5.dp
 
-private val SpaceOverSentence = 2.dp
+/** From the top of the dots' space. It is heavier than a typed line, which has a cursor on it. */
+private val LineTop = 85.5.dp
+private val LineThickness = 2.dp
+
+private val SpaceOverSentence = 10.dp
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

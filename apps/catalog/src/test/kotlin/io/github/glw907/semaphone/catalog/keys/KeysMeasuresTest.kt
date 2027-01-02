@@ -6,6 +6,7 @@ import io.github.glw907.semaphone.catalog.frames.assertNear
 import io.github.glw907.semaphone.catalog.frames.atBothSizes
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -62,22 +63,31 @@ class KeysMeasuresTest {
     }
 
     @Test
-    fun theKeypadStartsAt230() {
-        atBothSizes("keys-keypad-empty") { page, _ -> assertDigits(page, top = 230.dp) }
-        atBothSizes("keys-keypad-number") { page, _ -> assertDigits(page, top = 230.dp) }
-    }
-
-    @Test
-    fun thePinsKeysStartAt250() {
-        for (state in listOf("empty", "three", "wrong")) {
-            atBothSizes("keys-pin-$state") { page, _ -> assertDigits(page, top = 250.dp) }
+    fun everyKeypadStartsAt292() {
+        val pages =
+            listOf("keypad-empty", "keypad-number", "pin-empty", "pin-three", "pin-wrong") +
+                listOf("time-typed", "time-mistake")
+        for (name in pages) {
+            atBothSizes("keys-$name") { page, _ -> assertDigits(page, top = KeysTop) }
         }
     }
 
+    /**
+     * The reach is for a right thumb on a phone this size, in millimeters up from the phone's foot.
+     * "Where a thumb reaches" in `docs/design-rules.md` says where it comes from.
+     */
     @Test
-    fun theTimesKeysStartAt270() {
-        atBothSizes("keys-time-typed") { page, _ -> assertDigits(page, top = 270.dp) }
-        atBothSizes("keys-time-mistake") { page, _ -> assertDigits(page, top = 270.dp) }
+    fun aThumbReachesEveryKey() {
+        val reach = listOf(27.0..105.0, 23.0..123.0, 36.0..125.0)
+        for (row in 0..3) {
+            val middle = KeysTop + 104.dp * row + 52.dp
+            val up = (914.dp - middle).value * MM_A_DP + FRAME_UNDER_DISPLAY_MM
+            // Nobody's thumb is the average one, so no key may be at the edge of its reach.
+            for ((column, range) in reach.withIndex()) {
+                val spare = minOf(up - range.start, range.endInclusive - up)
+                assertTrue("row $row, column $column has $spare mm to spare", spare >= 9)
+            }
+        }
     }
 
     @Test
@@ -101,11 +111,24 @@ class KeysMeasuresTest {
     fun aDotForEachDigit() = atBothSizes("keys-pin-three") { page, isLarger ->
         val dot = if (isLarger) 29.9.dp else 24.6.dp
         val step = if (isLarger) 43.5.dp else 35.8.dp
-        val dots = inkBox(page, 130.dp..180.dp)
+        val dots = inkBox(page, 140.dp..198.dp)
         assertNear("left edge", 32.dp, dots.left)
         assertNear("right edge", 32.dp + step * 2 + dot, dots.right)
-        assertNear("top", 155.dp - dot / 2, dots.top)
-        assertNear("foot", 155.dp + dot / 2, dots.bottom)
+        assertNear("top", 169.dp - dot / 2, dots.top)
+        assertNear("foot", 169.dp + dot / 2, dots.bottom)
+    }
+
+    @Test
+    fun aLineShowsWhereThePinGoes() {
+        for (state in listOf("empty", "three", "wrong")) {
+            atBothSizes("keys-pin-$state") { page, _ ->
+                val line = inkBox(page, 200.dp..210.dp)
+                assertNear("left end", 32.dp, line.left)
+                assertNear("right end", page.width - 32.dp, line.right)
+                assertNear("top", 204.dp, line.top)
+                assertNear("foot", 206.dp, line.bottom)
+            }
+        }
     }
 
     @Test
@@ -125,5 +148,15 @@ class KeysMeasuresTest {
         assertNear("left edge", 32.dp, capital.left)
         val foot = if (isLarger) 245.dp + 8.2.dp else 243.dp + 6.8.dp
         assertNear("foot", foot, capital.bottom)
+    }
+
+    private companion object {
+        val KeysTop = 292.dp
+
+        /** The display is 431 pixels to the inch, and a dp is 2.625 of them. */
+        const val MM_A_DP = 2.625 / 431 * 25.4
+
+        /** The phone is 152.1 mm tall, with as much of it under the display as over it. */
+        const val FRAME_UNDER_DISPLAY_MM = (152.1 - 914 * MM_A_DP) / 2
     }
 }
