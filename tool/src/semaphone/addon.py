@@ -29,7 +29,13 @@ SCRIPTS = {
 }
 ALLOWLIST_PATH = f"/product/etc/permissions/{ALLOWLIST}"
 # The fonts that font-edit.sh names.
-FONTS = ("shippori_mincho.ttf", "zen_kaku.ttf", "zen_kaku_medium.ttf")
+FONTS = (
+    "shippori_mincho.ttf",
+    "zen_kaku.ttf",
+    "zen_kaku_medium.ttf",
+    "zen_kaku_bold.ttf",
+    "zen_kaku_black.ttf",
+)
 FONT_FOLDER = "/product/fonts"
 
 # A file's name becomes part of a path on the phone, and update-binary takes no other characters.

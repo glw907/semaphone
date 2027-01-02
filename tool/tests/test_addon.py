@@ -115,6 +115,8 @@ def test_the_zip_holds_the_files_and_a_list_of_them(tmp_path: Path, add_app: Add
         "fonts/shippori_mincho.ttf",
         "fonts/zen_kaku.ttf",
         "fonts/zen_kaku_medium.ttf",
+        "fonts/zen_kaku_bold.ttf",
+        "fonts/zen_kaku_black.ttf",
         "60-semaphone.sh",
         "font-edit.sh",
     }
@@ -130,6 +132,8 @@ def test_the_zip_holds_the_files_and_a_list_of_them(tmp_path: Path, add_app: Add
         "/product/fonts/shippori_mincho.ttf": "fonts/shippori_mincho.ttf",
         "/product/fonts/zen_kaku.ttf": "fonts/zen_kaku.ttf",
         "/product/fonts/zen_kaku_medium.ttf": "fonts/zen_kaku_medium.ttf",
+        "/product/fonts/zen_kaku_bold.ttf": "fonts/zen_kaku_bold.ttf",
+        "/product/fonts/zen_kaku_black.ttf": "fonts/zen_kaku_black.ttf",
         harness.UPDATE_SCRIPT: "60-semaphone.sh",
         harness.FONT_EDIT: "font-edit.sh",
     }
@@ -335,13 +339,14 @@ def test_a_name_update_binary_wouldnt_take_is_refused(
     assert not (tmp_path / "out").exists()
 
 
+@pytest.mark.parametrize("font", addon.FONTS)
 def test_a_missing_font_is_refused(
-    tmp_path: Path, add_app: AddApp, build: Build, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, add_app: AddApp, build: Build, capsys: pytest.CaptureFixture[str], font: str
 ):
     add_app("Probe", probe())
-    (tmp_path / "fonts/zen_kaku.ttf").unlink()
+    (tmp_path / "fonts" / font).unlink()
     assert build() == 2
-    assert "lacks zen_kaku.ttf" in capsys.readouterr().err
+    assert f"lacks {font}" in capsys.readouterr().err
     assert not (tmp_path / "out").exists()
 
 

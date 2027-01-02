@@ -1,4 +1,5 @@
 import shutil
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
@@ -426,6 +427,41 @@ def test_check_covers_the_addon(
         for name, reason in zip(addon_phone.CHECKS, reasons, strict=True)
     ]
     assert capsys.readouterr().out.splitlines() == ["ok first", *lines]
+
+
+@pytest.mark.parametrize("font", addon.FONTS)
+@pytest.mark.parametrize("missing", ["from the list", "from the phone"])
+def test_check_fails_when_any_font_is_missing(
+    stand_in: Phones,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    font: str,
+    missing: str,
+):
+    only(monkeypatch, {"first": lambda phone, adb: None})
+    path = f"/product/fonts/{font}"
+    good = tmp_path / "phone"
+    shutil.copytree(FIXTURES / "check/addon-good", good)
+    if missing == "from the list":
+        listed = (good / "semaphone.files").read_text().splitlines(keepends=True)
+        kept = [line for line in listed if not line.endswith(f"  {path}\n")]
+        assert len(kept) == len(listed) - 1
+        (good / "semaphone.files").write_text("".join(kept))
+        reason = f"the add-on's list on the phone lacks {path}"
+    else:
+        reason = f"sha256sum: {path}: No such file or directory"
+        gone = {"command": f"shell sha256sum {path}", "stderr": f"{reason}\n", "exit": 1}
+        replies = tomllib.loads((good / "replies.toml").read_text())["reply"]
+        write_replies(good, [gone, *replies])
+    phone = stand_in(str(good))
+    assert phone.run("check", "example", "--addon") == 1
+    fault = next(
+        line
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("FAIL add-on's files")
+    )
+    assert reason in fault
 
 
 def test_check_leaves_the_addon_alone_unless_asked(

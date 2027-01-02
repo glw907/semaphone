@@ -29,7 +29,8 @@ ALLOWLIST=/product/etc/permissions/privapp-permissions-semaphone.xml
 UPDATE_SCRIPT=/system/addon.d/60-semaphone.sh
 # The fonts that font-edit.sh names. A test holds the two to each other.
 FONTS="/product/fonts/shippori_mincho.ttf /product/fonts/zen_kaku.ttf
-  /product/fonts/zen_kaku_medium.ttf"
+  /product/fonts/zen_kaku_medium.ttf /product/fonts/zen_kaku_bold.ttf
+  /product/fonts/zen_kaku_black.ttf"
 REQUIRED="$EDIT $ALLOWLIST $UPDATE_SCRIPT $FONTS"
 
 font="$new/product/etc/fonts_customization.xml"
