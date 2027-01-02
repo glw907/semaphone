@@ -489,7 +489,7 @@ The catalog module follows `research`, "How the catalog is laid out": an index o
 | 1 | Back, the fade, and the saved stack hold | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*PageStackTest')` | No project | Exit 0. At one page with nothing passed, Back finishes the activity. With `onBackAtFirst`, Back calls it once and the activity stays. At two pages Back leaves one. Both pages are drawn 100 ms after the new one first appears and one page 200 ms after, forward and on Back. A saved stack of two pages is the same after `recreate()`. The last page is never removed |
 | 2 | The catalog lints and builds | `(cd apps && ./gradlew -q :catalog:lintDebug :catalog:assembleDebug)` | No project | Exit 0 |
 | 3 | Navigation 3 is in, at its stable version | `(cd apps && ./gradlew -q :design:dependencies --configuration debugRuntimeClasspath \| grep -c 'navigation3-ui:1.2.2')` | `0` | `1` or more |
-| 4 | No release candidate ships | `(cd apps && ./gradlew -q :slauncher:dependencies --configuration debugRuntimeClasspath \| grep -c -e '-rc[0-9]')` | `0` | `0` |
+| 4 | No release candidate ships | `(cd apps && ./gradlew -q :slauncher:dependencies --configuration debugRuntimeClasspath \| sed 's/[^ ]* -> //' \| grep -c -e '-rc[0-9]')` | `0` | `0` |
 | 5 | The apps' pictures are unchanged | `git diff --stat "$B" -- apps/slauncher/src/test/snapshots apps/report/src/test/snapshots` | Nothing | Nothing |
 | 6 | The index is drawn, light and dark | `ls apps/catalog/src/test/snapshots/index-*.png \| wc -l` | `0` | `2` |
 
