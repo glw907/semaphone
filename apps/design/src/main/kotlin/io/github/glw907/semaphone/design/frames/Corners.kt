@@ -56,16 +56,21 @@ internal fun Corners(yes: Corner?, no: Corner?, modifier: Modifier = Modifier) {
 internal val cornersHeight
     @Composable get() = CornerHeight + spaceBelow
 
-/**
- * Under the words. It closes up as the keyboard rises past the navigation bar, so that the words
- * wait for the keyboard and then ride on it.
- */
 private val spaceBelow: Dp
-    @Composable get() {
-        val bar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val risen = (keyboardHeight - bar).coerceAtLeast(0.dp)
-        return (SpaceAboveButtons - risen).coerceAtLeast(SpaceAboveKeyboard)
-    }
+    @Composable get() = spaceBelowCorners(
+        keyboardHeight,
+        bar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    )
+
+/**
+ * The space from the corner words to the navigation bar, or to the keyboard when it is higher. It
+ * closes up as the keyboard rises past the bar, so that the words wait for the keyboard and then
+ * ride on it. Both heights are from the display's foot.
+ */
+internal fun spaceBelowCorners(keyboard: Dp, bar: Dp): Dp {
+    val risen = (keyboard - bar).coerceAtLeast(0.dp)
+    return (SpaceAboveButtons - risen).coerceAtLeast(SpaceAboveKeyboard)
+}
 
 @Composable
 private fun CornerWord(corner: Corner?, edge: InkEdge, modifier: Modifier = Modifier) {
