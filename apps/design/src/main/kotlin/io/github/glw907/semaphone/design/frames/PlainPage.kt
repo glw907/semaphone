@@ -66,10 +66,10 @@ private fun spaceUnderHead(hasSentence: Boolean): Dp {
 }
 
 /** The top of what can be tapped of a title. */
-private val HeadTop = TitleTop - SpaceOverTitle
+internal val HeadTop = TitleTop - SpaceOverTitle
 
 /** The foot of a title of one line, where a sentence starts. */
-private val HeadEnd = TitleTop + TitleLine + SpaceUnderTitle
+internal val HeadEnd = TitleTop + TitleLine + SpaceUnderTitle
 private val FirstMiddle = 170.dp
 private val SentenceDrop = 46.dp
 

@@ -32,13 +32,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.frames.ParagraphGap
 import io.github.glw907.semaphone.design.frames.Stack
-import io.github.glw907.semaphone.design.frames.lineDp
+import io.github.glw907.semaphone.design.frames.spaceOverWords
 import io.github.glw907.semaphone.design.ink.InkText
 import io.github.glw907.semaphone.design.movement
 import io.github.glw907.semaphone.design.sizes
@@ -57,7 +57,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun LongWords(paragraphs: List<String>, under: @Composable () -> Unit) {
     val style = sizes.reading
-    val space = (sizes.oneRow - style.lineDp) / 2
+    val space = spaceOverWords
     val scroll = rememberScrollState()
     val places = remember(scroll) { LinePlaces(scroll) }
     val hiding by animateFloatAsState(if (scroll.isScrollInProgress) 0f else 1f, tween(Times.FADE))
@@ -176,6 +176,8 @@ internal class LinePlaces(private val scroll: ScrollState) {
     // Not a state, because whoever reads it has just brought it up to date.
     private var footAtRest = 0
 
+    private val stops get() = stops(lines, height)
+
     /** Takes in the lines, with what comes after the text as the last, and the place's [height]. */
     fun update(lines: List<LinePlace>, height: Int) {
         this.lines = lines
@@ -185,15 +187,14 @@ internal class LinePlaces(private val scroll: ScrollState) {
     fun toNearest(): Int {
         // Text that comes back where it was has a place before it has lines.
         if (lines.isEmpty()) return 0
-        return stops(lines, height).map { it - scroll.value }.minBy(::abs)
+        return stops.map { it - scroll.value }.minBy(::abs)
     }
 
-    fun toNext() =
-        (stops(lines, height).firstOrNull { it >= scroll.value } ?: lastStop()) - scroll.value
+    fun toNext() = (stops.firstOrNull { it >= scroll.value } ?: lastStop()) - scroll.value
 
-    fun toLast() = (stops(lines, height).lastOrNull { it <= scroll.value } ?: 0) - scroll.value
+    fun toLast() = stops.last { it <= scroll.value } - scroll.value
 
-    fun lastStop() = stops(lines, height).last()
+    fun lastStop() = stops.last()
 
     fun isEndWhole() = lines.isEmpty() || lines.last().foot <= scroll.value + height
 
@@ -220,8 +221,6 @@ internal fun stops(lines: List<LinePlace>, height: Int): List<Int> {
     val tops = lines.map { it.top }
     return tops.filter { it < end } + (tops.firstOrNull { it >= end } ?: end)
 }
-
-private val ParagraphGap = 20.dp
 
 private val Lines = List(12) { "A paragraph that wraps onto a second line, number ${it + 1}." }
 

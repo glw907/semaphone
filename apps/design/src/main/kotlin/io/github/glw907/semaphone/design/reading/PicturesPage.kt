@@ -24,11 +24,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.TitleLine
-import io.github.glw907.semaphone.design.TitleTop
 import io.github.glw907.semaphone.design.colors
-import io.github.glw907.semaphone.design.frames.SpaceOverTitle
-import io.github.glw907.semaphone.design.frames.SpaceUnderTitle
+import io.github.glw907.semaphone.design.frames.HeadEnd
+import io.github.glw907.semaphone.design.frames.HeadTop
 import io.github.glw907.semaphone.design.frames.Title
 import io.github.glw907.semaphone.design.frames.tappable
 import io.github.glw907.semaphone.design.pressTint
@@ -56,11 +54,11 @@ fun PicturesPage(
     val cell = with(LocalDensity.current) { CellHeight.roundToPx() }
     val gap = with(LocalDensity.current) { CellGap.roundToPx() }
     SettleWhenStopped(state) { toNearestRow(state.firstVisibleItemScrollOffset, cell + gap) }
-    Column(modifier.fillMaxSize().padding(top = TitleTop - SpaceOverTitle)) {
+    Column(modifier.fillMaxSize().padding(top = HeadTop)) {
         Title(title)
         Box(
             Modifier
-                .padding(top = PictureTop - TitleEnd, bottom = SpaceUnderGrid)
+                .padding(top = PictureTop - HeadEnd, bottom = SpaceUnderGrid)
                 .wholeEntriesHigh(cell, gap)
         ) {
             LazyVerticalGrid(
@@ -73,7 +71,7 @@ fun PicturesPage(
             ) {
                 items(pictures) { Cell(it, onTap = { onOpen(it) }) }
             }
-            MoreArrows(state, under = 19.dp)
+            MoreArrows(state, under = SpaceOverArrow)
         }
     }
 }
@@ -99,14 +97,12 @@ internal fun toNearestRow(past: Int, pitch: Int) = if (past * 2 < pitch) -past e
 /** The top of the pictures, on a page whose title has one line. */
 internal val PictureTop = 142.dp
 
-/** The foot of a title of one line. */
-internal val TitleEnd = TitleTop + TitleLine + SpaceUnderTitle
-
 private val CellHeight = 135.dp
 private val CellGap = 3.dp
 
-/** Room under the pictures for the small arrow, which starts 19 below them. */
-private val SpaceUnderGrid = 27.dp
+/** From the foot of the pictures to the small arrow, and to the foot of that arrow. */
+private val SpaceOverArrow = 19.dp
+private val SpaceUnderGrid = SpaceOverArrow + ArrowHeight
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

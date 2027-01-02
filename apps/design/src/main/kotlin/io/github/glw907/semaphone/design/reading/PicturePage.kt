@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.TitleTop
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.Corners
-import io.github.glw907.semaphone.design.frames.SpaceOverTitle
+import io.github.glw907.semaphone.design.frames.HeadEnd
+import io.github.glw907.semaphone.design.frames.HeadTop
 import io.github.glw907.semaphone.design.frames.Stack
 import io.github.glw907.semaphone.design.frames.Title
 import io.github.glw907.semaphone.design.frames.Words
@@ -46,7 +46,7 @@ fun PicturePage(
     Box(modifier.fillMaxSize()) {
         Column(
             Modifier.padding(
-                top = TitleTop - SpaceOverTitle,
+                top = HeadTop,
                 bottom = if (yes == null) 0.dp else cornersHeight
             )
         ) {
@@ -55,7 +55,7 @@ fun PicturePage(
                 picture.image,
                 picture.spoken,
                 Modifier
-                    .padding(top = PictureTop - TitleEnd)
+                    .padding(top = PictureTop - HeadEnd)
                     .weight(1f, fill = false)
                     .height(PictureHeight)
                     .fillMaxSize()

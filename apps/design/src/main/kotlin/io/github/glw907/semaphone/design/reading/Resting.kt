@@ -71,4 +71,4 @@ internal fun BoxScope.MoreArrows(scroll: ScrollableState, under: Dp = 1.dp) {
 /** From the right edge of the page, for an arrow whose right side is at 401. */
 private val ArrowLeft = (-10).dp
 private val UpTop = (-12).dp
-private val ArrowHeight = 8.dp
+internal val ArrowHeight = 8.dp

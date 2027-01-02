@@ -34,7 +34,9 @@ import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.PlainPage
-import io.github.glw907.semaphone.design.frames.lineDp
+import io.github.glw907.semaphone.design.frames.spaceOverWords
+import io.github.glw907.semaphone.design.ink.inkOf
+import io.github.glw907.semaphone.design.ink.typefaceOf
 import io.github.glw907.semaphone.design.sizes
 import kotlin.math.roundToInt
 
@@ -70,7 +72,9 @@ private fun WritingPlace(text: String, onType: (String) -> Unit) {
     val line = rememberTextMeasurer().measure("", style).size.height
     val wisteria = colors.wisteria
     // A field can't place each line by its ink, so the space beside a usual letter comes off here.
-    val beside = with(LocalDensity.current) { (style.fontSize * 0.033f).toDp() }
+    val typeface = typefaceOf(style)
+    val share = remember(typeface) { inkOf(USUAL_LETTER, typeface).left }
+    val beside = with(LocalDensity.current) { (style.fontSize * share).toDp() }
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
     val typed = rememberTextFieldState(text)
@@ -83,7 +87,7 @@ private fun WritingPlace(text: String, onType: (String) -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .padding(top = (sizes.oneRow - style.lineDp) / 2)
+            .padding(top = spaceOverWords)
             .wholeEntriesHigh(line)
     ) {
         CompositionLocalProvider(
@@ -129,6 +133,8 @@ private fun KeepInStep(typed: TextFieldState, text: String, onType: (String) -> 
         }
     }
 }
+
+private const val USUAL_LETTER = "e"
 
 private const val NOTE =
     "Two gallons, satin. The color is 4417.\n\nScrape the north rail first. It peeled last year"
