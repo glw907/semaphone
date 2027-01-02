@@ -68,6 +68,14 @@ class CallsMeasuresTest {
         assertGrayFoot(middle + (smallSize(isLarger) * 0.355f).dp, c.bottom)
     }
 
+    /** The "p" of "Christopher" reaches nearly to the next line, and is drawn whole. */
+    @Test
+    fun aLetterKeepsItsFootAboveAnotherLine() = atBothSizes("calls-ringing-long") { page, _ ->
+        fun middle(rows: ClosedRange<Dp>) =
+            inkBox(page, rows, 190.dp..220.dp).let { (it.left + it.right) / 2 }
+        assertNear("foot under its stem", middle(105.dp..109.dp), middle(113.dp..115.dp))
+    }
+
     @Test
     fun aLongNameWraps() = atBothSizes("calls-ringing-long") { page, isLarger ->
         assertNear("left edge", 32.dp, inkBox(page, 60.dp..108.dp).left)
