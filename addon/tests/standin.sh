@@ -54,6 +54,16 @@ case "$name" in
     exec cp "$@"
     ;;
   sed)
+    # A test that names one sed by part of its script cuts that one short, and every other sed works.
+    if [ -n "$STANDIN_BREAK_SED" ]; then
+      case "$*" in
+        *"$STANDIN_BREAK_SED"*)
+          sed "$@" | head -n "$STANDIN_SED_LINES"
+          exit "$STANDIN_SED_STATUS"
+          ;;
+      esac
+      exec sed "$@"
+    fi
     # toybox's sed exits 0 when it can't write its output to a file.
     [ -f /proc/self/fd/1 ] || exec sed "$@"
     sed "$@" | head -c 100

@@ -172,6 +172,19 @@ class FontEdit(Phone):
         self.stand_in("sed")
         self.refused(FONT_FILE, "can't write")
 
+    def test_edit_that_stops_early_exits_1(self):
+        self.stand_in("sed")
+        self.answers["BREAK_SED"] = r"shippori_mincho.ttf\1"
+        for lines, status in (("0", "1"), ("4", "1"), ("0", "0"), ("4", "0")):
+            with self.subTest(lines=lines, status=status):
+                self.answers |= {"SED_LINES": lines, "SED_STATUS": status}
+                self.refused(FONT_FILE, "can't write")
+
+    def test_failed_search_for_another_sans_serif_exits_1(self):
+        self.stand_in("sed")
+        self.answers["BREAK_SED"] = "fallback)="
+        self.refused(before_end(FONT_FILE, SANS_SERIF), "can't look for a sans-serif family")
+
     def test_missing_input_exits_1(self):
         done = self.run_script(ADDON / "font-edit.sh", self.folder / "none", self.folder / "out")
         self.assertEqual(done.returncode, 1)

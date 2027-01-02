@@ -192,6 +192,15 @@ class Stops(Phone):
         self.on_phone(FONT).write_text(edited)
         self.assert_stops("something else edited the font file")
 
+    def test_font_edit_that_fails_changes_nothing(self):
+        before = snapshot(self.root)
+        self.stand_in("sed")
+        self.answers["BREAK_SED"] = r"shippori_mincho.ttf\1"
+        status, screen = self.sideload(self.make_zip(payload()))
+        self.assertEqual(status, 1)
+        self.assertIn("can't write", screen)
+        self.assertEqual(snapshot(self.root), before)
+
     def test_font_file_an_earlier_addon_edited_with_no_original_kept(self):
         self.install()
         edited = self.on_phone(FONT).read_text()

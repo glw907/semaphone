@@ -143,6 +143,9 @@ class Phone(unittest.TestCase):
             "FAIL_COPY": "",
             "STUCK": "",
             "RECORD": "",
+            "BREAK_SED": "",
+            "SED_LINES": "0",
+            "SED_STATUS": "1",
         }
         self.states = self.folder / "states"
         self.states.mkdir()

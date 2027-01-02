@@ -61,23 +61,19 @@ known_font_lines() {
     -e "$forget_family"
 }
 
-# change_names FILE: print FILE with the font names changed. The three
-# substitutions run from the most general to the least, so the last that matches
-# wins.
-change_names() {
-  sed -E -e "$hold_family" -e "$font_line{" -e G \
+# edit FILE: print FILE with the font names changed and our family at its end.
+# The three substitutions run from the most general to the least, so the last
+# that matches wins. There is no pipe here, because one would hide a failed sed.
+edit() {
+  sed -E -e '/^<\/fonts-modification>$/,$d' \
+    -e "$hold_family" -e "$font_line{" -e G \
     -e "s/$file_name$known)/>$sans\\1/" \
     -e "s/$heavy$file_name$known)/\\1>$medium\\3/" \
     -e "s/$file_name$serif_name)/>$serif\\1/" \
     -e 's/\n.*//' -e '}' \
-    -e "$forget_family" "$1"
-}
-
-# edit FILE: print FILE with the font names changed and our family at its end.
-edit() {
-  change_names "$1" | sed '/^<\/fonts-modification>$/,$d'
-  printf '%s\n' "$family"
-  sed -n '/^<\/fonts-modification>$/,$p' "$1"
+    -e "$forget_family" "$1" &&
+    printf '%s\n' "$family" &&
+    sed -n '/^<\/fonts-modification>$/,$p' "$1"
 }
 
 # ends_once FILE: succeed when FILE has one closing tag, on a line by itself.
@@ -85,18 +81,18 @@ ends_once() {
   [ "$(grep -c '</fonts-modification' "$1")" -eq 1 ] && grep -qx "$end" "$1"
 }
 
-# default_families FILE: count the lines that hold "sans-serif" in quotes, other
+# default_families FILE: print the lines that hold "sans-serif" in quotes, other
 # than where a family or an alias points to it. It doesn't look for name= beside
 # it, because a tag can be spread over several lines.
 default_families() {
-  sed -E "s/[[:space:]](to|fallback)=[\"']sans-serif[\"']//g" "$1" |
-    grep -cE "[\"']sans-serif[\"']"
+  sed -nE -e "s/[[:space:]](to|fallback)=[\"']sans-serif[\"']//g" \
+    -e "/[\"']sans-serif[\"']/p" "$1"
 }
 
 # has_our_family FILE: succeed when our family is FILE's one sans-serif, whole,
 # and right before the closing tag.
 has_our_family() {
-  [ "$(default_families "$1")" -eq 1 ] &&
+  [ "$(default_families "$1" | grep -c .)" -eq 1 ] &&
     [ "$(sed -n '/ name="sans-serif">$/,/^<\/fonts-modification>$/p' "$1")" = "$family
 $end" ]
 }
@@ -113,7 +109,8 @@ names_another() {
 known_font_lines < "$1" | grep -q . || fail "no font family it knows in $1"
 ends_once "$1" || fail "no closing tag on a line by itself in $1"
 if known_font_lines < "$1" | names_another; then
-  [ "$(default_families "$1")" -eq 0 ] || fail "a sans-serif family is already in $1"
+  others="$(default_families "$1")" || fail "can't look for a sans-serif family in $1"
+  [ -z "$others" ] || fail "a sans-serif family is already in $1"
 else
   has_our_family "$1" && exit 3
   fail "an earlier add-on edited $1, or something changed it since"
@@ -128,6 +125,9 @@ status=$?
 if [ -f "$2" ]; then
   # toybox's sed exits 0 when a write fails, so OUT is read back.
   edit "$1" | cmp -s - "$2" || status=1
+  # The edit adds our family's 7 lines and keeps every other. This finds a sed
+  # that stops early the same way each time and still exits 0.
+  [ "$(grep -c '^' "$2")" -eq $(($(grep -c '^' "$1") + 7)) ] || status=1
 fi
 if [ "$status" -ne 0 ]; then
   [ ! -f "$2" ] || rm -f "$2"
