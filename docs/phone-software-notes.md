@@ -293,6 +293,8 @@ ringtone line changes; whether alarms sound; and approval of the mockups not dra
 
 - **Optional:** music (it takes a first-screen place), weather, mail, chat, syncing, a password manager, and find-my-phone.
 - microG stays, with no account, so that an app added later works.
+- **Geoff, 2027-01-01:** "No app stores, no browser, no social media." This holds for every phone, for good, and app stores
+  include Aurora Store and F-Droid. The laptop downloads each app and installs it over the cable.
 - Setup downloads the person's region in Maps, which then works offline, and sets the hotspot's name and password from the
   private setup file.
 - Notes is Fossify Notes. Its manifest has no internet permission (read 2026-12-30). It hasn't been downloaded.

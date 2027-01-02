@@ -131,7 +131,14 @@ that the componenet library improves and evolves over time." So each piece of wo
 4. When the mend is too big for the work in hand, or another session is changing that part, log it in the backlog,
    tagged `#parts`, with the part and the page that needed it. Until it is mended, the page uses the nearest part as it
    is. It never gets a private copy or a workaround.
-5. Say what was found, mended, and logged in one commit's message, on a line that starts `Parts:`. It goes directly
+5. When the work teaches something about ease of use, build it into the part, so that every app gets it. Geoff,
+   2027-01-02: "We also need to make sure that we're codifying good usability principles in the component library as we
+   discover them." Write it in three places:
+   - In `docs/design-rules.md`, as a rule with its number, and a link to the study or the word "judgment".
+   - In the part, as its only way to work. A page that can't pass a keypad height can't pass a wrong one. The comment on
+     the value gives the reason in a line.
+   - In a test, where a machine can check it. `aThumbReachesEveryKey` in `KeysMeasuresTest.kt` is the model.
+6. Say what was found, mended, and logged in one commit's message, on a line that starts `Parts:`. It goes directly
    above `Co-Authored-By:`, with no blank line between, or Git doesn't see it. Write `Parts: nothing found` when that is
    true. The gate refuses a change to an app without that line. A pull request repeats it under `## Decisions`.
 

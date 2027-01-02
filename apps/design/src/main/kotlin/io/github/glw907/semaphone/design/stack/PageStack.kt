@@ -56,7 +56,7 @@ import io.github.glw907.semaphone.design.Times
  * in it twice. It is a list that Compose watches: [rememberPageStack], or a remembered
  * `mutableStateListOf` in an app with one page.
  * @param onBackAtFirst what Back does when one page is left. With none, LineageOS finishes the
- * activity.
+ * activity, or only puts it out of sight when the home screen opened it as an app.
  * @param page draws the page that a key names.
  */
 // The stack is a list that Compose watches, and Back changes it here.

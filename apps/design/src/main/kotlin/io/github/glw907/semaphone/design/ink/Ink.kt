@@ -19,8 +19,9 @@ import java.text.BreakIterator
  * @property left is the blank space before the ink, and is below zero when the ink starts early.
  * @property right is the blank space after the ink.
  * @property width is the whole space, both blanks included.
+ * @property foot is how far the lowest letter reaches below the baseline.
  */
-internal class Ink(val left: Float, val right: Float, val width: Float)
+internal class Ink(val left: Float, val right: Float, val width: Float, val foot: Float)
 
 /**
  * Reads the ink of [text] in [typeface], from the outlines of its letters. An emoji is a picture
@@ -37,7 +38,12 @@ internal fun inkOf(text: String, typeface: Typeface): Ink {
     val endsWithPicture = words.isNotEmpty() && paint.outlineOf(lastCharacter(words)).isEmpty
     val left = if (startsWithPicture) paint.measureText(before) else bounds.left
     val right = if (endsWithPicture) paint.measureText(after) else width - bounds.right
-    return Ink(left / MEASURED_SIZE, right / MEASURED_SIZE, width / MEASURED_SIZE)
+    return Ink(
+        left = left / MEASURED_SIZE,
+        right = right / MEASURED_SIZE,
+        width = width / MEASURED_SIZE,
+        foot = bounds.bottom / MEASURED_SIZE
+    )
 }
 
 /** The box around the letters of [text], or an empty one when none of it has an outline. */
@@ -64,6 +70,10 @@ private fun lastCharacter(words: String): String {
 /** How far the typeface reaches above its baseline, as a share of the text's size. */
 internal fun ascentOf(typeface: Typeface): Float =
     -measuringPaint(typeface).ascent() / MEASURED_SIZE
+
+/** How high [character] stands above its baseline, as a share of the text's size. */
+internal fun heightOf(character: Char, typeface: Typeface): Float =
+    -measuringPaint(typeface).outlineOf(character.toString()).top / MEASURED_SIZE
 
 private fun measuringPaint(typeface: Typeface) = Paint().apply {
     this.typeface = typeface
