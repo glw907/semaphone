@@ -57,6 +57,6 @@ While in development, the first phone stays awake on USB, so it doesn't lock. Be
 
 ## Open, for later milestones
 
-- How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 9).
+- How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 10).
 - `flashing.md` covers only the Pixel 8a.
 - The first phone's status and the earlier design notes are in the private store, under `private-notes`.

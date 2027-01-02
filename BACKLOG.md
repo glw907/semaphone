@@ -41,7 +41,9 @@ the first phone, and each gets a short spec when it is next. A milestone's spec 
    apps (#28) are accepted.
 4. `phone app`: our own Phone app, with LineageOS's behind it. Its spec is `docs/specs/2027-01-01-phone-app.md`.
    Done when: Sitting 14 has passed, and the first phone takes and places its daily calls with ours.
-5. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
+5. `unlock page`: LineageOS's PIN page in the Semaphone look. Its spec is `docs/specs/2027-01-02-unlock-page.md`.
+   Done when: Sitting 15 has passed, and the first phone is unlocked each day with our page.
+6. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.
    Part one builds the add-on, carrying only the test app (#7) and the typefaces, and the laptop commands that install,
@@ -49,18 +51,18 @@ the first phone, and each gets a short spec when it is next. A milestone's spec 
    `docs/specs/2026-12-31-settings-app.md`. Part two is a second spec, written once a phone has run the test app. It
    builds the settings app with its main list and its other pages, the city chooser (#6), and the gray navigation
    buttons, moves Slauncher into the add-on, and retires `trial/` (#4). The milestone closes with part two.
-6. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
+7. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
    Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
    is in Geoff's Proton Pass and on paper for the owner.
-7. `other settings`: the settings still missing, with LineageOS's own screens turned off.
+8. `other settings`: the settings still missing, with LineageOS's own screens turned off.
    Done when: The owner can change every setting they need in our app, and LineageOS's own settings screens are turned
    off.
-8. `look and sound`: the startup screen, ringtones, and backgrounds.
+9. `look and sound`: the startup screen, ringtones, and backgrounds.
    Done when: The first phone starts with our startup screen and uses the chosen ringtones and backgrounds.
-9. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
+10. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
    Done when: The first phone takes its setup and its app updates from Cloudflare without the cable, and opens a link
    in the link viewer.
-10. `web dashboard`: the web dashboard.
+11. `web dashboard`: the web dashboard.
    Done when: The dashboard is in use for the first phone. That milestone's spec says what it shows.
 
 ### first setup
@@ -94,6 +96,8 @@ the first phone, and each gets a short spec when it is next. A milestone's spec 
   a brainstorm and a spec, with emergency calls and ringing checked first.
   Its spec's tasks `ringing` and `during` do it.
   Placement: milestone phone app.
+
+### unlock page
 
 ### settings app
 
