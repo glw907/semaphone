@@ -283,10 +283,10 @@ class KeysTouchTest {
         }
         tap(340, 812)
         assertLog()
-        tap(80, 282)
-        tap(80, 594)
-        tap(205, 594)
-        tap(330, 594)
+        tap(80, 344)
+        tap(80, 656)
+        tap(205, 656)
+        tap(330, 656)
         number = "1"
         compose.waitForIdle()
         tap(340, 812)
@@ -297,33 +297,33 @@ class KeysTouchTest {
     fun thePinPageTypesAndErases() {
         var typed by mutableIntStateOf(0)
         show { PinPage("PIN", typed, onKey = { log += "$it" }, onErase = { log += "undo" }) }
-        tap(330, 614)
+        tap(330, 656)
         assertLog()
-        tap(205, 614)
+        tap(205, 656)
         typed = 1
         compose.waitForIdle()
-        tap(330, 614)
+        tap(330, 656)
         assertLog("0", "undo")
     }
 
     @Test
     fun aTimeIsTypedFromItsFirstDigit() {
         show { Time("Time", LocalTime.of(7, 30)) }
-        tap(205, 426)
+        tap(205, 448)
         assertEquals(listOf("5", "AM, button, tap to change"), said().subList(1, 3))
         assertEquals("no Save", false, "Save, button" in said())
         // 6 can't come after 5, because no time has 6 tens of minutes.
-        tap(330, 426)
+        tap(330, 448)
         assertEquals("5", said()[1])
-        tap(80, 426)
-        tap(205, 634)
+        tap(80, 448)
+        tap(205, 656)
         tap(350, 180)
         assertEquals(
             listOf("5:40", "PM, button, tap to change", "In the evening"),
             said().subList(1, 4)
         )
         assertEquals("Save", true, "Save, button" in said())
-        tap(330, 634)
+        tap(330, 656)
         assertEquals("54", said()[1])
     }
 

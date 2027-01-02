@@ -62,7 +62,6 @@ fun TimePage(
     mistake: Boolean = false
 ) {
     KeysPage(
-        KeysTop,
         keys = { DigitGrid(next, onKey, onErase) },
         modifier,
         yes = save.takeUnless { mistake }
@@ -90,8 +89,6 @@ private fun BoxScope.HalfWord(half: String, onTap: () -> Unit) {
         InkText(half, sizes.name.copy(fontWeight = FontWeight.Normal), edge = InkEdge.Right)
     }
 }
-
-private val KeysTop = 270.dp
 
 /** With the title over it, this puts the time at 142 once each part is a whole number of pixels. */
 private val SpaceOverTime = 27.5.dp

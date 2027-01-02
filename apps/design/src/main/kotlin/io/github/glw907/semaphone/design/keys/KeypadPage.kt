@@ -39,7 +39,6 @@ fun KeypadPage(
     no: Corner? = null
 ) {
     KeysPage(
-        KeysTop,
         keys = { PhoneGrid(onKey) },
         modifier,
         yes.takeIf { number.isNotEmpty() },
@@ -60,9 +59,6 @@ private fun DialedNumber(number: String) {
         maxLines = 3
     )
 }
-
-/** Leaves room for a number of three lines, so that the keys never move under a finger. */
-private val KeysTop = 230.dp
 
 /** The size and place of a title that is too long for its line, whatever the number's length. */
 private val DialedStyle = serif(40.sp, 50.sp)
