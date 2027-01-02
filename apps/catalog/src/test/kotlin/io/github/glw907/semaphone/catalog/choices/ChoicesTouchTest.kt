@@ -237,6 +237,29 @@ class ChoicesTouchTest {
         assertEquals(emptyList<String>(), told)
     }
 
+    /** A thumb seldom moves straight across, so its drag can end far above where it began. */
+    @Test
+    fun aDragThatTurnsUpwardLeavesThePageStill() {
+        show {
+            SliderLine(
+                "Calls",
+                0.5f,
+                "50 percent",
+                onChange = { told += "%.2f".format(it) },
+                onRelease = { told += "release" }
+            )
+            repeat(20) { ActLine("Copy $it", onTap) }
+        }
+        touch { down(at(240, 190)) }
+        touch { moveTo(at(300, 190)) }
+        for (y in 170 downTo 30 step 20) touch { moveTo(at(300, y)) }
+        val top = compose.onNodeWithText("Calls").getUnclippedBoundsInRoot().top
+        assertEquals(140f, top.value, 0.5f)
+        assertEquals("0.50", told.last())
+        touch { up() }
+        assertEquals("one release", 1, told.count { it == "release" })
+    }
+
     @Test
     fun aTapOnTheTrackSetsTheSlider() {
         showSlider()

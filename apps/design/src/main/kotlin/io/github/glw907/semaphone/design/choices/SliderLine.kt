@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -16,6 +15,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUp
@@ -100,7 +101,7 @@ private suspend fun PointerInputScope.followFinger(
             awaitHorizontalTouchSlopOrCancellation(down.id) { moved, _ -> setTo(moved) }
         if (start != null) {
             // The phone takes the finger away when it turns out to be a swipe for Back.
-            if (horizontalDrag(start.id) { setTo(it) }) onRelease() else onChange(before)
+            if (hold(start.id) { setTo(it) }) onRelease() else onChange(before)
             return@awaitEachGesture
         }
         // No drag began, so the finger lifted, slid off, or is scrolling the page.
@@ -109,6 +110,27 @@ private suspend fun PointerInputScope.followFinger(
             setTo(end)
             onRelease()
         }
+    }
+}
+
+/**
+ * Keeps hold of a finger until it lifts, or gives false when the phone takes it away. Compose's own
+ * drag lets go of a finger that moves straight up or down, and the page would scroll with it.
+ *
+ * @param onMove consumes what it is given.
+ */
+private suspend fun AwaitPointerEventScope.hold(
+    id: PointerId,
+    onMove: (PointerInputChange) -> Unit
+): Boolean {
+    while (true) {
+        val finger = awaitPointerEvent().changes.firstOrNull { it.id == id }
+        if (finger == null || finger.isConsumed) return false
+        if (finger.changedToUp()) {
+            finger.consume()
+            return true
+        }
+        onMove(finger)
     }
 }
 

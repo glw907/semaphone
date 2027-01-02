@@ -87,7 +87,8 @@ private class TriesNode(private var tries: Int) :
     }
 
     fun showFailedLine() {
-        if (look?.isActive == true) return
+        // What an earlier look had found gives way to what fails now.
+        look?.cancel()
         look =
             coroutineScope.launch {
                 // By then each line knows what the tap did to it, and its note has its place.
