@@ -428,6 +428,53 @@ def test_check_covers_the_addon(
     assert capsys.readouterr().out.splitlines() == ["ok first", *lines]
 
 
+FIVE_FONTS = [
+    "shippori_mincho.ttf",
+    "zen_kaku.ttf",
+    "zen_kaku_medium.ttf",
+    "zen_kaku_bold.ttf",
+    "zen_kaku_black.ttf",
+]
+
+
+@pytest.mark.parametrize("font", FIVE_FONTS)
+@pytest.mark.parametrize("missing", ["from the list", "from the phone"])
+def test_check_fails_when_any_font_is_missing(
+    stand_in: Phones,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    font: str,
+    missing: str,
+):
+    only(monkeypatch, {"first": lambda phone, adb: None})
+    path = f"/product/fonts/{font}"
+    good = tmp_path / "phone"
+    shutil.copytree(FIXTURES / "check/addon-good", good)
+    if missing == "from the list":
+        listed = (good / "semaphone.files").read_text().splitlines(keepends=True)
+        kept = [line for line in listed if not line.endswith(f"  {path}\n")]
+        assert len(kept) == len(listed) - 1
+        (good / "semaphone.files").write_text("".join(kept))
+        reason = f"the add-on's list on the phone lacks {path}"
+    else:
+        replies = (good / "replies.toml").read_text()
+        gone = (
+            f'[[reply]]\ncommand = "shell sha256sum {path}"\n'
+            f'stderr = "sha256sum: {path}: No such file or directory\\n"\nexit = 1\n\n'
+        )
+        (good / "replies.toml").write_text(gone + replies)
+        reason = f"sha256sum: {path}: No such file or directory"
+    phone = stand_in(str(good))
+    assert phone.run("check", "example", "--addon") == 1
+    fault = next(
+        line
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("FAIL add-on's files")
+    )
+    assert reason in fault
+
+
 def test_check_leaves_the_addon_alone_unless_asked(
     stand_in: Phones, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):

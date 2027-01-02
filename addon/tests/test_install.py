@@ -9,6 +9,7 @@ from harness import (
     FONT_EDIT,
     KEPT,
     LIST,
+    SANS_SERIF,
     UPDATE_SCRIPT,
     Phone,
     payload,
@@ -68,6 +69,43 @@ class Install(Phone):
         self.install()
         self.assertEqual(without_times(snapshot(self.root)), first)
 
+    def install_three_fonts(self) -> None:
+        """Leave the phone as the add-on from before the sans-serif family did."""
+        self.install()
+        files = payload()
+        for name in ("zen_kaku_bold", "zen_kaku_black"):
+            path = f"/product/fonts/{name}.ttf"
+            del files[path]
+            self.on_phone(path).unlink()
+        for path in (UPDATE_SCRIPT, FONT_EDIT):
+            files[path] = b"# an earlier script\n"
+            self.on_phone(path).write_bytes(files[path])
+        self.on_phone(LIST).write_text(
+            "".join(f"{hashlib.sha256(files[path]).hexdigest()}  {path}\n" for path in files)
+        )
+        edited = self.on_phone(FONT).read_text()
+        self.assertEqual(edited.count(SANS_SERIF), 1)
+        self.on_phone(FONT).write_text(edited.replace(SANS_SERIF, ""))
+
+    def test_five_fonts_go_in_over_three_and_removal_gives_back_the_original(self):
+        original = self.on_phone(FONT).read_bytes()
+        self.install()
+        fresh = without_times(snapshot(self.root))
+        self.remove()
+        self.install_three_fonts()
+        self.assertNotEqual(without_times(snapshot(self.root)), fresh)
+        self.install()
+        self.assertEqual(without_times(snapshot(self.root)), fresh)
+        self.assertEqual(self.on_phone(KEPT).read_bytes(), original)
+        self.remove()
+        self.assertEqual(self.on_phone(FONT).read_bytes(), original)
+        self.assertEqual(snapshot(self.root), self.start)
+
+    def test_three_fonts_are_removed(self):
+        self.install_three_fonts()
+        self.remove()
+        self.assertEqual(snapshot(self.root), self.start)
+
     def test_second_install_drops_a_file_the_new_zip_lacks(self):
         self.install()
         files = payload()
@@ -125,7 +163,7 @@ class Stops(Phone):
 
     def test_too_little_space(self):
         self.stand_in("df")
-        # The files take 20 KB, and twice that has to be free.
+        # The files take 56 KB, and twice that has to be free.
         self.answers["FREE"] = "8"
         self.assert_stops("too full")
         self.answers["FREE"] = "200"
@@ -153,6 +191,13 @@ class Stops(Phone):
         self.remove()
         self.on_phone(FONT).write_text(edited)
         self.assert_stops("something else edited the font file")
+
+    def test_font_file_an_earlier_addon_edited_with_no_original_kept(self):
+        self.install()
+        edited = self.on_phone(FONT).read_text()
+        self.remove()
+        self.on_phone(FONT).write_text(edited.replace(SANS_SERIF, ""))
+        self.assert_stops("an earlier add-on edited")
 
     def test_font_file_with_no_known_family(self):
         self.on_phone(FONT).write_text("<fonts-modification/>\n")
