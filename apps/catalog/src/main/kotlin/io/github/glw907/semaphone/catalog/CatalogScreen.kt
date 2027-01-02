@@ -64,7 +64,10 @@ private fun NamesPage(title: String, lines: @Composable () -> Unit) = SettingsPa
     ChoiceGroup { lines() }
 }
 
-/** The lowest line that is easy to tap, because the index has 14 and the page doesn't scroll. */
+/**
+ * A stand-in until `design` has a plain list, so don't copy it. It is the lowest line that is easy
+ * to tap, because the index has 14 and the page doesn't scroll.
+ */
 @Composable
 private fun NameLine(name: String, onOpen: () -> Unit) =
     TapRow(UnderDateHeight, "open", onTap = onOpen) {

@@ -29,7 +29,8 @@ private const val PAGE_FADE = 150
 /**
  * The pages of one activity. It draws the last of [stack], and fades when that changes. Back takes
  * the last page off. Each page keeps its saved state and its ViewModels until it leaves the stack.
- * A page that is fading out takes no touch, so a double tap opens one page.
+ * A page that is fading out takes no touch, so a double tap never opens the same page twice. The
+ * page fading in does take touches.
  *
  * It goes inside a `Page`, and each key in the stack names one page:
  *
@@ -88,28 +89,30 @@ fun <T : Any> PageStack(
     ) { key ->
         NavEntry(key) {
             Box(
-                Modifier.touchableWhile(stack, key) { stack.lastOrNull() == key },
+                Modifier.touchableWhenLast(stack, key),
                 propagateMinConstraints = true
             ) { page(key) }
         }
     }
 }
 
-/** Drops each touch that arrives while [isOpen] is false, before anything inside sees it. */
-private fun Modifier.touchableWhile(stack: Any, key: Any, isOpen: () -> Boolean) =
+/** Drops each touch that arrives while [key] isn't the last of [stack], before the page sees it. */
+private fun <T : Any> Modifier.touchableWhenLast(stack: List<T>, key: T) =
     pointerInput(stack, key) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (!isOpen()) event.changes.forEach { it.consume() }
+                if (stack.lastOrNull() != key) event.changes.forEach { it.consume() }
             }
         }
     }
 
 /**
  * A stack for [PageStack] that starts at [first]. It comes back as it was after LineageOS ends the
- * app and the person returns to it, so each key is a `@Serializable` object or class. Saving a key
- * whose class is `private` throws, so make it `internal`.
+ * app and the person returns to it, so each key is a `@Serializable` `data object` or `data class`.
+ * A page's state is kept under its key's text, and the text of a plain class or object changes, so
+ * the page would lose its state. Saving a key whose class is `private` throws, so make it
+ * `internal`.
  *
  * @param above the pages already open over [first], for an app opened at a deeper page. Back walks
  * up through them.

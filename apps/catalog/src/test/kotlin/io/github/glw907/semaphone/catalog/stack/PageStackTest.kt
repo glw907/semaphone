@@ -1,5 +1,7 @@
 package io.github.glw907.semaphone.catalog.stack
 
+import androidx.activity.BackEventCompat
+import androidx.activity.BackEventCompat.Companion.EDGE_LEFT
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -114,6 +116,39 @@ class PageStackTest {
         assertFadeFrom(SECOND, FIRST)
     }
 
+    /** The fade takes 150 ms, and [new] has just appeared over or under [old]. */
+    private fun assertFadeFrom(old: String, new: String) {
+        compose.mainClock.advanceTimeBy(100)
+        assertTrue("both pages 100 ms in", drawn(old) && drawn(new))
+        compose.mainClock.advanceTimeBy(100)
+        assertTrue("the new page 200 ms in", drawn(new))
+        assertFalse("the old page 200 ms in", drawn(old))
+    }
+
+    @Test
+    fun thePreviewOfBackFadesToo() {
+        stack.add(SECOND)
+        show()
+        val width = widthOf(SECOND)
+        compose.runOnUiThread {
+            val dispatcher = compose.activity.onBackPressedDispatcher
+            dispatcher.dispatchOnBackStarted(swipe(0f))
+            dispatcher.dispatchOnBackProgressed(swipe(0.4f))
+        }
+        compose.waitForIdle()
+        assertTrue("both pages during the swipe", drawn(FIRST) && drawn(SECOND))
+        // Navigation 3's own preview shrinks the page that leaves.
+        assertEquals(width, widthOf(SECOND), 0.5f)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
+        compose.waitForIdle()
+        assertEquals(listOf(FIRST, SECOND), stack)
+    }
+
+    private fun widthOf(page: String) =
+        compose.onNodeWithText(page).fetchSemanticsNode().boundsInRoot.width
+
+    private fun swipe(progress: Float) = BackEventCompat(0f, 0f, progress, EDGE_LEFT)
+
     /** Shows a first page with a line that opens the second, and stops the clock. */
     private fun showLine() {
         compose.setContent {
@@ -132,7 +167,7 @@ class PageStackTest {
     private fun tapLine() = compose.onNodeWithText(LINE).performTouchInput { click() }
 
     @Test
-    fun aSecondTapBeforeThePageIsDrawnOpensNothing() {
+    fun aSecondTapBeforeThePageIsDrawnOpensThePageOnce() {
         showLine()
         tapLine()
         tapLine()
@@ -140,7 +175,7 @@ class PageStackTest {
     }
 
     @Test
-    fun aSecondTapDuringTheFadeOpensNothing() {
+    fun aSecondTapDuringTheFadeOpensThePageOnce() {
         showLine()
         tapLine()
         waitFor(SECOND)
@@ -209,15 +244,6 @@ class PageStackTest {
         compose.back()
         compose.onNodeWithText(FIRST).assertIsDisplayed()
         assertEquals(listOf<NavKey>(Cities), opened.toList())
-    }
-
-    /** The fade takes 150 ms, and [new] has just appeared over or under [old]. */
-    private fun assertFadeFrom(old: String, new: String) {
-        compose.mainClock.advanceTimeBy(100)
-        assertTrue("both pages 100 ms in", drawn(old) && drawn(new))
-        compose.mainClock.advanceTimeBy(100)
-        assertTrue("the new page 200 ms in", drawn(new))
-        assertFalse("the old page 200 ms in", drawn(old))
     }
 
     @Test
