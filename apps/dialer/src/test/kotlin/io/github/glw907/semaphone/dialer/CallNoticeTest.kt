@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Person
 import android.content.Intent
 import io.github.glw907.semaphone.dialer.state.CurrentCalls
+import io.github.glw907.semaphone.dialer.state.FakeCalls
 import io.github.glw907.semaphone.dialer.state.OneCall
 import io.github.glw907.semaphone.dialer.state.Stage
 import org.junit.After
@@ -30,7 +31,7 @@ class CallNoticeTest {
 
     @After
     fun forget() {
-        CurrentCalls.calls.value = null
+        CurrentCalls.release()
     }
 
     private fun shown() = notices.activeNotifications.single().notification
@@ -63,7 +64,7 @@ class CallNoticeTest {
     @Test
     fun hangingUpFromItEndsTheCallItShows() {
         val calls = FakeCalls(live, ringing)
-        CurrentCalls.calls.value = calls
+        CurrentCalls.connect(calls) {}
         notice.show(calls.all.value)
 
         checkNotNull(
@@ -80,6 +81,24 @@ class CallNoticeTest {
     @Test
     fun hangingUpAfterTheServiceIsGoneDoesNothing() {
         EndCallReceiver().onReceive(app, Intent())
+    }
+
+    @Test
+    fun itIsPostedAgainOnlyForAnotherCallOrName() {
+        notice.show(listOf(ringing))
+        notices.cancelAll()
+
+        notice.show(listOf(ringing.copy(stage = Stage.LIVE)))
+        assertEquals(0, notices.activeNotifications.size)
+
+        notice.show(listOf(ringing.copy(who = "Anna Beck")))
+        assertEquals("Anna Beck", caller())
+    }
+
+    @Test
+    fun itTellsSlauncherOfAHiddenCaller() {
+        notice.show(listOf(ringing.copy(hidden = true)))
+        assertTrue(shown().extras.getBoolean(CallNotice.HIDDEN_CALLER))
     }
 
     @Test

@@ -26,10 +26,16 @@ internal fun PhonePages(toDial: ToDial?, modifier: Modifier = Modifier) {
             stack.add(RecentsKey.Keypad)
         }
     }
+
+    // Two quick taps on one page must not close the page behind it.
+    fun close(key: NavKey) {
+        if (stack.size > 1 && stack.last() == key) stack.removeAt(stack.lastIndex)
+    }
+
     PageStack(stack, modifier) { key ->
         when (key) {
-            is RecentsKey -> RecentsPages(key, toDial, onOpen = { stack.add(it) })
-            is PersonKey -> PersonPages(key, onOpen = { stack.add(it) })
+            is RecentsKey -> RecentsPages(key, toDial, { stack.add(it) }, { close(key) })
+            is PersonKey -> PersonPages(key, { stack.add(it) }, { close(key) })
             else -> error("No page for $key")
         }
     }

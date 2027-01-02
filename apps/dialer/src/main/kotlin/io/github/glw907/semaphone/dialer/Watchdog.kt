@@ -1,6 +1,8 @@
 package io.github.glw907.semaphone.dialer
 
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
+import kotlin.concurrent.withLock
 
 /**
  * Acts when the main thread stops answering for 3 seconds, or when a page that is expected hasn't
@@ -14,44 +16,45 @@ import kotlin.concurrent.thread
  * @param act ends the process. It runs on this thread, because the main one may be stuck.
  */
 internal class Watchdog(private val askMain: (() -> Unit) -> Unit, private val act: () -> Unit) {
+    private val lock = ReentrantLock()
+    private val changed = lock.newCondition()
     private var watching = false
     private var unanswered = 0
     private var ticksWithNoPage: Int? = null
     private var stopped = false
 
-    /** Starts the thread that calls [tick]. */
+    /** Starts the thread that calls [tick]. It sleeps while there is nothing to watch. */
     fun start() {
         thread(name = "watchdog", isDaemon = true) {
-            while (!isStopped()) {
+            while (waitForWork()) {
                 Thread.sleep(TICK)
                 tick()
             }
         }
     }
 
-    @Synchronized
-    fun stop() {
+    fun stop() = lock.withLock {
         stopped = true
         watching = false
+        changed.signalAll()
     }
 
     /** Says whether anything would be lost if the main thread hung now. */
-    @Synchronized
-    fun watch(on: Boolean) {
-        if (on == watching) return
-        watching = on
-        unanswered = 0
-        ticksWithNoPage = null
+    fun watch(on: Boolean) = lock.withLock {
+        if (on != watching) {
+            watching = on
+            unanswered = 0
+            ticksWithNoPage = null
+            changed.signalAll()
+        }
     }
 
     /** Gives a page 4 seconds to show. Each new call starts them again. */
-    @Synchronized
-    fun expectPage() {
+    fun expectPage() = lock.withLock {
         ticksWithNoPage = 0
     }
 
-    @Synchronized
-    fun pageShown() {
+    fun pageShown() = lock.withLock {
         ticksWithNoPage = null
     }
 
@@ -60,24 +63,25 @@ internal class Watchdog(private val askMain: (() -> Unit) -> Unit, private val a
         if (isOverdue()) act()
     }
 
-    @Synchronized
-    private fun isOverdue(): Boolean {
+    private fun isOverdue(): Boolean = lock.withLock {
         if (!watching) return false
         unanswered++
         ticksWithNoPage = ticksWithNoPage?.plus(1)
         // The tick that finds the limit passed is the one after the last that was within it.
         if (unanswered > STALL_TICKS || (ticksWithNoPage ?: 0) > PAGE_TICKS) return true
         askMain(::answered)
-        return false
+        false
     }
 
-    @Synchronized
-    private fun answered() {
+    private fun answered() = lock.withLock {
         unanswered = 0
     }
 
-    @Synchronized
-    private fun isStopped() = stopped
+    /** Returns once there is something to watch, or false once [stop] has come. */
+    private fun waitForWork(): Boolean = lock.withLock {
+        while (!watching && !stopped) changed.await()
+        !stopped
+    }
 
     companion object {
         const val TICK = 250L

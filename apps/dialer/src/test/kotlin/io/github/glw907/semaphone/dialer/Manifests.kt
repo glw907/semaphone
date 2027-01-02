@@ -5,12 +5,10 @@ import java.util.Properties
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
-/** Every element of a manifest, in order. */
-internal fun manifest(file: File): List<Element> {
-    val all = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
-        .getElementsByTagName("*")
-    return (0 until all.length).map { all.item(it) as Element }
-}
+/** Every element inside a manifest, in order. */
+internal fun manifest(file: File): List<Element> =
+    DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+        .documentElement.inside("*")
 
 /** The manifest that is built into the app, with what each library adds. */
 internal fun mergedManifest(): List<Element> {

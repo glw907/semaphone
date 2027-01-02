@@ -7,32 +7,35 @@ import android.app.PendingIntent
 import android.app.Person
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import io.github.glw907.semaphone.dialer.state.OneCall
 import io.github.glw907.semaphone.dialer.state.Stage
 
 /** The notice of a call. It tells Slauncher who the call is with, and leads back to the page. */
 internal class CallNotice(private val context: Context) {
     private val notices = context.getSystemService(NotificationManager::class.java)
+    private val page = callPage(context)
+    private var shown: OneCall? = null
 
     /** Shows the call that matters most, or nothing once they have all ended. */
     fun show(calls: List<OneCall>) {
-        val call = noticed(calls) ?: return clear()
+        // The notice looks the same at every stage of a call.
+        val call = noticed(calls)?.copy(stage = Stage.LIVE) ?: return clear()
+        if (call == shown) return
         // The service opens the page, so this never rings or drops down.
         notices.createNotificationChannel(
             NotificationChannel(CHANNEL, "Calls", NotificationManager.IMPORTANCE_LOW)
         )
         notices.notify(ID, build(call))
+        shown = call
     }
 
-    fun clear() = notices.cancel(ID)
+    fun clear() {
+        notices.cancel(ID)
+        shown = null
+    }
 
     private fun build(call: OneCall): Notification {
-        val page = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, CallActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE
-        )
         val end = PendingIntent.getBroadcast(
             context,
             0,
@@ -47,14 +50,25 @@ internal class CallNotice(private val context: Context) {
             // LineageOS refuses this style without one. At a low importance it never opens.
             .setFullScreenIntent(page, true)
             .setOngoing(true)
+            .addExtras(Bundle().apply { putBoolean(HIDDEN_CALLER, call.hidden) })
             .build()
     }
 
-    private companion object {
-        const val CHANNEL = "calls"
-        const val ID = 1
+    companion object {
+        /** An extra of the notice, true when the caller withheld their number. */
+        const val HIDDEN_CALLER = "io.github.glw907.semaphone.dialer.HIDDEN_CALLER"
+        private const val CHANNEL = "calls"
+        private const val ID = 1
     }
 }
+
+/** What opens the page of the calls from a notice. */
+internal fun callPage(context: Context): PendingIntent = PendingIntent.getActivity(
+    context,
+    0,
+    Intent(context, CallActivity::class.java),
+    PendingIntent.FLAG_IMMUTABLE
+)
 
 /** The call a person is talking in, or else the newest that hasn't ended. */
 internal fun noticed(calls: List<OneCall>): OneCall? =

@@ -23,7 +23,13 @@ class ReleaseManifestTest {
 
     @Test
     fun noClassOfTheProofIsInTheApp() {
-        for (name in listOf("CallFaultReceiver", "ListsFaultReceiver", "FaultyCallService")) {
+        val proof = listOf(
+            "CallFaultReceiver",
+            "ListsFaultReceiver",
+            "FaultyCallService",
+            "line.FakeLineService"
+        )
+        for (name in proof) {
             val found = runCatching { Class.forName("io.github.glw907.semaphone.dialer.$name") }
             assertEquals(name, true, found.exceptionOrNull() is ClassNotFoundException)
         }

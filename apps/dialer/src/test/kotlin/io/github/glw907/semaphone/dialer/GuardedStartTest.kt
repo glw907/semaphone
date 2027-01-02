@@ -26,7 +26,7 @@ class GuardedStartTest {
         watch: () -> Unit = {},
         bind: () -> IBinder = { binder },
         handOver: (Throwable) -> Unit = { told += it.message }
-    ) = CallStart(lastStartHung, watch, bind, handOver).run()
+    ) = guardedStart(lastStartHung, watch, bind, handOver)
 
     @Test
     fun aGoodStartGivesItsBinder() {
@@ -50,17 +50,8 @@ class GuardedStartTest {
 
     @Test
     fun aStartThatHungLastTimeIsNotTriedAgain() {
-        var bound = false
-        val answer = start(
-            lastStartHung = { true },
-            bind = {
-                bound = true
-                binder
-            }
-        )
-        assertNull(answer)
-        assertEquals(1, told.size)
-        assertEquals(false, bound)
+        assertNull(start(lastStartHung = { true }, bind = { error("bind") }))
+        assertEquals(listOf<String?>("The last start hung"), told)
     }
 
     @Test

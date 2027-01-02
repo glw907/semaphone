@@ -26,12 +26,17 @@ internal sealed interface RecentsKey : NavKey {
 
 /** @param toDial what another app wants in the keypad. */
 @Composable
-internal fun RecentsPages(key: RecentsKey, toDial: ToDial?, onOpen: (NavKey) -> Unit) {
+internal fun RecentsPages(
+    key: RecentsKey,
+    toDial: ToDial?,
+    onOpen: (NavKey) -> Unit,
+    onClose: () -> Unit
+) {
     when (key) {
         RecentsKey.Recents -> RecentsScreen(onOpen)
         RecentsKey.Call -> CallScreen(onOpen)
         RecentsKey.FindName -> FindNameScreen(onOpen)
-        RecentsKey.Keypad -> KeypadScreen(toDial)
+        RecentsKey.Keypad -> KeypadScreen(toDial, onClose)
         RecentsKey.Voicemail -> VoicemailScreen()
     }
 }

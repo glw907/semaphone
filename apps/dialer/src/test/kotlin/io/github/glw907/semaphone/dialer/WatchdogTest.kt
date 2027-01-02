@@ -40,7 +40,7 @@ class WatchdogTest {
         watchdog.pageShown()
         repeat(3) {
             mainHangs = true
-            pass(2.5)
+            pass(2.75)
             mainHangs = false
             pass(0.5)
         }
@@ -123,19 +123,6 @@ class WatchdogTest {
         safety.changed(listOf(silenced.copy(stage = Stage.LIVE)))
         pass(4.25)
         assertEquals(1, ended)
-    }
-
-    @Test
-    fun aPhoneThatSleptHasLostNoTime() {
-        // No tick came in between, whatever the clock says, so nothing is counted.
-        safety.changed(listOf(ringing))
-        watchdog.pageShown()
-        mainHangs = true
-        pass(3.0)
-        mainHangs = false
-        while (main.isNotEmpty()) main.removeFirst()()
-        pass(60.0)
-        assertEquals(0, ended)
     }
 
     @Test

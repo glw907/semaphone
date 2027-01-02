@@ -21,6 +21,8 @@ android {
         }
     }
     buildFeatures { compose = true }
+    // The made-up calls that the tests and the debug build share.
+    testFixtures { enable = true }
     lint { checkDependencies = true }
 }
 
@@ -37,12 +39,15 @@ kotlin { jvmToolchain(17) }
 tasks.withType<Test>().configureEach {
     inputs.files("src/main/AndroidManifest.xml", "src/debug/AndroidManifest.xml")
         .withPathSensitivity(PathSensitivity.RELATIVE)
+    // The other tests draw in an activity that only the debug build has.
+    if (name == "testReleaseUnitTest") filter.includeTestsMatching("*.ReleaseManifestTest")
 }
 
 dependencies {
     implementation(project(":design"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)

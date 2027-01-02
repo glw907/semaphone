@@ -1,7 +1,5 @@
-package io.github.glw907.semaphone.dialer
+package io.github.glw907.semaphone.dialer.state
 
-import io.github.glw907.semaphone.dialer.state.Calls
-import io.github.glw907.semaphone.dialer.state.OneCall
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Calls that only the test changes. */

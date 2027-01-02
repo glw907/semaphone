@@ -11,14 +11,13 @@ import android.util.Log
 import io.github.glw907.semaphone.dialer.state.CurrentCalls
 import io.github.glw907.semaphone.dialer.state.OneCall
 import io.github.glw907.semaphone.dialer.state.TelecomCalls
-import io.github.glw907.semaphone.dialer.state.TelecomSound
 import java.io.File
 
 /**
  * Telecom connects here for each call, or run of calls, and lets go about two seconds after the
  * last one. It has a process of its own, so that the lists can't take a call down with them.
  *
- * Nothing is made before [onBind], where [CallStart] catches every failure. What a start can do
+ * Nothing is made before [onBind], where [guardedStart] catches every failure. What a start can do
  * without waits for the first call, because Telecom does hear of a crash from then on.
  */
 open class CallService : InCallService() {
@@ -37,12 +36,11 @@ open class CallService : InCallService() {
     private val keeper by lazy { KeeperLink(applicationContext) }
     private val safety by lazy { CallSafety(watchdog, keeper::hold, keeper::letGo, ::openPage) }
     private val notice by lazy { CallNotice(this) }
-    private val sound by lazy { TelecomSound() }
-    private val calls by lazy { TelecomCalls(::callsChanged) }
+    private val calls by lazy { TelecomCalls(this, ::callsChanged) }
 
     final override fun onBind(intent: Intent): IBinder? {
         starting = true
-        val binder = CallStart(
+        val binder = guardedStart(
             lastStartHung = { hungStart.recall() },
             watch = {
                 watchdog.watch(true)
@@ -54,7 +52,7 @@ open class CallService : InCallService() {
                 keeper.startFailed()
                 watchdog.stop()
             }
-        ).run()
+        )
         starting = false
         started = binder != null
         return binder
@@ -64,8 +62,7 @@ open class CallService : InCallService() {
     protected open fun connect(intent: Intent): IBinder = checkNotNull(super.onBind(intent))
 
     override fun onCallAdded(call: Call) {
-        CurrentCalls.calls.value = calls
-        CurrentCalls.onPageShown = watchdog::pageShown
+        CurrentCalls.connect(calls, watchdog::pageShown)
         calls.add(call)
     }
 
@@ -77,22 +74,21 @@ open class CallService : InCallService() {
     }
 
     override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
-        sound.endpoint.value = callEndpoint
+        calls.sound.endpoint.value = callEndpoint
     }
 
     override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
-        sound.endpoints.value = availableEndpoints
+        calls.sound.endpoints.value = availableEndpoints
     }
 
     override fun onMuteStateChanged(isMuted: Boolean) {
-        sound.muted.value = isMuted
+        calls.sound.muted.value = isMuted
     }
 
     override fun onUnbind(intent: Intent): Boolean {
         // What failed in the start would fail here again.
         if (!started) return false
-        CurrentCalls.calls.value = null
-        CurrentCalls.onPageShown = null
+        CurrentCalls.release()
         watchdog.stop()
         keeper.letGo()
         notice.clear()

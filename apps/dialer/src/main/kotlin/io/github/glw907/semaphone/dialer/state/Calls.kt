@@ -7,12 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * @param who a name, a number, or a word such as "Hidden number". It is never empty.
  * @param silenced whether Quiet asked for no ringing.
+ * @param hidden whether the caller withheld their number.
  */
 internal data class OneCall(
     val id: Int,
     val who: String,
     val stage: Stage,
-    val silenced: Boolean = false
+    val silenced: Boolean = false,
+    val hidden: Boolean = false
 ) {
     val isRinging get() = stage == Stage.RINGING
 

@@ -20,11 +20,11 @@ internal sealed interface PersonKey : NavKey {
 }
 
 @Composable
-internal fun PersonPages(key: PersonKey, onOpen: (NavKey) -> Unit) {
+internal fun PersonPages(key: PersonKey, onOpen: (NavKey) -> Unit, onClose: () -> Unit) {
     when (key) {
         is PersonKey.Person -> PersonScreen(key.entry, onOpen)
         is PersonKey.AllCalls -> AllCallsScreen(key.entry)
-        is PersonKey.Block -> BlockScreen(key.entry)
+        is PersonKey.Block -> BlockScreen(key.entry, onClose)
         PersonKey.BlockedNumbers -> BlockedNumbersScreen()
     }
 }

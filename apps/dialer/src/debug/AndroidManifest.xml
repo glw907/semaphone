@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- For scripts/call_proof.py alone. ReleaseManifestTest checks that none of it is in a release. -->
+<!-- For tests, and for proofs on an emulator. ReleaseManifestTest checks that none of it is in a release. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
   <application>
+    <!-- The page that a test of one composable draws in. -->
+    <activity android:name="androidx.activity.ComponentActivity" android:exported="false" />
+
     <service
         android:name=".CallService"
         tools:node="remove" />
@@ -31,5 +34,14 @@
         android:name=".ListsFaultReceiver"
         android:exported="true"
         android:permission="android.permission.DUMP" />
+
+    <service
+        android:name=".line.FakeLineService"
+        android:exported="true"
+        android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+      <intent-filter>
+        <action android:name="android.telecom.ConnectionService" />
+      </intent-filter>
+    </service>
   </application>
 </manifest>

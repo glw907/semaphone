@@ -1,7 +1,9 @@
 package io.github.glw907.semaphone.dialer
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import io.github.glw907.semaphone.dialer.during.DuringPages
+import io.github.glw907.semaphone.dialer.during.EarSensor
 import io.github.glw907.semaphone.dialer.ringing.RingingPages
 import io.github.glw907.semaphone.dialer.state.Calls
 import io.github.glw907.semaphone.dialer.state.OneCall
@@ -14,9 +16,12 @@ import io.github.glw907.semaphone.dialer.state.OneCall
  */
 @Composable
 internal fun CallPages(now: List<OneCall>, calls: Calls, onLeave: () -> Unit) {
+    EarSensor(now, calls)
+    // The pages of a call keep their place while a second one rings.
+    val places = rememberSaveableStateHolder()
     if (now.any(OneCall::isRinging)) {
         RingingPages(now, calls)
     } else {
-        DuringPages(now, calls, onLeave)
+        places.SaveableStateProvider("during") { DuringPages(now, calls, onLeave) }
     }
 }

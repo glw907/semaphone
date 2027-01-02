@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.glw907.semaphone.design.Page
@@ -17,8 +18,6 @@ import kotlinx.coroutines.launch
  * 0015). [CallService] opens it, and it closes when Telecom lets that service go.
  */
 class CallActivity : ComponentActivity() {
-    private var visible = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // LineageOS brings the page back after our process died, but the call is with its own app.
@@ -34,25 +33,15 @@ class CallActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        visible = true
-    }
-
     override fun onResume() {
         super.onResume()
         // It runs once the page is part of a window, with everything on it made.
-        window.decorView.post { CurrentCalls.onPageShown?.invoke() }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        visible = false
+        window.decorView.post { CurrentCalls.pageShown() }
     }
 
     // The phone lights only for a page that is new. A second call can come while it is dark.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (!visible) recreate()
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) recreate()
     }
 }

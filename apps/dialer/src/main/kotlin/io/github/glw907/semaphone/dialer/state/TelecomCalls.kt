@@ -13,7 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * @param onChange runs after each change, with what [all] now holds.
  */
-internal class TelecomCalls(private val onChange: (List<OneCall>) -> Unit) : Calls {
+internal class TelecomCalls(service: InCallService, private val onChange: (List<OneCall>) -> Unit) :
+    Calls {
+    val sound = TelecomSound(service)
+
     private class Held(val id: Int, val silenced: Boolean)
 
     private val held = LinkedHashMap<Call, Held>()
@@ -67,8 +70,13 @@ internal class TelecomCalls(private val onChange: (List<OneCall>) -> Unit) : Cal
 private fun isSilenced(call: Call) =
     call.details.extras?.getBoolean(Call.EXTRA_SILENT_RINGING_REQUESTED, false) == true
 
-private fun Call.Details.toOneCall(id: Int, silenced: Boolean) =
-    OneCall(id, who(contactDisplayName, handlePresentation, handle), stageOf(state), silenced)
+private fun Call.Details.toOneCall(id: Int, silenced: Boolean) = OneCall(
+    id,
+    who(contactDisplayName, handlePresentation, handle),
+    stageOf(state),
+    silenced,
+    hidden = handlePresentation == TelecomManager.PRESENTATION_RESTRICTED
+)
 
 /** The saved name, or the number when the network lets it be shown, or a word for neither. */
 internal fun who(contact: String?, presentation: Int, handle: Uri?): String {

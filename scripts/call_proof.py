@@ -18,11 +18,15 @@ refused.
 
 import argparse
 import re
-import subprocess
 import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "tool" / "src"))
+
+from semaphone.adb import Adb, AdbError
 
 CODE = "io.github.glw907.semaphone.dialer"
 OURS = f"{CODE}.debug"
@@ -96,16 +100,15 @@ class Emulator:
     """Everything the proof asks of adb."""
 
     def __init__(self, serial: str) -> None:
-        self.serial = serial
+        self._adb = Adb(serial)
 
     def adb(self, *args: str) -> str:
-        done = subprocess.run(
-            ["adb", "-s", self.serial, *args],
-            check=False, capture_output=True, text=True, timeout=60,
-        )
-        said = (done.stdout + done.stderr).strip()
+        try:
+            said = self._adb.run(*args).strip()
+        except AdbError as failure:
+            raise ProofError(str(failure)) from failure
         # The emulator's console answers KO, and adb still exits 0.
-        if done.returncode != 0 or said.startswith("KO"):
+        if said.startswith("KO"):
             raise ProofError(f"adb {' '.join(args)} failed: {said}")
         return said
 
@@ -197,7 +200,7 @@ class Proof:
         for command in commands:
             try:
                 command()
-            except (ProofError, subprocess.TimeoutExpired) as failure:
+            except ProofError as failure:
                 print(f"not put back: {failure}", file=sys.stderr)
 
     def our_page(self) -> None:
@@ -207,10 +210,7 @@ class Proof:
 
     def our_page_by_notice(self) -> None:
         self.emulator.arm("by-notice")
-        try:
-            self.our_page()
-        finally:
-            self.emulator.arm("none")
+        self.our_page()
 
     def takeover(self, case: Case) -> None:
         if case.at == IDLE:
@@ -283,8 +283,6 @@ def step(name: str, run: Callable[[], None]) -> None:
         run()
     except ProofError as failure:
         raise ProofError(f"{name}: {failure}") from failure
-    except (OSError, subprocess.TimeoutExpired) as failure:
-        raise ProofError(f"{name}: adb didn't run: {failure}") from failure
     print(f"ok {name}", flush=True)
 
 
@@ -302,7 +300,6 @@ def prove(proof: Proof) -> None:
     except ProofError as failure:
         # The app opens its page directly, so this only answers a question in the research.
         print(f"note {failure}", flush=True)
-        proof.hang_up()
 
 
 def main() -> int:
@@ -311,7 +308,10 @@ def main() -> int:
     serial = parser.parse_args().serial
     if not re.fullmatch(r"emulator-\d+", serial):
         parser.error(f"{serial} isn't an emulator's serial")
-    proof = Proof(Emulator(serial))
+    try:
+        proof = Proof(Emulator(serial))
+    except AdbError as failure:
+        parser.error(str(failure))
     try:
         prove(proof)
     except ProofError as failure:

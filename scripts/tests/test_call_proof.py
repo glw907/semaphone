@@ -121,17 +121,16 @@ with open(f"{here}/state.json", "w") as saved:
 
 
 class CallProof(unittest.TestCase):
-    """Runs the proof against a stand-in for adb, which comes first on the path."""
+    """Runs the proof against a stand-in for adb, which `SEMAPHONE_ADB` names."""
 
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        adb = self.folder / "adb"
+        adb = self.folder / "stand-in"
         adb.write_text(f"#!{sys.executable} -IS\n{ADB}")
         adb.chmod(0o755)
-        path = {"PATH": f"{self.folder}:{os.environ['PATH']}"}
-        for patch in (mock.patch.dict(os.environ, path),
+        for patch in (mock.patch.dict(os.environ, SEMAPHONE_ADB=str(adb)),
                       mock.patch.multiple(call_proof, **QUICK)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -244,6 +243,12 @@ class CallProof(unittest.TestCase):
                 self.assertEqual(status, 2)
                 self.assertIn("isn't an emulator's serial", said)
         self.assertEqual(self.asked(), [])
+
+    def test_it_never_runs_adb_in_a_task_session(self) -> None:
+        with mock.patch.dict(os.environ, SEMAPHONE_ADB="adb", CLAUDE_TASK_SESSION="1"):
+            status, said = self.prove()
+        self.assertEqual(status, 2)
+        self.assertIn("a task session never runs adb", said)
 
     def test_it_runs_by_name(self) -> None:
         done = subprocess.run(
