@@ -1,8 +1,8 @@
 package io.github.glw907.semaphone.design.frames
 
 /**
- * As many of the first whole words of [text] as [fits] says yes to, with three dots after them. When
- * not even one word fits, it cuts that word, and when nothing does, only the dots are left.
+ * As many of the first whole words of [text] as [fits] says yes to, with three dots after them.
+ * When not even one word fits, it cuts that word, and when nothing does, only the dots are left.
  *
  * @param last the last place to try cutting at. It can be past the end of the text.
  */
