@@ -49,15 +49,18 @@ internal class PhoneHistory(
     }
 
     private fun readCalls(): List<LoggedCall>? = resolver.read(Calls.CONTENT_URI, callColumns) {
-        buildList { while (it.moveToNext()) callIn(it)?.let(::add) }
+        val country = country()
+        buildList { while (it.moveToNext()) callIn(it, country)?.let(::add) }
     }
 
-    private fun callIn(row: Cursor): LoggedCall? {
+    private fun callIn(row: Cursor, country: String): LoggedCall? {
         val outcome = outcomeOf(row.getInt(2)) ?: return null
-        val shown = row.getInt(1) == Calls.PRESENTATION_ALLOWED
+        val allowed = row.getInt(1) == Calls.PRESENTATION_ALLOWED
+        val number = row.getString(3)?.takeIf { allowed && it.isNotBlank() }
         return LoggedCall(
             id = row.getLong(0),
-            number = row.getString(3)?.takeIf { shown && it.isNotBlank() },
+            number = number,
+            shown = number?.let { shown(it, country) },
             outcome = outcome,
             at = row.getLong(4),
             seconds = row.getLong(5),
@@ -105,11 +108,11 @@ private class SavedNumbers(private val resolver: ContentResolver) {
 
     private fun find(number: String): Person? {
         // Contacts turns letters into digits, so an internet address could find someone's number.
-        if ('@' in number) return null
+        if (isInternetAddress(number)) return null
         val address = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
         return resolver.read(address, arrayOf(PhoneLookup.LOOKUP_KEY, PhoneLookup.DISPLAY_NAME)) {
             val key = if (it.moveToFirst()) it.getString(0) else null
-            key?.let { _ -> Person(key, it.getString(1)?.ifBlank { null }) }
+            if (key == null) null else Person(key, name = it.getString(1)?.ifBlank { null })
         }
     }
 }
@@ -117,9 +120,18 @@ private class SavedNumbers(private val resolver: ContentResolver) {
 /** Whether two numbers that nobody saved are one. Seven digits alone match no longer number. */
 internal fun isSameNumber(a: String, b: String, country: String): Boolean = when {
     a == b -> true
-    '@' in a || '@' in b -> false
+    isInternetAddress(a) || isInternetAddress(b) -> false
     else -> PhoneNumberUtils.areSamePhoneNumber(a, b, country)
 }
+
+/** The number as it is written in [country], or as it came when it is no phone number. */
+private fun shown(number: String, country: String): String = when {
+    isInternetAddress(number) -> number
+    else -> PhoneNumberUtils.formatNumber(number, country) ?: number
+}
+
+/** An internet call can come from an address, such as `sam@example.com`. */
+private fun isInternetAddress(number: String) = '@' in number
 
 /** Null when Phone may not read [address], or when LineageOS can't answer. */
 private fun <T> ContentResolver.read(

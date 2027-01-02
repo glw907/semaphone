@@ -17,7 +17,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +49,14 @@ class PhoneHistoryTest {
     fun aCallIsReadWhole() = runTest(io) {
         calls.add(Calls.INCOMING_TYPE, at = 5_000, seconds = 42)
         assertEquals(
-            LoggedCall(1, "9075550142", Outcome.CALLED_YOU, at = 5_000, seconds = 42),
+            LoggedCall(
+                id = 1,
+                number = "9075550142",
+                outcome = Outcome.CALLED_YOU,
+                at = 5_000,
+                seconds = 42,
+                shown = "(907) 555-0142"
+            ),
             read()?.single()?.latest
         )
     }
@@ -112,6 +121,16 @@ class PhoneHistoryTest {
     }
 
     @Test
+    fun whatIsNoPhoneNumberIsShownAsItCame() = runTest(io) {
+        calls.add(Calls.OUTGOING_TYPE, number = "*98")
+        calls.add(Calls.INCOMING_TYPE, number = "9075550142@example.com")
+        assertEquals(
+            setOf("*98", "9075550142@example.com"),
+            read()?.map { it.latest.shown }?.toSet()
+        )
+    }
+
+    @Test
     fun anInternetAddressFindsNobody() = runTest(io) {
         calls.add(Calls.INCOMING_TYPE, number = "9075550142@example.com")
         calls.add(Calls.INCOMING_TYPE)
@@ -156,9 +175,9 @@ class PhoneHistoryTest {
 
     @Test
     fun sevenDigitsAreNotALongerNumber() {
-        assertEquals(true, isSameNumber("+1 907 555 0142", "907-555-0142", "us"))
-        assertEquals(false, isSameNumber("5550142", "9075550142", "us"))
-        assertEquals(false, isSameNumber("9075550142", "9075550142@example.com", "us"))
+        assertTrue(isSameNumber("+1 907 555 0142", "907-555-0142", "us"))
+        assertFalse(isSameNumber("5550142", "9075550142", "us"))
+        assertFalse(isSameNumber("9075550142", "9075550142@example.com", "us"))
     }
 }
 

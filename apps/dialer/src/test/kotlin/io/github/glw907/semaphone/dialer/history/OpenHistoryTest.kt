@@ -13,7 +13,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class OpenHistoryTest {
     private val history = FakeHistory(missed(1), missed(2, isNew = false))
-    private val open = OpenHistory(history)
+    private val io = UnconfinedTestDispatcher()
+    private val open = OpenHistory(history, io)
 
     private fun missed(id: Long, isNew: Boolean = true) = Entry(
         person = null,
@@ -23,7 +24,7 @@ class OpenHistoryTest {
     private suspend fun new() = open.entries.first()?.map(Entry::isNew)
 
     @Test
-    fun aNewCallStaysNewOnceTheNoticeIsCleared() = runTest {
+    fun aNewCallStaysNewOnceTheNoticeIsCleared() = runTest(io) {
         assertEquals(listOf(true, false), new())
         assertEquals(1, history.cleared)
         assertEquals(listOf(false, false), history.entries.value?.map(Entry::isNew))
@@ -33,7 +34,7 @@ class OpenHistoryTest {
     }
 
     @Test
-    fun leavingPhoneMakesItPlain() = runTest(UnconfinedTestDispatcher()) {
+    fun leavingPhoneMakesItPlain() = runTest(io) {
         val shown = mutableListOf<List<Boolean>?>()
         backgroundScope.launch { open.entries.collect { shown += it?.map(Entry::isNew) } }
         assertEquals(listOf(true, false), shown.last())
@@ -43,7 +44,7 @@ class OpenHistoryTest {
     }
 
     @Test
-    fun aCallMissedWhilePhoneIsOpenIsNewToo() = runTest(UnconfinedTestDispatcher()) {
+    fun aCallMissedWhilePhoneIsOpenIsNewToo() = runTest(io) {
         var shown: List<Entry>? = null
         backgroundScope.launch { open.entries.collect { shown = it } }
         history.entries.update { listOf(missed(3)) + it.orEmpty() }
@@ -52,14 +53,14 @@ class OpenHistoryTest {
     }
 
     @Test
-    fun withNothingNewTheNoticeIsLeftAlone() = runTest {
+    fun withNothingNewTheNoticeIsLeftAlone() = runTest(io) {
         history.entries.value = listOf(missed(2, isNew = false))
         assertEquals(listOf(false), new())
         assertEquals(0, history.cleared)
     }
 
     @Test
-    fun callsThatMayNotBeReadAreToldApartFromNone() = runTest {
+    fun callsThatMayNotBeReadAreToldApartFromNone() = runTest(io) {
         history.entries.value = null
         assertNull(open.entries.first())
         history.entries.value = emptyList()

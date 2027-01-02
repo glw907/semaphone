@@ -5,7 +5,8 @@ package io.github.glw907.semaphone.dialer.history
  * nothing says who made it.
  *
  * @param personOf who a number belongs to in Contacts, or null. It is asked once for each number.
- * @param isSame whether two ways of writing a number reach one phone.
+ * @param isSame whether two different ways of writing a number reach one phone. It is asked only
+ *   about two that end in the same four digits.
  */
 internal fun entriesOf(
     calls: List<LoggedCall>,
@@ -15,13 +16,13 @@ internal fun entriesOf(
     val latestFirst =
         calls.sortedWith(compareByDescending(LoggedCall::at).thenByDescending(LoggedCall::id))
 
-    // Comparing each number with every other is slow. Two that are the same end the same.
+    // Comparing each number with every other is slow, so only those that end the same are.
     val unknown = mutableMapOf<String, MutableList<String>>()
 
     fun callerOf(number: String): Caller {
         personOf(number)?.let { return Caller.Saved(it) }
         val alike = unknown.getOrPut(number.filter(Char::isDigit).takeLast(4)) { mutableListOf() }
-        val known = alike.find { it == number || isSame(it, number) }
+        val known = alike.find { isSame(it, number) }
         return Caller.Unknown(known ?: number.also(alike::add))
     }
 
