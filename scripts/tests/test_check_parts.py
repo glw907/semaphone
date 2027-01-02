@@ -96,6 +96,18 @@ class Refused(unittest.TestCase):
     def test_code_after_quotes_that_hold_comment_marks(self):
         self.refuses("AfterString", 5, "androidx.compose.ui.graphics.Color.Black")
 
+    def test_code_inside_a_string_with_two_dollars(self):
+        self.refuses("InDollarString", 3, "androidx.compose.ui.graphics.Color.Black")
+
+    def test_code_after_strings_with_two_dollars(self):
+        self.refuses("AfterDollarString", 5, "androidx.compose.ui.graphics.Color.Black")
+
+    def test_backtick_right_after_a_keyword(self):
+        self.refuses("BacktickAfterKeyword", 3, "android.app.Dialog")
+
+    def test_file_in_a_package_that_holds_a_refused_name(self):
+        self.refuses("OwnPackage", 1, "android.app")
+
     def test_code_after_a_comment_inside_a_comment(self):
         self.refuses("AfterComment", 3, "androidx.compose.ui.graphics.Color.Black")
 

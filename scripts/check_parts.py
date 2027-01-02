@@ -11,7 +11,8 @@ list only shrinks.
 
 It misses a right part in the wrong place, wrong words, a color or size in an app's
 res/, a name reached by reflection, a module with no src/main, and test code. It
-also misses Java code and any source folder but main.
+also misses Java code, any source folder but main, and a dialog or Back handler
+that REFUSED doesn't name, such as DatePickerDialog or OnBackPressedCallback.
 """
 
 import argparse
@@ -48,13 +49,13 @@ REFUSED_STARS = {name.rpartition(".")[0] + ".*" for name in REFUSED}
 
 # What to look for next, by what the reader is inside of. A brace is code.
 TOKENS = {
-    "{": re.compile(r"""//[^\n]*|/\*|\"""|"|'(?:\\.|[^\\'\n])*'|`[^`\n]*`|[{}]"""),
+    "{": re.compile(r"""//[^\n]*|/\*|\$*(?:\"""|")|'(?:\\.|[^\\'\n])*'|`[^`\n]*`|[{}]"""),
     "/*": re.compile(r"/\*|\*/"),
-    '"': re.compile(r'\\.|\$\{|"'),
-    '"""': re.compile(r'\$\{|"{3,}'),
+    '"': re.compile(r'\\.|\$+\{|"'),
+    '"""': re.compile(r'\$+\{|"{3,}'),
 }
 # Kotlin lets a name break before or after a dot.
-NAME = re.compile(r"\b\w+(?:\s*\.\s*\w+)+(?:\s*\.\s*\*)?")
+NAME = re.compile(r"(\bpackage\s+)?\b(\w+(?:\s*\.\s*\w+)+(?:\s*\.\s*\*)?)")
 
 
 class CheckError(Exception):
@@ -68,26 +69,30 @@ def code(text: str) -> str:
     same without them.
     """
     kept: list[str] = []
-    inside = ["{"]
+    # A string that opens with two dollars needs two before a brace that holds code.
+    code_mode = ("{", 0)
+    inside = [code_mode]
     at = 0
-    while token := TOKENS[inside[-1]].search(text, at):
-        before, mark = text[at : token.start()], token[0]
-        in_code = inside[-1] == "{"
+    while token := TOKENS[inside[-1][0]].search(text, at):
+        before, mark = text[at : token.start()], token[0].lstrip("$")
+        dollars = len(token[0]) - len(mark)
+        in_code = inside[-1] == code_mode
         kept.append(before if in_code else "\n" * before.count("\n"))
-        # A space in a comment's place keeps the names on both sides apart.
+        # The spaces keep the names on both sides apart.
         if mark[0] == "`":
-            kept.append(mark.strip("`"))
+            kept.append(f" {mark.strip('`')} ")
         else:
             kept.append(mark if mark in ("{", "}", '"') else " ")
-        if mark == "${":
-            inside.append("{")
+        if mark == "{":
+            if in_code or dollars >= inside[-1][1]:
+                inside.append(code_mode)
         elif mark == "/*" or (in_code and mark in TOKENS):
-            inside.append(mark)
+            inside.append((mark, max(dollars, 1)))
         elif mark in ("}", "*/") or (not in_code and mark[0] == '"'):
             # A file with one brace too many doesn't compile. Read on as code.
-            inside = inside[:-1] or ["{"]
+            inside = inside[:-1] or [code_mode]
         at = token.end()
-    if inside[-1] == "{":
+    if inside[-1] == code_mode:
         kept.append(text[at:])
     return "".join(kept)
 
@@ -106,9 +111,10 @@ def refusals(path: Path) -> Iterator[tuple[int, str]]:
     """Give each refused name in the file, with its line number."""
     text = code(path.read_text(encoding="utf-8"))
     for match in NAME.finditer(text):
-        name = re.sub(r"\s", "", match[0])
-        if refused(name):
-            yield text.count("\n", 0, match.start()) + 1, name
+        name = re.sub(r"\s", "", match[2])
+        # A file sees every name in its own package, as if by a `*` import.
+        if refused(name) or (match[1] and refused(f"{name}.*")):
+            yield text.count("\n", 0, match.start(2)) + 1, name
 
 
 def check_module(module: Path, use_exemptions: bool) -> Iterator[str]:
