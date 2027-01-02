@@ -54,7 +54,8 @@ Claude and new developers copy the code they see, so every example here has to b
 - Every app moves between its pages with Navigation 3 (Geoff, 2027-01-01). Slauncher, Quiet, and "Report a problem"
   still give each page its own activity. The component library's work changes that, so don't copy it.
 - An app moves between pages with `PageStack` from `apps/design`, and never with `NavDisplay`, a second activity, or a
-  Back handler in the app. Quiet is the one exception, by record 0010. A page's key is a `@Serializable` object or class,
+  Back handler in the app. Two apps have a second activity: Quiet's, by record 0010, and `CallActivity`, which shows a
+  call over the lock screen from a process of its own, by record 0015. A page's key is a `@Serializable` object or class,
   and no key is built from what an intent carries.
 - A one-page app keeps its stack in a remembered list. An app with more pages uses `rememberPageStack`, so the stack
   outlives the app being ended.

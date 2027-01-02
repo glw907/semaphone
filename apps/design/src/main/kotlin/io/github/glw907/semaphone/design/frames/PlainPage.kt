@@ -73,7 +73,9 @@ internal val HeadEnd = TitleTop + TitleLine + SpaceUnderTitle
 private val FirstMiddle = 170.dp
 private val SentenceDrop = 46.dp
 
-private val FootWithoutCorners = 4.dp
+/** Under the content of a page with no corner words, which then ends at 862. */
+internal val FootWithoutCorners = 4.dp
+
 private val FootGap = 40.dp
 
 @Preview(widthDp = 411, heightDp = 914)

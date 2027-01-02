@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For tests, and for proofs on an emulator. ReleaseManifestTest checks that none of it is in a release. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+  <application>
+    <!-- The page that a test of one composable draws in. -->
+    <activity android:name="androidx.activity.ComponentActivity" android:exported="false" />
+
+    <service
+        android:name=".CallService"
+        tools:node="remove" />
+
+    <service
+        android:name=".FaultyCallService"
+        android:exported="true"
+        android:permission="android.permission.BIND_INCALL_SERVICE"
+        android:process=":call">
+      <meta-data
+          android:name="android.telecom.IN_CALL_SERVICE_UI"
+          android:value="true" />
+      <intent-filter>
+        <action android:name="android.telecom.InCallService" />
+      </intent-filter>
+    </service>
+
+    <!-- The cable holds this permission. An installed app has it only if the cable grants it. -->
+    <receiver
+        android:name=".CallFaultReceiver"
+        android:exported="true"
+        android:permission="android.permission.DUMP"
+        android:process=":call" />
+
+    <receiver
+        android:name=".ListsFaultReceiver"
+        android:exported="true"
+        android:permission="android.permission.DUMP" />
+
+    <receiver
+        android:name=".line.FakeLineReceiver"
+        android:exported="true"
+        android:permission="android.permission.DUMP" />
+
+    <service
+        android:name=".line.FakeLineService"
+        android:exported="true"
+        android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+      <intent-filter>
+        <action android:name="android.telecom.ConnectionService" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

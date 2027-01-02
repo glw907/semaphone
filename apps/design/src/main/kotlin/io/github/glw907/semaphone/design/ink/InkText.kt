@@ -31,7 +31,16 @@ import io.github.glw907.semaphone.design.sizes
 import kotlin.math.ceil
 
 /** The side of its place that the ink of an [InkText] meets. */
-enum class InkEdge { Left, Right }
+enum class InkEdge {
+    /** Each line starts at the left. */
+    Left,
+
+    /** Each line ends at the right. */
+    Right,
+
+    /** The longest line ends at the right, and the others start level with it. */
+    LongestRight
+}
 
 /**
  * Text placed by the visible edge of its letters. A typeface leaves a different space before a "W"
@@ -69,13 +78,18 @@ fun InkText(
         shown,
         modifier
             .drawWithContent {
+                val widest = lines.maxOfOrNull { it.right - it.left } ?: 0f
                 lines.forEachIndexed { index, line ->
                     val shift =
-                        if (edge == InkEdge.Left) -line.left else size.width - line.right
-                    // Only the first and last lines may reach past their own height.
+                        when (edge) {
+                            InkEdge.Left -> -line.left
+                            InkEdge.Right -> size.width - line.right
+                            InkEdge.LongestRight -> size.width - widest - line.left
+                        }
+                    // Each line's strip starts where the ink of the line above it ends.
                     clipRect(
                         left = -size.width,
-                        top = if (index == 0) -size.height else line.top,
+                        top = if (index == 0) -size.height else lines[index - 1].bottom,
                         right = 2 * size.width,
                         bottom = if (index == lines.lastIndex) 2 * size.height else line.bottom
                     ) {
@@ -94,8 +108,8 @@ fun InkText(
     )
 }
 
-/** Where one line's ink starts and ends, and its height, in pixels from the text's corner. */
-private class LineInk(val left: Float, val right: Float, val top: Float, val bottom: Float)
+/** Where one line's ink starts, ends, and stops below, in pixels from the text's corner. */
+private class LineInk(val left: Float, val right: Float, val bottom: Float)
 
 private fun inkOfLines(
     result: TextLayoutResult,
@@ -118,8 +132,11 @@ private fun inkOfLines(
         LineInk(
             left = result.getLineLeft(line) + ink.left * size + overhang,
             right = result.getLineRight(line) - ink.right * size,
-            top = result.getLineTop(line),
-            bottom = result.getLineBottom(line)
+            // In a large name set close, the foot of a "p" reaches below the line's own height.
+            bottom = maxOf(
+                result.getLineBottom(line),
+                ceil(result.getLineBaseline(line) + ink.foot * size)
+            )
         )
     }
 }
