@@ -51,7 +51,7 @@ internal fun FirstScreen(
     fun Modifier.atMargin(baseline: Dp) =
         fadingAt(baseline).padding(start = PageMargin).standingOn(baseline)
     Box(modifier.fillMaxSize()) {
-        BatteryWords(look.battery, Modifier.fadingAt(ClockBaseline))
+        look.battery?.let { BatteryWords(it, Modifier.fadingAt(ClockBaseline)) }
         Clock(look.time, Modifier.atMargin(ClockBaseline))
         val gray = colors.secondText
         InkText(look.day, sizes.day, Modifier.atMargin(dayBaseline), gray)

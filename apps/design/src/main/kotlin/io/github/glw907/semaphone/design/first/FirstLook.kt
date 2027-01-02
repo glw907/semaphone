@@ -10,6 +10,7 @@ import androidx.compose.runtime.Immutable
  * @property date such as "December 30".
  * @property apps the large names, from the top down. They end one step above "More".
  * @property small what is going on now, at the bottom right.
+ * @property battery is null while the phone doesn't know it, and then its place is empty.
  */
 @Immutable
 data class FirstLook(
@@ -18,7 +19,7 @@ data class FirstLook(
     val date: String,
     val apps: List<AppName>,
     val small: SmallLine?,
-    val battery: Battery
+    val battery: Battery?
 )
 
 /**

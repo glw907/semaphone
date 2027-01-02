@@ -30,8 +30,9 @@ private fun nextMorning(now: ZonedDateTime, morning: LocalTime): ZonedDateTime {
 fun movedQuietEnd(until: Instant, morning: LocalTime, zone: ZoneId): Instant =
     until.atZone(zone).with(morning).toInstant()
 
-/** The end of a Quiet as the owner reads it, such as `7:00`. */
-fun quietEndText(until: Instant, zone: ZoneId): String = timeText(until.atZone(zone).toLocalTime())
+/** The end of a Quiet as the owner reads it, such as `7:00 AM`. */
+fun quietEndText(until: Instant, zone: ZoneId): String =
+    fullTimeText(until.atZone(zone).toLocalTime())
 
 /** Quiet is over at [until] itself, because that is when its alarm goes off. */
 fun quietIsOver(now: Instant, until: Instant): Boolean = !now.isBefore(until)
