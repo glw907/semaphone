@@ -1,6 +1,5 @@
 package io.github.glw907.semaphone.design.typing
 
-import android.graphics.Typeface
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -38,8 +37,10 @@ import androidx.compose.ui.semantics.inputText
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.colors
@@ -81,24 +82,24 @@ internal fun TypedField(
                 .ruledBelow()
                 .semantics { if (name != null) this.text = AnnotatedString(name) }
         ) {
+            val shown =
+                when {
+                    typed.text.isEmpty() -> ghost.orEmpty()
+                    secret -> DOT
+                    else -> typed.text
+                }
             // A field can't place words by their ink, so the first letter's space comes off here.
-            val typeface = typefaceOf(style)
-            val shown = typed.text.toString().ifEmpty { ghost.orEmpty() }
-            val measured = if (secret && typed.text.isNotEmpty()) DOT else shown
-            val share = remember(typeface, measured) { spaceBefore(measured, typeface) }
-            val beside = with(LocalDensity.current) { (style.fontSize * share).toDp() }
+            val start = PageMargin - spaceBefore(shown, style)
             val top = (WordsHeight - style.lineDp) / 2
-            Box(Modifier.padding(start = PageMargin - beside, top = top, end = PageMargin)) {
+            Box(Modifier.padding(start = start, top = top, end = PageMargin)) {
                 if (ghost != null && typed.text.isEmpty()) {
-                    val said = if (ghost == name) Modifier.clearAndSetSemantics {} else Modifier
-                    val place = Modifier.padding(start = if (hasCursor) SpaceForCursor else 0.dp)
-                    val faint = style.copy(color = colors.faintText)
-                    BasicText(ghost, place.then(said), faint, maxLines = 1)
+                    Ghost(ghost, style, hasCursor, isSpoken = ghost != name)
                 }
                 words()
             }
         }
     }
+    val field = modifier.fillMaxWidth()
     CompositionLocalProvider(
         LocalTextSelectionColors provides
             TextSelectionColors(wisteria, wisteria.copy(alpha = 0.4f))
@@ -106,7 +107,7 @@ internal fun TypedField(
         if (secret) {
             BasicSecureTextField(
                 typed,
-                modifier.semantics {
+                field.semantics {
                     // The field gives its real letters here, and only its picture is dots.
                     val dots = AnnotatedString(DOT.repeat(typed.text.length))
                     inputText = dots
@@ -121,7 +122,7 @@ internal fun TypedField(
         } else {
             BasicTextField(
                 typed,
-                modifier,
+                field,
                 textStyle = style,
                 interactionSource = touches,
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
@@ -132,6 +133,18 @@ internal fun TypedField(
         }
     }
 }
+
+/** The ghost is spoken only when it isn't what the field is called already. */
+@Composable
+private fun Ghost(words: String, style: TextStyle, besideCursor: Boolean, isSpoken: Boolean) =
+    BasicText(
+        words,
+        Modifier
+            .padding(start = if (besideCursor) SpaceForCursor else 0.dp)
+            .then(if (isSpoken) Modifier else Modifier.clearAndSetSemantics {}),
+        style.copy(color = colors.faintText),
+        maxLines = 1
+    )
 
 /**
  * The field's state, which starts with [text]. A secret one isn't saved with the page's state,
@@ -175,9 +188,19 @@ private fun Modifier.ruledBelow(): Modifier {
     }
 }
 
-/** The space before the ink of [words], as a share of their size. A space typed first is kept. */
-private fun spaceBefore(words: String, typeface: Typeface): Float =
-    if (words.isEmpty() || words.first().isWhitespace()) 0f else inkOf(words, typeface).left
+/**
+ * The space before the ink of the first letter of [words]. A space typed first is kept. Only the
+ * first letter is measured, so a long text costs nothing more for each letter typed.
+ */
+@Composable
+private fun spaceBefore(words: CharSequence, style: TextStyle): Dp {
+    if (words.isEmpty() || words.first().isWhitespace()) return 0.dp
+    val typeface = typefaceOf(style)
+    // An emoji is two characters long.
+    val first = words.take(Character.charCount(Character.codePointAt(words, 0))).toString()
+    val share = remember(typeface, first) { inkOf(first, typeface).left }
+    return with(LocalDensity.current) { (style.fontSize * share).toDp() }
+}
 
 private const val DOT = "\u2022"
 

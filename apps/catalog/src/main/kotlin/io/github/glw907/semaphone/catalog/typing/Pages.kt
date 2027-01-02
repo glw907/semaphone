@@ -8,9 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import io.github.glw907.semaphone.catalog.CatalogPage
-import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.SettingsPage
+import io.github.glw907.semaphone.design.choices.ChoicesPage
+import io.github.glw907.semaphone.design.choices.Group
+import io.github.glw907.semaphone.design.choices.OpenLine
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.lists.OneLine
@@ -174,8 +175,8 @@ internal fun NameOnAStack() {
     PageStack(stack) { key ->
         when (key) {
             AlarmKey ->
-                SettingsPage("Alarm") {
-                    OpeningLine("Name", SAVED_NAME, onOpen = { stack.add(NameKey) })
+                ChoicesPage("Alarm") {
+                    Group { OpenLine("Name", onTap = { stack.add(NameKey) }, note = SAVED_NAME) }
                 }
 
             NameKey -> {

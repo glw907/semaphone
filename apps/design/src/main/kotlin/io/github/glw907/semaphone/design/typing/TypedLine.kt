@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.design.typing
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,7 +33,8 @@ import io.github.glw907.semaphone.design.sizes
  * them. Keep a secret one in a ViewModel, because what `rememberSaveable` keeps can reach the
  * phone's storage.
  *
- * @param ghost gray words that say what to type. They are gone at the first letter.
+ * @param ghost gray words that say what to type. They are gone at the first letter, and a screen
+ * reader goes on calling the line by them. Without them it has no name.
  * @param note a small gray sentence under the line.
  * @param mistake sets [note] in ochre, for something that went wrong and that the person can mend.
  * @param secret shows a dot for each letter, and a screen reader speaks none of them.
@@ -50,7 +50,7 @@ fun TypedLine(
     secret: Boolean = false
 ) {
     FieldAndNote(note, mistake, modifier) {
-        TypedField(ghost, text, onType, ghost, secret, Modifier.fillMaxWidth())
+        TypedField(ghost, text, onType, ghost, secret)
     }
 }
 

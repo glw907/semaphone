@@ -1,6 +1,5 @@
 package io.github.glw907.semaphone.design.typing
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -49,8 +48,7 @@ fun TypingPage(
     LaunchedEffect(Unit) { focus.requestFocus() }
     PlainPage(title, modifier, yes = yes.takeIf { it.waiting || text.isNotEmpty() }) {
         FieldAndNote(note, mistake) {
-            val field = Modifier.fillMaxWidth().focusRequester(focus)
-            TypedField(title, text, onType, ghost, secret, field)
+            TypedField(title, text, onType, ghost, secret, Modifier.focusRequester(focus))
         }
     }
 }

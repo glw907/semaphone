@@ -1,7 +1,6 @@
 package io.github.glw907.semaphone.design.typing
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -40,7 +39,8 @@ import io.github.glw907.semaphone.design.lists.rememberPageListState
  * }
  * ```
  *
- * The caller keeps the words and finds the names. Each letter starts the list at its top again.
+ * The caller keeps the words and finds the names. Each letter starts the list at its top again, so
+ * find the names as the page is drawn, as above. Names that come later keep the list where it was.
  *
  * @param ghost gray words that say what to type. They are gone at the first letter.
  * @param empty the sentence to show in place of the list, given only when nothing is found.
@@ -60,7 +60,7 @@ fun FindPage(
     PlainPage(title, modifier) {
         Column {
             FieldAndNote(note = null, mistake = false) {
-                TypedField(ghost ?: title, text, onType, ghost, false, Modifier.fillMaxWidth())
+                TypedField(ghost ?: title, text, onType, ghost, secret = false)
             }
             if (empty == null) {
                 PageList(Modifier.padding(top = SpaceOverList), state, content)

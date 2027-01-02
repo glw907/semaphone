@@ -58,6 +58,8 @@ class TypingTouchTest {
 
     private fun typed() = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 
+    private fun pixels() = field.captureToImage().toPixelMap().buffer.toList()
+
     private fun type(words: String) {
         field.performTextInput(words)
         compose.waitForIdle()
@@ -195,7 +197,6 @@ class TypingTouchTest {
             TypingPage("Mail", secret, {}, yes = Corner("Next", onTap = {}), secret = true)
         }
 
-        fun pixels() = field.captureToImage().toPixelMap().buffer.toList()
         val first = pixels()
         assertTrue(first.distinct().size > 1)
         secret = "WMWMWMWMWM"
@@ -211,10 +212,10 @@ class TypingTouchTest {
             TypingPage("Mail", secret, { secret = it }, Corner("Next", onTap = {}), secret = true)
         }
         type("W")
-        val wide = field.captureToImage().toPixelMap().buffer.toList()
+        val wide = pixels()
         field.performTextClearance()
         type("i")
-        assertEquals(wide, field.captureToImage().toPixelMap().buffer.toList())
+        assertEquals(wide, pixels())
     }
 
     @Test
