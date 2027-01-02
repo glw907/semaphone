@@ -328,13 +328,19 @@ class Stops(Phone):
         self.assert_stops("leaves out", self.make_zip(files, listed=listed))
         self.assert_stops("list can't be read", self.make_zip(files, listed=listed + "abc123"))
 
-    def test_app_that_borrows_a_listed_name(self):
-        files = payload()
+    def test_file_that_borrows_a_listed_name(self):
         listed = "".join(
-            f"{hashlib.sha256(files[path]).hexdigest()}  {path}\n" for path in files
+            f"{hashlib.sha256(content).hexdigest()}  {path}\n"
+            for path, content in payload().items()
         )
-        files["/product/priv-app/SemaphoneTheme/SemaphoneTheme.apk"] = b"made-up app"
-        self.assert_stops("leaves out", self.make_zip(files, listed=listed))
+        for stray in (
+            "/product/priv-app/SemaphoneTheme/SemaphoneTheme.apk",
+            # Two listed names that follow each other, as one file.
+            "/product/fonts/zen_kaku_black.ttf SemaphoneTheme.apk",
+        ):
+            with self.subTest(stray=stray):
+                files = payload() | {stray: b"made up"}
+                self.assert_stops("leaves out", self.make_zip(files, listed=listed))
 
     def test_installed_list_that_is_damaged(self):
         self.install()

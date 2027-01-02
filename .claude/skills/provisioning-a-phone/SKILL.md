@@ -190,9 +190,9 @@ the first system update. To undo them, run `pm enable org.lineageos.glimpse` and
 
    `check` exits 0 when calls ring, Slauncher is the home app with its permissions and layout, and the versions match the
    phone's record.
-5. Install the add-on, by "The add-on" in the `semaphone-build` skill. It puts our fonts and the theme on the phone, and
-   Geoff starts recovery for it. **Not yet run on a phone:** the install, and every command below. The theme stays off
-   until the first command, and the second puts it above LineageOS's own colors:
+5. Install the add-on, by steps 2 to 4 of "Sitting 7, in order" in the `semaphone-build` skill. It puts our fonts and the
+   theme on the phone, and Geoff starts recovery for it. **Not yet run on a phone:** the install, and every command
+   below. The theme stays off until the first command, and the second puts it above LineageOS's own colors:
 
    ```bash
    adb -s "$SERIAL" shell cmd overlay enable io.github.glw907.semaphone.theme
