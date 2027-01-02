@@ -38,7 +38,7 @@ import io.github.glw907.semaphone.design.frames.PlainPage
  * @param onTitle opens the page that the title names.
  * @param yes the word at the bottom right, such as "Add". On a form it is "Save" and always shows.
  * Tapped too soon, "Save" gives [LineStatus.Failed] to the line that needs something, and the page
- * scrolls there.
+ * scrolls there. It looks once, so the line has to fail during the tap.
  * @param no the word at the bottom left. It is only ever "Cancel", "Keep", "Decline", or "Undo".
  */
 @Composable

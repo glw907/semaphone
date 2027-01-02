@@ -45,7 +45,8 @@ import kotlin.math.roundToInt
  * @param word the word at the right. A screen reader says it as the line's state.
  * @param isOn the [word] says that this is on, in use, or the one chosen, so it is wisteria.
  * @param status its word or note takes the place of the line's own.
- * @param end what is at the right in place of a word. It brings its own space up to the page's edge.
+ * @param end what is at the right in place of a word. It brings its own space up to the page's
+ * edge.
  */
 @Composable
 internal fun Line(

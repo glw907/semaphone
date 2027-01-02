@@ -45,8 +45,8 @@ import io.github.glw907.semaphone.design.sizes
  * @param part how much of it is filled, from 0 to 1. Keep what [onChange] gave. A screen reader
  * moves it by a twentieth, which would be lost in an amount rounded to the phone's few steps.
  * @param spoken the amount as a screen reader says it.
- * @param onChange gets each new amount while the finger moves. When the phone takes the finger away,
- * as for a swipe that goes back, it gets the amount from before, and [onRelease] doesn't run.
+ * @param onChange gets each new amount while the finger moves. When the phone takes the finger
+ * away, as for a swipe that goes back, it gets the amount from before, and [onRelease] doesn't run.
  * @param onRelease runs once when the finger lifts, after the last [onChange].
  */
 @Composable
