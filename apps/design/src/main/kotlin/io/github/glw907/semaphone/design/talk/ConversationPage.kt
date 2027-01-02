@@ -1,7 +1,5 @@
 package io.github.glw907.semaphone.design.talk
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,14 +19,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.HeadTop
 import io.github.glw907.semaphone.design.frames.Title
 import io.github.glw907.semaphone.design.reading.MoreArrows
-import io.github.glw907.semaphone.design.reading.NoShape
 import io.github.glw907.semaphone.design.reading.SettleWhenStopped
+import io.github.glw907.semaphone.design.reading.hidingAtRest
 import io.github.glw907.semaphone.design.reading.settling
+import io.github.glw907.semaphone.design.reading.untappableWhen
 
 /**
  * A conversation with one person or a group, and the field to answer in. It opens at the newest
@@ -92,7 +90,7 @@ private fun Turns(
         }
     val arrivals = rememberArrivals(turns, state)
     val isMoving = state.isScrollInProgress || arrivals.isSliding
-    val hiding by animateFloatAsState(if (isMoving) 0f else 1f, tween(Times.FADE))
+    val hiding by hidingAtRest(isMoving)
     val background = colors.background
     SettleWhenStopped(state) { if (arrivals.isSliding) 0 else places.toNearest() }
     Box(modifier) {
@@ -115,11 +113,9 @@ private fun Turns(
                     turn,
                     other = title,
                     onTap = onTurn?.let { { it(turn) } },
-                    Modifier.graphicsLayer {
-                        translationY = arrivals.drop
-                        clip = hiding == 1f && !places.isShown(index)
-                        shape = NoShape
-                    }
+                    Modifier
+                        .graphicsLayer { translationY = arrivals.drop }
+                        .untappableWhen { hiding == 1f && !places.isShown(index) }
                 )
             }
         }

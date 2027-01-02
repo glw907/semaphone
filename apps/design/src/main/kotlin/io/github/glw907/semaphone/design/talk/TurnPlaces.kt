@@ -41,6 +41,7 @@ internal class TurnPlaces(private val state: LazyListState, private val linesOf:
 
     private val place get() = state.layoutInfo.viewportSize.height
 
+    /** From the lowest to the highest, as the list gives its turns. */
     private val pieces: List<Piece>
         get() = state.layoutInfo.visibleItemsInfo.flatMap {
             piecesOf(it.offset, it.size, place, linesOf(it.index))
@@ -52,9 +53,9 @@ internal class TurnPlaces(private val state: LazyListState, private val linesOf:
         return pieces.map { it.foot }.minByOrNull(::abs) ?: 0
     }
 
-    override fun toNext() = pieces.filter { it.foot >= 0 }.minOfOrNull { it.foot } ?: 0
+    override fun toNext() = pieces.firstOrNull { it.foot >= 0 }?.foot ?: 0
 
-    override fun toLast() = pieces.filter { it.foot <= 0 }.maxOfOrNull { it.foot } ?: 0
+    override fun toLast() = pieces.lastOrNull { it.foot <= 0 }?.foot ?: 0
 
     /** Whether all of a turn shows, or enough of one that is taller than the place. */
     fun isShown(index: Int): Boolean {
@@ -70,8 +71,8 @@ internal class TurnPlaces(private val state: LazyListState, private val linesOf:
     fun shown(isMoving: Boolean): Piece {
         if (!isMoving) {
             val whole = pieces.filter { it.foot >= 0 && it.top <= place }
-            val foot = whole.minOfOrNull { it.foot } ?: 0
-            shownAtRest = Piece(foot, whole.maxOfOrNull { it.top } ?: place)
+            val foot = whole.firstOrNull()?.foot ?: 0
+            shownAtRest = Piece(foot, whole.lastOrNull()?.top ?: place)
         }
         return shownAtRest
     }

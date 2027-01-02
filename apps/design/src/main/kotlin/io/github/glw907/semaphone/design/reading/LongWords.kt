@@ -1,7 +1,5 @@
 package io.github.glw907.semaphone.design.reading
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,14 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.ParagraphGap
 import io.github.glw907.semaphone.design.frames.Stack
@@ -51,7 +47,7 @@ internal fun LongWords(paragraphs: List<String>, under: @Composable () -> Unit) 
     val space = spaceOverWords
     val scroll = rememberScrollState()
     val places = remember(scroll) { LinePlaces(scroll) }
-    val hiding by animateFloatAsState(if (scroll.isScrollInProgress) 0f else 1f, tween(Times.FADE))
+    val hiding by hidingAtRest(scroll.isScrollInProgress)
     val background = colors.background
     SettleWhenStopped(scroll) { places.toNearest() }
     Box(Modifier.fillMaxSize().padding(top = space)) {
@@ -69,11 +65,7 @@ internal fun LongWords(paragraphs: List<String>, under: @Composable () -> Unit) 
                 }.verticalScroll(scroll, flingBehavior = settling(places))
         ) {
             Stack(
-                Modifier.graphicsLayer {
-                    // Nothing outside a layer's shape can be tapped.
-                    clip = hiding == 1f && !places.isEndWhole()
-                    shape = NoShape
-                },
+                Modifier.untappableWhen { hiding == 1f && !places.isEndWhole() },
                 under
             )
         }

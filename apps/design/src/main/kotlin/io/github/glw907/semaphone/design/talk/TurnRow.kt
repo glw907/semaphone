@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -77,7 +78,7 @@ private fun TimeMark(text: String) {
         Modifier
             .fillMaxWidth()
             .padding(top = 14.dp, bottom = 6.dp)
-            .centered()
+            .wrapContentWidth()
             .padding(horizontal = PageMargin),
         colors.secondText,
         maxLines = 2
@@ -182,14 +183,6 @@ private fun Modifier.wideWhenWrapped(unwrapped: Dp) = layout { measurable, limit
     val hasWrapped = words.height > unwrapped.roundToPx() + HalfALine.roundToPx()
     val width = if (hasWrapped) limits.maxWidth else words.width
     layout(width, words.height) { words.place(0, 0) }
-}
-
-/** Puts something in the middle of all the width there is. */
-private fun Modifier.centered() = layout { measurable, limits ->
-    val content = measurable.measure(limits.copy(minWidth = 0))
-    layout(limits.maxWidth, content.height) {
-        content.place((limits.maxWidth - content.width) / 2, 0)
-    }
 }
 
 /**

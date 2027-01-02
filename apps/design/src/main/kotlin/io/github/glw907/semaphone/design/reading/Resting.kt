@@ -1,5 +1,7 @@
 package io.github.glw907.semaphone.design.reading
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -19,6 +22,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -81,6 +85,19 @@ internal fun settling(stops: Stops) = with(LocalDensity.current) {
             movement(part = 1f)
         )
     }
+}
+
+/**
+ * How far what isn't whole is faded out, from 0 while the page moves to 1 once it is at rest.
+ */
+@Composable
+internal fun hidingAtRest(isMoving: Boolean): State<Float> =
+    animateFloatAsState(if (isMoving) 0f else 1f, tween(Times.FADE))
+
+/** Keeps a finger off something that is faded out. */
+internal fun Modifier.untappableWhen(isHidden: () -> Boolean) = graphicsLayer {
+    clip = isHidden()
+    shape = NoShape
 }
 
 /** Clips a layer to nothing. Nothing outside a layer's shape can be tapped. */

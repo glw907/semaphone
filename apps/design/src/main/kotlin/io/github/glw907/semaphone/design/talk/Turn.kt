@@ -49,12 +49,15 @@ internal fun newTurns(old: List<Turn>, new: List<Turn>): Int {
     if (grown >= 0 && new.subList(0, old.size) == old) return grown
     // The caller can also have let go of the oldest turns, or read older ones from where it keeps
     // them.
-    val added = (0 until new.size).firstOrNull { old.endsAs(new.subList(0, new.size - it)) }
+    val added = (0 until new.size).firstOrNull { old.endsAs(new, without = it) }
     return added ?: grown.coerceAtLeast(0)
 }
 
-/** Whether two lists are the same from their ends back, for as long as both go on. */
-private fun List<Turn>.endsAs(other: List<Turn>): Boolean {
-    val both = minOf(size, other.size)
-    return both > 0 && takeLast(both) == other.takeLast(both)
+/**
+ * Whether this list and [other] are the same from their ends back, for as long as both go on, once
+ * [other] is [without] some of its last turns.
+ */
+private fun List<Turn>.endsAs(other: List<Turn>, without: Int): Boolean {
+    val both = minOf(size, other.size - without)
+    return both > 0 && (1..both).all { this[size - it] == other[other.size - without - it] }
 }

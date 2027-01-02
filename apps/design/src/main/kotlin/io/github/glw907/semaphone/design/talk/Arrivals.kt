@@ -54,7 +54,7 @@ internal class Arrivals(private var turns: List<Turn>, private val state: LazyLi
         val past = state.firstVisibleItemScrollOffset
         val isAtNewest = first == 0 && past == 0
         if (isAtNewest || isSliding || now.last().isMine) {
-            coming += added
+            coming = (coming + added).coerceAtMost(MOST_COMING)
             count++
             state.requestScrollToItem(coming)
         } else {
@@ -93,6 +93,9 @@ internal class Arrivals(private var turns: List<Turn>, private val state: LazyLi
 }
 
 private const val ANY_DISTANCE = 1_000_000f
+
+/** More turns than any page shows. Each one that comes up is laid out at once. */
+private const val MOST_COMING = 40
 
 private val Turn.isMine
     get() = when (this) {
