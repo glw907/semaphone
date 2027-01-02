@@ -9,7 +9,7 @@ def soft(name, right="", note=""):
 def part(y, n):
     """How far along something is. It is thinner than a slider, because a finger can't move it."""
     return f'<div class="fs" style="left:32px;right:32px;top:{y}px;height:2px;background:var(--hair)"><i style="display:block;width:{n}%;height:2px;background:var(--main)"></i></div>'
-def grid(keys, cols=3, top=230, high=104, size=44):
+def grid(keys, cols=3, top=292, high=104, size=44):
     return f'<div class="key" style="top:{top}px;grid-template-columns:repeat({cols},1fr);font:{size}px/{high}px Mincho">' + "".join(f'<a style="height:{high}px;{x}">{e(t)}</a>' for t, x in [(k, "") if isinstance(k, str) else k for k in keys]) + "</div>"
 def big(text, y=150, size=60):
     return f'<div class="big" style="top:{y}px;font-size:{size}px">{e(text)}</div>'
@@ -24,7 +24,7 @@ P["alarm"] = title("7:00 AM") + choices(group(row("Alarm", "On")), group(row("Ti
 def clock(name, time, half, says, kind="", save=""):
     """Picking a time. One word turns between AM and PM, and the line below says the same thing in words."""
     return (title(name) + big(time, 142) + f'<a class="fs" style="right:0;top:142px;width:110px;padding-right:32px;text-align:right;font:28px/76px Zen" data-half="1">{half}</a>'
-            + under(says, 228, kind) + grid([*"123456789", "", "0", ERASE], top=270) + (corner("Save", save) if save else ""))
+            + under(says, 228, kind) + grid([*"123456789", "", "0", ERASE]) + (corner("Save", save) if save else ""))
 P["time"] = clock("Time", "7:30", "AM", "In the morning", save="alarm")
 P["starts"] = clock("Starts", "9:30", "AM", "In the morning", save="newevent")
 P["ends"] = clock("Ends", "8:30", "AM", "That's before it starts.", "och")
@@ -62,7 +62,7 @@ P["photo"] = title("Sunday") + f'<div class="fs" style="left:0;right:0;top:142px
 P["delphoto"] = title("Delete this photo?", 2) + words("It goes from this phone. Copies you sent stay where they are.", ("It can't be undone.", "och")) + corner("Delete", "photos", "Cancel", "back")
 P["camera"] = f'<div class="fs" style="left:0;right:0;top:56px;height:{at(486, 450)}px;background:linear-gradient({TONES[4]},{TONES[1]})"></div>' + choices(group(row("Photo", "Chosen"), row("Video")), group(row("Facing you", "Off")), top=at(553, 517)) + corner("Take", "")
 P["playing"] = title("Slow River") + under("The Harbor Band", 112) + part(190, 38) + under("1:24", 204) + '<div class="sb" style="left:auto;right:32px;top:204px">3:41</div>' + choices(group(row("Skip this song"), row("Start it again")), group(row("Repeat", "Off"), row("Mix the order", "Off"), slide("Volume", 35)), top=270) + corner("Pause", "")
-P["sums"] = big("1,284.50", 92) + under("428 + 856.50", 176) + grid(["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+", ("Clear", "font:28px/104px Mincho"), "(", ")", ("Undo", "font:28px/104px Mincho;margin-left:-6px")], 4, 290)
+P["sums"] = big("1,284.50", 92) + under("428 + 856.50", 176) + grid(["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+", ("Clear", "font:28px/104px Mincho"), "(", ")", ("Undo", "font:28px/104px Mincho;margin-left:-6px")], 4)
 
 # Waiting, can't, and failed
 P["joining"] = title("Wi-Fi") + choices(group(row("Wi-Fi", "On")), group(row("Home", "Joining…")), group(row("Birch Street Cafe", bars=3, to="x"), row("Library", bars=2, to="x"), head="Nearby")) + corner("Add", "")
@@ -72,7 +72,9 @@ def pic(t): return f'<div class="t mine" style="width:220px;height:150px;border-
 P["chatfail"] = title("Anna") + talk(turn("", "Here's the ladder, it's the tall one", mine=True) + pic(TONES[1]) + when("Today at 2:40 PM") + turn("", "Your code is 482 913", "harbordental.example") + turn("", "On my way", mine=True) + '<div class="och" style="margin:-16px 0 10px;text-align:right;font:500 20px/30px Zen">Not sent</div>', ghost="Write")
 P["thistext"] = title("This text") + choices(group(row("Copy all of it"), row("Copy the code", "Copied", note="482 913"), row("Open the link", to="x", note="harbordental.example")), group(row("Delete this text", to="deltext")))
 P["notsent"] = title("Send it again?") + words("“On my way” didn't reach Anna. The phone had no signal.") + corner("Send", "chat", "Cancel", "back")
-P["pin"] = title("PIN") + big("● ● ●", 142).replace("60px", "28px").replace("top:142px", "top:118px;margin-left:-1.6px;font-family:Zen") + under("That's not it. Try again.", 196, "och") + grid([*"123456789", "", "0", ERASE], top=250) 
+P["pin"] = (title("PIN") + big("● ● ●", 142).replace("60px", "28px").replace("top:142px", "top:132px;margin-left:-1.6px;font-family:Zen")
+            + '<div class="fs" style="left:32px;right:32px;top:204px;height:2px;background:var(--faint)"></div>'
+            + under("That's not it. Try again.", 216, "och") + grid([*"123456789", "", "0", ERASE]))
 
 G2 = [("Clock", "Picking a time uses the same keypad as a call.", "clock=Clock;alarms=Alarms;alarm=An alarm;time=Picking a time;repeats=Choosing several;delalarm=Delete an alarm;alarmring=An alarm ringing;timer=A timer running"),
  ("Calendar and Notes", "One page picks a day, whether you’re looking or adding.", "calendar=Calendar;month=Choosing a day;event=An event;editevent=Edit an event;newevent=A form with something missing;ends=A time that can’t be right;eventlong=A long name;notes=Notes;note=Something long to read;noteedit=Writing something long;delnote=Delete a note"),

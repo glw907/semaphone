@@ -229,7 +229,7 @@ and Larger text makes it 72.
 | How far along something is | A line 2 thick from margin to margin, the done part in the main color. Thinner than a slider, because a finger can't move it |
 | Other person's message | Panel up to 292 wide, rounded by 12, hung 14 to the left so that its words meet the margin |
 | Your message | Up to 300 wide, against the right margin, with no panel |
-| Keypad | Three columns with 104 a row, starting at 230, or lower under a number or a time. The calculator has four columns. Words on it, such as Undo, are serif 28 |
+| Keypad | Three columns with 104 a row, starting at 292 on every page, by [Where a thumb reaches](#where-a-thumb-reaches). The calculator has four columns. Words on it, such as Undo, are serif 28 |
 | Chosen day | A wisteria circle 46 wide, with a line of 1.5. Today is underlined |
 | Small line on the first screen | Sans 20 in the main color, ending at the right margin on More's baseline. See [The first screen and More](#the-first-screen-and-more) |
 
@@ -293,6 +293,31 @@ advise putting important buttons at the top. We chose the bottom for a phone use
 judgment.
 
 Watch whether people find the corner word. If they miss it, the first fix is a longer word, such as "Write a message".
+
+## Where a thumb reaches
+
+Before you place anything that people tap often, or one key after another, check it against these numbers. They are in
+millimeters up from the foot of the phone, for a right thumb that doesn't shift its grip. A left thumb swaps the outer
+columns. They come from [a study that measured how far fingers reach](https://www.medien.informatik.uni-muenchen.de/pubdb/publications/pub/le2018fingersrange/le2018fingersrange.pdf)
+on a phone 152 tall and 76 wide. Ours is 152 by 73. We read them off its chart, so allow a millimeter or two.
+
+| Column | Lowest | Highest |
+| --- | --- | --- |
+| Left | 27 | 105 |
+| Middle | 23 | 123 |
+| Right | 36 | 125 |
+
+- The keypad starts at 292 on every page. Its rows are then 94, 77, 61, and 45 up, and every key has 9 or more to spare.
+  At 230, the 1 had 2 to spare. A low keypad, starting at 364, put the last key of the bottom row out of reach.
+- Leave as much to spare as the page allows. The chart is the average of 16 people aged 19 to 30, and a small hand
+  reaches less.
+- Keep an action that is rare and serious, such as Emergency, well clear of the keys.
+- The corner words are lower than the chart's range, about 21 up. They are tapped once, at the end, so a shift of grip
+  costs little there. The calculator's fifth row is about 29 up, so its right key is out of range too.
+
+The reach is evidence. We found no study of a keypad's height, so 292 is our judgment from it. Geoff asked whether a
+high keypad was good "from a usablity stadpoint" and had it moved everywhere (2027-01-02). Try it one-handed on the
+phone.
 
 ## The first screen and More
 
@@ -376,9 +401,9 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
 | A call coming in | Question page with the name at 60. Locked, a diamond on a line under the two words | [Ringing](mockups/phone-locked.png) |
 | An alarm ringing | Question page with the first screen's clock, and the day and date under it | [Clock](mockups/design-clock.png) |
-| Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
+| Type a name or password | Typed line under the title, which shows before anyone types, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
 | Find in a long list | Typed line at the top of the list, in Call, Write, and Contacts | [Typing](mockups/design-typing.png) |
-| Enter a number, a PIN, or a sum | Keypad | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
+| Enter a number, a PIN, or a sum | Keypad. A PIN page has a line where the PIN goes, 2 thick, so that the page isn't blank before anyone types | [Typing](mockups/design-typing.png), [Clock](mockups/design-clock.png) |
 | Pick a time | Keypad under the time, with one word, AM or PM, that turns to the other when tapped | [Clock](mockups/design-clock.png) |
 | Fill in several things | Page of choices. A new thing has "Save" in the corner. Changes to an old one take effect line by line. A mistake gets an ochre note on its line | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
 | Pick or look at a day | Month page, which scrolls through the months | [Calendar and Notes](mockups/design-calendar-and-notes.png) |
@@ -628,6 +653,7 @@ to be used less, so the fit to Semaphone is our judgment.
 | No suggestions above the keys | In [37,000 people's typing](https://userinterfaces.aalto.fi/typing37k), suggestions went with slower typing and autocorrection with faster. Autocorrection stays on |
 | "On" and "Off" in place of a switch | Words were [read right 93 percent of the time, and a drawn switch 98](https://doi.org/10.1177/00187208261504219). We accept the small loss |
 | 20 as the smallest text | On a Pixel 8a it is larger than the [smallest size read at full speed](https://pmc.ncbi.nlm.nih.gov/articles/PMC4961000) by the average healthy eye at 81. Larger text is for eyes that need more |
+| Every keypad starts at 292 | A thumb [reaches all its keys there](https://www.medien.informatik.uni-muenchen.de/pubdb/publications/pub/le2018fingersrange/le2018fingersrange.pdf) without a new grip. The height itself is our judgment |
 | A plain corner word | The weakest point. Plain controls [can be missed](https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/), and Google's tests of its own design found [bolder buttons faster](https://design.google/library/expressive-material-design-google-research). Watch someone new use it |
 | A list moves under the finger like any other, and hides a cut-off entry only at rest | Our judgment. We found no study of entries that appear whole. Pages that take over scrolling [left testers at least mildly disoriented](https://www.nngroup.com/articles/scrolljacking-101/). A cut-off entry [tells people there is more](https://www.nngroup.com/articles/principle-closure/), and at rest our arrow does that |
 | Question pages before deleting | They are for [rare, serious steps](https://www.nngroup.com/articles/confirmation-dialog/), so nothing ordinary gets one |
@@ -661,10 +687,17 @@ New apps will bring cases these rules don't cover. Geoff expects the rules to im
 4. A new component gets a row in Components, a drawing, and its reason. First check that two existing ones can't do it.
 5. Geoff decides what it looks like. Until he has, write "proposed" beside the rule. Quote his ruling with its date.
 6. When he turns something down, add a row below, so that nobody offers it again.
+7. When the work teaches something about ease of use, write it here as a rule with its evidence, and build it into the
+   part. "Improving the parts" in `docs/code-rules.md` says how.
 
 Settle a question of use with a study or a common habit, never with what one person's phone holds. Say which parts are
 evidence and which are judgment. Where beauty and ease of use pull apart, ease of use wins (Geoff, 2026-12-31:
 "Ulimately usablity should trump beauty, but it would be ideal to have both.").
+
+| Turned down on 2027-01-02 | Why |
+| --- | --- |
+| A keypad near the top of the page, to match the page beside it | Hard to reach with one thumb |
+| A PIN page with nothing between its title and its keys | "It looks unfinished somehow" |
 
 | Turned down on 2026-12-31 | Why |
 | --- | --- |

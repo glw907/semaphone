@@ -281,7 +281,7 @@ b{font-weight:500}.li,.ch{position:absolute;left:0;right:0}.li,.cv{overflow-y:au
 .t.mine{background:none;margin-left:auto;padding:0}.when{font:20px/30px Mincho;color:var(--second);text-align:center;margin:4px 0 16px}
 .ms{position:absolute;left:32px;width:250px;min-height:40px;font:23px/36px Zen;border-bottom:1px solid var(--thin);white-space:nowrap}.ms.wide{width:347px}
 .sb{position:absolute;left:32px;max-width:347px;font:20px/30px Zen;color:var(--second)}.big{position:absolute;left:32px;font:60px/76px Mincho;white-space:nowrap}
-.nt.och,.tn.och,.sb.och,.wo .och{font-weight:500}.fs{position:absolute;white-space:nowrap}.ap{font:48px/72px Mincho}.key{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);left:20px;right:20px;top:230px;text-align:center;font:44px/104px Mincho}
+.nt.och,.tn.och,.sb.och,.wo .och{font-weight:500}.fs{position:absolute;white-space:nowrap}.ap{font:48px/72px Mincho}.key{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);left:20px;right:20px;top:292px;text-align:center;font:44px/104px Mincho}
 """
 
 # Larger text: everything grows by a fifth except titles, app names, the clock, keys, and corner words.

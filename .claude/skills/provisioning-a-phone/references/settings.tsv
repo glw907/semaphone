@@ -12,6 +12,7 @@ android	system	keyboard_vibration_enabled	0	source	No keyboard vibration
 android	secure	charging_vibration_enabled	0	source	No charging vibration
 android	system	notification_vibration_intensity	0	source	No notification vibration
 lineage	system	increasing_ring	1	source	Ringtone starts quietly and gets louder
+android	secure	volume_hush_gesture	0	source	Pressing Power and Volume Up together does not silence the ringer. Geoff, 2027-01-01. On the first phone it had set the ringer to vibrate, and nothing turned it back on
 android	global	heads_up_notifications_enabled	1	source	Must stay on: off also hides the incoming call pop-up
 android	secure	notification_badging	0	source	No badge dots
 android	secure	notification_bubbles	0	source	No chat bubbles
