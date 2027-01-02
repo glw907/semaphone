@@ -3,6 +3,8 @@
 Initiative: none. No Semaphone record exists in `~/Projects/initiatives`.
 Status: approved 2027-01-01 (Geoff: "approved.")
 Merge rule: deviation
+Amended: 2027-01-02, on Geoff's "yes" to raising the `example` picture limit from 20 to 40 in the spec.
+  Claim 3 of `example` now says `8 to 40`, because two pictures of every state come to more than 20.
 
 ## Intent
 
