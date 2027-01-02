@@ -6,8 +6,9 @@
   lists the apps seen working.
 - Semaphone is built for the current LineageOS only, which is 24.0. Stock Android doesn't matter here. Before you say what
   a phone does, can do, or looks like, or plan a change to it, read LineageOS's source or the phone itself. The source is
-  on this computer, and the `reading-lineageos` skill finds and updates it. In chat, say LineageOS, never Android, for
-  the phone's software. It has its own apps, themes, and settings, and plain `settings get` misses those settings: use
+  on this computer, in `~/.cache/lineage-source`, one folder for each repo. The `reading-lineageos` skill updates it and
+  says where things are, and an agent without skills searches the folder. In chat, say LineageOS, never Android, for the
+  phone's software. It has its own apps, themes, and settings, and plain `settings get` misses those settings: use
   `settings --lineage get`.
 - Read `docs/STATUS.md` first, then `docs/phone-software-notes.md`, which holds Geoff's rulings on the software.
 - `trial/` is throwaway. Nothing in it is model code.

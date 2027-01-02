@@ -22,6 +22,13 @@ what was found, in a `Parts:` line, and the gate refuses an app change without i
 that section, and so does the spec of any new app. In a sitting, ask of each thing that feels wrong whether the fault is in
 a part. If it is, mend the part.
 
+## Reviewers and LineageOS's source
+
+A reviewer can't load skills. So every brief for a reviewer names `~/.cache/lineage-source`, where each of LineageOS's
+repos is one folder, and the file `.claude/skills/reading-lineageos/SKILL.md`, which says where things are. It asks the
+reviewer to check there each claim about LineageOS that the change rests on, in code, comments, and records, and to
+report a wrong one with its file and line. Run `bash scripts/lineage-source.sh` before the review.
+
 ## Task sessions and phones
 
 A task session has `CLAUDE_TASK_SESSION=1` in its environment. It has no phone, no secret, and nobody to ask.
