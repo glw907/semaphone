@@ -4,14 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
-import io.github.glw907.semaphone.design.ChoiceGroup
-import io.github.glw907.semaphone.design.DateStyle
-import io.github.glw907.semaphone.design.EdgeText
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.SettingsPage
-import io.github.glw907.semaphone.design.TapRow
-import io.github.glw907.semaphone.design.UnderDateHeight
-import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.frames.PlainPage
+import io.github.glw907.semaphone.design.lists.EmptySentence
+import io.github.glw907.semaphone.design.lists.ListPage
+import io.github.glw907.semaphone.design.lists.OnOffListLine
+import io.github.glw907.semaphone.design.lists.OneLine
 import io.github.glw907.semaphone.design.stack.PageStack
 import io.github.glw907.semaphone.design.stack.rememberPageStack
 import kotlinx.serialization.Serializable
@@ -20,26 +18,35 @@ import kotlinx.serialization.Serializable
 internal data object IndexKey : NavKey
 
 @Serializable
+internal data object LookKey : NavKey
+
+@Serializable
 internal data class GroupKey(val group: PartGroup) : NavKey
 
 /** @param name the page's [CatalogPage.name]. */
 @Serializable
 internal data class PageKey(val group: PartGroup, val name: String) : NavKey
 
-/** The index of the groups, each group's list of its pages, and the pages. */
+/**
+ * The index of the groups, each group's list of its pages, the pages, and "Look".
+ *
+ * @param look what the catalog is drawn in now.
+ * @param onLook is given the look to draw in instead.
+ */
 @Composable
-fun CatalogScreen(modifier: Modifier = Modifier) {
+fun CatalogScreen(look: Look, onLook: (Look) -> Unit, modifier: Modifier = Modifier) {
     val stack = rememberPageStack(IndexKey)
     PageStack(stack, modifier) { key ->
         when (key) {
-            IndexKey -> Index(onOpen = { stack.add(GroupKey(it)) })
+            IndexKey ->
+                Index(
+                    onOpen = { stack.add(GroupKey(it)) },
+                    onOpenLook = { stack.add(LookKey) }
+                )
 
-            is GroupKey ->
-                NamesPage(key.group.name) {
-                    for (shown in key.group.pages) {
-                        NameLine(shown.name, onOpen = { stack.add(PageKey(key.group, shown.name)) })
-                    }
-                }
+            LookKey -> LookPage(look, onLook)
+
+            is GroupKey -> Group(key.group, onOpen = { stack.add(PageKey(key.group, it)) })
 
             is PageKey ->
                 key.group.pages
@@ -52,33 +59,54 @@ fun CatalogScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Index(onOpen: (PartGroup) -> Unit) = NamesPage("Catalog") {
-    for (group in PartGroup.entries) NameLine(group.name, onOpen = { onOpen(group) })
+private fun Index(onOpen: (PartGroup) -> Unit, onOpenLook: () -> Unit) = ListPage("Catalog") {
+    entry { OneLine("Look", onTap = onOpenLook) }
+    entries(PartGroup.entries, key = { it.name }) { OneLine(it.name, onTap = { onOpen(it) }) }
 }
 
-/** A page of [NameLine]s. */
 @Composable
-private fun NamesPage(title: String, lines: @Composable () -> Unit) = SettingsPage(title) {
-    // The only part that groups lines with no gap. With no choice in it, a screen reader hears
-    // plain buttons.
-    ChoiceGroup { lines() }
-}
-
-/**
- * A stand-in until `design` has a plain list, so don't copy it. It is the lowest line that is easy
- * to tap, because the index has 14 and the page doesn't scroll.
- */
-@Composable
-private fun NameLine(name: String, onOpen: () -> Unit) =
-    TapRow(UnderDateHeight, "open", onTap = onOpen) {
-        // The one sans style that an app can use and that fits the line.
-        EdgeText(name, DateStyle, colors.mainText)
+private fun Group(group: PartGroup, onOpen: (String) -> Unit) {
+    if (group.pages.isEmpty()) {
+        PlainPage(group.name) { EmptySentence("No pages yet.") }
+        return
     }
+    ListPage(group.name) {
+        entries(group.pages, key = { it.name }) { OneLine(it.name, onTap = { onOpen(it.name) }) }
+    }
+}
+
+@Composable
+private fun LookPage(look: Look, onLook: (Look) -> Unit) = ListPage("Look") {
+    entry {
+        OnOffListLine("Dark", look.dark, onTap = { onLook(look.copy(dark = !look.dark)) })
+    }
+    entry {
+        OnOffListLine(
+            "Larger text",
+            look.larger,
+            onTap = { onLook(look.copy(larger = !look.larger)) }
+        )
+    }
+}
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun IndexPreview() = PreviewPage(dark = false) { Index(onOpen = {}) }
+internal fun IndexPreview() = PreviewPage(dark = false) { Index(onOpen = {}, onOpenLook = {}) }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun IndexNightPreview() = PreviewPage(dark = true) { Index(onOpen = {}) }
+internal fun IndexNightPreview() = PreviewPage(dark = true, larger = true) {
+    Index(onOpen = {}, onOpenLook = {})
+}
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+internal fun LookPreview() = PreviewPage(dark = false) {
+    LookPage(Look(dark = false, larger = false), onLook = {})
+}
+
+@Preview(widthDp = 411, heightDp = 914)
+@Composable
+internal fun LookNightPreview() = PreviewPage(dark = true, larger = true) {
+    LookPage(Look(dark = true, larger = true), onLook = {})
+}
