@@ -161,7 +161,7 @@ private fun Ghost(words: String, style: TextStyle, besideCursor: Boolean, isSpok
 
 /**
  * The field's state, which starts with [text]. A secret one isn't saved with the page's state,
- * because that could write a password to the phone's storage. What keeps it is up to the caller.
+ * because LineageOS holds that outside the app. What keeps it is up to the caller.
  */
 @Composable
 private fun rememberTyped(text: String, secret: Boolean): TextFieldState =

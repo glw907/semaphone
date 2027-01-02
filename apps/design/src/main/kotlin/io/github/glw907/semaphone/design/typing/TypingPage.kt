@@ -24,7 +24,7 @@ import io.github.glw907.semaphone.design.frames.PlainPage
  * ```
  *
  * The caller keeps the words, as with a [TypedLine]. A space counts as something typed, so an app
- * that needs a name checks for one at the tap.
+ * that needs a name checks at the tap that there is more than spaces.
  *
  * @param yes the word at the bottom right, such as "Save". After a tap, give it as a gray waiting
  * one, such as "Sending…". When that fails, give the first word back with a [note] of the mistake.

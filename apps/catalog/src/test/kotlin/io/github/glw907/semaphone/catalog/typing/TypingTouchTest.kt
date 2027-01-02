@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -154,6 +156,19 @@ class TypingTouchTest {
         compose.waitForIdle()
         assertEquals("", typed())
         assertEquals("", text)
+    }
+
+    @Test
+    fun aSecretIsNotSavedWithThePage() {
+        var kept: SaveableStateRegistry? = null
+        show {
+            kept = LocalSaveableStateRegistry.current
+            var text by remember { mutableStateOf("") }
+            TypedLine(text, { text = it }, secret = true)
+        }
+        type("blueberry7")
+        val saved = compose.runOnUiThread { kept!!.performSave() }
+        assertFalse("blueberry7" in saved.toString())
     }
 
     @Test
