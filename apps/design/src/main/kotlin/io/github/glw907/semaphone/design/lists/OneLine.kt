@@ -116,8 +116,8 @@ private fun NameLine(
 
 /**
  * Centers text of this [line] height in a line of [row], with [line] more for each line it wraps
- * onto. The height is rounded once, and down. Rounding up leaves a page of lines no room for the last
- * one, and padding would round its two sides and the text up.
+ * onto. The height is rounded once, and down. Rounding up leaves a page of lines no room for the
+ * last one, and padding would round its two sides and the text up.
  */
 private fun Modifier.inRow(row: Dp, line: Dp) = layout { measurable, constraints ->
     val text = measurable.measure(constraints)

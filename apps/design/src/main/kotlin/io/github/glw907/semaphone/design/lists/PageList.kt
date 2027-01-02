@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -27,6 +28,9 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.getScrollViewportLength
+import androidx.compose.ui.semantics.scrollBy
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -38,6 +42,7 @@ import io.github.glw907.semaphone.design.Times
 import io.github.glw907.semaphone.design.colors
 import io.github.glw907.semaphone.design.frames.MoreArrow
 import io.github.glw907.semaphone.design.movement
+import kotlinx.coroutines.launch
 
 /**
  * A list that fills the space it is given, with a thin line between its entries. A finger moves it
@@ -73,7 +78,7 @@ fun PageList(
         }
     Box(modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize().readByPages(state),
             state.entries,
             contentPadding = PaddingValues(bottom = room),
             flingBehavior = settling
@@ -91,6 +96,22 @@ fun PageList(
                     .absoluteOffset(ArrowLeft, DownGap)
                     .absoluteOffset { IntOffset(0, state.wholeEntries().foot) }
             )
+        }
+    }
+}
+
+/**
+ * Lets a screen reader scroll the list. The list's default counts the room after its last entry out
+ * of the distance, which can turn it around, and stops with an entry cut off.
+ */
+@Composable
+private fun Modifier.readByPages(state: PageListState): Modifier {
+    val scope = rememberCoroutineScope()
+    return semantics {
+        getScrollViewportLength { state.listHeight().toFloat() }
+        scrollBy { _, distance ->
+            scope.launch { state.turnBy(distance) }
+            true
         }
     }
 }
@@ -142,8 +163,9 @@ private fun Entry(
             .graphicsLayer {
                 val isWhole = index in state.wholeEntries()
                 alpha = if (isWhole) 1f else moving()
-                // Nothing outside a layer's shape can be tapped.
-                clip = !isWhole && !state.isMoving
+                // Nothing outside a layer's shape can be tapped. An empty shape also hides the
+                // entry, so it waits for the end of the fade.
+                clip = !isWhole && !state.isMoving && moving() == 0f
                 shape = NoShape
             }.drawBehind {
                 if (index == 0) return@drawBehind

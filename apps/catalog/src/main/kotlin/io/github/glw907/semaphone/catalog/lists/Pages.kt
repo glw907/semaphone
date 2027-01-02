@@ -49,7 +49,7 @@ internal fun EmptyList() = PlainPage("Blocked") { EmptySentence("Nobody is block
 private val AlarmTimes = (5..11).flatMap { listOf("$it:00 AM", "$it:30 AM") }
 
 // Some names wrap, so that a whole number of entries never fills the list exactly.
-private val Tones =
+internal val Tones =
     listOf(
         "Bell",
         "Brook",

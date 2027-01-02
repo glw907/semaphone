@@ -1,14 +1,19 @@
 package io.github.glw907.semaphone.catalog.lists
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -22,6 +27,7 @@ import io.github.glw907.semaphone.design.lists.rememberPageListState
 import io.github.glw907.semaphone.design.stack.PageStack
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -166,6 +172,83 @@ class ListsTouchTest {
         assertEquals(4, heights.size)
         assertTrue("$heights", heights.all { it >= 48f })
     }
+
+    /** Whether the twelfth name shows. Its capital starts at 856, and the list ends at 862. */
+    private fun hasInkInTwelfthLine(): Boolean = compose.runOnUiThread {
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val density = compose.density.density
+        val row = (858 * density).toInt()
+        val plain = bitmap.getPixel(0, row)
+        (row..row + 1).any { y ->
+            (0 until (200 * density).toInt()).any { x -> bitmap.getPixel(x, y) != plain }
+        }
+    }
+
+    @Test
+    fun anEntryThatIsCutOffFadesOutOnceTheListStops() {
+        show { Counted() }
+        assertFalse("before", hasInkInTwelfthLine())
+        compose.mainClock.autoAdvance = false
+        val root = compose.onRoot()
+        root.performTouchInput {
+            down(at(200, 700))
+            moveBy(Offset(0f, -60f))
+        }
+        compose.mainClock.advanceTimeBy(300)
+        assertTrue("while it moves", hasInkInTwelfthLine())
+        root.performTouchInput {
+            moveBy(Offset(0f, 60f))
+            up()
+        }
+        // The list is back where it was, and stops at once or nearly.
+        compose.mainClock.advanceTimeBy(80)
+        assertTrue("half way through the fade", hasInkInTwelfthLine())
+        compose.mainClock.advanceTimeBy(700)
+        assertFalse("after it", hasInkInTwelfthLine())
+    }
+
+    /** Asks the list to scroll, as a screen reader does, and says whether it could. */
+    private fun scrollByReader(action: Int): Boolean {
+        val list = compose.onNode(hasScrollAction()).fetchSemanticsNode()
+        val done = compose.runOnUiThread {
+            val view = (list.root as ViewRootForTest).view
+            view.accessibilityNodeProvider.performAction(list.id, action, null)
+        }
+        compose.waitForIdle()
+        return done
+    }
+
+    private fun wholeNames(larger: Boolean) = lines()
+        .filter { it.top() > (if (larger) 133.5f else 139.5f) && it.top() + it.height() <= 862f }
+        .map { it.spokenLines().single().substringBefore(",") }
+
+    private fun assertReaderReachesEverything(larger: Boolean) {
+        show(larger) { LongList(firstEntry = 0) }
+        val pages = mutableListOf(wholeNames(larger))
+        while (scrollByReader(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) {
+            assertEquals(wholeNames(larger).first(), entryAtTop(larger))
+            pages += wholeNames(larger)
+            check(pages.size < 20) { "The list never ends: $pages" }
+        }
+        assertEquals("$pages", Tones, pages.flatten().distinct())
+        val back = mutableListOf(wholeNames(larger))
+        while (scrollByReader(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
+            assertEquals(wholeNames(larger).first(), entryAtTop(larger))
+            back += wholeNames(larger)
+            check(back.size < 20) { "The list never begins: $back" }
+        }
+        assertEquals("Bell", entryAtTop(larger))
+        assertEquals("$back", Tones.toSet(), back.flatten().toSet())
+    }
+
+    @Test
+    fun aScreenReaderCanScrollToEveryEntry() = assertReaderReachesEverything(larger = false)
+
+    @Test
+    fun aScreenReaderCanScrollToEveryEntryWithLargerText() =
+        assertReaderReachesEverything(larger = true)
 
     private fun assertKeepsItsPlace(swipes: Int) {
         val stack = mutableStateListOf("List")

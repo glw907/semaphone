@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.design.lists
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
@@ -11,8 +12,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import io.github.glw907.semaphone.design.movement
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 
 /**
  * Where a [PageList] is. Keep it with [rememberPageListState], so that the list is at the same
@@ -58,7 +62,31 @@ class PageListState internal constructor(internal val entries: LazyListState) {
     internal suspend fun keepFilled() =
         snapshotFlow { !isMoving && roomAfterLast == null && isLastShown() }
             .filter { it }
-            .collect { fillFoot() }
+            .collect {
+                try {
+                    fillFoot()
+                } catch (_: CancellationException) {
+                    // A finger that takes hold of the list stops this fill, but not the next one.
+                    currentCoroutineContext().ensureActive()
+                }
+            }
+
+    /**
+     * Scrolls by about [distance] pixels, down when it is over 0, and stops with an entry's top at
+     * the list's top. A [distance] of the list's height passes over no entry. Going down, the one
+     * cut off at the foot comes to the top. Going up, one cut off at the top is left for next time.
+     */
+    internal suspend fun turnBy(distance: Float) {
+        if (distance > 0) {
+            val tops = entries.layoutInfo.places().map { it.top }.filter { it > 0 }
+            val top = tops.lastOrNull { it <= distance } ?: tops.firstOrNull() ?: return
+            entries.animateScrollBy(top.toFloat(), movement(part = 1f))
+        } else {
+            entries.animateScrollBy(distance, movement(part = 1f))
+            val top = entries.layoutInfo.places().firstOrNull { it.top >= 0 }?.top ?: return
+            entries.animateScrollBy(top.toFloat(), movement(part = 1f))
+        }
+    }
 
     private fun lastShown() = entries.layoutInfo.visibleItemsInfo.lastOrNull()?.place()
 
@@ -67,18 +95,16 @@ class PageListState internal constructor(internal val entries: LazyListState) {
     private suspend fun fillFoot() {
         val last = lastShown() ?: return
         entries.scrollBy((last.foot - listHeight()).toFloat())
+        // Asking for the room makes the list learn the heights just laid out. An entry that is now
+        // cut off at the top goes, and the room to do that is still there.
         val first = entries.layoutInfo.places().first()
-        if (first.top == 0) return
-        // The list now ends at its foot, with an entry cut off at its top. That entry can go once
-        // the list is laid out with the room after its last one.
-        snapshotFlow { entries.layoutInfo.afterContentPadding == roomAfterLast }.first { it }
-        entries.scrollToItem(first.index + 1)
+        if (roomAfterLast != null && first.top < 0) entries.scrollToItem(first.index + 1)
     }
 
     private fun isLastOfAll(place: EntryPlace) =
         place.index == entries.layoutInfo.totalItemsCount - 1
 
-    private fun listHeight() = entries.layoutInfo.viewportSize.height
+    internal fun listHeight() = entries.layoutInfo.viewportSize.height
 }
 
 /**
