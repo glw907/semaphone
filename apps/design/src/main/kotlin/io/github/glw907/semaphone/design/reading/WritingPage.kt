@@ -15,10 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -44,6 +42,9 @@ import kotlin.math.roundToInt
  * A page to write something long on, such as a note. It opens ready to type, with the cursor after
  * the last word. The first line is where [TextPage] has it, and the words end above the corner word
  * and the keyboard. When there are more, they scroll.
+ *
+ * Two paragraphs are a whole blank line apart, where [TextPage] has them 20 apart. A field gives a
+ * smaller gap only by drawing more empty lines, or a tiny cursor at the end of a paragraph.
  *
  * ```
  * var text by rememberSaveable { mutableStateOf(note.text) }
@@ -112,25 +113,46 @@ private fun WritingPlace(text: String, onType: (String) -> Unit) {
 
 /**
  * Tells the caller what is typed, and takes in a [text] that the caller changes itself. The field
- * can be a letter ahead of [text], so a [text] that only repeats what the caller was told is left.
+ * can be some letters ahead of [text], so a [text] that only repeats what was typed is left.
  */
 @Composable
 private fun KeepInStep(typed: TextFieldState, text: String, onType: (String) -> Unit) {
     val currentOnType by rememberUpdatedState(onType)
-    var told by remember { mutableStateOf(text) }
+    val told = remember { ToldWords(text) }
     LaunchedEffect(text) {
-        if (text != told) {
-            told = text
-            typed.setTextAndPlaceCursorAtEnd(text)
-        }
+        if (told.isNew(text)) typed.setTextAndPlaceCursorAtEnd(text)
     }
     LaunchedEffect(typed) {
         snapshotFlow { typed.text.toString() }.collect { words ->
-            if (words != told) {
-                told = words
-                currentOnType(words)
-            }
+            if (told.tell(words)) currentOnType(words)
         }
+    }
+}
+
+/**
+ * The words that a caller has, then those it was told since and hasn't given back, oldest first. A
+ * caller that saves the words first gives them back late, when more has been typed.
+ */
+internal class ToldWords(text: String) {
+    private val told = mutableListOf(text)
+
+    /** Takes in the words now in the field. True when the caller must be told of them. */
+    fun tell(words: String): Boolean {
+        if (words == told.last()) return false
+        told += words
+        return true
+    }
+
+    /** Takes in the caller's [text]. True when it is the caller's change, and the field needs it. */
+    fun isNew(text: String): Boolean {
+        val back = told.indexOf(text)
+        if (back >= 0) {
+            told.subList(0, back).clear()
+            return false
+        }
+        told.clear()
+        told += text
+        return true
     }
 }
 

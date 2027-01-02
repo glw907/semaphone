@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
@@ -67,6 +68,7 @@ internal fun LongWords(paragraphs: List<String>, under: @Composable () -> Unit) 
         WordsInLines(
             paragraphs,
             style,
+            space,
             places,
             Modifier
                 .fillMaxSize()
@@ -77,12 +79,11 @@ internal fun LongWords(paragraphs: List<String>, under: @Composable () -> Unit) 
                 }.verticalScroll(scroll, flingBehavior = settling(places))
         ) {
             Stack(
-                Modifier
-                    .graphicsLayer {
-                        // Nothing outside a layer's shape can be tapped.
-                        clip = hiding == 1f && !places.isEndWhole()
-                        shape = NoShape
-                    }.padding(top = space),
+                Modifier.graphicsLayer {
+                    // Nothing outside a layer's shape can be tapped.
+                    clip = hiding == 1f && !places.isEndWhole()
+                    shape = NoShape
+                },
                 under
             )
         }
@@ -90,11 +91,15 @@ internal fun LongWords(paragraphs: List<String>, under: @Composable () -> Unit) 
     }
 }
 
-/** Lays out the paragraphs with [under] after them, and tells [places] where each line is. */
+/**
+ * Lays out the paragraphs with [under] after them, [space] lower, and tells [places] where each
+ * line is. An empty [under] takes no space, so that text that fits has nowhere to scroll.
+ */
 @Composable
 private fun WordsInLines(
     paragraphs: List<String>,
     style: TextStyle,
+    space: Dp,
     places: LinePlaces,
     modifier: Modifier = Modifier,
     under: @Composable () -> Unit
@@ -126,9 +131,11 @@ private fun WordsInLines(
                 top
             }
         val end = after.map { it.measure(free) }
-        val endTop = lines.lastOrNull()?.foot ?: 0
         val endHeight = end.sumOf { it.height }
-        places.update(lines + LinePlace(endTop, endTop + endHeight), limits.minHeight)
+        val foot = lines.lastOrNull()?.foot ?: 0
+        val endTop = foot + space.roundToPx()
+        if (endHeight > 0) lines += LinePlace(foot, endTop + endHeight)
+        places.update(lines, limits.minHeight)
         layout(limits.maxWidth, places.lastStop() + limits.minHeight) {
             for ((paragraph, top) in placed) paragraph.place(0, top)
             end.forEach { it.place(0, endTop) }
@@ -178,7 +185,7 @@ internal class LinePlaces(private val scroll: ScrollState) {
 
     private val stops get() = stops(lines, height)
 
-    /** Takes in the lines, with what comes after the text as the last, and the place's [height]. */
+    /** Takes in the lines, with anything after the text as the last, and the place's [height]. */
     fun update(lines: List<LinePlace>, height: Int) {
         this.lines = lines
         this.height = height

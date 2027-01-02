@@ -27,8 +27,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.OpeningLine
@@ -225,6 +227,19 @@ class ReadingTouchTest {
         assertEquals(0, taps)
     }
 
+    @Test
+    fun aTextThatFitsHasNowhereToScroll() {
+        // Nineteen lines and a space are 1858 pixels high, in a place of 1862.
+        val paragraphs =
+            listOf(10, 9).map { lines -> List(lines) { "Line" }.joinToString("\n") }
+        show { TextPage("Lines", paragraphs) }
+        val range = compose
+            .onNode(hasScrollAction())
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals(0f, range.maxValue())
+    }
+
     private fun under() = compose.onNodeWithText("Under", substring = true).fetchSemanticsNode()
 
     private fun typed() = compose
@@ -249,6 +264,29 @@ class ReadingTouchTest {
         text = "Three gallons"
         compose.waitForIdle()
         assertEquals("Three gallons", typed())
+    }
+
+    @Test
+    fun wordsThatComeBackLateLeaveTheTyping() {
+        var text by mutableStateOf("Paint")
+        val heard = mutableListOf<String>()
+        show { WritingPage("Paint", text, { heard += it }, Corner("Save", onTap = {})) }
+        val field = compose.onNode(hasSetTextAction())
+        field.performTextInputSelection(TextRange.Zero)
+        for (letter in listOf("a", "b", "c")) {
+            field.performTextInput(letter)
+            compose.waitForIdle()
+            // The first words come back when the second are typed already.
+            if (heard.size == 2) text = heard[0]
+            compose.waitForIdle()
+        }
+        assertEquals("abcPaint", typed())
+        for (words in heard.toList()) {
+            text = words
+            compose.waitForIdle()
+            assertEquals("abcPaint", typed())
+        }
+        assertEquals(listOf("aPaint", "abPaint", "abcPaint"), heard)
     }
 
     @Test
