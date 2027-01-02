@@ -36,8 +36,9 @@ import io.github.glw907.semaphone.design.frames.PlainPage
  *
  * @param sentence a fact about the whole page, in gray under the title.
  * @param onTitle opens the page that the title names.
- * @param yes the word at the bottom right, such as "Save". On a form it always shows. Tapped too
- * soon, it gives [LineStatus.Failed] to the line that needs something, and the page scrolls there.
+ * @param yes the word at the bottom right, such as "Add". On a form it is "Save" and always shows.
+ * Tapped too soon, "Save" gives [LineStatus.Failed] to the line that needs something, and the page
+ * scrolls there.
  * @param no the word at the bottom left. It is only ever "Cancel", "Keep", "Decline", or "Undo".
  */
 @Composable
@@ -54,7 +55,8 @@ fun ChoicesPage(
     val countedYes =
         yes?.copy(
             onTap = {
-                tries++
+                // Any other word has nothing to do with a line that failed before it.
+                if (yes.word == FORM_WORD) tries++
                 yes.onTap()
             }
         )
@@ -94,6 +96,9 @@ fun ChoicesPage(
 private fun Modifier.drawnWhile(isShown: () -> Boolean) = drawWithContent {
     if (isShown()) drawContent()
 }
+
+/** The word that the design rules give every form. */
+private const val FORM_WORD = "Save"
 
 /** The same as the `Gap` in a `Stack`. */
 private val SpaceBetweenGroups = 46.dp

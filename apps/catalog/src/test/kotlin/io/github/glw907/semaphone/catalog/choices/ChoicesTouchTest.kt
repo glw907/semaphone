@@ -415,6 +415,27 @@ class ChoicesTouchTest {
         swipeUp(startY = at(0, 700).y, endY = at(0, 300).y)
     }
 
+    @Test
+    fun aWordThatIsntSaveLeavesAPageWithAFailedLineStill() {
+        compose.setContent {
+            PreviewPage(dark = false) {
+                ChoicesPage("Wi-Fi", yes = Corner("Add", onTap)) {
+                    Group {
+                        OpenLine("Home", onTap, status = LineStatus.Failed("Couldn't connect."))
+                        repeat(20) { OpenLine("Library $it", onTap) }
+                    }
+                }
+            }
+        }
+        touch { swipeUp(startY = at(0, 700).y, endY = at(0, 150).y) }
+        val before = compose.onNodeWithText("Library 12").getUnclippedBoundsInRoot().top
+        touch { click(at(345, 812)) }
+        assertEquals(1, taps)
+        val after = compose.onNodeWithText("Library 12").getUnclippedBoundsInRoot().top
+        assertEquals(before.value, after.value, 0.5f)
+        compose.onNodeWithText("Home").assertIsNotDisplayed()
+    }
+
     /** Changes a line's status, and reads the darkest of a place before, during, and after. */
     private fun assertFadesIn(status: LineStatus, x: IntRange, y: IntRange) {
         var shown by mutableStateOf<LineStatus>(LineStatus.None)
