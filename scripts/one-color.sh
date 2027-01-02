@@ -9,7 +9,8 @@ set -euo pipefail
 # first picture that differs, so about half of a module's pictures is the most to expect.
 #
 # Nothing in the checkout changes. The run builds every app again, which takes
-# minutes, so this is no leg of the gate.
+# minutes, so this is no leg of the gate. Run the gate first: a saved picture that
+# was already out of date would count here as one that the color changed.
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # /tmp is in memory on Fedora, and the build is large.
@@ -39,8 +40,13 @@ for pictures in "$copy"/apps/*/src/test/snapshots; do
   module=${pictures%/src/test/snapshots}
   saved=$(find "$pictures" -name '*.png' | wc -l)
   differ=0
-  if [ -d "$module/build/outputs/roborazzi" ]; then
-    differ=$(find "$module/build/outputs/roborazzi" -name '*_compare.png' | wc -l)
+  drawn="$module/build/outputs/roborazzi"
+  # A picture that was never saved leaves a comparison too, and it proves nothing.
+  if [ -d "$drawn" ]; then
+    while IFS= read -r file; do
+      name=${file#"$drawn/"}
+      if [ -f "$pictures/${name%_compare.png}.png" ]; then differ=$((differ + 1)); fi
+    done < <(find "$drawn" -name '*_compare.png')
   fi
   echo "${module##*/}: $differ of $saved pictures differ"
   if [ "$differ" -eq 0 ]; then status=1; fi

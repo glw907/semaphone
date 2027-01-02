@@ -114,7 +114,7 @@ A page of things that differ, with space between them and no lines.
 | `TimeEntry` | `start: LocalTime?`, `is24Hour: Boolean` | What is typed on a `TimePage`. It has most of what that page asks for | Tested, not drawn |
 | `movedEnd` | `start: LocalDateTime`, `end: LocalDateTime`, `newStart: LocalDateTime` | The end of an event whose start moved | Tested, not drawn |
 | `mistakeInEnd` | `start: LocalDateTime`, `end: LocalDateTime` | What is wrong with an event's end, or null | Tested, not drawn |
-| `KeyGrid` | `keys: List<Key>`, `columns: Int`, `onKey: (Key) -> Unit`, `modifier`, `onLift = null` | Any other keys, such as a calculator's | Digits, digits with words, four columns |
+| `KeyGrid` | `keys: List<Key>`, `columns: Int`, `onKey: (Key) -> Unit`, `modifier`, `onLift = null` | Any other keys, such as a calculator's. `Key.Blank` leaves a place empty | Digits, digits with words, four columns |
 | `Key` | `face`, `spoken = face`, `isOn = true` | One key of a grid | |
 
 ## calls
@@ -168,7 +168,7 @@ Only Slauncher needs these.
 
 | Part | Parameters, in order | Use it for | In the catalog |
 | --- | --- | --- | --- |
-| `HomePages` | `first: FirstLook`, `more: List<AppName>`, `onOpen: (String) -> Unit`, `modifier`, `swipe = rememberMoreSwipe()`, `onSmallLine = null` | The first screen and More, with the swipe between them | The first screen in seven states, More in four |
+| `HomePages` | `first: FirstLook`, `more: List<AppName>`, `onOpen: (String) -> Unit`, `modifier`, `swipe = rememberMoreSwipe()`, `onSmallLine = null` | The first screen and More, with the swipe between them | The first screen in eight states, More in three |
 | `FirstLook` | `time`, `day`, `date`, `apps: List<AppName>`, `small: SmallLine?`, `battery: Battery?` | What the first screen shows | |
 | `AppName` | `id`, `name`, `dot = false` | One app, with a dot for something new | |
 | `SmallLine` | `name`, `end = ""`, `dot = false` | The line for what is running or soon to start. `end` is the part that is never cut short | |
