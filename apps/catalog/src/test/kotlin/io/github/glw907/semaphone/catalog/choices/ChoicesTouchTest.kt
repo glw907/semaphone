@@ -416,6 +416,19 @@ class ChoicesTouchTest {
     }
 
     @Test
+    fun aLineThatFailsLateLeavesThePageStill() {
+        var status by mutableStateOf<LineStatus>(LineStatus.Waiting("Joining…"))
+        show {
+            OpenLine("Home", onTap, status = status)
+            repeat(20) { OpenLine("Library $it", onTap) }
+        }
+        touch { swipeUp(startY = at(0, 700).y, endY = at(0, 150).y) }
+        compose.runOnUiThread { status = LineStatus.Failed("Couldn't connect.") }
+        compose.waitForIdle()
+        compose.onNodeWithText("Home").assertIsNotDisplayed()
+    }
+
+    @Test
     fun aWordThatIsntSaveLeavesAPageWithAFailedLineStill() {
         compose.setContent {
             PreviewPage(dark = false) {

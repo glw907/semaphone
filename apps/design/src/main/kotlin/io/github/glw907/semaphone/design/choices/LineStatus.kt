@@ -12,8 +12,8 @@ sealed interface LineStatus {
 
     /**
      * It didn't work, or the line needs something before a form can be saved. The [note] takes the
-     * place of the line's own, in ochre, and the page scrolls to it. It says what happened, then
-     * what to do.
+     * place of the line's own, in ochre. It says what happened, then what to do. The page scrolls
+     * to it only when a tap on "Save" gave it.
      */
     data class Failed(val note: String) : LineStatus
 }

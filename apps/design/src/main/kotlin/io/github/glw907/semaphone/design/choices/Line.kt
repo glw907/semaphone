@@ -71,7 +71,7 @@ internal fun Line(
     Box(
         modifier
             .semantics { if (shownWord != null) stateDescription = shownWord }
-            .shownOnFailure(status)
+            .foundOnFailure(status)
             .fillMaxWidth()
     ) {
         Column {
