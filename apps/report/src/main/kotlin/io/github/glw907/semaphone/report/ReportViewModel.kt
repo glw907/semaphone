@@ -10,15 +10,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * What the page shows. [note] is what happened to the last report, until the words change, and
- * [failed] says that it wasn't sent.
- */
+/** What the page shows. [outcome] is that of the last report, until the words change. */
 data class ReportState(
     val typed: String = "",
     val sending: Boolean = false,
-    val note: String? = null,
-    val failed: Boolean = false
+    val outcome: Outcome? = null
 )
 
 /**
@@ -43,16 +39,15 @@ class ReportViewModel(
         if (state.sending) return
         val words = state.typed
         if (words.isBlank()) {
-            show(state.copy(note = "Nothing to send. Type a few words.", failed = true))
+            show(state.copy(outcome = Outcome.NothingTyped))
             return
         }
         show(ReportState(words, sending = true))
         viewModelScope.launch {
             val outcome = withContext(background) { send(words, phone, gitHub) }
             // Words typed while it was sending are a new report.
-            val isSent = outcome == Outcome.Sent
-            val left = if (isSent && state.typed == words) "" else state.typed
-            show(ReportState(left, note = outcome.said, failed = !isSent))
+            val done = outcome == Outcome.Sent && state.typed == words
+            show(ReportState(if (done) "" else state.typed, outcome = outcome))
         }
     }
 

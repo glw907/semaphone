@@ -2,9 +2,10 @@ package io.github.glw907.semaphone.report
 
 import java.io.IOException
 
-/** How sending a report ended, and what the page says about it. */
+/** How a tap on "Send" ended, and what the page says about it. */
 enum class Outcome(val said: String) {
     Sent("Sent."),
+    NothingTyped("Nothing to send. Type a few words."),
     NeedsLaptop("Not sent. The phone needs the laptop."),
     NoConnection("No connection. Try again later."),
     Refused("GitHub didn't take it. Try later.")

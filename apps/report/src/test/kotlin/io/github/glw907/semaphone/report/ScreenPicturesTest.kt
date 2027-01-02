@@ -20,11 +20,11 @@ class ScreenPicturesTest : PictureTest() {
     @Test
     fun notSent() = twoPictures(
         "report-not-sent",
-        ReportState(WORDS, note = Outcome.NeedsLaptop.said, failed = true)
+        ReportState(WORDS, outcome = Outcome.NeedsLaptop)
     )
 
     @Test
-    fun sent() = twoPictures("report-sent", ReportState(note = Outcome.Sent.said))
+    fun sent() = twoPictures("report-sent", ReportState(outcome = Outcome.Sent))
 }
 
 private const val WORDS = "The alarm was quiet"

@@ -25,8 +25,8 @@ internal fun ReportScreen(
     onType,
     yes = Corner(if (state.sending) "Sending…" else "Send", onSend, waiting = state.sending),
     modifier,
-    note = state.note ?: "This is public. Leave out names.",
-    mistake = state.failed
+    note = state.outcome?.said ?: "This is public. Leave out names.",
+    mistake = state.outcome != null && state.outcome != Outcome.Sent
 )
 
 @Preview(widthDp = 411, heightDp = 914)
@@ -39,7 +39,7 @@ private fun ReportPreview() = PreviewPage(dark = false, keyboard = 314.dp) {
 @Composable
 private fun ReportNightPreview() = PreviewPage(dark = true, larger = true, keyboard = 314.dp) {
     ReportScreen(
-        ReportState("The alarm was quiet", note = Outcome.NeedsLaptop.said, failed = true),
+        ReportState("The alarm was quiet", outcome = Outcome.NeedsLaptop),
         onType = {},
         onSend = {}
     )

@@ -35,11 +35,13 @@ class ReportViewModelTest {
         return report.state
     }
 
-    private fun notSent(note: String) = ReportState("Too quiet", note = note, failed = true)
+    private fun saying(note: String) = Outcome.entries.single { it.said == note }
+
+    private fun notSent(note: String) = ReportState("Too quiet", outcome = saying(note))
 
     @Test
     fun aSentReportClearsTheLine() {
-        assertEquals(ReportState(note = "Sent."), afterSending("Too quiet"))
+        assertEquals(ReportState(outcome = saying("Sent.")), afterSending("Too quiet"))
         assertEquals(1, gitHub.requests.size)
     }
 
@@ -79,7 +81,7 @@ class ReportViewModelTest {
     @Test
     fun nothingTypedIsNotSent() {
         assertEquals(
-            ReportState(" \n", note = "Nothing to send. Type a few words.", failed = true),
+            ReportState(" \n", outcome = saying("Nothing to send. Type a few words.")),
             afterSending(" \n")
         )
         assertEquals(0, gitHub.requests.size)
@@ -115,7 +117,7 @@ class ReportViewModelTest {
         report.send()
         report.type("Too quiet, and late")
         background.scheduler.advanceUntilIdle()
-        assertEquals(ReportState("Too quiet, and late", note = "Sent."), report.state)
+        assertEquals(ReportState("Too quiet, and late", outcome = saying("Sent.")), report.state)
     }
 
     @Test
