@@ -8,5 +8,11 @@ class IndexPicturesTest : PictureTest() {
     fun indexInLight() = picture("index-light") { IndexPreview() }
 
     @Test
-    fun indexInDark() = picture("index-dark") { IndexNightPreview() }
+    fun indexInDarkAndLarger() = picture("index-dark-larger") { IndexNightPreview() }
+
+    @Test
+    fun lookInLight() = picture("look-light") { LookPreview() }
+
+    @Test
+    fun lookInDarkAndLarger() = picture("look-dark-larger") { LookNightPreview() }
 }
