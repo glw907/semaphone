@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import io.github.glw907.semaphone.catalog.frames.spoken
 import io.github.glw907.semaphone.design.Page
 import io.github.glw907.semaphone.design.typing.LeaveQuestionPage
+import io.github.glw907.semaphone.design.typing.TypedLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,6 +41,13 @@ class TypingSpokenTest {
     /** Every word that the page tells a screen reader, whatever it is for. */
     private fun SemanticsNode.everything(): String =
         config.joinToString { "${it.key.name}=${it.value}" } + children.map { it.everything() }
+
+    @Test
+    fun aTypedLineKeepsItsNameOnceWordsAreTyped() {
+        val said = said { TypedLine("Ben", onType = {}, ghost = "Find a name", note = "Any name.") }
+        assertEquals(listOf("Find a name", "Any name."), said)
+        assertEquals("Ben", typed()[SemanticsProperties.EditableText].text)
+    }
 
     @Test
     fun anEmptyLineSaysItsGhostWordOnce() {

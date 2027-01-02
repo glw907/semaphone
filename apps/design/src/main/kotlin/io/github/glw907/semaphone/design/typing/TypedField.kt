@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -113,6 +114,7 @@ internal fun TypedField(
                     inputText = dots
                     editableText = dots
                 },
+                inputTransformation = WithoutLineBreaks,
                 textStyle = style,
                 interactionSource = touches,
                 cursorBrush = cursor,
@@ -123,6 +125,7 @@ internal fun TypedField(
             BasicTextField(
                 typed,
                 field,
+                inputTransformation = WithoutLineBreaks,
                 textStyle = style,
                 interactionSource = touches,
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
@@ -133,6 +136,16 @@ internal fun TypedField(
         }
     }
 }
+
+/** Pasted words can hold a line break, which the field would keep and never show. */
+private val WithoutLineBreaks = InputTransformation {
+    for (breaks in LineBreaks.findAll(toString()).toList().asReversed()) {
+        val end = breaks.range.last + 1
+        replace(breaks.range.first, end, if (end == length) "" else " ")
+    }
+}
+
+private val LineBreaks = Regex("[\\r\\n]+")
 
 /** The ghost is spoken only when it isn't what the field is called already. */
 @Composable
@@ -161,7 +174,8 @@ private fun rememberTyped(text: String, secret: Boolean): TextFieldState =
 @Composable
 private fun KeepInStep(typed: TextFieldState, text: String, onType: (String) -> Unit) {
     val currentOnType by rememberUpdatedState(onType)
-    val told = remember(typed) { ToldWords(text) }
+    // What a page comes back with can be older than [text], so it starts from the field's words.
+    val told = remember(typed) { ToldWords(typed.text.toString()) }
     LaunchedEffect(typed, text) {
         if (told.isNew(text)) typed.setTextAndPlaceCursorAtEnd(text)
     }

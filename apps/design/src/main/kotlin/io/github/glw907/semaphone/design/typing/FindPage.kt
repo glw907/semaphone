@@ -27,7 +27,7 @@ import io.github.glw907.semaphone.design.lists.rememberPageListState
  *
  * ```
  * var text by rememberSaveable { mutableStateOf("") }
- * val found = people.filter { text in it.name }
+ * val found = people.filter { it.name.contains(text, ignoreCase = true) }
  * FindPage(
  *     "Write",
  *     text,

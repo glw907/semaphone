@@ -31,7 +31,8 @@ import io.github.glw907.semaphone.design.sizes
  *
  * The caller keeps the words. Keep them with `rememberSaveable`, so that a restart doesn't lose
  * them. Keep a secret one in a ViewModel, because what `rememberSaveable` keeps can reach the
- * phone's storage.
+ * phone's storage. Keep each letter as it comes, because the line goes on showing one that the
+ * caller leaves out.
  *
  * @param ghost gray words that say what to type. They are gone at the first letter, and a screen
  * reader goes on calling the line by them. Without them it has no name.

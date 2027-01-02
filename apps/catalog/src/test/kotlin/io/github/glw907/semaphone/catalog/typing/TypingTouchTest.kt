@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
@@ -14,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -32,6 +34,7 @@ import io.github.glw907.semaphone.catalog.back
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.typing.BackAsks
+import io.github.glw907.semaphone.design.typing.TypedLine
 import io.github.glw907.semaphone.design.typing.TypingPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -134,6 +137,36 @@ class TypingTouchTest {
         assertEquals("Elizabeth", typed())
     }
 
+    /** A report that is sent while its page is away must not come back with the page. */
+    @Test
+    fun wordsTheCallerChangedWhileThePageWasAwayStayChanged() {
+        var text by mutableStateOf("")
+        var isOpen by mutableStateOf(true)
+        show {
+            val pages = rememberSaveableStateHolder()
+            if (isOpen) pages.SaveableStateProvider("line") { TypedLine(text, { text = it }) }
+        }
+        type("The alarm was quiet")
+        isOpen = false
+        compose.waitForIdle()
+        text = ""
+        isOpen = true
+        compose.waitForIdle()
+        assertEquals("", typed())
+        assertEquals("", text)
+    }
+
+    @Test
+    fun aPastedLineBreakIsNotKept() {
+        var text by mutableStateOf("")
+        show { TypedLine(text, { text = it }) }
+        type("blueberry7\r\n")
+        assertEquals("blueberry7", text)
+        field.performTextClearance()
+        type("Ben\nWhitaker")
+        assertEquals("Ben Whitaker", text)
+    }
+
     /** Opens a name that was "Work", counts each time Back asks, and types [more] after it. */
     private fun asksAfter(more: String): Int {
         var asked = 0
@@ -192,15 +225,16 @@ class TypingTouchTest {
     /** Two secrets with the same number of letters look the same only if no letter shows. */
     @Test
     fun aSecretLineShowsNoLetter() {
-        var secret by mutableStateOf("blueberry7")
+        var secret by mutableStateOf("")
         show {
-            TypingPage("Mail", secret, {}, yes = Corner("Next", onTap = {}), secret = true)
+            TypingPage("Mail", secret, { secret = it }, Corner("Next", onTap = {}), secret = true)
         }
-
+        type("blueberry7")
         val first = pixels()
         assertTrue(first.distinct().size > 1)
-        secret = "WMWMWMWMWM"
-        compose.waitForIdle()
+        field.performTextClearance()
+        type("WMWMWMWMWM")
+        assertEquals("WMWMWMWMWM", secret)
         assertEquals(first, pixels())
     }
 
@@ -221,6 +255,7 @@ class TypingTouchTest {
     @Test
     fun theListNarrowsAsLettersAreTyped() {
         show { Finding("") }
+        field.assertIsNotFocused()
         compose.onNodeWithText("Anna").assertIsDisplayed()
         type("e")
         compose.onNodeWithText("Anna").assertDoesNotExist()
