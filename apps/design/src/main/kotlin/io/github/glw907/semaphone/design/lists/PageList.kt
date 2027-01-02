@@ -63,6 +63,19 @@ fun PageList(
     modifier: Modifier = Modifier,
     state: PageListState = rememberPageListState(),
     content: PageListScope.() -> Unit
+) = PageList(state, hasLines = true, modifier, content)
+
+/**
+ * The same list for another group's entries, such as the weeks of a month.
+ *
+ * @param hasLines false leaves out the thin lines, for entries that are parts of one thing.
+ */
+@Composable
+internal fun PageList(
+    state: PageListState,
+    hasLines: Boolean,
+    modifier: Modifier = Modifier,
+    content: PageListScope.() -> Unit
 ) {
     val moving by animateFloatAsState(if (state.isMoving) 1f else 0f, tween(Times.FADE))
     val room = with(LocalDensity.current) { state.roomAfterLast?.toDp() } ?: RoomUntilKnown
@@ -83,7 +96,9 @@ fun PageList(
             contentPadding = PaddingValues(bottom = room),
             flingBehavior = settling
         ) {
-            PageListScope(this) { index, entry -> Entry(index, state, { moving }, entry) }.content()
+            PageListScope(this) { index, entry ->
+                Entry(index, state, hasLines, { moving }, entry)
+            }.content()
         }
         if (state.hasMoreAbove) {
             MoreArrow(up = true, Modifier.align(Alignment.TopEnd).absoluteOffset(ArrowLeft, UpTop))
@@ -153,6 +168,7 @@ class PageListScope internal constructor(
 private fun Entry(
     index: Int,
     state: PageListState,
+    hasLines: Boolean,
     moving: () -> Float,
     content: @Composable () -> Unit
 ) {
@@ -168,7 +184,7 @@ private fun Entry(
                 clip = !isWhole && !state.isMoving && moving() == 0f
                 shape = NoShape
             }.drawBehind {
-                if (index == 0) return@drawBehind
+                if (!hasLines || index == 0) return@drawBehind
                 val isFirstShown = index == state.wholeEntries().first
                 val margin = PageMargin.toPx()
                 drawRect(
