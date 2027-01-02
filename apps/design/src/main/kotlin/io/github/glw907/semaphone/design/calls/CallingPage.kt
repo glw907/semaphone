@@ -39,8 +39,8 @@ import io.github.glw907.semaphone.design.sizes
  * @param name who is calling, or the number alone when nobody in Contacts has it.
  * @param line the gray line under the name.
  * @param note what answering does to a call that is already going on.
- * @param onDeclineAndText opens the replies to send. One tap calls it, even on a locked phone, so it
- * mustn't decline by itself. With none, there is no such line.
+ * @param onDeclineAndText opens the replies to send. One tap calls it, even on a locked phone, so
+ * it mustn't decline by itself. With none, there is no such line.
  * @param locked the phone is locked, so it takes a slide or two taps to choose. With a screen
  * reader on, the page is as if unlocked, by [DiamondSlider]'s rule.
  * @param black something covers the ear sensor. The page is black and takes no touch, and its
