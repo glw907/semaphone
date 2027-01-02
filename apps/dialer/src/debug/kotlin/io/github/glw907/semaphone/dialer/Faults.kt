@@ -15,13 +15,13 @@ abstract class FaultReceiver : BroadcastReceiver() {
         when (val fault = intent.getStringExtra("fault")) {
             "end" -> Process.killProcess(Process.myPid())
             "hang" -> hang()
-            "direct" -> Faults(context).take(BY_NOTICE)
+            "none" -> Faults(context).clear()
             BY_NOTICE, FAIL_START, HANG_BIND, HANG_ADDED -> Faults(context).arm(fault)
         }
     }
 
     internal companion object {
-        /** The page is opened by a notice until "direct" comes. The others happen once. */
+        /** The page is opened by a notice until "none" comes. The others happen once. */
         const val BY_NOTICE = "by-notice"
         const val FAIL_START = "fail-start"
         const val HANG_BIND = "hang-bind"
@@ -48,6 +48,8 @@ internal class Faults(context: Context) {
 
     /** Whether it was armed. It isn't any more. */
     fun take(fault: String) = File(folder, fault).delete()
+
+    fun clear() = folder.deleteRecursively()
 }
 
 internal fun hang(): Nothing {

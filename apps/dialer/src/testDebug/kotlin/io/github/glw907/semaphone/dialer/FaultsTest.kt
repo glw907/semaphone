@@ -35,7 +35,7 @@ class FaultsTest {
     fun theNoticeOpensThePageUntilItIsToldNotTo() {
         ask("by-notice")
         assertEquals(true, Faults(app).isArmed("by-notice"))
-        ask("direct")
+        ask("none")
         assertEquals(false, Faults(app).isArmed("by-notice"))
     }
 
