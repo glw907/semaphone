@@ -12,4 +12,7 @@ class MonthPicturesTest : PictureTest() {
 
     @Test
     fun next() = twoPictures("month-next") { NextMonth() }
+
+    @Test
+    fun todayChosen() = twoPictures("month-today-chosen") { TodayChosen() }
 }

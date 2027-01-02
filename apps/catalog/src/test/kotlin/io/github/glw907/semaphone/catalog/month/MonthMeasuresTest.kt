@@ -6,7 +6,9 @@ import io.github.glw907.semaphone.catalog.frames.assertNear
 import io.github.glw907.semaphone.catalog.frames.atBothSizes
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -136,6 +138,22 @@ class MonthMeasuresTest {
         assertNear("left", middleOf(3) - size * (DIGIT_WIDTH / 1000f), line.left)
         assertNear("right", middleOf(3) + size * (DIGIT_WIDTH / 1000f), line.right)
     }
+
+    @Test
+    fun theLineUnderAChosenTodayIsClearOfItsCircle() =
+        atBothSizes("month-today-chosen") { page, isLarger ->
+            val size = digitSize(isLarger)
+            val week = WeeksTop + Week * 4
+            val top = week + Week / 2 + size * 0.342f + 2.dp
+            // Between the digits and the circle's foot, and inside its sides.
+            val line = inkBox(page, top - 0.8.dp..top + 2.5.dp, 190.5.dp..220.5.dp)
+            assertNear("foot", top + 1.5.dp, line.bottom)
+            assertNear("left", middleOf(3) - size * (DIGIT_WIDTH / 1000f), line.left)
+            assertNear("right", middleOf(3) + size * (DIGIT_WIDTH / 1000f), line.right)
+            val across = (line.right - middleOf(3)).value
+            val down = (line.bottom - week - 29.8.dp).value
+            assertTrue("a corner of the line is near the circle", hypot(across, down) < 20.5f)
+        }
 
     @Test
     fun theNextMonthsHeadingStandsUnderTheLastWeek() = atBothSizes("month-next") { page, _ ->

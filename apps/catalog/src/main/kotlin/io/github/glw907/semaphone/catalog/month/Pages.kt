@@ -17,7 +17,8 @@ internal val monthPages =
     listOf(
         CatalogPage("Today") { TodayOnly() },
         CatalogPage("A chosen day, and busy days") { ChosenDay() },
-        CatalogPage("The next month") { NextMonth() }
+        CatalogPage("The next month") { NextMonth() },
+        CatalogPage("Today, chosen") { TodayChosen() }
     )
 
 /** A new event, with no day yet. */
@@ -28,9 +29,13 @@ internal fun TodayOnly(onDay: (LocalDate) -> Unit = {}) = MonthPage(Year, onDay,
 @Composable
 internal fun ChosenDay() = Picking(LocalDate.of(2027, 1, 4))
 
-/** A day too far on to show from December, so the page opens at its month. */
+/** A day more than seven weeks down the list, so the page opens at its month. */
 @Composable
 internal fun NextMonth() = Picking(LocalDate.of(2027, 1, 20))
+
+/** Both marks on one day. */
+@Composable
+internal fun TodayChosen() = Picking(Today)
 
 @Composable
 private fun Picking(first: LocalDate) {

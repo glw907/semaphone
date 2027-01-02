@@ -170,9 +170,10 @@ private fun Day(
                     val line = laid
                     if (!isToday || line == null) return@drawBehind
                     val left = line.getLineLeft(0)
+                    val drop = if (isChosen) UnderlineDropInCircle else UnderlineDrop
                     drawRect(
                         color,
-                        Offset(left, line.firstBaseline + UnderlineDrop.toPx()),
+                        Offset(left, line.firstBaseline + drop.toPx()),
                         Size(line.getLineRight(0) - left, UnderlineThickness.toPx())
                     )
                 },
@@ -234,6 +235,9 @@ private const val CIRCLE_MIDDLE = 0.48f
 
 /** From the foot of the digits to the line under today. */
 private val UnderlineDrop = 6.dp
+
+/** Nearer the digits, so that the line's ends stay clear of the circle with Larger text. */
+private val UnderlineDropInCircle = 2.dp
 private val UnderlineThickness = 1.5.dp
 
 @Composable
