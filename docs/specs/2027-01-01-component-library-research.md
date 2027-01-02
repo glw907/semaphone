@@ -153,7 +153,7 @@ output is quoted as printed. The reader of the design ran nothing, so this secti
 | 9 | Android's text size in a test | `PROBE text size: fontScale=1.3`, after `RuntimeEnvironment.setFontScale(1.3f)` | `Page` can be tested reading it |
 | 10 | A lazy list with `rememberSnapFlingBehavior(state, SnapPosition.Start)` and entries of 60, 86, and 120 dp | `PROBE list: swipe=0.3 first=3 offset=0`, `swipe=0.55 first=12 offset=0`, `swipe=0.8 first=27 offset=0` | A list settles with an entry's top at the list's top, whatever the heights. Probe 16 tried hiding a half entry |
 | 11 | The fade with a stopped test clock, in steps of 16 ms | Both pages are drawn from 48 ms to 208 ms after the tap, forward and on Back | A test can hold that both pages are drawn 100 ms after the new one first appears, and one page by 200 ms after |
-| 12 | The options for opening another app | `android:activity.animEnterRes=2130771968, android:activity.animExitRes=2130771969, … android:activity.animType=1` | A unit test can hold `animType` 1 and the two ids. The opening color isn't in the bundle, so the test reads it from the options object. What the phone shows is a sitting's check |
+| 12 | The options for opening another app | `android:activity.animEnterRes=2130771968, android:activity.animExitRes=2130771969, … android:activity.animType=1` | Only that the options hold the request. LineageOS ignores it between apps, as "The fade between apps" shows, so nothing builds on this probe |
 | 13 | Every module's Lint and build today | `./gradlew -q lintDebug assembleDebug` exits 0 | The gate can run both for every module at once (#19) |
 | 14 | Kotlin lines over 100 columns | `grep -rn --include='*.kt' '.\{101,\}' apps/*/src \| wc -l` prints `18`: 17 comments in `apps/probe` and one in `MoreRules.kt` | #11 says "No comment is over it now". That is out of date |
 | 15 | The allowed-names check, as a prototype, on today's apps | `56 lines in 7 files`: one line in `ReportScreen.kt`, and in Slauncher `BothScreens.kt` 11, `FirstScreen.kt` 11, `MoreRules.kt` 2, `MoreScreen.kt` 8, `MoreSwipe.kt` 22, `SlauncherActivity.kt` 1. `probe` and `phone` pass, and so do `QuietScreen.kt` and `MorningScreen.kt` | The first exemption lists are six files for Slauncher and one for Report |
@@ -271,7 +271,7 @@ Decisions` where the table was wrong.
 - A tap is `onTap: () -> Unit`, and it runs when the finger lifts.
 - `Corner(word, onTap, waiting = false)` is a corner word. A waiting one is gray and takes no tap.
 - `LineStatus` is `None`, `Waiting(word)`, `Done(word)`, or `Failed(note)`.
-- "Row" numbers count down the "Components" table of `docs/design-rules.md`, 1 to 30. "Drawn by" names the function in
+- "Row" numbers count down the "Components" table of `docs/design-rules.md`, 1 to 31. "Drawn by" names the function in
   `docs/mockups/draw/` that draws the part. Its sizes come from "Measures" and "Larger text", and the drawing settles a
   number the rules don't give.
 - Every state is drawn light at normal size and dark at Larger.
@@ -315,7 +315,8 @@ Decisions` where the table was wrong.
 | `keys` | `PinPage` | `title`, `typed: Int`, `onKey`, `onErase`, `modifier`, `mistake: String? = null` | Row 16, a PIN | The "pin" page | Empty, three typed, a wrong PIN |
 | `keys` | `TimePage` | `title`, `time`, `half`, `says`, `onKey`, `onHalf`, `save: Corner`, `modifier`, `mistake = false` | Row 17 | `clock` in `everyday.py` | Empty, a time typed, a time that can't be right |
 | `keys` | `TimeEntry`, plain Kotlin | | The time picker's rules in "Behavior" | | Tested on the JVM |
-| `calls` | `CallingPage` | `name`, `line`, `onAnswer`, `onDecline`, `modifier`, `note: String? = null`, `onDeclineAndText: (() -> Unit)? = null`, `locked: Boolean = false`, `black: Boolean = false` | Row 12. Back does nothing, and no tap counts in the first second | `ringing` | A name, a long name, a number alone, a second call, no "Decline and text", locked, sliding, tapped once, black |
+| `calls` | `CallingPage` | `name`, `line`, `onAnswer`, `onDecline`, `modifier`, `note: String? = null`, `onDeclineAndText: (() -> Unit)? = null`, `locked: Boolean = false`, `black: Boolean = false` | Row 12. Back does nothing, and no tap counts in the first second. Locked, it uses `DiamondSlider` | `ringing` | A name, a long name, a number alone, a second call, no "Decline and text", locked, black |
+| `calls` | `DiamondSlider` | `left: SlideWord`, `right: SlideWord`, `modifier` | Row 31. `SlideWord(word, again, onChoose)` is one end: its word, what shows after one tap, and what a slide or a second tap does | `phone-locked.png` | Partway to a word, tapped once |
 | `calls` | `AlarmPage` | `time`, `day`, `date`, `onStop`, `modifier`, `onSnooze: (() -> Unit)? = null` | Row 13 | The alarm-ringing page | With and without the second word |
 | `calls` | `InCallPage` | `name`, `line`, `end: Corner`, `modifier`, `content`, `lineInOchre: Boolean = false` | During a call. No tap counts in the first second | `during` | Talking, calling, lines that can't be used, a long name, two calls, a person left on hold, the Sound line |
 | `calls` | `TonesPage` | `typed`, `onKey`, `onLift`, `end: Corner`, `modifier` | The keypad during a call | The "tones" page | Empty, digits typed |
@@ -526,6 +527,32 @@ In the "Keyboard" section, the words that promise a theme file go, and this take
 theme that follows light and dark, over our theme's colors, with borders off. Its letters are in the phone's default
 typeface, which is ours." The rest of the section is kept.
 
+## The fade between apps
+
+Read in LineageOS's `android_frameworks_base`, branch `lineage-24.0`, at `5aa1254b8`, on 2027-01-01. Nothing was run.
+
+- **An app can't ask for it.** `DefaultTransitionHandler.java:1033` takes an app's animation only for a page in the same
+  task, and another app's page is in another task. `Activity.java:7015` says the same of `overrideActivityTransition`.
+  So `ActivityOptions.makeCustomAnimation`, which this spec first relied on, would do nothing.
+- **LineageOS slides instead.** Both pages move sideways by 105 percent of the width, over 500 ms. Four files in
+  `core/res/res/anim` say so, and `styles.xml:96-128` uses them for opening, closing, and going to the front or back.
+- **A theme can replace those files.** LineageOS's own resources declare no `<overlayable>`, and
+  `ResourceMapping.cpp:69` then lets a theme that ships in the phone's system replace any of them. Our add-on puts the
+  theme there, as LineageOS's black theme is. `OverlayManagerService.java:1674` gives the theme to every process,
+  SystemUI among them, which plays the animation.
+
+| File in `apps/theme/src/main/res/anim` | Opacity, from and to | Plays for |
+| --- | --- | --- |
+| `task_open_enter.xml` | 0 to 1, with `zAdjustment` `top` | The page that arrives |
+| `task_open_exit.xml` | 1 to 1 | The page it covers |
+| `task_close_enter.xml` | 1 to 1 | The page underneath, when the one on top closes |
+| `task_close_exit.xml` | 1 to 0, with `zAdjustment` `top` | The page that closes |
+
+Each lasts 150 ms, moves nothing, and leaves out `hasRoundedCorners`. This reaches every app on the phone, and a call's
+page at both ends. Quiet has a separate task, so it gets its fade here too. Two things stay LineageOS's. A page that
+opens over a lock screen that is already lit grows from the middle (`KeyguardViewMediator.java`,
+`mOccludeAnimationController`), and the lock screen has its own way back.
+
 ## Rows the rule files need
 
 `records` adds these to `docs/code-rules.md` and changes no other line of it.
@@ -593,7 +620,7 @@ Each was run in `apps/`, leaving out `build/`, and counts files.
 | `FadingList` | 2 | `design/FadingList.kt` (`close` deletes it), Slauncher's `MoreScreen.kt` (`home`) |
 | `SettingsPage\|titleStyle\|GroupGap` | 7 | `design`'s `SettingsPage.kt`, `Type.kt`, `Sizes.kt`, `TitleStyleTest.kt` (`close`); `MorningScreen.kt`, `QuietScreen.kt` (`quiet`); `ReportScreen.kt` (`report`) |
 | `ChoiceGroup\|ChoiceLine\|OpeningLine\|ActionLine` | 4 | `design/SettingsLine.kt` (`close`); `MorningScreen.kt`, `QuietScreen.kt` (`quiet`); `ReportScreen.kt` (`report`) |
-| `fadeInAndOut` | 4 | `design/PageWindow.kt` (`home` adds the opening options, `close` removes what is unused); `MorningActivity.kt`, `QuietActivity.kt` (`quiet`); `ReportActivity.kt` (`report`) |
+| `fadeInAndOut` | 4 | `design/PageWindow.kt` (`close` removes what is unused); `MorningActivity.kt`, `QuietActivity.kt` (`quiet`); `ReportActivity.kt` (`report`) |
 | `FlickSpeed` | 2 | `design/Movement.kt` (`tokens`); `MoreSwipe.kt` (`home` deletes it) |
 | `MorningActivity` | 4 | The manifest, `MorningActivity.kt`, `QuietActivity.kt`, `QuietManifestTest.kt` (`quiet`) |
 | `EdgeText\|edgeText\|trimmedLeft` | 7 | `design`'s `MoreTitle.kt`, `SettingsLine.kt`, `EdgeText.kt`, `SettingsPage.kt`, `TypingLine.kt` (`close`); `MoreScreen.kt`, `FirstScreen.kt` (`home`) |
@@ -785,8 +812,8 @@ without a record.
 - Back from Quiet when it was opened from the panel's switch, and a second tap there reaching `onNewIntent`. On the
   first phone (2027-01-01), a page with a separate `taskAffinity`, opened by `am start` over the calculator, went back
   to the calculator, with the same app's main page running behind it.
-- The fade between two tasks and between apps, with the plain opening color (#28), and the preview of Back. Robolectric
-  draws neither.
+- The fade between apps, with the plain opening color (#28), and the preview of Back. Robolectric draws neither. The
+  theme's four animations were read in LineageOS's source and never run.
 - How the tint's delay and More's swipe feel, and the other items in "The last round of design refinement".
 - Whether the theme stays above LineageOS's generated colors after a restart and after a change of light and dark, and
   how it looks in the panel and in Settings.

@@ -82,8 +82,8 @@ the first phone, and each gets a short spec when it is next. A milestone's spec 
   Placement: milestone component library.
 - [ ] **#28** Fade between apps the way pages fade `#improvement` `#design` *(2026-12-31)*
   Slauncher opens an app with Android's movement (`Apps.kt` in `apps/phone`), against "Movement" in
-  `docs/design-rules.md`. `ActivityOptions.makeCustomAnimation` may do it. Whether it works with the plain opening
-  color hasn't been tried.
+  `docs/design-rules.md`. An app can't ask for the fade, so the theme sets it for every app
+  (`docs/specs/2027-01-01-component-library-research.md`, "The fade between apps"). Not tried on a phone.
   Placement: milestone component library.
 
 ### phone app
@@ -253,6 +253,11 @@ Swept first. Each sweep places these items or drops them.
 - [ ] **#5** Decide whether picture and group messages are restored `#feature` `#backup` *(2026-12-30)*
   The first restore covers plain texts and calls only. The December 29 copy has no table of who each picture or group
   message was with, so the messages stay on the laptop and off the phone. Geoff decides whether they are worth restoring.
+  Placement: unplaced.
+- [ ] **#30** Draw a smaller diamond slider when a page needs one `#feature` `#design` *(2027-01-01)*
+  Geoff, 2027-01-01: "I expect a smaller version of that slider could be used in some context." `DiamondSlider` comes
+  with the component library's `calls` task, in one size, the width of the page. No page needs a smaller one yet. Its
+  diamond has to keep a touch area a thumb can hit.
   Placement: unplaced.
 
 ## Won't do

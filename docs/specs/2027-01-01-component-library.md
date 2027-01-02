@@ -74,7 +74,7 @@ changes the phone. No sitting wipes anything. Sittings 1 to 9 belong to the earl
 
 | Sitting | What happens | Merged first | It worked when | The way back | Geoff's part |
 | --- | --- | --- | --- | --- | --- |
-| 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More. In the catalog, each group there so far with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off, and its letters in our typeface. In the apps used every day, small gray print, a £ price, a + phone number, a hyphenated line, and words cut off. A web page beside an app. The report page with the keyboard open. Last, the catalog is uninstalled | The first half: every task before `keys` | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, the default typeface, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The default typeface goes back to Roboto with an add-on built without that one family. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
+| 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More, and the way back from each, for the fade. In the catalog, each group there so far with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off, and its letters in our typeface. In the apps used every day, small gray print, a £ price, a + phone number, a hyphenated line, and words cut off. A web page beside an app. The report page with the keyboard open. Last, the catalog is uninstalled | The first half: every task before `keys` | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, the default typeface, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The default typeface goes back to Roboto with an add-on built without that one family. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
 | 11 | The catalog's debug build goes on again. In each group of the second half, with "Dark" and "Larger text" turned on its "Look" page, by hand: the first second of a ringing page, Answer and Decline unlocked, the slide and the second tap locked, the keypad's letters, the months, a conversation with the keyboard open, and the grid of pictures. Slauncher and the report app are signed and installed again. Last, the catalog is uninstalled | Every task | `check` passes, and Geoff accepts each group or names what is wrong | As sitting 10 | Plug the phone in, give a yes for each step, and try each thing by hand |
 
 Sitting 10 closes #27 and #28, and sitting 11 closes the milestone. `keys` is the first task of the second half. It may
@@ -175,7 +175,7 @@ writing, an issue's text, the gate, code from other projects, and tasks that sha
 | A list that settles on whole entries | Documented | Compose's `rememberSnapFlingBehavior`. Probe 10: `swipe=0.55 first=12 offset=0` |
 | A list that shows no half entry at either end | Assembled from documented pieces | Probe 16: `mixed end top=34+0 whole=34..40/41 foot=1614 inked=0..1613` |
 | A page that leaves the keyboard's room | Assembled from documented pieces | The `edge-to-edge` skill, "IME": "Add `imePadding` to the content container." No probe. Tests pass the height as a value, and the phone is sitting 10's |
-| The fade when another app opens | Documented | `ActivityOptions.makeCustomAnimation`. Probe 12: `android:activity.animType=1` with both ids |
+| The fade between apps | Documented in LineageOS's source | The theme replaces the four animations LineageOS plays between apps. `research`, "The fade between apps". None has been on a phone |
 | A theme that replaces LineageOS's colors one by one | Documented in LineageOS's source, and used by its black theme | `research`, "The theme". A package with four colors built on the laptop. None has been on a phone |
 | The theme stays on top | Assembled from documented pieces | `cmd overlay set-priority PACKAGE highest`, read in LineageOS's source. Whether it lasts through a restart is sitting 10's |
 | The keyboard takes its colors from the theme | Documented by FUTO | `research`, "The keyboard's theme". Nothing was run |
@@ -317,7 +317,7 @@ with the choices that didn't pass the screen in "Choices screened out".
 | `typing` | first | `lists` |  | 75 | visual | Opus, medium |
 | `report` | first | `typing` |  | 45 | visual, security | Opus, medium |
 | `first-screen` | first | `lists` |  | 85 | visual | Opus, medium |
-| `home` | first | `first-screen` | `quiet` | 70 | visual, security | Opus, medium |
+| `home` | first | `first-screen` | `quiet`, `theme` | 70 | visual, security | Opus, medium |
 | `quiet` | first | `lists` | `choices` | 70 | visual, security | Opus, medium |
 | `example` | first | `choices` | `lists`, `theme` | 75 | visual, model | Opus, medium |
 | `keys` | second | `frames` |  | 75 | visual | Opus, medium |
@@ -680,22 +680,25 @@ screen and More". The drawing is `docs/mockups/design-the-first-screen.png`.
 ### Task 16: `home`
 
 Name: home
-Files: `apps/slauncher/**`, `apps/phone/src/**`, `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/PageWindow.kt`
+Files: `apps/slauncher/**`, `apps/theme/src/main/res/anim/**`, `apps/design/src/test/kotlin/io/github/glw907/semaphone/design/theme/**`
 Parent: first-screen
-Hold: quiet
+Hold: quiet, theme
 
 Slauncher's home activity becomes a `PageStack` over a remembered one-page list that holds `HomePages`. Back on the
 first screen does nothing, and Back on More lowers it through `onBackAtFirst`. `stateNotNeeded` stays true. The four old
-files go, with their tests and Slauncher's exemption file. Opening another app uses the 150 ms fade and keeps the plain
-opening color, which is #28. `PageWindow.kt` gives the options, as probe 12 read them, and `Apps.kt` in `apps/phone`
-passes them. The drawing is `docs/mockups/design-the-first-screen.png`.
+files go, with their tests and Slauncher's exemption file. The drawing is `docs/mockups/design-the-first-screen.png`.
+
+Moving between apps uses the 150 ms fade, both ways, which is #28. An app can't ask for it, so the theme carries it:
+`apps/theme` gains LineageOS's four animations between apps, with the values in `research`, "The fade between apps".
+`ThemeTest` lets the theme hold those four files beside its colors, and checks them. `Apps.kt` in `apps/phone` keeps
+its plain opening color and doesn't change.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | Home uses only the parts | `grep -rl -e 'androidx.compose.foundation' -e 'androidx.activity.compose.BackHandler' apps/slauncher/src/main \| wc -l` | `5` | `0` |
 | 2 | The old files are gone | `ls apps/slauncher/src/main/kotlin/io/github/glw907/semaphone/slauncher/{BothScreens,MoreScreen,MoreSwipe,MoreRules}.kt` | Four paths | No file, four times |
 | 3 | Back is right at home | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*HomeStackTest')` | No tests | Exit 0. Back on the first screen changes nothing and the activity stays. Back on More returns to the first screen |
-| 4 | An app opens with the fade | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*OpeningFadeTest')` | No tests | Exit 0. The options hold `animType` 1, the fade's two ids, and the plain opening |
+| 4 | The theme holds the fade between apps | `(cd apps && ./gradlew -q :design:testDebugUnitTest --tests '*ThemeTest')` | Fails once the four files are there | Exit 0. The theme holds its colors and the four files, and nothing else. Each lasts as long as `Times` gives the fade, changes only opacity, and has the values in `research` |
 | 5 | Home keeps no saved state | `grep -c 'stateNotNeeded="true"' apps/slauncher/src/main/AndroidManifest.xml` | `1` | `1` |
 | 6 | The first screen and More are drawn twice in each state | `ls apps/slauncher/src/test/snapshots/{first-screen,more}-*.png` | Four paths | 4 to 18 paths: a `-light` and a `-dark-larger` for each state, and no other |
 
@@ -765,17 +768,17 @@ Name: calls
 Files: `apps/design/src/**/design/calls/**`, `apps/catalog/src/**/catalog/calls/**`, `apps/catalog/src/test/snapshots/calls-*.png`
 Parent: keys
 
-The group `calls`: the ringing page, the alarm page, the page during a call, and its keypad. They get their look and
-behavior from made-up data. Nothing here places a call, rings, shows over the lock screen, or wakes the screen. The rule
-is "Calls, alarms, and the first screen". The drawings are `docs/mockups/phone-locked.png` and `phone-locked-large.png`
-for ringing, `phone-calls.png` and `phone-calls-large.png` for a call, a second call in `phone-second-and-sound.png`, the
-keypad during a call in `design-typing.png`, and the ringing alarm in `design-clock.png`. The `phone-` drawings replace
-the call pages in `design-questions.png` and `design-choices.png`. Their measures are in
-`docs/specs/2027-01-01-phone-app-research.md`, "Measures from the drawings".
+The group `calls`: the ringing page, the alarm page, the page during a call, its keypad, and the diamond slider. They
+get their look and behavior from made-up data. Nothing here places a call, rings, shows over the lock screen, or wakes
+the screen. The rule is "Calls, alarms, and the first screen". The drawings are `docs/mockups/phone-locked.png` and
+`phone-locked-large.png` for ringing, `phone-calls.png` and `phone-calls-large.png` for a call, a second call in
+`phone-second-and-sound.png`, the keypad during a call in `design-typing.png`, and the ringing alarm in
+`design-clock.png`. The `phone-` drawings replace the call pages in `design-questions.png` and `design-choices.png`.
+Their measures are in `docs/specs/2027-01-01-phone-app-research.md`, "Measures from the drawings".
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.calls.*')` | No project | Exit 0. Back does nothing on the ringing page and the alarm page. Neither takes a tap in its first second, nor does the page that follows "Answer", and each takes one after. The keypad calls `onKey` at each touch, and `onLift` once at the lift, at a cancel, and on leaving the page. Locked, a slide let go past 93 percent acts, a shorter one goes back, and a slide that starts off the diamond does nothing. One tap on a word shows "Tap again to answer" or "Tap again to decline" for 4 seconds, and a second tap on that word acts. With a screen reader on, the locked form shows the unlocked one. Black takes no touch, and the first second starts again when it lifts. "Decline and text" is absent when nothing is passed for it. During a call the first choice's middle is at 334 with a short name, a long name, and two calls. A long name wraps, and a number alone shows as the name. Each page's spoken words. Names and corner words within 0.5 dp of "Measures" |
+| 1 | The pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.calls.*')` | No project | Exit 0. Back does nothing on the ringing page and the alarm page. Neither takes a tap in its first second, nor does the page that follows "Answer", and each takes one after. The keypad calls `onKey` at each touch, and `onLift` once at the lift, at a cancel, and on leaving the page. Locked, a slide let go past 93 percent acts, a shorter one goes back, and a slide that starts off the diamond does nothing. `DiamondSlider` does the same on a page of its own. One tap on a word shows "Tap again to answer" or "Tap again to decline" for 4 seconds, and a second tap on that word acts. With a screen reader on, the locked form shows the unlocked one. Black takes no touch, and the first second starts again when it lifts. "Decline and text" is absent when nothing is passed for it. During a call the first choice's middle is at 334 with a short name, a long name, and two calls. A long name wraps, and a number alone shows as the name. Each page's spoken words. Names and corner words within 0.5 dp of "Measures" |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/calls-*.png \| wc -l` | `0` | 2 to 40 |
 
 ### Task 21: `month`

@@ -34,7 +34,7 @@ the look was checked against.
 | The startup screen | Color and type |
 | The owner's web page | Color, typefaces, words, failure, and access. It follows the light or dark of the device it is open on. Its spec sets its sizes |
 | The laptop tool | Words and failure |
-| LineageOS's screens and other people's apps | Color and typeface, where they take them from the phone. The theme and the add-on's fonts give them ours, and every Semaphone has both. Their shapes and layout stay |
+| LineageOS's screens and other people's apps | Color and typeface, where they take them from the phone, and the fade between apps. The theme and the add-on's fonts give them ours, and every Semaphone has both. Their shapes and layout stay |
 
 - A new screen uses a pattern that is already here. A new pattern is added here first, with its reason, and then every
   screen it fits uses it.
@@ -393,6 +393,7 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | Say that something failed | Ochre note under the line that was tapped | [Waiting](mockups/design-waiting.png) |
 | Show what can't be used now | Lighter line, with a note that says why | [Waiting](mockups/design-waiting.png) |
 | Show that a page is empty | One sentence, such as "No texts yet." | [Conversations](mockups/design-conversations-and-the-rest.png) |
+| Choose between two words where a touch in a pocket could act | Diamond slider. Today only a ringing page on a locked phone needs it | [Ringing](mockups/phone-locked.png) |
 
 Semaphone doesn't use these. Reach for the replacement instead.
 
@@ -553,7 +554,9 @@ Everything that moves does one of these. Anything else is a defect.
 
 - Slauncher's "More" moves up and becomes the title of the page it opens (Geoff, 2026-12-31).
   [The first screen and More](#the-first-screen-and-more) has the steps.
-- Opening another app uses the same 150 ms fade.
+- Moving between apps, both ways, uses the same 150 ms fade. Our theme sets it, because an app can't ask for it.
+- A call fades in over the app in use the same way, and fades out when it ends. On a dark screen, the page is already
+  there when it lights up. On a lit lock screen, LineageOS's movement plays.
 - Scrolling stops at the end without stretching (`LocalOverscrollFactory` set to null).
 - Nothing moves to draw attention, and nothing loops.
 - Compose reads the animation setting (`WindowRecomposer.android.kt`).
