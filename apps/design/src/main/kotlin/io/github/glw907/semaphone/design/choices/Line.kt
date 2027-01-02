@@ -185,7 +185,9 @@ private val middleOfWord: Dp
     @Composable get() {
         val nameFoot = sizes.name.fontSize * BASELINE
         val halfCapital = sizes.small.fontSize * (CAPITAL / 2)
-        return with(LocalDensity.current) { sizes.oneRow / 2 + nameFoot.toDp() - halfCapital.toDp() }
+        return with(LocalDensity.current) {
+            sizes.oneRow / 2 + nameFoot.toDp() - halfCapital.toDp()
+        }
     }
 
 /** How far the baseline is under the middle of a line of text, as a share of the text's size. */
