@@ -4,6 +4,8 @@ set -euo pipefail
 # and print what fails or "clean" for each size.
 # With "pictures", save one picture for each group of pages in docs/mockups.
 # With "phone", do both for the call pages in phone.py.
+# With "unlock", save the pictures of LineageOS's PIN page in unlock.py. They aren't measured, because its titles are
+# centered and check.js wants each one at the left.
 # Needs chromium-shot, a headless Chromium wrapper.
 cd "$(dirname "$0")"
 
@@ -52,6 +54,18 @@ print(html.unescape(found[1]) if found else "no report")')"
     done
   done
   exit "$failed"
+fi
+
+if [ "${1:-}" = unlock ]; then
+  for size in normal large; do
+    name=unlock-page
+    [ "$size" = normal ] || name=unlock-page-large
+    SIZE="$size" python3 unlock.py "$name.html"
+    chromium-shot "file://$PWD/$name.html" -w 1420 -H 3000 -t 6000 -o "$PWD/$name.shot.png" >/dev/null
+    magick "$name.shot.png" -trim +repage -bordercolor '#6b655e' -border 30 -colors 128 "../$name.png"
+    rm -f "$name.html" "$name.shot.png"
+  done
+  exit
 fi
 
 # Measure the pages at the normal and the larger text size side by side.
