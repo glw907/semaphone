@@ -15,11 +15,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.TitleTop
 import io.github.glw907.semaphone.design.frames.Corner
 import io.github.glw907.semaphone.design.frames.Corners
+import io.github.glw907.semaphone.design.frames.HeadTop
 import io.github.glw907.semaphone.design.frames.Sentence
-import io.github.glw907.semaphone.design.frames.SpaceOverTitle
 import io.github.glw907.semaphone.design.frames.Title
 
 /**
@@ -44,8 +43,6 @@ internal fun KeysPage(
         Corners(yes, no, Modifier.align(Alignment.BottomCenter))
     }
 }
-
-private val HeadTop = TitleTop - SpaceOverTitle
 
 /**
  * From the top of the display to the keys. Here each key's middle is where a thumb reaches without

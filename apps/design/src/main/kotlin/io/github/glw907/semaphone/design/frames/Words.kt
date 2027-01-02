@@ -27,9 +27,8 @@ import io.github.glw907.semaphone.design.sizes
 @Composable
 fun Words(paragraphs: List<String>, modifier: Modifier = Modifier, warning: String? = null) {
     val style = sizes.reading
-    val space = (sizes.oneRow - style.lineDp) / 2
     Column(
-        modifier.padding(horizontal = PageMargin, vertical = space),
+        modifier.padding(horizontal = PageMargin, vertical = spaceOverWords),
         Arrangement.spacedBy(ParagraphGap)
     ) {
         for (paragraph in paragraphs) InkText(paragraph, style, maxLines = Int.MAX_VALUE)
@@ -37,7 +36,11 @@ fun Words(paragraphs: List<String>, modifier: Modifier = Modifier, warning: Stri
     }
 }
 
-private val ParagraphGap = 20.dp
+/** From the top of [Words] to the top of its first line. */
+internal val spaceOverWords
+    @Composable get() = (sizes.oneRow - sizes.reading.lineDp) / 2
+
+internal val ParagraphGap = 20.dp
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
