@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.AppNameStyle
 import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PictureTest
 import io.github.glw907.semaphone.design.ink.Clock
@@ -48,6 +49,15 @@ class InkPicturesTest : PictureTest() {
                 Modifier.align(Alignment.TopEnd).paddingFromBaseline(top = 553.dp),
                 edge = InkEdge.Right,
                 maxLines = 2
+            )
+            InkText("Calendar", AppNameStyle, Modifier.paddingFromBaseline(top = 681.dp))
+            InkText("7:00", AppNameStyle, Modifier.paddingFromBaseline(top = 751.dp))
+            InkText("\uD83C\uDF89", sizes.name, Modifier.paddingFromBaseline(top = 821.dp))
+            InkText(
+                "Party \uD83C\uDF89",
+                sizes.name,
+                Modifier.align(Alignment.TopEnd).paddingFromBaseline(top = 821.dp),
+                edge = InkEdge.Right
             )
         }
     }

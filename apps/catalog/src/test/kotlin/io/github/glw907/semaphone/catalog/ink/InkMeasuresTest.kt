@@ -2,11 +2,13 @@ package io.github.glw907.semaphone.catalog.ink
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import io.github.glw907.semaphone.design.ListTop
 import io.github.glw907.semaphone.design.ink.Picture
 import io.github.glw907.semaphone.design.ink.inkBox
 import io.github.glw907.semaphone.design.ink.savedPicture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -119,16 +121,51 @@ class InkMeasuresTest {
     }
 
     @Test
+    fun aRoundLetterAsLargeAsATitleReachesPastTheMargin() = atBothSizes("ink-placed") { page, _ ->
+        assertNear("Calendar", 31.6.dp, inkBox(page, 635.dp..690.dp).left)
+    }
+
+    @Test
+    fun aColonInTheSerifIsRaised() = atBothSizes("ink-placed") { page, _ ->
+        val rows = 705.dp..760.dp
+        val colon = inkBox(page, rows, 56.dp..66.dp)
+        val zero = inkBox(page, rows, 67.dp..90.dp)
+        assertNear("middle", (zero.top + zero.bottom) / 2, (colon.top + colon.bottom) / 2)
+    }
+
+    /** An emoji's picture has a little blank inside its own space, so its edge is not exact. */
+    @Test
+    fun anEmojiIsDrawnWholeInsideItsMargins() = atBothSizes("ink-placed") { page, isLarger ->
+        val rows = 780.dp..835.dp
+        val alone = inkBox(page, rows, 0.dp..100.dp)
+        val last = inkBox(page, rows, 337.dp..page.width)
+        val size = if (isLarger) 34.dp else 28.dp
+        for (emoji in listOf(alone, last)) assertTrue("$emoji", emoji.width > size)
+        assertTrue("left ${alone.left}", alone.left in 31.5.dp..37.dp)
+        assertTrue("right ${last.right}", page.width - last.right in 31.5.dp..37.dp)
+    }
+
+    /** Each other line differs from 8:42 in one digit, and a 1 is the narrowest there is. */
+    @Test
     fun aChangedDigitMovesNoOther() = atBothSizes("ink-changing-digits") { picture, isLarger ->
         val height = if (isLarger) 102.dp else 86.dp
-        val rows = 160.dp..225.dp
-        val nextRows = rows.start + height..rows.endInclusive + height
-        // The 8, the colon, and the 4 of 8:42 and of 8:41.
-        for (columns in listOf(25.dp..62.dp, 63.dp..74.dp, 75.dp..107.dp)) {
-            val before = inkBox(picture, rows, columns)
-            val after = inkBox(picture, nextRows, columns)
-            assertNear("left in $columns", before.left, after.left)
-            assertNear("right in $columns", before.right, after.right)
+        val eight = 25.dp..62.dp
+        val colon = 63.dp..74.dp
+        val four = 75.dp..107.dp
+        val two = 108.dp..140.dp
+        val unchanged =
+            mapOf(
+                1 to listOf(eight, colon, four),
+                2 to listOf(eight, colon, two),
+                3 to listOf(colon, four, two)
+            )
+        for ((line, places) in unchanged) {
+            for (columns in places) {
+                val before = inkBox(picture, 160.dp..225.dp, columns)
+                val after = inkBox(picture, 160.dp + height * line..225.dp + height * line, columns)
+                assertNear("left in $columns of line $line", before.left, after.left)
+                assertNear("right in $columns of line $line", before.right, after.right)
+            }
         }
     }
 }

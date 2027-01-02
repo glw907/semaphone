@@ -35,12 +35,18 @@ internal fun Clocks() = SettingsPage("The clock") {
 @Composable
 internal fun ChangingDigits() = SettingsPage("Changing digits") {
     ChoiceGroup {
-        // One second apart, to show that the other digits stay where they are.
+        // One digit differs from the first line in each, to show that the others stay in place.
         TapRow(sizes.twoRows, NO_ACTION, onTap = {}) {
             BigDigits("8:42", spoken = "8 minutes 42 seconds")
         }
         TapRow(sizes.twoRows, NO_ACTION, onTap = {}) {
             BigDigits("8:41", spoken = "8 minutes 41 seconds")
+        }
+        TapRow(sizes.twoRows, NO_ACTION, onTap = {}) {
+            BigDigits("8:12", spoken = "8 minutes 12 seconds")
+        }
+        TapRow(sizes.twoRows, NO_ACTION, onTap = {}) {
+            BigDigits("1:42", spoken = "1 minute 42 seconds")
         }
     }
     ChoiceGroup {

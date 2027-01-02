@@ -10,7 +10,7 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** The sharpness that `PictureTest` draws at, in pixels to a dp. */
-const val PICTURE_DENSITY = 420f / 160
+private const val PICTURE_DENSITY = 420f / 160
 
 /** A picture's [pixels], row by row, each as an ARGB color. The top left one is background. */
 class Picture(val pixels: IntArray, val columns: Int) {
