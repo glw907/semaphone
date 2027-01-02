@@ -26,31 +26,24 @@ import io.github.glw907.semaphone.design.colors
 fun BigDigits(text: String, spoken: String, modifier: Modifier = Modifier) {
     val typeface = typefaceOf(BigDigitsStyle)
     val digits = remember(typeface) { ('0'..'9').associateWith { inkOf("$it", typeface) } }
-    val spaces =
-        remember(text, digits) {
-            text.map { digits[it] ?: inkOf(it.toString(), typeface) }
-        }
     val (lefts, width) =
-        remember(text, spaces) {
+        remember(text, digits) {
             val widest = digits.values.maxOf { it.width }
             // The first digit starts at its ink, so its space has to fit only what follows that.
             val widestFirst = digits.values.maxOf { it.width - it.left }
             var end = 0f
             val lefts =
                 text.mapIndexed { index, character ->
-                    val ink = spaces[index]
-                    val isFirst = index == 0
+                    val digit = digits[character]
+                    val ink = digit ?: inkOf(character.toString(), typeface)
                     val start = end
-                    end +=
-                        when {
-                            character !in digits -> ink.width - if (isFirst) ink.left else 0f
-                            isFirst -> widestFirst
-                            else -> widest
-                        }
-                    when {
-                        isFirst -> -ink.left
-                        character in digits -> start + (widest - ink.width) / 2
-                        else -> start
+                    if (index == 0) {
+                        end += if (digit == null) ink.width - ink.left else widestFirst
+                        -ink.left
+                    } else {
+                        val space = if (digit == null) ink.width else widest
+                        end += space
+                        start + (space - ink.width) / 2
                     }
                 }
             lefts to end

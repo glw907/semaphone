@@ -39,7 +39,8 @@ internal fun PlacedText(
     width: Float,
     modifier: Modifier = Modifier
 ) {
-    val measurer = rememberTextMeasurer(cacheSize = 0)
+    // Room for the ten digits, a colon, and the empty line, so a new second measures nothing again.
+    val measurer = rememberTextMeasurer(cacheSize = 12)
     // An empty text keeps the height of its line.
     val line = remember(measurer, style) { measurer.measure("", style) }
     val characters =

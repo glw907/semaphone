@@ -41,22 +41,22 @@ fun inkBox(
     val background = picture.pixels[0]
     val across = pixels(columns, picture.columns)
     val down = pixels(rows, picture.pixels.size / picture.columns)
-    val strengths =
-        down.associateWith { y ->
-            across.associateWith { x ->
-                difference(picture.pixels[y * picture.columns + x], background)
-            }
-        }
-    val strongest = strengths.values.maxOf { it.values.max() }
+
+    fun strength(x: Int, y: Int) =
+        difference(picture.pixels[y * picture.columns + x], background)
+
+    val strongest = down.maxOf { y -> across.maxOf { x -> strength(x, y) } }
     check(strongest > 0) { "No ink in rows $rows and columns $columns" }
+
     // A letter's edge fades over a pixel. What is half as strong as the letter itself is ink.
-    val ink = strengths.mapValues { (_, row) -> row.filterValues { it * 2 >= strongest }.keys }
-    val inked = ink.filterValues { it.isNotEmpty() }
+    fun isInk(x: Int, y: Int) = strength(x, y) * 2 >= strongest
+    val inkedRows = down.filter { y -> across.any { x -> isInk(x, y) } }
+    val inkedColumns = across.filter { x -> down.any { y -> isInk(x, y) } }
     return DpRect(
-        left = (inked.values.minOf { it.min() } / PICTURE_DENSITY).dp,
-        top = (inked.keys.min() / PICTURE_DENSITY).dp,
-        right = ((inked.values.maxOf { it.max() } + 1) / PICTURE_DENSITY).dp,
-        bottom = ((inked.keys.max() + 1) / PICTURE_DENSITY).dp
+        left = (inkedColumns.first() / PICTURE_DENSITY).dp,
+        top = (inkedRows.first() / PICTURE_DENSITY).dp,
+        right = ((inkedColumns.last() + 1) / PICTURE_DENSITY).dp,
+        bottom = ((inkedRows.last() + 1) / PICTURE_DENSITY).dp
     )
 }
 

@@ -31,6 +31,16 @@ class InkMeasuresTest {
     /** From one clock to the next: its row, then the 44 between two groups. */
     private fun clockStep(isLarger: Boolean) = if (isLarger) 186.dp else 164.dp
 
+    /** The rows of one line on the page of edges. */
+    private fun edgeRow(row: Int, isLarger: Boolean): ClosedRange<Dp> {
+        val height = if (isLarger) 72.dp else 60.dp
+        val top = ListTop + height * row
+        return top..top + height
+    }
+
+    /** From one baseline of a wrapped name to the next. */
+    private fun lineStep(isLarger: Boolean) = if (isLarger) 42.dp else 36.dp
+
     @Test
     fun theClockStartsOnTheMargin() = atBothSizes("ink-clock") { picture, isLarger ->
         val lefts =
@@ -71,31 +81,27 @@ class InkMeasuresTest {
 
     @Test
     fun wordsAtTheLeftStartOnTheMargin() = atBothSizes("ink-edges") { picture, isLarger ->
-        val height = if (isLarger) 72 else 60
         for (row in 0..2) {
-            val top = 155 + row * height
-            val name = inkBox(picture, top.dp..(top + height).dp)
+            val name = inkBox(picture, edgeRow(row, isLarger))
             assertNear("line $row", 32.dp, name.left)
         }
     }
 
     @Test
     fun wordsAtTheRightEndOnTheMargin() = atBothSizes("ink-edges") { picture, isLarger ->
-        val height = if (isLarger) 72 else 60
         for (row in 3..4) {
-            val top = 155 + row * height
-            val word = inkBox(picture, top.dp..(top + height).dp)
+            val word = inkBox(picture, edgeRow(row, isLarger))
             assertNear("line $row", 32.dp, picture.width - word.right)
         }
     }
 
     @Test
     fun eachLineOfWrappedWordsMeetsItsMargin() = atBothSizes("ink-placed") { picture, isLarger ->
-        val step = if (isLarger) 42 else 36
+        val step = lineStep(isLarger)
         for (line in 0..1) {
-            val name = inkBox(picture, (375 + line * step).dp..(402 + line * step).dp)
+            val name = inkBox(picture, 375.dp + step * line..402.dp + step * line)
             assertNear("left of line $line", 32.dp, name.left)
-            val word = inkBox(picture, (527 + line * step).dp..(554 + line * step).dp)
+            val word = inkBox(picture, 527.dp + step * line..554.dp + step * line)
             assertNear("right of line $line", 32.dp, picture.width - word.right)
         }
     }
@@ -106,7 +112,7 @@ class InkMeasuresTest {
         // or, at Larger text, the m of "small". A round letter reaches below the baseline.
         val first = inkBox(picture, 370.dp..410.dp, 30.dp..46.dp)
         assertNear("first line", 401.dp, first.bottom)
-        val step = if (isLarger) 42.dp else 36.dp
+        val step = lineStep(isLarger)
         val flat = if (isLarger) 47.dp..73.dp else 45.dp..59.dp
         val second = inkBox(picture, 370.dp + step..410.dp + step, flat)
         assertNear("second line", step, second.bottom - first.bottom)
