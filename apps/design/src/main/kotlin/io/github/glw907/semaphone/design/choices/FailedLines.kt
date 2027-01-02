@@ -5,20 +5,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.TraversableNode.Companion.TraverseDescendantsAction
+import androidx.compose.ui.node.findNearestAncestor
 import androidx.compose.ui.node.traverseDescendants
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.relocation.bringIntoView
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Scrolls the page to this line when it fails. It stays put when Back returns to a line that had
- * failed.
+ * Tells the page when this line fails, so that the page scrolls to it. The page stays put when Back
+ * returns to a line that had failed.
  */
 internal fun Modifier.shownOnFailure(status: LineStatus) = this then FailedLineElement(status)
 
 /**
- * Scrolls to the first line that has failed, each time [tries] goes up. A line that failed twice
- * with the same note hasn't changed, so it can't tell by itself that "Save" was tapped again.
+ * Scrolls to the first line that has just failed. Each time [tries] goes up it scrolls to the first
+ * that has failed at all, because a line that failed twice with the same note hasn't changed.
+ *
+ * Only the page scrolls. If each line asked for itself, the last of two would win.
  */
 internal fun Modifier.showsFailedLine(tries: Int) = this then TriesElement(tries)
 
@@ -41,19 +45,20 @@ private class FailedLineNode(private var status: LineStatus) :
 
     val hasFailed get() = status is LineStatus.Failed
 
+    /** It failed, and the page hasn't looked yet. */
+    var isNew = false
+
     fun change(new: LineStatus) {
         if (new == status) return
         status = new
-        if (!hasFailed) return
-        coroutineScope.launch {
-            // The note has its place only once this frame is laid out.
-            withFrameNanos {}
-            bringIntoView()
-        }
+        isNew = hasFailed
+        if (isNew) (findNearestAncestor(PageKey) as? TriesNode)?.showFailedLine()
     }
 }
 
 private data object FailedLineKey
+
+private data object PageKey
 
 private data class TriesElement(val tries: Int) : ModifierNodeElement<TriesNode>() {
     override fun create() = TriesNode(tries)
@@ -66,27 +71,41 @@ private data class TriesElement(val tries: Int) : ModifierNodeElement<TriesNode>
     }
 }
 
-private class TriesNode(private var tries: Int) : Modifier.Node() {
+private class TriesNode(private var tries: Int) :
+    Modifier.Node(),
+    TraversableNode {
+    override val traverseKey get() = PageKey
+
+    private var hasTried = false
+    private var look: Job? = null
+
     fun change(new: Int) {
         if (new == tries) return
         tries = new
-        coroutineScope.launch {
-            // By then each line knows what this tap did to it.
-            withFrameNanos {}
-            firstFailed()?.bringIntoView()
-        }
+        hasTried = true
+        showFailedLine()
     }
 
-    private fun firstFailed(): FailedLineNode? {
+    fun showFailedLine() {
+        if (look?.isActive == true) return
+        look =
+            coroutineScope.launch {
+                // By then each line knows what the tap did to it, and its note has its place.
+                withFrameNanos {}
+                takeFirstFailed()?.bringIntoView()
+            }
+    }
+
+    private fun takeFirstFailed(): FailedLineNode? {
         var found: FailedLineNode? = null
         traverseDescendants(FailedLineKey) { line ->
-            if (line is FailedLineNode && line.hasFailed) {
-                found = line
-                TraverseDescendantsAction.CancelTraversal
-            } else {
-                TraverseDescendantsAction.ContinueTraversal
+            if (line is FailedLineNode) {
+                if (found == null && line.hasFailed && (hasTried || line.isNew)) found = line
+                line.isNew = false
             }
+            TraverseDescendantsAction.ContinueTraversal
         }
+        hasTried = false
         return found
     }
 }

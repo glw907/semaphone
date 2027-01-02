@@ -45,8 +45,7 @@ import kotlin.math.roundToInt
  * @param word the word at the right. A screen reader says it as the line's state.
  * @param isOn the [word] says that this is on, in use, or the one chosen, so it is wisteria.
  * @param status its word or note takes the place of the line's own.
- * @param end what is at the right when there is no word. It brings its own space up to the page's
- * edge.
+ * @param end what is at the right in place of a word. It brings its own space up to the page's edge.
  */
 @Composable
 internal fun Line(
@@ -58,7 +57,7 @@ internal fun Line(
     status: LineStatus = LineStatus.None,
     opens: Boolean = false,
     isDim: Boolean = false,
-    end: @Composable RowScope.() -> Unit = { Spacer(Modifier.width(PageMargin)) }
+    end: (@Composable RowScope.() -> Unit)? = null
 ) {
     val resultWord =
         when (status) {
@@ -68,7 +67,7 @@ internal fun Line(
         }
     val shownWord = resultWord ?: word
     val failure = (status as? LineStatus.Failed)?.note
-    val hasNote = failure != null || note != null
+    val shownNote = (failure ?: note)?.let { Note(it, hasFailed = failure != null) }
     Box(
         modifier
             .semantics { if (shownWord != null) stateDescription = shownWord }
@@ -88,36 +87,36 @@ internal fun Line(
                         .textLines(
                             sizes.name.lineDp,
                             above = around,
-                            below = if (hasNote) around - NoteRise else around
+                            below = around
                         ),
                     if (isDim) colors.faintText else colors.mainText,
                     maxLines = 2
                 )
-                if (shownWord != null) {
-                    RightWord(shownWord, isOn && resultWord == null, Modifier.alignByBaseline())
-                } else {
+                if (end != null) {
                     end()
+                } else {
+                    Fading(
+                        shownWord?.let { RightWord(it, isOn && resultWord == null) },
+                        Modifier.alignByBaseline(),
+                        Alignment.TopEnd
+                    ) { right ->
+                        if (right == null) Spacer(Modifier.width(PageMargin)) else RightWord(right)
+                    }
                 }
             }
-            val noteAt =
-                Modifier
-                    .padding(horizontal = PageMargin)
-                    .textLines(sizes.note.lineDp, below = NoteRise)
-            if (failure != null) {
-                OchreText(failure, sizes.note, noteAt)
-            } else if (note != null) {
-                InkText(note, sizes.note, noteAt, colors.secondText, maxLines = Int.MAX_VALUE)
-            }
+            Fading(shownNote, Modifier.raised(NoteRise)) { if (it != null) Note(it) }
         }
-        if (opens && resultWord == null) {
+        if (opens) {
             val top = middleOfRight - ArrowHeight / 2
-            OpensArrow(
+            Fading(
+                resultWord == null,
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(end = ArrowEnd)
                     // The arrow's own height rounds up, so its place rounds down.
-                    .offset { IntOffset(0, floor(top.toPx()).toInt()) }
-            )
+                    .offset { IntOffset(0, floor(top.toPx()).toInt()) },
+                Alignment.TopEnd
+            ) { isShown -> if (isShown) OpensArrow() }
         }
     }
 }
@@ -136,23 +135,49 @@ private fun Modifier.textLines(line: Dp, above: Dp = 0.dp, below: Dp) =
         }
     }
 
+/** Moves what is under a line up into it by [rise], and closes up the space that leaves. */
+private fun Modifier.raised(rise: Dp) = layout { measurable, constraints ->
+    val content = measurable.measure(constraints)
+    val up = rise.roundToPx().coerceAtMost(content.height)
+    layout(content.width, content.height - up) { content.place(0, -up) }
+}
+
+/** The word at the right, as it is drawn. */
+private data class RightWord(val word: String, val isOn: Boolean)
+
 /** The modifier of the line's box has already said the word. */
 @Composable
-private fun RightWord(word: String, isOn: Boolean, modifier: Modifier = Modifier) {
+private fun RightWord(right: RightWord) {
     InkText(
-        word,
-        if (isOn) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
-        modifier
+        right.word,
+        if (right.isOn) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
+        Modifier
             .clearAndSetSemantics {}
             .padding(start = SpaceBeforeRight, end = PageMargin),
-        if (isOn) colors.wisteria else colors.secondText,
+        if (right.isOn) colors.wisteria else colors.secondText,
         InkEdge.Right
     )
 }
 
+/** The note under a name, as it is drawn. */
+private data class Note(val text: String, val hasFailed: Boolean)
+
+@Composable
+private fun Note(note: Note) {
+    val modifier =
+        Modifier
+            .padding(horizontal = PageMargin)
+            .textLines(sizes.note.lineDp, below = NoteRise)
+    if (note.hasFailed) {
+        OchreText(note.text, sizes.note, modifier)
+    } else {
+        InkText(note.text, sizes.note, modifier, colors.secondText, maxLines = Int.MAX_VALUE)
+    }
+}
+
 /**
  * From the top of a line to the middle of what is at its right, 34 on a line of 60. That is
- * a little under the line's own middle, and level with the middle of the word beside it.
+ * a little under the line's own middle, and close to the middle of the word beside it.
  */
 internal val middleOfRight: Dp
     @Composable get() = sizes.oneRow * (34f / 60)

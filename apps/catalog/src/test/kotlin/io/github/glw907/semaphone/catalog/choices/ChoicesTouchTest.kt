@@ -2,6 +2,7 @@ package io.github.glw907.semaphone.catalog.choices
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -364,11 +365,71 @@ class ChoicesTouchTest {
         }
     }
 
-    private fun colorAt(x: Int, y: Int): Int = compose.runOnUiThread {
+    /** Saves a form with two lines to fill in, far apart, from where [scroll] leaves the page. */
+    private fun assertSaveShowsTheFirstOfTwo(scroll: TouchInjectionScope.() -> Unit) {
+        var status by mutableStateOf<LineStatus>(LineStatus.None)
+        val save = Corner("Save", onTap = { status = LineStatus.Failed("Fill this in first.") })
+        compose.setContent {
+            PreviewPage(dark = false) {
+                ChoicesPage("New event", yes = save) {
+                    Group { OpenLine("Name", onTap, status = status) }
+                    Group { repeat(20) { OpenLine("Guest $it", onTap) } }
+                    Group { OpenLine("Place", onTap, status = status) }
+                }
+            }
+        }
+        touch(scroll)
+        touch { click(at(340, 812)) }
+        val top = compose.onNodeWithText("Name").getUnclippedBoundsInRoot().top
+        assertEquals(140f, top.value, 1f)
+    }
+
+    @Test
+    fun aFormThatNeedsTwoLinesStaysAtTheFirst() = assertSaveShowsTheFirstOfTwo {}
+
+    @Test
+    fun aFormThatNeedsTwoLinesScrollsToTheFirst() = assertSaveShowsTheFirstOfTwo {
+        swipeUp(startY = at(0, 700).y, endY = at(0, 300).y)
+    }
+
+    /** Changes a line's status, and reads the darkest of a place before, during, and after. */
+    private fun assertFadesIn(status: LineStatus, x: IntRange, y: IntRange) {
+        var shown by mutableStateOf<LineStatus>(LineStatus.None)
+        show { ActLine("Copy the code", onTap, status = shown) }
+        val before = darkest(x, y)
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { shown = status }
+        // One frame at a time, because a new status takes a few to reach the page.
+        repeat(6) { compose.mainClock.advanceTimeBy(16) }
+        val during = darkest(x, y)
+        compose.mainClock.advanceTimeBy(200)
+        val after = darkest(x, y)
+        assertTrue("$before, $during, $after", during in after + 20..before - 20)
+    }
+
+    @Test
+    fun aNewWordFadesIn() = assertFadesIn(LineStatus.Done("Copied"), x = 300..378, y = 155..185)
+
+    @Test
+    fun aNewNoteFadesIn() =
+        assertFadesIn(LineStatus.Failed("Couldn't copy it."), x = 32..160, y = 192..212)
+
+    private fun darkest(x: IntRange, y: IntRange): Int {
+        val picture = picture()
+        return x.minOf { column -> y.minOf { Color.green(picture.at(column, it)) } }
+    }
+
+    private fun colorAt(x: Int, y: Int) = picture().at(x, y)
+
+    private fun Bitmap.at(x: Int, y: Int): Int {
+        val density = compose.activity.resources.displayMetrics.density
+        return getPixel((x * density).toInt(), (y * density).toInt())
+    }
+
+    private fun picture(): Bitmap = compose.runOnUiThread {
         val view = compose.activity.window.decorView
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
-        val density = view.resources.displayMetrics.density
-        bitmap.getPixel((x * density).toInt(), (y * density).toInt())
+        Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
+            view.draw(Canvas(it))
+        }
     }
 }
