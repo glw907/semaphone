@@ -16,7 +16,10 @@ internal interface BlockedNumbers {
      */
     fun isBlocked(number: String): Flow<Boolean?>
 
-    /** Blocks [number] with its country code. It is safe to repeat. */
+    /**
+     * Blocks [number] with its country code. It is safe to repeat. Text that holds a letter is
+     * refused, because its letters would turn into someone else's number.
+     */
     suspend fun block(number: String): Blocking
 
     /** Unblocks [number], however it was written when it was blocked. */

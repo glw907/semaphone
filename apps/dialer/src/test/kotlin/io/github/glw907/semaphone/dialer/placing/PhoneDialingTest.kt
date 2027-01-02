@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.telephony.TelephonyManager
 import io.github.glw907.semaphone.dialer.PhoneActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +17,10 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowTelephonyManager
 
 @RunWith(RobolectricTestRunner::class)
 class PhoneDialingTest {
@@ -52,6 +57,32 @@ class PhoneDialingTest {
     }
 
     @Test
+    fun aSimPinCodeGoesToTelecomWithALineAndWithout() {
+        for (taken in listOf(true, false)) {
+            telecom.setHandleMmiValue(taken)
+            assertEquals(taken, dialing.runSimPin("**04*0000*5555*5555#", line(1)))
+            assertEquals(taken, dialing.runSimPin("**04*0000*5555*5555#", null))
+        }
+        assertTrue(telecom.allOutgoingCalls.isEmpty())
+    }
+
+    @Test
+    fun aSecretCodeGoesToTelephony() {
+        assertTrue(dialing.runSecret("555"))
+        val telephony = shadowOf(context.getSystemService(TelephonyManager::class.java))
+        assertEquals(listOf("555"), telephony.sentDialerSpecialCodes)
+    }
+
+    @Test
+    @Config(shadows = [StoppingTelephony::class])
+    fun telephonyThatStopsWhileAnsweringCannotStopAnEmergencyCall() {
+        assertEquals(null, dialing.isEmergency("555"))
+        val placing = Placing(FakeLines(), dialing) { null }
+        assertEquals(Placed.Calling, placing.callTyped("555"))
+        assertEquals("555", onlyCall().address.schemeSpecificPart)
+    }
+
+    @Test
     fun theRegulatoryCodeOpensItsPage() {
         assertTrue(dialing.showRegulatory())
         val opened = shadowOf(context).nextStartedActivity
@@ -72,4 +103,11 @@ class PhoneDialingTest {
             assertEquals(null, shadowOf(context).nextStartedActivity)
         }
     }
+}
+
+/** Telephony whose process ends while it is asked, as LineageOS reports it. */
+@Implements(TelephonyManager::class)
+class StoppingTelephony : ShadowTelephonyManager() {
+    @Implementation
+    override fun isEmergencyNumber(number: String): Boolean = throw RuntimeException("made up")
 }

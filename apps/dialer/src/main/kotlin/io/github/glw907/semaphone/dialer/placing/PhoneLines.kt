@@ -85,8 +85,11 @@ internal class PhoneLines(private val context: Context) : Lines {
 }
 
 /**
- * Whether telephony would place an ordinary call, by the same test that it makes itself. Calls over
+ * Whether telephony would place an ordinary call, by the test that it makes itself. Calls over
  * Wi-Fi count as being in service, even in airplane mode, so that setting only names the cause.
+ *
+ * Telephony makes two exceptions that can't be read from here. A code that ends in `#` can go over
+ * the data network, and the radio can be off because the phone calls over Bluetooth.
  *
  * @param dataNetworks the kinds of network that data is registered on.
  */

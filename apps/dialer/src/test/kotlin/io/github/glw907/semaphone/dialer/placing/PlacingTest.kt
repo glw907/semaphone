@@ -151,6 +151,26 @@ class PlacingTest {
     }
 
     @Test
+    fun aShortNumberNobodyTypedRunsNoCodeButMayBeAnEmergency() {
+        val short = listOf("2", "55", "1,,5")
+        short.forEach { assertEquals(it, NotPlaced.SAVED_CODE, placing.callNumber(it)) }
+        assertEquals(emptyList<Asked>(), dialing.asked)
+        for (emergency in listOf(true, null)) {
+            dialing.emergency = emergency
+            short.forEach { assertEquals(it, Placed.Calling, placing.callNumber(it)) }
+        }
+        assertEquals((short + short).map { Asked.Call(it, null) }, dialing.asked)
+    }
+
+    @Test
+    fun aSimsPinIsNeverDialed() {
+        dialing.emergency = null
+        val code = "**04*0000*5555*5555#"
+        assertEquals(Placed.CodeRan, placing.callTyped(code))
+        assertEquals(listOf(Asked.SimPin(code, first)), dialing.asked)
+    }
+
+    @Test
     fun anExtensionKeepsItsPause() {
         placing.callNumber("907-555-0142,,12#")
         placing.callNumber("907-555-0142;12")

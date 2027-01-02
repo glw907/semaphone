@@ -18,11 +18,11 @@ internal class PhoneDialing(private val context: Context) : Dialing {
     private val telecom = context.getSystemService(TelecomManager::class.java)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
 
+    // LineageOS throws a plain RuntimeException when telephony stops while it is answering. Nothing
+    // it throws may keep an emergency number from Telecom, so this catches them all.
     override fun isEmergency(number: String): Boolean? = try {
         telephony.isEmergencyNumber(number)
-    } catch (_: IllegalStateException) {
-        null // Telephony has stopped or is still starting.
-    } catch (_: UnsupportedOperationException) {
+    } catch (_: RuntimeException) {
         null
     }
 
@@ -61,6 +61,8 @@ internal class PhoneDialing(private val context: Context) : Dialing {
     private fun allowed(ask: () -> Boolean): Boolean = try {
         ask()
     } catch (_: SecurityException) {
+        false
+    } catch (_: UnsupportedOperationException) {
         false
     }
 }

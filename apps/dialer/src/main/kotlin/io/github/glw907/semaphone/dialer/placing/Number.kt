@@ -15,5 +15,11 @@ internal fun numberIn(text: String): String? = text
  */
 internal fun holdsCode(number: String): Boolean = beforePause(number).any { it in "*#" }
 
+/**
+ * Whether telephony could read [number] as a command because it is so short. It sends one or two
+ * digits to the carrier as a code, and during a call "1" hangs up.
+ */
+internal fun isShortCode(number: String): Boolean = beforePause(number).length <= 2
+
 /** What is dialed first. An extension or a PIN follows a pause. */
 internal fun beforePause(number: String): String = number.substringBefore(',').substringBefore(';')

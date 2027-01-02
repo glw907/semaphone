@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.dialer.placing
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.database.ContentObserver
@@ -38,19 +39,28 @@ internal class PhoneBlockedNumbers(
         awaitClose { resolver.unregisterContentObserver(observer) }
     }.conflate()
 
-    override val all: Flow<List<String>?> = atEachChange {
-        resolver.query(
-            Table.CONTENT_URI,
-            arrayOf(Table.COLUMN_ORIGINAL_NUMBER),
-            null,
-            null,
-            "${Table.COLUMN_ID} DESC"
-        )?.use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
-    }
+    override val all: Flow<List<String>?> = atEachChange { read(null) }
 
     override fun isBlocked(number: String): Flow<Boolean?> = atEachChange {
-        waysToWrite(number).any { BlockedNumberContract.isBlocked(context, it) }
+        read(waysToWrite(number))?.isNotEmpty()
     }
+
+    /** The rows that hold one of [numbers], or every row when it is null. */
+    private fun read(numbers: List<String>?): List<String>? = resolver.query(
+        Table.CONTENT_URI,
+        arrayOf(Table.COLUMN_ORIGINAL_NUMBER),
+        numbers?.let(::holding),
+        numbers?.let(::twice),
+        "${Table.COLUMN_ID} DESC"
+    )?.use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
+
+    private fun holding(numbers: List<String>): String {
+        val marks = numbers.joinToString { "?" }
+        return "${Table.COLUMN_ORIGINAL_NUMBER} IN ($marks) OR " +
+            "${Table.COLUMN_E164_NUMBER} IN ($marks)"
+    }
+
+    private fun twice(numbers: List<String>) = (numbers + numbers).toTypedArray()
 
     private fun <T> atEachChange(read: () -> T?): Flow<T?> = changes.map {
         try {
@@ -67,15 +77,22 @@ internal class PhoneBlockedNumbers(
             // A short code has no international form, and LineageOS then matches its text.
             if (full.startsWith("+")) put(Table.COLUMN_E164_NUMBER, full)
         }
-        if (resolver.insert(Table.CONTENT_URI, row) != null) {
+        // LineageOS answers with row -1 when it couldn't write.
+        val written = resolver.insert(Table.CONTENT_URI, row)
+        if (written != null && ContentUris.parseId(written) >= 0) {
             Blocking.DONE
         } else {
             Blocking.NOT_ALLOWED
         }
     }
 
+    /**
+     * It deletes the rows itself. `BlockedNumberContract.unblock` tells no observer, and it adds the
+     * country the phone is in now, which abroad could unblock someone else.
+     */
     override suspend fun unblock(number: String) = change {
-        waysToWrite(number).forEach { BlockedNumberContract.unblock(context, it) }
+        val numbers = waysToWrite(number)
+        resolver.delete(Table.CONTENT_URI, holding(numbers), twice(numbers))
         Blocking.DONE
     }
 
@@ -108,11 +125,12 @@ internal class PhoneBlockedNumbers(
 
 /**
  * The number as `+`, its country code, and the rest. A number with no such form, such as a short
- * code, stays as its digits. Null when there is no digit in it.
+ * code, stays as its digits. Null when it holds a letter or no digit.
  *
  * @param countries two-letter codes. The first that isn't empty says where the number is from.
  */
 internal fun withCountryCode(number: String, countries: List<String>): String? {
+    if (number.any(Char::isLetter)) return null
     val digits = numberIn(number)?.let(::beforePause) ?: return null
     if (digits.none(Char::isDigit)) return null
     val country = countries.firstOrNull(String::isNotEmpty).orEmpty().uppercase(Locale.ROOT)

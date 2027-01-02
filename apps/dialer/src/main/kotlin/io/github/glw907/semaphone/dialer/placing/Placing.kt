@@ -19,12 +19,20 @@ internal class Placing(
     private val dialing: Dialing,
     private val chosenLine: () -> Int?
 ) {
-    /** Calls what a person typed on the keypad, or runs it when it is a code. */
+    /**
+     * Calls what a person typed on the keypad, or runs it when it is a code. Text that a link put
+     * there goes to [callNumber] until the person changes it, because a link could hold a code.
+     */
     fun callTyped(text: String): Placed {
         val number = numberIn(text) ?: return NotPlaced.NOT_A_NUMBER
-        // When telephony can't say, the number may be an emergency number, so nothing stops it.
-        if (dialing.isEmergency(number) != false) return placeNow(number)
-        return runCode(number) ?: placeChecked(number)
+        return when (dialing.isEmergency(number)) {
+            true -> placeNow(number)
+
+            false -> runCode(number) ?: placeChecked(number)
+
+            // It may be an emergency number, so nothing stops it. A SIM's PIN is never dialed.
+            null -> if (simPin.matches(number)) runSimPin(number) else placeNow(number)
+        }
     }
 
     /**
@@ -33,9 +41,16 @@ internal class Placing(
      */
     fun callNumber(text: String): Placed {
         val number = numberIn(text) ?: return NotPlaced.NOT_A_NUMBER
-        val emergency = dialing.isEmergency(number)
-        if (emergency != true && holdsCode(number)) return NotPlaced.SAVED_CODE
-        return if (emergency == false) placeChecked(number) else placeNow(number)
+        val code = holdsCode(number)
+        return when (dialing.isEmergency(number)) {
+            true -> placeNow(number)
+
+            false ->
+                if (code || isShortCode(number)) NotPlaced.SAVED_CODE else placeChecked(number)
+
+            // A short one may be an emergency number.
+            null -> if (code) NotPlaced.SAVED_CODE else placeNow(number)
+        }
     }
 
     /** Whether there is a mailbox to call. Without one, a page shows [NotPlaced.NO_MAILBOX]. */
@@ -78,10 +93,12 @@ internal class Placing(
 
         number == "*#07#" -> ran(dialing.showRegulatory())
 
-        simPin.matches(number) -> ran(dialing.runSimPin(number, line()))
+        simPin.matches(number) -> runSimPin(number)
 
         else -> secret.matchEntire(number)?.let { ran(dialing.runSecret(it.groupValues[1])) }
     }
+
+    private fun runSimPin(code: String) = ran(dialing.runSimPin(code, line()))
 
     private fun ran(taken: Boolean) = if (taken) Placed.CodeRan else NotPlaced.CODE_FAILED
 
