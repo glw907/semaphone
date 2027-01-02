@@ -5,7 +5,8 @@ set -euo pipefail
 # It copies apps/ to a temporary folder and changes Main text there, in the light
 # set and the dark one. Then it compares every saved picture with one drawn in the
 # new color. Each module with saved pictures must have some that differ. It prints
-# a line for each of those modules and exits 1 if one has none.
+# a line for each of those modules and exits 1 if one has none. A test stops at its
+# first picture that differs, so about half of a module's pictures is the most to expect.
 #
 # Nothing in the checkout changes. The run builds every app again, which takes
 # minutes, so this is no leg of the gate.
