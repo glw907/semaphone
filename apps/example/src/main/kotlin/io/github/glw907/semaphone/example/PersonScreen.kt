@@ -37,7 +37,8 @@ internal fun PersonPage(
 /**
  * One person, and what can be changed about them.
  *
- * @param name the title until the person is read, which may bring a newer name.
+ * @param name the title until the person is read, which may bring a newer name, and again when
+ *   nobody is found.
  */
 @Composable
 internal fun PersonScreen(

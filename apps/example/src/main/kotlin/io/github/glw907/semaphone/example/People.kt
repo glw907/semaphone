@@ -3,6 +3,10 @@ package io.github.glw907.semaphone.example
 import kotlinx.coroutines.flow.StateFlow
 
 /**
+ * A phone keeps names, texts, and calls in separate places, and each can fail alone. An app for real
+ * contacts reads only the names for its list. It reads one person's counts for that person's page,
+ * where a failure to read them doesn't hide the name.
+ *
  * @property id never changes while the person is there, never comes to mean somebody else, and is
  *   never shared by two people. Page keys save it, and the pages and the list go by it.
  */

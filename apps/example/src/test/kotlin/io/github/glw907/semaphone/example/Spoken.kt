@@ -7,7 +7,8 @@ import androidx.compose.ui.semantics.getOrNull
 
 /**
  * What a screen reader says for each line: its words, its state, what kind of control it is, and
- * what a tap does.
+ * what a tap does. It leaves out `contentDescription`, which no line here has. An app with a part
+ * that speaks through one, as `ProgressLine` does, has to add it.
  */
 internal fun SemanticsNode.lines(): List<String> {
     val words = config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()

@@ -18,8 +18,9 @@ internal class PersonViewModel(private val id: Int, private val people: People) 
 
     // This starts from what is already read, so a page that opens has its values in place. It reads
     // while the page is shown and five seconds longer, so that a new activity needn't start over.
-    // After a longer stay on a question, the page can briefly show its old value as it returns.
-    // Reading all that time would mend that, but a class that watches the phone could never stop.
+    // After longer out of sight, or under a question, the page can briefly show its old value as it
+    // returns. Don't mend that by reading all the time: a class that watches the phone could then
+    // never stop.
     val state: StateFlow<Reading<PersonState?>> =
         combine(people.all, saving, ::stateOf)
             .stateIn(
