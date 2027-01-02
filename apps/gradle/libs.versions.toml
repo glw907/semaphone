@@ -11,7 +11,7 @@ kotlin = "2.3.20"
 ktlint = "2.0.0"
 ktlintComposeRules = "0.7.0"
 roborazzi = "1.85.0"
-robolectric = "4.18.1"
+robolectric = "4.19"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
