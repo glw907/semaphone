@@ -2,7 +2,7 @@
 
 Saved 2027-01-01. Two specs are built: `docs/specs/2026-12-30-first-milestones.md` and
 `docs/specs/2026-12-31-settings-app.md`, part one of the settings app, whose 13 tasks are merged. Slauncher is on the
-first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all nine milestones.
+first phone. Nothing from part one has run on a phone. `BACKLOG.md` lists all ten milestones.
 
 ## Next
 
@@ -15,7 +15,8 @@ Start the chain for docs/specs/2027-01-01-component-library.md by building-from-
 
 Until the theme is built, the first phone keeps its colors as they are (Geoff, 2027-01-01), against `settings.tsv`.
 
-The code in `apps/` still has the older look. Our Phone app follows the library (#29).
+The code in `apps/` still has the older look. Our Phone app follows the library. Its spec,
+`docs/specs/2027-01-01-phone-app.md`, was approved 2027-01-01, and nothing is built yet.
 
 Part one's sittings are 7 to 9, in that spec's "Task sessions and sittings", and they come after the first spec's.
 Sitting 7 tries the add-on and the test app, 8 follows a LineageOS update, and 9 tries Quiet. Part two is a second spec,
@@ -54,6 +55,6 @@ While in development, the first phone stays awake on USB, so it doesn't lock. Be
 
 ## Open, for later milestones
 
-- How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 8).
+- How each phone gets its part of the setup file from Cloudflare, and an access key limited to that bucket (milestone 9).
 - `flashing.md` covers only the Pixel 8a.
 - The first phone's status and the earlier design notes are in the private store, under `private-notes`.

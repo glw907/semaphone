@@ -310,15 +310,15 @@ Decisions` where the table was wrong.
 | `choices` | `SliderLine` | `name`, `part: Float`, `spoken`, `onChange`, `modifier`, `onRelease: (() -> Unit)? = null` | Row 6 | `slide` | Empty, part, full |
 | `choices` | `BarsLine` | `name`, `bars: Int`, `onTap`, `modifier` | Signal strength on a line | `row` with `bars` | One to four bars |
 | `choices` | `DimLine` | `name`, `modifier`, `right: String? = null`, `note: String? = null` | Row 29 | `soft` | With and without a note |
-| `keys` | `KeyGrid` | `keys: List<Key>`, `columns`, `onKey`, `modifier` | Row 16. Three columns, and four for a calculator | `grid` | Digits, digits with words, four columns |
+| `keys` | `KeyGrid` | `keys: List<Key>`, `columns`, `onKey`, `modifier`, `onLift: (() -> Unit)? = null` | Row 16. Three columns, and four for a calculator | `grid` | Digits, digits with words, four columns |
 | `keys` | `KeypadPage` | `number`, `onKey`, `yes: Corner`, `modifier`, `no: Corner? = null` | Row 16, a number | `keypad` | Empty, a number typed |
 | `keys` | `PinPage` | `title`, `typed: Int`, `onKey`, `onErase`, `modifier`, `mistake: String? = null` | Row 16, a PIN | The "pin" page | Empty, three typed, a wrong PIN |
 | `keys` | `TimePage` | `title`, `time`, `half`, `says`, `onKey`, `onHalf`, `save: Corner`, `modifier`, `mistake = false` | Row 17 | `clock` in `everyday.py` | Empty, a time typed, a time that can't be right |
 | `keys` | `TimeEntry`, plain Kotlin | | The time picker's rules in "Behavior" | | Tested on the JVM |
-| `calls` | `CallingPage` | `name`, `line`, `onAnswer`, `onDecline`, `modifier`, `note: String? = null`, `onDeclineAndText: (() -> Unit)? = null` | Row 12. Back does nothing, and no tap counts in the first second | `ringing` | A name, a long name, a number alone, a second call |
+| `calls` | `CallingPage` | `name`, `line`, `onAnswer`, `onDecline`, `modifier`, `note: String? = null`, `onDeclineAndText: (() -> Unit)? = null`, `locked: Boolean = false`, `black: Boolean = false` | Row 12. Back does nothing, and no tap counts in the first second | `ringing` | A name, a long name, a number alone, a second call, no "Decline and text", locked, sliding, tapped once, black |
 | `calls` | `AlarmPage` | `time`, `day`, `date`, `onStop`, `modifier`, `onSnooze: (() -> Unit)? = null` | Row 13 | The alarm-ringing page | With and without the second word |
-| `calls` | `InCallPage` | `name`, `line`, `end: Corner`, `modifier`, `content` | During a call. No tap counts in the first second | `during` | Talking, calling, lines that can't be used |
-| `calls` | `TonesPage` | `typed`, `onKey`, `end: Corner`, `modifier` | The keypad during a call | The "tones" page | Empty, digits typed |
+| `calls` | `InCallPage` | `name`, `line`, `end: Corner`, `modifier`, `content`, `lineInOchre: Boolean = false` | During a call. No tap counts in the first second | `during` | Talking, calling, lines that can't be used, a long name, two calls, a person left on hold, the Sound line |
+| `calls` | `TonesPage` | `typed`, `onKey`, `onLift`, `end: Corner`, `modifier` | The keypad during a call | The "tones" page | Empty, digits typed |
 | `month` | `MonthPage` | `months: List<Month>`, `onDay`, `modifier`, `chosen: LocalDate? = null`, `today: LocalDate? = null` | Row 19 | `days` | Today, a chosen day, busy days, the next month |
 | `typing` | `TypedLine` | `text`, `onType`, `modifier`, `ghost: String? = null`, `note: String? = null`, `mistake = false`, `secret = false` | Row 14 | `typed` | Empty with a ghost word, typed, a note, a mistake, a password |
 | `typing` | `TypingPage` | `title`, `text`, `onType`, `yes: Corner`, `modifier`, `ghost`, `note`, `mistake`, `secret` | Row 14, with the corner word above the keyboard | `typed`, `corner` with `keys` | Empty, typed, waiting after a tap |
@@ -341,7 +341,7 @@ Decisions` where the table was wrong.
 - The calculator's arithmetic comes with the calculator. Its page is `BigDigits`, a `Sentence`, and a `KeyGrid` of four
   columns.
 - The music page needs nothing new: a title, two sentences, a `ProgressLine`, choices, and a corner word.
-- Showing over the lock screen, waking the screen, and what a locked ringing page says belong to the Phone app's spec.
+- Showing over the lock screen, waking the screen, and reading the ear sensor belong to the Phone app's spec.
 - A part no rule or drawing shows yet comes with the app that first needs it, with its row in the rules.
 
 ## The keyboard's theme
@@ -575,10 +575,10 @@ Each page here is outside input, read as data on 2027-01-01.
 
 ## Pictures and the denials log
 
-- The saved pictures: eight of the twelve groups hold at most 12, `frames` and `typing` 16, `keys` 18, `calls` 22, and
+- The saved pictures: eight of the twelve groups hold at most 12, `frames` and `typing` 16, `keys` 18, `calls` 40, and
   `first` 22 (the drawing's seven first-screen pages and four More pages), and the index and "Look" hold 2 each, so the
-  catalog holds at most 194. Report holds at most 12, Slauncher 30, and the example 12. That is 248 at most. Today's ten
-  pictures take 780 KB, 78 KB each, so 248 take about 19 MB.
+  catalog holds at most 212. Report holds at most 12, Slauncher 30, and the example 12. That is 266 at most. Today's ten
+  pictures take 780 KB, 78 KB each, so 266 take about 21 MB.
 - `~/.local/state/claude-denials.jsonl` held 24 refusals from the last 30 days on 2027-01-01. Two were in this repo: a
   read of the private store on 2026-12-30, and on 2026-12-31 a command that took a guard off `PATH`. No task in the spec
   runs either.
@@ -796,6 +796,6 @@ without a record.
 - How a cut-off entry looks as it fades when a list stops and starts.
 - A typing page's corner word sitting just above FUTO Keyboard on the phone. A test gives the keyboard's height as a
   value.
-- How long the gate takes with up to 248 pictures, and whether Gradle's memory holds (#23). Today it holds 10, and the
+- How long the gate takes with up to 266 pictures, and whether Gradle's memory holds (#23). Today it holds 10, and the
   pictures leg takes 8 seconds.
 

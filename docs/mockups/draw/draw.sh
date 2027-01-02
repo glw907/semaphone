@@ -3,6 +3,7 @@ set -euo pipefail
 # Draw every page to design.html, and to design-large.html with Larger text on. Measure each one,
 # and print what fails or "clean" for each size.
 # With "pictures", save one picture for each group of pages in docs/mockups.
+# With "phone", do both for the call pages in phone.py.
 # Needs chromium-shot, a headless Chromium wrapper.
 cd "$(dirname "$0")"
 
@@ -22,6 +23,35 @@ if [ "${1:-}" = pictures ]; then
   for job in "${running[@]}"; do wait "$job"; done
   rm -f group-*.html group-*.shot.png
   exit
+fi
+
+if [ "${1:-}" = phone ]; then
+  failed=0
+  for size in normal large; do
+    for group in locked calls second; do
+      page="phone-$group-$size.html"
+      SIZE="$size" python3 phone.py "$page" "$group" check
+      report="$(chromium-shot --dom -t 8000 "file://$PWD/$page" |
+        python3 -I -c 'import html,re,sys
+found = re.search(r"<pre id=\"report\">(.*?)</pre>", sys.stdin.read(), re.S)
+print(html.unescape(found[1]) if found else "no report")')"
+      echo "$group, $size text: $report"
+      [ "$report" = clean ] || failed=1
+      case "$group-$size" in
+        second-normal) name=phone-second-and-sound ;;
+        second-large) name= ;;
+        *-large) name="phone-$group-large" ;;
+        *) name="phone-$group" ;;
+      esac
+      if [ -n "$name" ]; then
+        SIZE="$size" python3 phone.py "$page" "$group" pictures
+        chromium-shot "file://$PWD/$page" -w 1120 -H 3000 -t 6000 -o "$PWD/$name.shot.png" >/dev/null
+        magick "$name.shot.png" -trim +repage -bordercolor '#6b655e' -border 30 -colors 128 "../$name.png"
+      fi
+      rm -f "$page" "$name.shot.png"
+    done
+  done
+  exit "$failed"
 fi
 
 # Measure the pages at the normal and the larger text size side by side.

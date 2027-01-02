@@ -99,7 +99,8 @@ Answer each question for a new or changed page. Any "no" is a defect, or a rule 
 | Ochre: needs attention | `#D3B178` | `#6A4F13` |
 
 - Wisteria marks a state, never an action. A word in the corner is never colored.
-- Ochre marks a missed call, something new, a low battery, a failure, or a loss that can't be undone.
+- Ochre marks a missed call, something new, a low battery, a failure, a loss that can't be undone, a person left on
+  hold, or the diamond that answers a locked phone.
 - Color never carries the meaning alone. A word or symbol always goes with it.
 - A panel goes behind another person's message and nowhere else. Panels behind groups were tried and turned down (Geoff,
   2026-12-31: "That looks "appy" which is somethign we should avoid.").
@@ -136,11 +137,12 @@ first, with its reason.
 | 30 | The word More, on both of its screens | |
 | 28 | | Names on lines, and a typed name or password |
 | 25 | | The day on the first screen and on a ringing alarm |
-| 23 | | Words to read: messages, notes, and explanations |
+| 23 | | Words to read: messages, notes, and explanations. Also "Decline and text" on a ringing page |
 | 20 | Time marks in a conversation | Second lines, words on the right, times, notes, group headings, and the small line and battery on the first screen |
 
-- Names on lines are weight 500. In a list of facts they are 400, because nothing there can be tapped. Everything else
-  is 400, except a word in wisteria or ochre, which is 500.
+- Names on lines are weight 500. In a list of facts they are 400, because nothing there can be tapped. "Decline and
+  text" is 400, so that "Decline" and "Answer" come first (Geoff, 2027-01-01: "I think that makes sense."). Everything
+  else is 400, except a word in wisteria or ochre, which is 500.
 - Typed words are the size of what they become: 28 for a name, 23 for a message.
 - A title is 48 when it fits on one line at that size, and 40 when it doesn't. A number being dialed is 40 from its
   first digit, so that it doesn't shrink as it grows.
@@ -212,12 +214,12 @@ and Larger text makes it 72.
 | Part | Measure |
 | --- | --- |
 | Title | Left 32, top 54, on a line of 57. Its first letter's visible edge meets the margin. No line under it |
-| First line | Its middle is at 170 on every page. It is lower only under a gray sentence or a title on two lines |
+| First line | Its middle is at 170 on every page. It is lower only under a gray sentence or a title on two lines, and during a call, where it is at 334 |
 | Gray sentence under the title | Sans 20, its top at 114. The choices under it start at 186 |
 | End of a list | 742 above a corner word, 862 without one, 592 above the keyboard |
 | List under a typed line | Its top at 208 |
 | Arrow beside a title | In the right margin, level with the title's middle. The whole title line can be tapped |
-| Corner word | On a line of 60 with its middle at 812, ending at the right margin. It can be tapped across its half of the page and no further, even when it is alone |
+| Corner word | On a line of 60 with its middle at 812, ending at the right margin. It can be tapped across its half of the page and no further, even when it is alone. On a locked ringing page the two words are at 750, above the line at 812 |
 | Corner word while typing | Just above the keyboard, whose top is at 600 |
 | Arrow on a line | 8 by 14, in the right margin, so that all words end at one edge |
 | Arrow for more | 14 by 8, in the right margin, at the top and bottom of the list |
@@ -372,7 +374,7 @@ Find the need in the first column. If the need isn't here, the component doesn't
 | The page's main action | Corner word | [Lists](mockups/design-lists.png) |
 | A rare or destructive action | The last line, then a question page | [Choices](mockups/design-choices.png) |
 | Ask before doing something | Question page, with the question as its title and two corner words | [Questions](mockups/design-questions.png) |
-| A call coming in | Question page with the name at 60 | [Questions](mockups/design-questions.png) |
+| A call coming in | Question page with the name at 60. Locked, a diamond on a line under the two words | [Ringing](mockups/phone-locked.png) |
 | An alarm ringing | Question page with the first screen's clock, and the day and date under it | [Clock](mockups/design-clock.png) |
 | Type a name or password | Typed line under the title, and a corner word above the keyboard | [Typing](mockups/design-typing.png) |
 | Find in a long list | Typed line at the top of the list, in Call, Write, and Contacts | [Typing](mockups/design-typing.png) |
@@ -415,8 +417,11 @@ Each picture shows every page of its kind. Everyone in them is made up.
 | --- | --- |
 | [The first screen](mockups/design-the-first-screen.png) | Slauncher's first screen and More |
 | [Lists](mockups/design-lists.png) | Phone, Messages, Contacts, Settings, a person, and the one-answer settings |
-| [Choices](mockups/design-choices.png) | The mixed settings pages, editing a person, a group, and during a call |
-| [Questions](mockups/design-questions.png) | Forget, delete, and erase, and a call coming in |
+| [Choices](mockups/design-choices.png) | The mixed settings pages, editing a person, and a group. Its page during a call is replaced by the one below |
+| [Questions](mockups/design-questions.png) | Forget, delete, and erase. Its call pages are replaced by the ones below |
+| [Ringing](mockups/phone-locked.png), and with [Larger text](mockups/phone-locked-large.png) | A call coming in, on a locked phone and an unlocked one |
+| [During a call](mockups/phone-calls.png), and with [Larger text](mockups/phone-calls-large.png) | One call, two calls, a person left on hold, and headphones |
+| [A second call, and the sound](mockups/phone-second-and-sound.png) | A second call that would end the first, and where the sound goes |
 | [Typing](mockups/design-typing.png) | Passwords, names, messages, finding, and the keypad |
 | [Conversations and the rest](mockups/design-conversations-and-the-rest.png) | Conversations, a voicemail call, and empty pages |
 | [Clock](mockups/design-clock.png) | Alarms, picking a time, a timer, and an alarm ringing |
@@ -502,7 +507,18 @@ Geoff, 2026-12-30: "you can use whatever 'invisible polish' is possible in an An
   a running timer.
 - A reminder makes the same sound as a text. Its line, such as "Dentist at 9:30 AM", carries the ochre dot and goes when
   it is opened or when the event ends. Its words stay in the main color.
-- The keypad during a call sends each digit as it is tapped. Its corner word is "End", and Back returns to the call.
+- The keypad during a call sounds each digit from the touch to the lift. Its corner word is "End", and Back returns to
+  the call.
+- On an unlocked phone, one tap on "Answer" or "Decline" acts. On a locked one, a diamond slides to the word, or the
+  word is tapped twice, because a tap can happen in a pocket. With a screen reader on, the unlocked page always shows.
+- A locked page is black and ignores touch while the sensor by the earpiece is covered.
+- A call that Quiet silences leaves the screen dark and opens no page, even while the phone is in use. It shows
+  afterward as missed (Geoff, 2027-01-01).
+- During a call, Speaker, Mute, and Keypad come first, in the middle of the screen, and then Hold and Add a call (Geoff,
+  2027-01-01: "That works."). They keep their places with a long name and with two calls. With headphones there, Speaker
+  becomes "Sound", which opens a page of places.
+- When the other person hangs up and someone is on hold, the page returns to the held person, with "On hold" in ochre.
+  Nobody is reconnected without a tap.
 
 ### When ochre ends
 
@@ -530,7 +546,7 @@ Everything that moves does one of these. Anything else is a defect.
 | --- | --- |
 | A finger presses | The tint |
 | A tap changes anything: a page, Back, a word, a note | One fade of 150 ms, in place |
-| A finger pushes something: a list, or More | It follows the finger, then settles within 300 ms, fast and then slowing |
+| A finger pushes something: a list, More, or the diamond on a locked ringing page | It follows the finger, then settles within 300 ms, fast and then slowing |
 | A new message arrives in an open conversation | The conversation moves up within 300 ms |
 | The keyboard opens or closes | Android's movement, with the corner word riding on top of it |
 | Animations are off in LineageOS | Everything changes at once |
@@ -626,6 +642,8 @@ and Decline should use the whole bottom corner as their tap area.
 | "More" moves, though other titles don't | Geoff asked for it, and it shows where the page came from |
 | Photos reach the edges of the screen | A picture needs no margin |
 | The camera and the calculator have no title | The picture or the number needs the room, and says what the page is |
+| On a locked ringing page, the corner words are above the line and not at the bottom | A tap can happen in a pocket, so the line takes the slide |
+| During a call, the first line is at 334 | The thumb [reaches the middle third soonest](https://arxiv.org/html/2512.16472) |
 | Android's cut, copy, and paste bar appears over selected words | Android draws it, and people already know it (Geoff, 2027-01-01) |
 
 ## When a rule doesn't fit

@@ -17,8 +17,8 @@ semaphone is fully clean and consistant"). That means Phone, Messages, Contacts,
 Calculator, Photos, Music, and Camera.
 
 The milestones are in the order they run (Geoff, 2026-12-30, with `settings app` moved ahead of `full backup` and
-`component library` put ahead of both on 2026-12-31). Each one is installed on the first phone, and each gets a short
-spec when it is next. A milestone's spec sweeps its items at design.
+`component library` put ahead of both on 2026-12-31, and `phone app` after it on 2027-01-01). Each one is installed on
+the first phone, and each gets a short spec when it is next. A milestone's spec sweeps its items at design.
 
 1. `first setup`: the phone's setup finished, its texts and calls restored, and a first copy on the laptop.
    Done when: A call from a number that isn't in contacts rings on the locked phone, each bank and payment app has
@@ -39,7 +39,9 @@ spec when it is next. A milestone's spec sweeps its items at design.
    the theme, and it makes our typeface the phone's default. On the first phone, sittings 10 and 11 pass: the theme holds
    after a restart, the rebuilt apps and the catalog are installed, and the keyboard's look (#27) and the fade between
    apps (#28) are accepted.
-4. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
+4. `phone app`: our own Phone app, with LineageOS's behind it. Its spec is `docs/specs/2027-01-01-phone-app.md`.
+   Done when: Sitting 14 has passed, and the first phone takes and places its daily calls with ours.
+5. `settings app`: the settings app, typefaces, quieter navigation buttons, and Quiet, through the add-on.
    Done when: The add-on has put the settings app, the typefaces, the gray navigation buttons, and Quiet (#1) on the
    first phone, with Slauncher moved into it under the same key.
    Part one builds the add-on, carrying only the test app (#7) and the typefaces, and the laptop commands that install,
@@ -47,18 +49,18 @@ spec when it is next. A milestone's spec sweeps its items at design.
    `docs/specs/2026-12-31-settings-app.md`. Part two is a second spec, written once a phone has run the test app. It
    builds the settings app with its main list and its other pages, the city chooser (#6), and the gray navigation
    buttons, moves Slauncher into the add-on, and retires `trial/` (#4). The milestone closes with part two.
-5. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
+6. `full backup`: the phone's backup to a USB drive, with a rebuild proved on the Pixel 8.
    Done when: A wiped Pixel 8 has been rebuilt from the USB drive's backup and the laptop copy, and the 12-word code
    is in Geoff's Proton Pass and on paper for the owner.
-6. `other settings`: the settings still missing, with LineageOS's own screens turned off.
+7. `other settings`: the settings still missing, with LineageOS's own screens turned off.
    Done when: The owner can change every setting they need in our app, and LineageOS's own settings screens are turned
    off.
-7. `look and sound`: the startup screen, ringtones, and backgrounds.
+8. `look and sound`: the startup screen, ringtones, and backgrounds.
    Done when: The first phone starts with our startup screen and uses the chosen ringtones and backgrounds.
-8. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
+9. `cloudflare`: the setup file on Cloudflare, the updater, and the link viewer.
    Done when: The first phone takes its setup and its app updates from Cloudflare without the cable, and opens a link
    in the link viewer.
-9. `web dashboard`: the web dashboard.
+10. `web dashboard`: the web dashboard.
    Done when: The dashboard is in use for the first phone. That milestone's spec says what it shows.
 
 ### first setup
@@ -83,6 +85,15 @@ spec when it is next. A milestone's spec sweeps its items at design.
   `docs/design-rules.md`. `ActivityOptions.makeCustomAnimation` may do it. Whether it works with the plain opening
   color hasn't been tried.
   Placement: milestone component library.
+
+### phone app
+
+- [ ] **#16** Make the call screens text only `#feature` `#apps` *(2026-12-31)*
+  Geoff, 2026-12-31: the stock ringing banner looks garish over the home screen, and "Dialer screen should be text only
+  if possible." No setting does this. It takes our own call screen, which means being the default Phone app, so it needs
+  a brainstorm and a spec, with emergency calls and ringing checked first.
+  Its spec's tasks `ringing` and `during` do it.
+  Placement: milestone phone app.
 
 ### settings app
 
@@ -159,9 +170,10 @@ spec when it is next. A milestone's spec sweeps its items at design.
 
 - [ ] **#13** Brainstorm the remaining ways to distraction, and how to close them `#feature` `#settings` *(2026-12-31)*
   By Geoff's calm rule (`docs/phone-software-notes.md`), reaching anything outside Semaphone in normal use is a failure,
-  while the cable may change or remove anything. The session lists every route and decides how each is closed. A known gap: a Slauncher installed over the cable that crashes
-  leaves a home chooser, where its owner can pick LineageOS's launcher for good (seen in sitting 3). Geoff asked for the
-  session.
+  while the cable may change or remove anything. The session lists every route and decides how each is closed. A known
+  gap: a Slauncher installed over the cable that crashes leaves a home chooser, where its owner can pick LineageOS's
+  launcher for good (seen in sitting 3). Geoff asked for the session. LineageOS's Phone app must stay on, because it
+  takes a call when ours fails.
   Placement: milestone other settings.
 
 ### look and sound
@@ -203,25 +215,20 @@ Each item fires when a task changes the path it names, or when the event it name
 
 Swept first. Each sweep places these items or drops them.
 
-- [ ] **#29** Build our Phone, Messages, and Contacts apps `#feature` `#apps` *(2026-12-31)*
+- [ ] **#29** Build our Messages and Contacts apps `#feature` `#apps` *(2026-12-31)*
   Geoff approved their pages on 2026-12-31 (`docs/design-rules.md`, "Pages already drawn"). They use LineageOS's stores
-  for calls, texts, and people, and work with any carrier. Each incoming call takes the whole page. Phone comes first,
-  after the component library, and needs a spec. What is known is in
-  `docs/specs/2027-01-01-phone-app-research.md`. It replaces #16 and covers most of #17.
+  for texts and people, and work with any carrier. Phone has its own milestone, and until these two exist it opens
+  LineageOS's versions. Each needs a spec.
   Placement: unplaced.
 - [ ] **#26** Quote the ringtone's put-back command in the settings app research `#bug` `#docs` *(2026-12-31)*
   `docs/specs/2026-12-31-settings-app-research.md` gives it unquoted, and the phone's shell would cut an address that
   holds `&`. `semaphone-build` has the quoted form. Found by PR #21.
   Placement: unplaced.
-- [ ] **#17** Consider how voicemail is handled `#feature` `#apps` *(2026-12-31)*
-  Geoff, 2026-12-31: "consider voicemail management." A voicemail sets the Phone app's dot since
-  bd99806, not yet tried with a real message. A missed call's own dot clears once the call list is seen. Covers hearing
-  and deleting messages, setup, and whether the dot does enough.
-  Placement: unplaced.
-- [ ] **#16** Make the call screens text only `#feature` `#apps` *(2026-12-31)*
-  Geoff, 2026-12-31: the stock ringing banner looks garish over the home screen, and "Dialer screen should be text only
-  if possible." No setting does this. It takes our own call screen, which means being the default Phone app, so it needs
-  a brainstorm and a spec, with emergency calls and ringing checked first.
+- [ ] **#17** Consider a list of voicemails to play `#feature` `#apps` *(2026-12-31)*
+  Geoff, 2026-12-31: "consider voicemail management." A voicemail sets the Phone app's dot since bd99806, not yet tried
+  with a real message. A missed call's own dot clears once the call list is seen. The Phone app's first version calls
+  the mailbox and has no list, which in the US works only on T-Mobile. This covers that list, and whether the dot does
+  enough.
   Placement: unplaced.
 - [ ] **#15** Turn light and dark at set hours, which the owner can change `#feature` `#settings` *(2026-12-31)*
   Geoff ruled that light mode follows a set schedule, not sunrise and sunset: light from 7:00 and dark from 20:00, as

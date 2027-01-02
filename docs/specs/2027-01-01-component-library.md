@@ -37,8 +37,8 @@ sitting between them, so that what feels wrong is fixed before the second half c
 The evidence is in `docs/specs/2027-01-01-component-library-research.md` (`research`). Where it and this text differ,
 this text wins. Its section "The parts" is the table every parts task builds from.
 
-Non-goals: the Phone app and every other new app; showing over the lock screen, waking the screen, and what a locked
-ringing page says, which belong to the Phone app's spec; real telephony, alarms, messages, or photos behind any part;
+Non-goals: the Phone app and every other new app; showing over the lock screen, waking the screen, and reading the
+ear sensor, which belong to the Phone app's spec; real telephony, alarms, messages, or photos behind any part;
 the camera's live picture and the calculator's arithmetic; the settings app's "Larger text" line; the Quiet view models'
 logic (#25, #24); a move to SDK 37.1; a published copy of the library; a laptop tool command for the catalog; the shapes
 and layout of LineageOS's screens, and apps with fixed colors; theme files written for FUTO Keyboard, unless sitting 10
@@ -75,7 +75,7 @@ changes the phone. No sitting wipes anything. Sittings 1 to 9 belong to the earl
 | Sitting | What happens | Merged first | It worked when | The way back | Geoff's part |
 | --- | --- | --- | --- | --- | --- |
 | 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More. In the catalog, each group there so far with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off, and its letters in our typeface. In the apps used every day, small gray print, a £ price, a + phone number, a hyphenated line, and words cut off. A web page beside an app. The report page with the keyboard open. Last, the catalog is uninstalled | The first half: every task before `keys` | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, the default typeface, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The default typeface goes back to Roboto with an add-on built without that one family. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
-| 11 | The catalog's debug build goes on again. In each group of the second half, with "Dark" and "Larger text" turned on its "Look" page, by hand: the first second of a ringing page, Answer and Decline, the keypad's letters, the months, a conversation with the keyboard open, and the grid of pictures. Slauncher and the report app are signed and installed again. Last, the catalog is uninstalled | Every task | `check` passes, and Geoff accepts each group or names what is wrong | As sitting 10 | Plug the phone in, give a yes for each step, and try each thing by hand |
+| 11 | The catalog's debug build goes on again. In each group of the second half, with "Dark" and "Larger text" turned on its "Look" page, by hand: the first second of a ringing page, Answer and Decline unlocked, the slide and the second tap locked, the keypad's letters, the months, a conversation with the keyboard open, and the grid of pictures. Slauncher and the report app are signed and installed again. Last, the catalog is uninstalled | Every task | `check` passes, and Geoff accepts each group or names what is wrong | As sitting 10 | Plug the phone in, give a yes for each step, and try each thing by hand |
 
 Sitting 10 closes #27 and #28, and sitting 11 closes the milestone. `keys` is the first task of the second half. It may
 be built before sitting 10, but its merge waits for Geoff until the sitting has passed, and no later task starts before
@@ -127,7 +127,7 @@ them. If sitting 9 runs after the first half, it tries the rebuilt Quiet.
 | A LineageOS update removes the add-on | `check --addon` fails, as it does today for the test app and the fonts. LineageOS shows its generated colors until the add-on goes in again | 1 run after each update |
 | An update adds or drops a color name | A name we lack keeps LineageOS's color. `system-colors.txt` is compared with the new source when LineageOS's version changes | 94 names today |
 | LineageOS's black theme is on | It covers our dark colors. `settings.tsv` turns it off, and `check --addon` fails while it covers ours | 1 setting |
-| The saved pictures grow | At most 248 files, about 19 MB at today's 78 KB each. A changed color rewrites them all | 248 pictures |
+| The saved pictures grow | At most 266 files, about 21 MB at today's 78 KB each. A changed color rewrites them all | 266 pictures |
 | The gate runs long, or Gradle runs out of memory | The session runs the gate once more. A second memory failure is #23's trigger, and the session reports it | 15 minutes for the whole gate. 2,048 MB for Gradle |
 | Four tasks build at once | Each has a separate worktree, and Gradle locks the cache they share | 4 sessions |
 | The catalog is left on the phone | Sittings 10 and 11 uninstall it before they end | 0 left |
@@ -199,7 +199,7 @@ These hold up more than one task.
 | A page can sit above the keyboard from a height passed in | None on a phone | `typing`, `talk`, `reading` |
 | Our overlay stays above LineageOS's three generated ones | None on a phone. The source puts an overlay set to `highest` last, and a later one wins | `theme-addon`, and #27 |
 | Our family replaces LineageOS's default typeface | None on a phone. `FontListParser.java` puts a family of the same name in its place | `fonts-addon`, and #27 |
-| The gate stays within 15 minutes and Gradle's memory with up to 248 pictures | The pictures leg took 8 seconds today with ten pictures | Every task after `lists` |
+| The gate stays within 15 minutes and Gradle's memory with up to 266 pictures | The pictures leg took 8 seconds today with ten pictures | Every task after `lists` |
 
 ## Files
 
@@ -241,7 +241,7 @@ libraries of the run rules, and `fonts` downloads the font files that `research`
 13. "One changed color" is `scripts/one-color.sh`, run by `close` and by hand, and no gate leg, because it draws every
     picture again.
 14. Each page is saved as two pictures, not four: light at normal size, and dark at Larger. Together they show both
-    color sets and both sizes. The other two mixes are seen in the catalog by hand. Up to 248 pictures go into the repo.
+    color sets and both sizes. The other two mixes are seen in the catalog by hand. Up to 266 pictures go into the repo.
 15. FUTO Keyboard gets no theme files of ours. Its built-in theme takes LineageOS's colors, which the theme makes ours,
     and follows light and dark. A theme file wouldn't follow them. Its letters take the phone's default typeface.
 16. `Page` takes the keyboard's height as a value, and a picture leaves the keyboard's room empty.
@@ -321,14 +321,14 @@ with the choices that didn't pass the screen in "Choices screened out".
 | `quiet` | first | `lists` | `choices` | 70 | visual, security | Opus, medium |
 | `example` | first | `choices` | `lists`, `theme` | 75 | visual, model | Opus, medium |
 | `keys` | second | `frames` |  | 75 | visual | Opus, medium |
-| `calls` | second | `keys` |  | 60 | visual | Opus, medium |
+| `calls` | second | `keys` |  | 85 | visual | Opus, medium |
 | `month` | second | `keys` |  | 60 | visual | Opus, medium |
 | `lines` | second | `keys` |  | 70 | visual | Opus, medium |
 | `talk` | second | `keys` | `reading` | 80 | visual | Opus, medium |
 | `reading` | second | `keys` |  | 65 | visual | Opus, medium |
 | `close` | second | `calls` | `month`, `lines`, `talk`, `reading` | 85 |  | Opus, medium |
 
-The 25 tasks plan 1,820 minutes. The foundations run in series, with `fonts` and `fonts-addon` beside them, and reach
+The 25 tasks plan 1,845 minutes. The foundations run in series, with `fonts` and `fonts-addon` beside them, and reach
 `lists` at 535. Side by side with them, `theme` and `theme-addon` end at 425. `choices` and `keys` start beside `lists`.
 `first-screen` to `home`, `quiet`, `example`, and `typing` to `report` then run together, and the first half ends with
 `home` at 690. Sitting 10 comes there. Once `keys` merges, `calls`, `month`, `lines`, and `reading` start together,
@@ -756,7 +756,7 @@ the keypad in `docs/mockups/design-typing.png`, picking a time in `design-clock.
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
 | 1 | The time's rules hold | `(cd apps && ./gradlew -q :design:testDebugUnitTest --tests '*.keys.*')` | No tests | Exit 0, with a test for each rule of "Picking a day or a time" that concerns a time |
-| 2 | The keys behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.keys.*')` | No project | Exit 0. Each key acts once, on lift, and is at least 48 dp each way. The PIN page shows and speaks how many digits are typed and never a digit. A time that can't be right turns the sentence ochre and stops "Save". "Save" shows only for a whole time. A digit that can't come next is lighter and does nothing. Each page's spoken words. Digits' ink within 0.5 dp of the drawing's grid |
+| 2 | The keys behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.keys.*')` | No project | Exit 0. Each key acts once, on lift, and is at least 48 dp each way. With `onLift` passed, a key acts at the touch, and `onLift` follows once at the lift or a cancel. The PIN page shows and speaks how many digits are typed and never a digit. A time that can't be right turns the sentence ochre and stops "Save". "Save" shows only for a whole time. A digit that can't come next is lighter and does nothing. Each page's spoken words. Digits' ink within 0.5 dp of the drawing's grid |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/keys-*.png \| wc -l` | `0` | 2 to 18 |
 
 ### Task 20: `calls`
@@ -767,14 +767,16 @@ Parent: keys
 
 The group `calls`: the ringing page, the alarm page, the page during a call, and its keypad. They get their look and
 behavior from made-up data. Nothing here places a call, rings, shows over the lock screen, or wakes the screen. The rule
-is "Calls, alarms, and the first screen". The drawings are the four call pages in `docs/mockups/design-questions.png`,
-"During a call" in `design-choices.png`, the keypad during a call in `design-typing.png`, and the ringing alarm in
-`design-clock.png`.
+is "Calls, alarms, and the first screen". The drawings are `docs/mockups/phone-locked.png` and `phone-locked-large.png`
+for ringing, `phone-calls.png` and `phone-calls-large.png` for a call, a second call in `phone-second-and-sound.png`, the
+keypad during a call in `design-typing.png`, and the ringing alarm in `design-clock.png`. The `phone-` drawings replace
+the call pages in `design-questions.png` and `design-choices.png`. Their measures are in
+`docs/specs/2027-01-01-phone-app-research.md`, "Measures from the drawings".
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.calls.*')` | No project | Exit 0. Back does nothing on the ringing page and the alarm page. Neither takes a tap in its first second, nor does the page that follows "Answer", and each takes one after. The keypad calls `onKey` once for each digit as it is tapped. A long name wraps, and a number alone shows as the name. Each page's spoken words. Names and corner words within 0.5 dp of "Measures" |
-| 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/calls-*.png \| wc -l` | `0` | 2 to 22 |
+| 1 | The pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.calls.*')` | No project | Exit 0. Back does nothing on the ringing page and the alarm page. Neither takes a tap in its first second, nor does the page that follows "Answer", and each takes one after. The keypad calls `onKey` at each touch, and `onLift` once at the lift, at a cancel, and on leaving the page. Locked, a slide let go past 93 percent acts, a shorter one goes back, and a slide that starts off the diamond does nothing. One tap on a word shows "Tap again to answer" or "Tap again to decline" for 4 seconds, and a second tap on that word acts. With a screen reader on, the locked form shows the unlocked one. Black takes no touch, and the first second starts again when it lifts. "Decline and text" is absent when nothing is passed for it. During a call the first choice's middle is at 334 with a short name, a long name, and two calls. A long name wraps, and a number alone shows as the name. Each page's spoken words. Names and corner words within 0.5 dp of "Measures" |
+| 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/calls-*.png \| wc -l` | `0` | 2 to 40 |
 
 ### Task 21: `month`
 
