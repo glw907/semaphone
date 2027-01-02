@@ -5,11 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.glw907.semaphone.design.ChoiceGroup
-import io.github.glw907.semaphone.design.ChoiceLine
-import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.SettingsPage
+import io.github.glw907.semaphone.design.choices.ChoicesPage
+import io.github.glw907.semaphone.design.choices.ChosenLine
+import io.github.glw907.semaphone.design.choices.Group
+import io.github.glw907.semaphone.design.choices.OpenLine
 import io.github.glw907.semaphone.phone.QuietChoice
 
 /** Quiet's page, where the owner turns Quiet on until a time, or off before it. */
@@ -31,9 +31,9 @@ internal fun QuietScreen(
     onOpenMorning: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SettingsPage("Quiet", modifier) {
-        ChoiceGroup {
-            ChoiceLine("Off", chosen = state.on == null, onChoose = { onChoose(null) })
+    ChoicesPage("Quiet", modifier) {
+        Group {
+            ChosenLine("Off", chosen = state.on == null, onTap = { onChoose(null) })
             QuietLine("For an hour", QuietChoice.HOUR, state.on, onChoose)
             QuietLine(
                 "Until morning",
@@ -43,10 +43,13 @@ internal fun QuietScreen(
                 note = "Favorites, alarms, and repeat calls ring."
             )
         }
-        OpeningLine("Morning starts", state.morningStarts, onOpenMorning)
+        Group {
+            OpenLine("Morning starts", onTap = onOpenMorning, value = state.morningStarts)
+        }
     }
 }
 
+/** While the line is chosen, its note starts with the end. */
 @Composable
 private fun QuietLine(
     name: String,
@@ -55,13 +58,12 @@ private fun QuietLine(
     onChoose: (QuietChoice?) -> Unit,
     note: String? = null
 ) {
-    val chosen = on?.takeIf { it.choice == choice }
-    ChoiceLine(
+    val ends = on?.takeIf { it.choice == choice }?.let { "${it.ends}." }
+    ChosenLine(
         name,
-        chosen = chosen != null,
-        onChoose = { onChoose(choice) },
-        detail = chosen?.ends,
-        note = note
+        chosen = ends != null,
+        onTap = { onChoose(choice) },
+        note = listOfNotNull(ends, note).joinToString(" ").ifEmpty { null }
     )
 }
 
@@ -69,17 +71,17 @@ private val previewOn =
     QuietScreenState(ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"), morningStarts = "7:00")
 
 @Composable
-private fun QuietPreviewPage(dark: Boolean, state: QuietScreenState) =
-    PreviewPage(dark) { QuietScreen(state, onChoose = {}, onOpenMorning = {}) }
+private fun QuietPreviewPage(state: QuietScreenState, dark: Boolean = false) =
+    PreviewPage(dark, larger = dark) { QuietScreen(state, onChoose = {}, onOpenMorning = {}) }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun QuietOffPreview() = QuietPreviewPage(dark = false, previewOn.copy(on = null))
+private fun QuietOffPreview() = QuietPreviewPage(previewOn.copy(on = null))
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun QuietOnPreview() = QuietPreviewPage(dark = false, previewOn)
+private fun QuietOnPreview() = QuietPreviewPage(previewOn)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun QuietNightPreview() = QuietPreviewPage(dark = true, previewOn)
+private fun QuietNightPreview() = QuietPreviewPage(previewOn, dark = true)

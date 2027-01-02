@@ -1,6 +1,8 @@
 package io.github.glw907.semaphone.slauncher
 
 import io.github.glw907.semaphone.design.PictureTest
+import io.github.glw907.semaphone.phone.QuietChoice
+import io.github.glw907.semaphone.phone.STARTING_MORNING
 import org.junit.Test
 
 class ScreenPicturesTest : PictureTest() {
@@ -18,14 +20,19 @@ class ScreenPicturesTest : PictureTest() {
     fun moreInDark() = picture("more-dark") { MoreLongPreview() }
 
     @Test
-    fun quietInLight() = picture("quiet-light") { QuietOnPreview() }
+    fun quietOff() = quiet("quiet-off", on = null)
 
     @Test
-    fun quietInDark() = picture("quiet-dark") { QuietNightPreview() }
+    fun quietOn() = quiet("quiet-on", ChosenQuiet(QuietChoice.MORNING, ends = "Ends 7:00"))
 
     @Test
-    fun morningInLight() = picture("morning-light") { MorningPreview() }
+    fun morning() = twoPictures("morning") { MorningScreen(STARTING_MORNING, onChoose = {}) }
 
-    @Test
-    fun morningInDark() = picture("morning-dark") { MorningNightPreview() }
+    private fun quiet(name: String, on: ChosenQuiet?) = twoPictures(name) {
+        QuietScreen(
+            QuietScreenState(on, morningStarts = "7:00"),
+            onChoose = {},
+            onOpenMorning = {}
+        )
+    }
 }

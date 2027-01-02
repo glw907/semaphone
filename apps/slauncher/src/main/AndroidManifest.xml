@@ -32,27 +32,21 @@
     </service>
     <!-- LineageOS runs its page for the rule as the system, so it can open this unexported. The
          pull-down panel can too. A long press on Quiet's switch looks for the page that answers
-         QS_TILE_PREFERENCES, and with none it opens LineageOS's page about the app. -->
+         QS_TILE_PREFERENCES, and with none it opens LineageOS's page about the app. Opened from the panel, the page is in a task
+         of its own, over the app the person was in, and Back returns there. -->
     <activity
         android:name=".QuietActivity"
         android:excludeFromRecents="true"
         android:exported="false"
         android:label="Quiet"
         android:launchMode="singleTop"
-        android:screenOrientation="portrait">
+        android:screenOrientation="portrait"
+        android:taskAffinity="io.github.glw907.semaphone.slauncher.quiet">
       <intent-filter>
         <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
-    <!-- The hour that ends "Until morning". Quiet's page opens it. -->
-    <activity
-        android:name=".MorningActivity"
-        android:excludeFromRecents="true"
-        android:exported="false"
-        android:label="Morning starts"
-        android:launchMode="singleTop"
-        android:screenOrientation="portrait" />
     <!-- Quiet's switch in the pull-down panel. -->
     <service
         android:name=".QuietTile"

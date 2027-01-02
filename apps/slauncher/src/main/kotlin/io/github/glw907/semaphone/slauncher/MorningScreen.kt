@@ -5,10 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.glw907.semaphone.design.ChoiceGroup
-import io.github.glw907.semaphone.design.ChoiceLine
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.SettingsPage
+import io.github.glw907.semaphone.design.lists.ListPage
+import io.github.glw907.semaphone.design.lists.PickLine
 import io.github.glw907.semaphone.phone.MORNING_HOURS
 import io.github.glw907.semaphone.phone.STARTING_MORNING
 import java.time.LocalTime
@@ -26,23 +25,21 @@ internal fun MorningScreen(
     onChoose: (LocalTime) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SettingsPage("Morning starts", modifier) {
-        ChoiceGroup {
-            for (hour in MORNING_HOURS) {
-                ChoiceLine(timeText(hour), hour == chosen, onChoose = { onChoose(hour) })
-            }
+    ListPage("Morning starts", modifier) {
+        entries(MORNING_HOURS, key = { it.toSecondOfDay() }) { hour ->
+            PickLine(timeText(hour), chosen = hour == chosen, onTap = { onChoose(hour) })
         }
     }
 }
 
 @Composable
 private fun MorningPreviewPage(dark: Boolean) =
-    PreviewPage(dark) { MorningScreen(STARTING_MORNING, onChoose = {}) }
+    PreviewPage(dark, larger = dark) { MorningScreen(STARTING_MORNING, onChoose = {}) }
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun MorningPreview() = MorningPreviewPage(dark = false)
+private fun MorningPreview() = MorningPreviewPage(dark = false)
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-internal fun MorningNightPreview() = MorningPreviewPage(dark = true)
+private fun MorningNightPreview() = MorningPreviewPage(dark = true)
