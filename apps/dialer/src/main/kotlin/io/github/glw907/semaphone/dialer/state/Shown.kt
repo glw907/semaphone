@@ -32,7 +32,7 @@ internal fun shown(calls: List<OneCall>): Shown {
     val there = calls.filter(OneCall::needsPage)
     // The oldest stays, so that a second caller never takes the place of the first under a finger.
     there.find(OneCall::isRinging)?.let { return Shown.Ringing(it, endedByAnswering(it, calls)) }
-    val on = there.filter { it.stage != Stage.HELD }.minByOrNull { ORDER.indexOf(it.stage) }
+    val on = talkingIn(calls)
     val failed = calls.lastOrNull { it.failure != null }
     return when {
         on != null -> Shown.During(on, there - on)
@@ -41,6 +41,10 @@ internal fun shown(calls: List<OneCall>): Shown {
         else -> Shown.Nothing
     }
 }
+
+/** The call you're on, which neither rings nor waits on hold. */
+internal fun talkingIn(calls: List<OneCall>): OneCall? =
+    calls.filter { it.stage in ORDER }.minByOrNull { ORDER.indexOf(it.stage) }
 
 /** While a number is dialed, the call before it may not be on hold yet. */
 private val ORDER = listOf(Stage.CALLING, Stage.LIVE, Stage.ENDING)

@@ -7,6 +7,7 @@ import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.PhoneLookup
 import android.util.Log
 import io.github.glw907.semaphone.dialer.CallService
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** Finds a saved number's word, such as "Mobile". Telecom reports only the name. */
@@ -16,8 +17,6 @@ internal fun interface NumberKinds {
 }
 
 internal class ContactKinds(private val context: Context) : NumberKinds {
-    private val reader by lazy { Executors.newSingleThreadExecutor() }
-
     override fun find(number: String, found: (String) -> Unit) = reader.execute {
         val kind = kindOf(number)
         if (kind != null) context.mainExecutor.execute { found(kind) }
@@ -52,5 +51,10 @@ internal class ContactKinds(private val context: Context) : NumberKinds {
     private fun withoutKind(failure: Exception): String? {
         Log.w(CallService.TAG, "Contacts didn't answer: ${failure.javaClass.simpleName}")
         return null
+    }
+
+    private companion object {
+        /** One for the process, because Telecom starts a new service for each run of calls. */
+        val reader: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
     }
 }

@@ -1,15 +1,20 @@
 package io.github.glw907.semaphone.dialer.state
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
+import android.os.ParcelUuid
 import android.telecom.Call
 import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
+import android.telecom.PhoneAccountHandle
+import android.telecom.PhoneAccountSuggestion
 import android.telecom.TelecomManager
 import java.lang.reflect.Proxy
+import java.util.UUID
 import org.robolectric.shadows.ShadowLooper
 
 /**
@@ -95,3 +100,18 @@ internal data class Wire(
         return type.getMethod("createParcelableCall").invoke(builder)
     }
 }
+
+/** One of the phone's lines, as a second card gives it. */
+internal fun line(id: String) = PhoneAccountHandle(ComponentName("phone", "Lines"), id)
+
+/** What comes with a call that waits to be told which of [lines] to use. */
+internal fun offering(vararg lines: PhoneAccountHandle) = Bundle().apply {
+    val offered = lines.map {
+        PhoneAccountSuggestion(it, PhoneAccountSuggestion.REASON_NONE, false)
+    }
+    putParcelableArrayList(Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS, ArrayList(offered))
+}
+
+/** A place for the sound, such as the speaker. */
+internal fun endpoint(name: String, type: Int) =
+    CallEndpoint(name, type, ParcelUuid(UUID.randomUUID()))

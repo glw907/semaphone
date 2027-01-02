@@ -1,13 +1,14 @@
 package io.github.glw907.semaphone.dialer.state
 
-import android.content.ComponentName
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
 import android.telecom.Call
 import android.telecom.Connection
-import android.telecom.PhoneAccountHandle
-import android.telecom.PhoneAccountSuggestion
+import android.telecom.InCallService
 import android.telecom.TelecomManager
+import android.telecom.VideoProfile
+import android.view.Surface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -69,16 +70,8 @@ class TelecomCallsTest {
 
     @Test
     fun theLinesComeInTelecomsOrder() {
-        val lines = listOf("one", "two").map {
-            PhoneAccountHandle(ComponentName("phone", "Lines"), it)
-        }
-        val offered = lines.map {
-            PhoneAccountSuggestion(it, PhoneAccountSuggestion.REASON_NONE, false)
-        }
-        val extras = Bundle().apply {
-            putParcelableArrayList(Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS, ArrayList(offered))
-        }
-        assertEquals(lines, linesIn(extras))
+        val (one, two) = line("one") to line("two")
+        assertEquals(listOf(one, two), linesIn(offering(one, two)))
         assertTrue(linesIn(Bundle()).isEmpty())
         assertTrue(linesIn(null).isEmpty())
     }
@@ -99,4 +92,44 @@ class TelecomCallsTest {
     fun aStateNobodyKnowsCanStillBeEnded() {
         assertEquals(Stage.LIVE, stageOf(99))
     }
+
+    @Test
+    fun aWishForPicturesIsAnsweredWithTheSoundAlone() {
+        val answers = mutableListOf<Int>()
+        val video = FakeVideo { answers += it.videoState }
+        SoundOnly(video).onSessionModifyRequestReceived(
+            VideoProfile(VideoProfile.STATE_BIDIRECTIONAL)
+        )
+        assertEquals(listOf(VideoProfile.STATE_AUDIO_ONLY), answers)
+    }
+}
+
+/** The pictures of a call. It passes on what the phone answers, and does nothing else. */
+private class FakeVideo(private val answered: (VideoProfile) -> Unit) : InCallService.VideoCall() {
+    override fun sendSessionModifyResponse(responseProfile: VideoProfile) =
+        answered(responseProfile)
+
+    override fun registerCallback(callback: Callback) = Unit
+
+    override fun registerCallback(callback: Callback, handler: Handler?) = Unit
+
+    override fun unregisterCallback(callback: Callback) = Unit
+
+    override fun setCamera(cameraId: String?) = Unit
+
+    override fun setPreviewSurface(surface: Surface?) = Unit
+
+    override fun setDisplaySurface(surface: Surface?) = Unit
+
+    override fun setDeviceOrientation(rotation: Int) = Unit
+
+    override fun setZoom(value: Float) = Unit
+
+    override fun sendSessionModifyRequest(requestProfile: VideoProfile) = Unit
+
+    override fun requestCameraCapabilities() = Unit
+
+    override fun requestCallDataUsage() = Unit
+
+    override fun setPauseImage(uri: Uri?) = Unit
 }

@@ -36,7 +36,6 @@ internal class Switchboard(
     ) {
         var kind: String? = null
         var kindOf: String? = null
-        var connected = false
         var weEndedIt = false
         var lineChosen = false
     }
@@ -79,8 +78,6 @@ internal class Switchboard(
     fun waitsToDial(call: PhoneCall) = call.sendRest()
 
     fun wantsToType(call: PhoneCall, request: Int) = call.refuseTyping(request)
-
-    fun wantsVideo(call: PhoneCall) = call.refuseVideo()
 
     override fun answer(id: Int) = ask(id, PhoneCall::answer)
 
@@ -154,7 +151,6 @@ internal class Switchboard(
     private fun oneCall(line: Line): OneCall {
         val report = line.call.report
         val stage = stageOf(report.state)
-        if (stage == Stage.LIVE || stage == Stage.HELD) line.connected = true
         findKind(line, report)
         return OneCall(
             id = line.id,
@@ -172,7 +168,7 @@ internal class Switchboard(
             canHold = report.canHold,
             endsLive = report.endsLive,
             failure = if (stage == Stage.ENDED && !line.weEndedIt) {
-                failureOf(report.cause, dialed = !report.incoming, line.connected)
+                failureOf(report.cause, dialed = !report.incoming, connected = report.since > 0)
             } else {
                 null
             }

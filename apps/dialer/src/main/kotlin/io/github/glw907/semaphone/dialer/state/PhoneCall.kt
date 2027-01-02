@@ -37,9 +37,6 @@ internal interface PhoneCall {
 
     /** @param request the number Telecom gave the caller's wish to type. */
     fun refuseTyping(request: Int)
-
-    /** Answers a wish for pictures in the middle of a call with the sound alone. */
-    fun refuseVideo()
 }
 
 /**

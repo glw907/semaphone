@@ -9,11 +9,22 @@ import android.telecom.PhoneAccountSuggestion
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 
-/** @param country where a number without a country code belongs. */
-internal class TelecomCall(private val call: Call, private val country: String) : PhoneCall {
+/**
+ * @param findCountry finds where a number without a country code belongs. It asks another process,
+ * so it runs only for a caller with no name.
+ */
+internal class TelecomCall(private val call: Call, findCountry: () -> String) : PhoneCall {
+    private val country by lazy(LazyThreadSafetyMode.NONE, findCountry)
     private var video: InCallService.VideoCall? = null
+    private var read: Pair<Call.Details, Report>? = null
 
-    override val report get() = reportOf(call.details, country)
+    /** Telecom makes new details for each change, so each is read once. */
+    override val report: Report
+        get() {
+            val details = call.details
+            read?.let { (from, report) -> if (from === details) return report }
+            return reportOf(details) { country }.also { read = details to it }
+        }
 
     override fun answer() = call.answer(VideoProfile.STATE_AUDIO_ONLY)
 
@@ -37,22 +48,19 @@ internal class TelecomCall(private val call: Call, private val country: String) 
 
     override fun refuseTyping(request: Int) = call.respondToRttRequest(request, false)
 
-    override fun refuseVideo() {
-        video?.sendSessionModifyResponse(VideoProfile(VideoProfile.STATE_AUDIO_ONLY))
-    }
-
     /** Most calls have no pictures, and one can gain them, or lose them, at any time. */
-    fun watchVideo(onRequest: () -> Unit) {
+    fun refuseVideo() {
         if (call.videoCall === video) return
         video = call.videoCall
-        video?.registerCallback(VideoRequests(onRequest))
+        video?.let { it.registerCallback(SoundOnly(it)) }
     }
 }
 
-/** Only the request for pictures matters here. Telecom asks for an answer to everything else. */
-private class VideoRequests(private val onRequest: () -> Unit) :
+/** Answers a wish for pictures in the middle of a call with the sound alone. */
+internal class SoundOnly(private val video: InCallService.VideoCall) :
     InCallService.VideoCall.Callback() {
-    override fun onSessionModifyRequestReceived(videoProfile: VideoProfile) = onRequest()
+    override fun onSessionModifyRequestReceived(videoProfile: VideoProfile) =
+        video.sendSessionModifyResponse(VideoProfile(VideoProfile.STATE_AUDIO_ONLY))
 
     override fun onSessionModifyResponseReceived(
         status: Int,
@@ -71,10 +79,11 @@ private class VideoRequests(private val onRequest: () -> Unit) :
     override fun onCameraCapabilitiesChanged(capabilities: VideoProfile.CameraCapabilities) = Unit
 }
 
-private fun reportOf(details: Call.Details, country: String): Report {
+private fun reportOf(details: Call.Details, country: () -> String): Report {
     val presentation = details.handlePresentation
     val number = numberOf(presentation, details.handle)
-    val name = details.contactDisplayName?.ifBlank { null } ?: number?.let { written(it, country) }
+    val name = details.contactDisplayName?.ifBlank { null }
+        ?: number?.let { written(it, country()) }
     return Report(
         state = details.state,
         who = name ?: wordFor(presentation, details.handle),

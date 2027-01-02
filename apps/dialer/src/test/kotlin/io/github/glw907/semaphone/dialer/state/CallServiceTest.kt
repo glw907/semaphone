@@ -1,19 +1,13 @@
 package io.github.glw907.semaphone.dialer.state
 
-import android.content.ComponentName
-import android.os.Binder
 import android.os.Bundle
-import android.os.ParcelUuid
 import android.telecom.Call
 import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
-import android.telecom.PhoneAccountHandle
-import android.telecom.PhoneAccountSuggestion
 import android.telecom.TelecomManager
 import io.github.glw907.semaphone.dialer.CallActivity
 import io.github.glw907.semaphone.dialer.CallService
-import io.github.glw907.semaphone.dialer.PageKeeper
-import java.util.UUID
+import io.github.glw907.semaphone.dialer.theKeeperAnswers
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,13 +23,7 @@ import org.robolectric.Shadows.shadowOf
 /** The real service and LineageOS's real [Call], from the binder to what a page asks for. */
 @RunWith(RobolectricTestRunner::class)
 class CallServiceTest {
-    private val app = RuntimeEnvironment.getApplication().also {
-        // Robolectric connects a service to nothing unless it is told what answers.
-        shadowOf(it).setComponentNameAndServiceForBindService(
-            ComponentName(it, PageKeeper::class.java),
-            Binder()
-        )
-    }
+    private val app = RuntimeEnvironment.getApplication().also(::theKeeperAnswers)
     private val service = Robolectric.buildService(CallService::class.java).create().get()
     private val telecom = FakeTelecom(service)
     private val ringing = Wire("TC@1", Call.STATE_RINGING, name = "Anna Beck")
@@ -130,25 +118,14 @@ class CallServiceTest {
 
     @Test
     fun withTwoLinesTheFirstDials() {
-        val lines = listOf("one", "two").map {
-            PhoneAccountHandle(ComponentName("phone", "Lines"), it)
-        }
-        val offered = lines.map {
-            PhoneAccountSuggestion(it, PhoneAccountSuggestion.REASON_NONE, false)
-        }
         telecom.adds(
             ringing.copy(
                 state = Call.STATE_SELECT_PHONE_ACCOUNT,
                 incoming = false,
-                intentExtras = Bundle().apply {
-                    putParcelableArrayList(
-                        Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS,
-                        ArrayList(offered)
-                    )
-                }
+                intentExtras = offering(line("one"), line("two"))
             )
         )
-        assertEquals(listOf("phoneAccountSelected TC@1 ${lines[0]} false"), asked())
+        assertEquals(listOf("phoneAccountSelected TC@1 ${line("one")} false"), asked())
     }
 
     @Test
@@ -228,9 +205,8 @@ class CallServiceTest {
 
     @Test
     fun theSoundGoesWhereTelecomPutsIt() {
-        fun place(name: String, type: Int) = CallEndpoint(name, type, ParcelUuid(UUID.randomUUID()))
-        val ear = place("Earpiece", CallEndpoint.TYPE_EARPIECE)
-        val speaker = place("Speakerphone", CallEndpoint.TYPE_SPEAKER)
+        val ear = endpoint("Earpiece", CallEndpoint.TYPE_EARPIECE)
+        val speaker = endpoint("Speakerphone", CallEndpoint.TYPE_SPEAKER)
         telecom.adds(ringing.copy(state = Call.STATE_ACTIVE))
         telecom.offers(ear, speaker)
         telecom.tell("onCallEndpointChanged", ear)

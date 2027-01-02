@@ -1,9 +1,7 @@
 package io.github.glw907.semaphone.dialer.state
 
-import android.content.ComponentName
 import android.telecom.Call
 import android.telecom.DisconnectCause
-import android.telecom.PhoneAccountHandle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -25,8 +23,6 @@ class SwitchboardTest {
         Call.STATE_SIMULATED_RINGING, 99
     )
     private val refused = DisconnectCause(DisconnectCause.ERROR, null, "Call failed.", null)
-
-    private fun line(id: String) = PhoneAccountHandle(ComponentName("phone", "Lines"), id)
 
     // Every call, in any state
 
@@ -240,7 +236,7 @@ class SwitchboardTest {
     fun aCallThatWeEndedLeavesNothing() {
         val call = exchange.add(dialed())
         board.end(exchange.newest().id)
-        exchange.ends(call, DisconnectCause(DisconnectCause.ERROR, null, "Call failed.", null))
+        exchange.ends(call, refused)
         assertTrue(board.all.value.isEmpty())
     }
 
@@ -388,21 +384,13 @@ class SwitchboardTest {
         assertTrue("nobody is reconnected by itself", held.asked.isEmpty())
     }
 
-    // Typing and pictures
+    // Typing
 
     @Test
     fun typingIsRefusedByTheNumberOfTheRequest() {
         val call = exchange.add(incoming().copy(state = Call.STATE_ACTIVE))
         board.wantsToType(call, 7)
         assertEquals(listOf("no typing 7"), call.asked)
-    }
-
-    @Test
-    fun picturesAreRefusedAndTheCallGoesOn() {
-        val call = exchange.add(incoming().copy(state = Call.STATE_ACTIVE))
-        board.wantsVideo(call)
-        assertEquals(listOf("no video"), call.asked)
-        assertEquals(Stage.LIVE, exchange.newest().stage)
     }
 
     // Declining with a text

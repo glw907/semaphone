@@ -1,8 +1,6 @@
 package io.github.glw907.semaphone.dialer.state
 
-import android.os.ParcelUuid
 import android.telecom.CallEndpoint
-import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,9 +15,6 @@ class CallSoundTest {
     private val speaker = endpoint("Speakerphone", CallEndpoint.TYPE_SPEAKER)
     private val headset = endpoint("Wired headset", CallEndpoint.TYPE_WIRED_HEADSET)
     private val car = endpoint("Car", CallEndpoint.TYPE_BLUETOOTH)
-
-    private fun endpoint(name: String, type: Int) =
-        CallEndpoint(name, type, ParcelUuid(UUID.randomUUID()))
 
     private val moves = mutableListOf<CallEndpoint>()
     private val mutes = mutableListOf<Boolean>()

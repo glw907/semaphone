@@ -30,8 +30,6 @@ internal class FakePhoneCall(override var report: Report) : PhoneCall {
 
     override fun refuseTyping(request: Int) = note("no typing $request")
 
-    override fun refuseVideo() = note("no video")
-
     private fun note(request: String) {
         asked += request
     }
@@ -62,7 +60,12 @@ internal class Exchange {
         board.changed(call)
     }
 
-    fun now(call: FakePhoneCall, state: Int) = now(call, call.report.copy(state = state))
+    /** Telecom notes when two people are connected, and keeps that to the end of the call. */
+    fun now(call: FakePhoneCall, state: Int) {
+        val report = call.report
+        val since = if (state == Call.STATE_ACTIVE && report.since == 0L) 1 else report.since
+        now(call, report.copy(state = state, since = since))
+    }
 
     /** [call] ends as Telecom ends one, with its removal at once after the report. */
     fun ends(call: FakePhoneCall, cause: DisconnectCause?) {

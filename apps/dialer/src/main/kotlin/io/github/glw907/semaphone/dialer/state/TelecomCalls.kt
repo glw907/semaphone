@@ -19,7 +19,12 @@ import java.util.Locale
 internal class TelecomCalls(private val service: InCallService, onChange: (List<OneCall>) -> Unit) {
     /** The service leaves here what Telecom says of the sound. */
     val sound = ReportedSound(TelecomSound(service))
-    private val board = Switchboard(sound, { arrival(service) }, ContactKinds(service), onChange)
+    private val board = Switchboard(
+        sound,
+        { arrival(service) },
+        ContactKinds(service.applicationContext),
+        onChange
+    )
     val calls: Calls = board
     private val known = LinkedHashMap<Call, TelecomCall>()
 
@@ -35,14 +40,14 @@ internal class TelecomCalls(private val service: InCallService, onChange: (List<
         override fun onRttRequest(call: Call, id: Int) = tell(call) { board.wantsToType(it, id) }
 
         override fun onVideoCallChanged(call: Call, videoCall: InCallService.VideoCall?) =
-            tell(call) { it.watchVideo { board.wantsVideo(it) } }
+            tell(call, TelecomCall::refuseVideo)
     }
 
     fun add(call: Call) {
-        val ours = TelecomCall(call, countryNow(service))
+        val ours = TelecomCall(call) { countryNow(service) }
         known[call] = ours
         call.registerCallback(changes)
-        ours.watchVideo { board.wantsVideo(ours) }
+        ours.refuseVideo()
         board.add(ours)
     }
 
