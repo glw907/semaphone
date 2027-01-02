@@ -2,8 +2,10 @@ package io.github.glw907.semaphone.dialer.state
 
 import android.os.Bundle
 import android.telecom.Call
+import io.github.glw907.semaphone.dialer.noticed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,6 +89,31 @@ class QuietMarkTest {
         val call = ring(extras(quiet, true))
         exchange.now(call, Call.STATE_ACTIVE)
         assertEquals(Shown.During(exchange.newest(), emptyList()), exchange.page())
+    }
+
+    @Test
+    fun aSilencedCallDeclinedElsewhereStaysDarkToItsEnd() {
+        exchange.now(ring(extras(quiet, true)), Call.STATE_DISCONNECTING)
+
+        assertFalse(exchange.newest().needsPage)
+        assertEquals(Shown.Nothing, exchange.page())
+        assertNull(noticed(exchange.board.all.value))
+    }
+
+    @Test
+    fun aSilencedCallThatWasAnsweredKeepsItsPageToItsEnd() {
+        val call = ring(extras(quiet, true))
+        exchange.now(call, Call.STATE_ACTIVE)
+        exchange.now(call, Call.STATE_DISCONNECTING)
+        assertEquals(Shown.During(exchange.newest(), emptyList()), exchange.page())
+    }
+
+    @Test
+    fun aSilencedCallDoesNotSayThatThePhoneIsInUse() {
+        exchange.arrival = Arrival(screenOff = true, lockShown = true)
+        ring(extras(quiet, true))
+        ring(null)
+        assertTrue(exchange.newest().mayBeBlack)
     }
 
     @Test

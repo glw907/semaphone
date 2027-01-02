@@ -5,6 +5,7 @@ import android.telecom.Call
 import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
 import android.telecom.TelecomManager
+import android.telecom.VideoProfile
 import io.github.glw907.semaphone.dialer.CallActivity
 import io.github.glw907.semaphone.dialer.CallService
 import io.github.glw907.semaphone.dialer.theKeeperAnswers
@@ -140,6 +141,24 @@ class CallServiceTest {
         telecom.adds(ringing.copy(state = Call.STATE_ACTIVE))
         telecom.tell("onRttUpgradeRequest", "TC@1", 7)
         assertEquals(listOf("respondToRttRequest TC@1 7 false"), asked())
+    }
+
+    @Test
+    fun aWishForPicturesIsAnsweredWithTheSoundAlone() {
+        val video = CarrierVideo()
+        telecom.adds(ringing.copy(state = Call.STATE_ACTIVE, video = video))
+        video.asks()
+        assertEquals(listOf(VideoProfile.STATE_AUDIO_ONLY), video.answers)
+    }
+
+    @Test
+    fun picturesThatComeLaterAreRefusedToo() {
+        val live = ringing.copy(state = Call.STATE_ACTIVE)
+        val video = CarrierVideo()
+        telecom.adds(live)
+        telecom.updates(live.copy(video = video))
+        video.asks()
+        assertEquals(listOf(VideoProfile.STATE_AUDIO_ONLY), video.answers)
     }
 
     @Test

@@ -44,21 +44,21 @@ internal fun shown(calls: List<OneCall>): Shown {
 
 /** The call you're on, which neither rings nor waits on hold. */
 internal fun talkingIn(calls: List<OneCall>): OneCall? =
-    calls.filter { it.stage in ORDER }.minByOrNull { ORDER.indexOf(it.stage) }
+    calls.filter { it.needsPage && it.stage in ORDER }.minByOrNull { ORDER.indexOf(it.stage) }
 
 /** While a number is dialed, the call before it may not be on hold yet. */
 private val ORDER = listOf(Stage.CALLING, Stage.LIVE, Stage.ENDING)
 
 /**
- * Whose call ends when [ringing] is answered. Telecom holds one call and no more, so with one live
- * and one held it ends the held one. Its mark speaks of the live one.
+ * Whose call ends when [ringing] is answered. With someone on hold already, most lines can't
+ * hold the live call too, and Telecom then ends the held one. Its mark speaks of the live one.
  */
 private fun endedByAnswering(ringing: OneCall, calls: List<OneCall>): OneCall? {
     val live = calls.find { it.stage == Stage.LIVE || it.stage == Stage.CALLING }
     val held = calls.find { it.stage == Stage.HELD }
     return when {
         ringing.endsLive -> live ?: held
-        live != null -> held
+        live != null && !live.canHold -> held
         else -> null
     }
 }

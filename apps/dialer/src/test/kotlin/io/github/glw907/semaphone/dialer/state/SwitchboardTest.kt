@@ -241,6 +241,17 @@ class SwitchboardTest {
     }
 
     @Test
+    fun aCallThatCouldNotBeEndedStillSaysWhenItIsCutOff() {
+        val call = exchange.add(dialed())
+        exchange.now(call, Call.STATE_ACTIVE)
+        board.end(exchange.newest().id)
+        exchange.now(call, Call.STATE_DISCONNECTING)
+        exchange.now(call, Call.STATE_ACTIVE)
+        exchange.ends(call, refused)
+        assertEquals("The call was cut off.", exchange.newest().failure)
+    }
+
+    @Test
     fun aCallerWhoGaveUpLeavesNothing() {
         exchange.ends(exchange.add(incoming()), DisconnectCause(DisconnectCause.MISSED))
         assertTrue(board.all.value.isEmpty())

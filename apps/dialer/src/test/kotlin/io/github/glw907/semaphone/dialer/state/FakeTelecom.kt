@@ -3,6 +3,7 @@ package io.github.glw907.semaphone.dialer.state
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Binder
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelUuid
@@ -13,6 +14,7 @@ import android.telecom.InCallService
 import android.telecom.PhoneAccountHandle
 import android.telecom.PhoneAccountSuggestion
 import android.telecom.TelecomManager
+import android.telecom.VideoProfile
 import java.lang.reflect.Proxy
 import java.util.UUID
 import org.robolectric.shadows.ShadowLooper
@@ -72,7 +74,8 @@ internal data class Wire(
     val capabilities: Int = 0,
     val extras: Bundle = Bundle(),
     val intentExtras: Bundle = Bundle(),
-    val cause: DisconnectCause? = null
+    val cause: DisconnectCause? = null,
+    val video: CarrierVideo? = null
 ) {
     fun parcelable(): Any {
         val type = Class.forName("android.telecom.ParcelableCall\$ParcelableCallBuilder")
@@ -94,10 +97,39 @@ internal data class Wire(
         set("Extras", extras)
         set("IntentExtras", intentExtras)
         set("DisconnectCause", cause)
+        set("IsVideoCallProviderChanged", video != null)
+        set("VideoCallProvider", video?.provider)
         set("CannedSmsResponses", emptyList<String>())
         set("ChildCallIds", emptyList<String>())
         set("ConferenceableCallIds", emptyList<String>())
         return type.getMethod("createParcelableCall").invoke(builder)
+    }
+}
+
+/** The carrier's half of a call that can have pictures. */
+internal class CarrierVideo {
+    /** What the phone answered, as `VideoProfile.STATE_*`. */
+    val answers = mutableListOf<Int>()
+    private val binder = Binder()
+    private var phone: IBinder? = null
+
+    val provider: Any = Class.forName("com.android.internal.telecom.IVideoProvider").let { type ->
+        Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, arguments ->
+            if (method.name == "addVideoCallback") phone = arguments[0] as IBinder
+            if (method.name == "sendSessionModifyResponse") {
+                answers += (arguments[0] as VideoProfile).videoState
+            }
+            if (method.name == "asBinder") binder else null
+        }
+    }
+
+    /** The other person asks for pictures. */
+    fun asks() {
+        val phone = checkNotNull(phone) { "Nobody listens" }
+        phone.javaClass.methods.single { it.name == "receiveSessionModifyRequest" }
+            .apply { isAccessible = true }
+            .invoke(phone, VideoProfile(VideoProfile.STATE_BIDIRECTIONAL))
+        ShadowLooper.idleMainLooper()
     }
 }
 

@@ -105,7 +105,7 @@ private fun reportOf(details: Call.Details, country: () -> String): Report {
 internal fun endsLive(extras: Bundle?) =
     extras?.getBoolean(Connection.EXTRA_ANSWERING_DROPS_FG_CALL, false) == true
 
-/** Telecom offers its lines in the order it would choose them itself. */
+/** The lines come in the order of the phone's own list of them, and Telecom prefers none. */
 internal fun linesIn(extras: Bundle?): List<PhoneAccountHandle> = extras?.getParcelableArrayList(
     Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS,
     PhoneAccountSuggestion::class.java

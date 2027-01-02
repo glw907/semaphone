@@ -39,6 +39,11 @@ class ShownTest {
     }
 
     @Test
+    fun aLiveCallThatCanStillBeHeldCostsNobodyTheirs() {
+        assertEquals(Shown.Ringing(cora, null), shown(listOf(anna.copy(canHold = true), ben, cora)))
+    }
+
+    @Test
     fun theMarkOfTelecomsMeansTheLiveCall() {
         val marked = cora.copy(endsLive = true)
         assertEquals(Shown.Ringing(marked, anna), shown(listOf(anna, ben, marked)))

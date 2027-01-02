@@ -49,7 +49,8 @@ class CallActivity : ComponentActivity() {
         window.decorView.post { CurrentCalls.pageShown() }
     }
 
-    // The phone lights only for a page that is new. A second call can come while it is dark.
+    // A second call can come while the page is open and the phone is dark. By its source, LineageOS
+    // lights the phone for an open page too. No phone has shown that yet, so this makes a new one.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) recreate()

@@ -36,6 +36,7 @@ internal class Switchboard(
     ) {
         var kind: String? = null
         var kindOf: String? = null
+        var stage = stageOf(call.report.state)
         var weEndedIt = false
         var lineChosen = false
     }
@@ -43,13 +44,13 @@ internal class Switchboard(
     fun add(call: PhoneCall) {
         val report = call.report
         val found = arrival()
-        val inUse = lines.any { stageOf(it.call.report.state) != Stage.ENDED }
+        val inUse = state.value.any(OneCall::needsPage)
         lines += Line(
             call,
             id = nextId(),
             silenced = report.silenced,
             locked = found.screenOff || found.lockShown,
-            // A phone with a call on it is in use, and not in a pocket.
+            // A phone with a call on its page is in use, and not in a pocket.
             mayBeBlack = found.screenOff && !inUse
         )
         read()
@@ -57,7 +58,12 @@ internal class Switchboard(
 
     /** [call] has something new to report. */
     fun changed(call: PhoneCall) {
-        if (lineOf(call) != null) read()
+        val line = lineOf(call) ?: return
+        val before = line.stage
+        line.stage = stageOf(call.report.state)
+        // Telecom couldn't end the call and took it back, so whatever ends it later is news.
+        if (before == Stage.ENDING && line.stage !in OVER) line.weEndedIt = false
+        read()
     }
 
     fun remove(call: PhoneCall) {
@@ -191,6 +197,7 @@ internal class Switchboard(
 
     private companion object {
         val TALKING = setOf(Stage.CALLING, Stage.LIVE)
+        val OVER = setOf(Stage.ENDING, Stage.ENDED)
         const val KEYS = "0123456789*#"
 
         /**

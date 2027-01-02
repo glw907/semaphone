@@ -42,7 +42,7 @@ class TelecomCallsTest {
     fun aNumberIsWrittenAsPeopleWriteIt() {
         assertEquals("(907) 555-0142", written("+19075550142", "US"))
         assertEquals("(907) 555-0142", written("9075550142", "US"))
-        assertEquals("+44 20 7946 0000", written("+442079460000", "US"))
+        assertEquals("+44 20 7555 0142", written("+442075550142", "US"))
         assertEquals("+1 907-555-0142", written("+19075550142", "GB"))
         assertEquals("911", written("911", "US"))
         assertEquals("*86", written("*86", "US"))
@@ -69,7 +69,7 @@ class TelecomCallsTest {
     }
 
     @Test
-    fun theLinesComeInTelecomsOrder() {
+    fun theLinesComeInTheOrderOfThePhonesList() {
         val (one, two) = line("one") to line("two")
         assertEquals(listOf(one, two), linesIn(offering(one, two)))
         assertTrue(linesIn(Bundle()).isEmpty())

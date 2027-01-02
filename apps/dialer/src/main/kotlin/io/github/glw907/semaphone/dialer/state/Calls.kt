@@ -41,9 +41,15 @@ internal data class OneCall(
 
     /**
      * Whether someone is left stranded without a page for this call. Quiet keeps the phone dark for
-     * a call it silenced, until that call is answered.
+     * a call it silenced, until that call is answered. One declined elsewhere on the phone is
+     * [Stage.ENDING] before it is gone, and it stays dark too.
      */
-    val needsPage get() = stage != Stage.ENDED && !(silenced && isRinging)
+    val needsPage get() = when (stage) {
+        Stage.ENDED -> false
+        Stage.RINGING -> !silenced
+        Stage.ENDING -> !silenced || since != null
+        else -> true
+    }
 }
 
 /** [ENDING] lasts from a request to end the call until Telecom says that it has. */
