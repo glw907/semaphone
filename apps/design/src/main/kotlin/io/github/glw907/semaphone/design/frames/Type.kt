@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import io.github.glw907.semaphone.design.TitleStyle
 import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
 
 /**
@@ -54,12 +55,18 @@ internal val TextStyle.lineDp: Dp
 
 /** Words in ochre, for a mistake or a loss. They are heavier, so that color isn't the only sign. */
 @Composable
-internal fun OchreText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+internal fun OchreText(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    edge: InkEdge = InkEdge.Left
+) {
     InkText(
         text,
         style.copy(fontWeight = FontWeight.Medium),
         modifier,
         colors.ochre,
+        edge,
         maxLines = Int.MAX_VALUE
     )
 }
