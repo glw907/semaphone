@@ -3,9 +3,9 @@ package io.github.glw907.semaphone.example
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * A phone keeps names, texts, and calls in separate places, and each can fail alone. An app for real
- * contacts reads only the names for its list. It reads one person's counts for that person's page,
- * where a failure to read them doesn't hide the name.
+ * A phone keeps names, texts, and calls in separate places, and each can fail alone. An app for
+ * real contacts reads only the names for its list. It reads one person's counts for that person's
+ * page, where a failure to read them doesn't hide the name.
  *
  * @property id never changes while the person is there, never comes to mean somebody else, and is
  *   never shared by two people. Page keys save it, and the pages and the list go by it.
@@ -49,10 +49,11 @@ internal interface People {
     // lives. Nobody then hears of a failure, and the line still shows what is true. Data that a
     // person must not lose needs its failure kept here, for the next page to show.
     //
-    // Each puts its change in the value that [all] shares before it returns Done. A page that read
-    // the phone again instead would show the old value until that read ended. A read that began
-    // before the save must not put the old value back. Saves take effect in the order they were
-    // asked for. A save about somebody who is already gone is Done, and it changes nobody else.
+    // Each puts its change in the value that [all] shares before it returns Done. Where no read has
+    // worked yet, the first one that does includes the change. A page that read the phone again
+    // instead would show the old value until that read ended. A read that began before the save
+    // must not put the old value back. Saves take effect in the order they were asked for. A save
+    // about somebody who is already gone is Done, and it changes nobody else.
     //
     // Each also has to return, even when the phone never answers, because a question can't be left
     // until it does. An error that can be expected is returned as a failure. A save that was given
