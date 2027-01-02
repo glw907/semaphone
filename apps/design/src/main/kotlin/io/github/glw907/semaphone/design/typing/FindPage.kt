@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.design.DrawnKeyboard
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.frames.spaceOverWords
@@ -122,6 +123,7 @@ private fun FindPagePreview() = PreviewPage(dark = false) {
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
-private fun FindPageNightPreview() = PreviewPage(dark = true, larger = true, keyboard = 314.dp) {
-    Found("quent")
-}
+private fun FindPageNightPreview() =
+    PreviewPage(dark = true, larger = true, keyboard = DrawnKeyboard) {
+        Found("quent")
+    }

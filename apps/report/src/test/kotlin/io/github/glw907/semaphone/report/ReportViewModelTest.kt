@@ -35,19 +35,20 @@ class ReportViewModelTest {
         return report.state
     }
 
+    private fun saying(note: String) = Outcome.entries.single { it.said == note }
+
+    private fun notSent(note: String) = ReportState("Too quiet", outcome = saying(note))
+
     @Test
     fun aSentReportClearsTheLine() {
-        assertEquals(ReportState(note = "Sent."), afterSending("Too quiet"))
+        assertEquals(ReportState(outcome = saying("Sent.")), afterSending("Too quiet"))
         assertEquals(1, gitHub.requests.size)
     }
 
     @Test
     fun withNoTokenTheWordsStayAndNothingIsSent() {
         phone.token = null
-        assertEquals(
-            ReportState("Too quiet", note = "Not sent. The phone needs the laptop."),
-            afterSending("Too quiet")
-        )
+        assertEquals(notSent("Not sent. The phone needs the laptop."), afterSending("Too quiet"))
         assertEquals(0, gitHub.requests.size)
     }
 
@@ -56,7 +57,7 @@ class ReportViewModelTest {
         for (expired in listOf(401, 403, 404)) {
             gitHub.answer = expired
             assertEquals(
-                ReportState("Too quiet", note = "Not sent. The phone needs the laptop."),
+                notSent("Not sent. The phone needs the laptop."),
                 afterSending("Too quiet")
             )
         }
@@ -65,10 +66,7 @@ class ReportViewModelTest {
     @Test
     fun withNoConnectionTheWordsStay() {
         gitHub.answer = null
-        assertEquals(
-            ReportState("Too quiet", note = "No connection. Try again later."),
-            afterSending("Too quiet")
-        )
+        assertEquals(notSent("No connection. Try again later."), afterSending("Too quiet"))
     }
 
     @Test
@@ -76,16 +74,16 @@ class ReportViewModelTest {
         // 302 is a redirect, which the connection doesn't follow.
         for (answer in listOf(200, 302, 422, 500)) {
             gitHub.answer = answer
-            assertEquals(
-                ReportState("Too quiet", note = "GitHub didn't take it. Try later."),
-                afterSending("Too quiet")
-            )
+            assertEquals(notSent("GitHub didn't take it. Try later."), afterSending("Too quiet"))
         }
     }
 
     @Test
     fun nothingTypedIsNotSent() {
-        assertEquals("Nothing to send. Type a few words.", afterSending(" \n").note)
+        assertEquals(
+            ReportState(" \n", outcome = saying("Nothing to send. Type a few words.")),
+            afterSending(" \n")
+        )
         assertEquals(0, gitHub.requests.size)
     }
 
@@ -119,7 +117,7 @@ class ReportViewModelTest {
         report.send()
         report.type("Too quiet, and late")
         background.scheduler.advanceUntilIdle()
-        assertEquals(ReportState("Too quiet, and late", note = "Sent."), report.state)
+        assertEquals(ReportState("Too quiet, and late", outcome = saying("Sent.")), report.state)
     }
 
     @Test
