@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The phone role grants the ones that LineageOS would ask about. -->
+  <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+  <uses-permission android:name="android.permission.CALL_PHONE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.READ_CALL_LOG" />
+  <uses-permission android:name="android.permission.READ_CONTACTS" />
+  <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+  <!-- LineageOS refuses a notice of a call without one. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <!-- Holds the screen off at the ear. -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
+
+  <!-- LineageOS's Phone app, which takes over when ours fails. -->
+  <queries>
+    <package android:name="com.android.dialer" />
+  </queries>
+
+  <application
+      android:allowBackup="false"
+      android:label="Phone"
+      android:theme="@style/Semaphone">
+    <!-- The role needs a page for the keypad with a number, and one without. -->
+    <activity
+        android:name=".PhoneActivity"
+        android:exported="true"
+        android:launchMode="singleTask"
+        android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL" />
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="tel" />
+      </intent-filter>
+      <!-- A tap on LineageOS's notice of a missed call. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="vnd.android.cursor.dir/calls" />
+      </intent-filter>
+    </activity>
+
+    <!-- The calls have a process of their own, so that the lists can't end one (record 0015).
+         Only this page shows over the lock screen. -->
+    <activity
+        android:name=".CallActivity"
+        android:excludeFromRecents="true"
+        android:exported="false"
+        android:launchMode="singleInstance"
+        android:process=":call"
+        android:screenOrientation="portrait"
+        android:showWhenLocked="true"
+        android:taskAffinity="io.github.glw907.semaphone.dialer.call"
+        android:turnScreenOn="true" />
+
+    <!-- It doesn't say that it rings, because LineageOS does that. It can't start before the first
+         unlock, and LineageOS's Phone app takes those calls. -->
+    <service
+        android:name=".CallService"
+        android:exported="true"
+        android:permission="android.permission.BIND_INCALL_SERVICE"
+        android:process=":call">
+      <meta-data
+          android:name="android.telecom.IN_CALL_SERVICE_UI"
+          android:value="true" />
+      <intent-filter>
+        <action android:name="android.telecom.InCallService" />
+      </intent-filter>
+    </service>
+
+    <receiver
+        android:name=".EndCallReceiver"
+        android:exported="false"
+        android:process=":call" />
+
+    <!-- It outlives the process of the calls, so it can't be in it. -->
+    <service
+        android:name=".PageKeeper"
+        android:exported="false" />
+  </application>
+</manifest>
