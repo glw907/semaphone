@@ -399,9 +399,13 @@ class ChoicesTouchTest {
         val before = darkest(x, y)
         compose.mainClock.autoAdvance = false
         compose.runOnUiThread { shown = status }
-        // One frame at a time, because a new status takes a few to reach the page.
-        repeat(6) { compose.mainClock.advanceTimeBy(16) }
-        val during = darkest(x, y)
+        // Draws each frame, as a phone does, because a fade starts only once its word is drawn.
+        val frames =
+            List(6) {
+                compose.mainClock.advanceTimeBy(16)
+                darkest(x, y)
+            }
+        val during = frames.last()
         compose.mainClock.advanceTimeBy(200)
         val after = darkest(x, y)
         assertTrue("$before, $during, $after", during in after + 20..before - 20)
