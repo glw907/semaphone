@@ -88,8 +88,8 @@ internal class PhoneBlockedNumbers(
     }
 
     /**
-     * It deletes the rows itself. `BlockedNumberContract.unblock` tells no observer, and it adds the
-     * country the phone is in now, which abroad could unblock someone else.
+     * It deletes the rows itself. `BlockedNumberContract.unblock` tells no observer, and it adds
+     * the country the phone is in now, which abroad could unblock someone else.
      */
     override suspend fun unblock(number: String) = change {
         val numbers = waysToWrite(number)
