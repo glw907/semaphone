@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
@@ -55,17 +56,30 @@ fun ChoicesPage(
                     .verticalScroll(scroll, enabled = scroll.maxValue > 0),
                 Arrangement.spacedBy(SpaceBetweenGroups)
             ) { content() }
-            if (scroll.canScrollBackward) {
-                MoreArrow(up = true, Modifier.align(Alignment.TopEnd).offset(ArrowIn, ArrowAbove))
-            }
-            if (scroll.canScrollForward) {
-                MoreArrow(
-                    up = false,
-                    Modifier.align(Alignment.BottomEnd).offset(ArrowIn, ArrowBelow)
-                )
-            }
+            MoreArrow(
+                up = true,
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(ArrowIn, ArrowAbove)
+                    .drawnWhile { scroll.canScrollBackward }
+            )
+            MoreArrow(
+                up = false,
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(ArrowIn, ArrowBelow)
+                    .drawnWhile { scroll.canScrollForward }
+            )
         }
     }
+}
+
+/**
+ * Asks when it draws, because a page knows whether it scrolls only once it is measured. Asked any
+ * sooner, a page that fits would show an arrow for a moment.
+ */
+private fun Modifier.drawnWhile(isShown: () -> Boolean) = drawWithContent {
+    if (isShown()) drawContent()
 }
 
 /** The same as the `Gap` in a `Stack`. */

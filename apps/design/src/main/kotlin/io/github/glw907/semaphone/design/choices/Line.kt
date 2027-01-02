@@ -50,6 +50,7 @@ import kotlin.math.roundToInt
  * ```
  *
  * @param word the word at the right. A screen reader says it as the line's state.
+ * @param isOn the [word] says that this is on, in use, or the one chosen, so it is wisteria.
  * @param status its word or note takes the place of the line's own.
  * @param end what is at the right when there is no word. It brings its own space up to the page's
  * edge.
@@ -59,6 +60,7 @@ internal fun Line(
     name: String,
     modifier: Modifier = Modifier,
     word: String? = null,
+    isOn: Boolean = false,
     note: String? = null,
     status: LineStatus = LineStatus.None,
     opens: Boolean = false,
@@ -99,7 +101,7 @@ internal fun Line(
                     maxLines = 2
                 )
                 if (shownWord != null) {
-                    RightWord(shownWord, isDim, Modifier.alignByBaseline())
+                    RightWord(shownWord, isOn && resultWord == null, Modifier.alignByBaseline())
                 } else {
                     end()
                 }
@@ -143,15 +145,14 @@ private fun Modifier.textLines(line: Dp, above: Dp = 0.dp, below: Dp) =
 
 /** The modifier of the line's box has already said the word. */
 @Composable
-private fun RightWord(word: String, isDim: Boolean, modifier: Modifier = Modifier) {
-    val isState = word in WordsForOn && !isDim
+private fun RightWord(word: String, isOn: Boolean, modifier: Modifier = Modifier) {
     InkText(
         word,
-        if (isState) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
+        if (isOn) sizes.small.copy(fontWeight = FontWeight.Medium) else sizes.small,
         modifier
             .clearAndSetSemantics {}
             .padding(start = SpaceBeforeRight, end = PageMargin),
-        if (isState) colors.wisteria else colors.secondText,
+        if (isOn) colors.wisteria else colors.secondText,
         InkEdge.Right
     )
 }
@@ -173,15 +174,16 @@ private fun Modifier.shownOnFailure(status: LineStatus): Modifier {
     return bringIntoViewRequester(requester)
 }
 
-/** The words that say something is on, in use, or the one chosen. They are wisteria. */
-private val WordsForOn = setOf("On", "Connected", "Chosen")
-
 /**
  * From the top of a line to the middle of what is at its right, 34 on a line of 60. That is
  * a little under the line's own middle, and level with the middle of the word beside it.
  */
 internal val middleOfRight: Dp
-    @Composable get() = sizes.oneRow * (34f / 60)
+    @Composable get() = downTheLine(34f)
+
+/** How far down a line something is, from where it is on a line of 60. Larger text moves it. */
+@Composable
+internal fun downTheLine(on60: Float): Dp = sizes.oneRow * (on60 / 60)
 
 /** The least space between a name and what is at its right. */
 internal val SpaceBeforeRight = 16.dp

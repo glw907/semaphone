@@ -1,18 +1,16 @@
 package io.github.glw907.semaphone.design.choices
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.glw907.semaphone.design.PageMargin
 import io.github.glw907.semaphone.design.PreviewPage
-import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.frames.Sentence
 import io.github.glw907.semaphone.design.frames.Stack
-import io.github.glw907.semaphone.design.ink.InkText
-import io.github.glw907.semaphone.design.sizes
 
 /**
  * Lines that belong together on a [ChoicesPage], with no space between them.
@@ -27,16 +25,12 @@ import io.github.glw907.semaphone.design.sizes
  */
 @Composable
 fun Group(modifier: Modifier = Modifier, heading: String? = null, content: @Composable () -> Unit) {
-    Stack(modifier) {
+    // So that a screen reader gives the answers of one question as one set.
+    Stack(modifier.selectableGroup()) {
         if (heading != null) {
-            InkText(
+            Sentence(
                 heading,
-                sizes.small,
-                Modifier
-                    .semantics { heading() }
-                    .padding(start = PageMargin, end = PageMargin, bottom = SpaceUnderHeading),
-                colors.secondText,
-                maxLines = Int.MAX_VALUE
+                Modifier.semantics { heading() }.padding(bottom = SpaceUnderHeading)
             )
         }
         content()

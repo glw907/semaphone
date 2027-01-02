@@ -26,8 +26,8 @@ fun DimLine(
     Line(
         name,
         modifier.semantics(mergeDescendants = true) { disabled() },
-        right,
-        note,
+        word = right,
+        note = note,
         isDim = true
     )
 }

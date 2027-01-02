@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -53,24 +54,28 @@ fun SliderLine(
     modifier: Modifier = Modifier,
     onRelease: (() -> Unit)? = null
 ) {
-    val filled = part.coerceIn(0f, 1f)
+    // Read only where it is spoken or drawn, so that a drag doesn't lay out the line again.
+    val filled by rememberUpdatedState(part.coerceIn(0f, 1f))
+    val said by rememberUpdatedState(spoken)
+    val change by rememberUpdatedState(onChange)
+    val release by rememberUpdatedState(onRelease)
     Line(
         name,
         modifier.semantics(mergeDescendants = true) {
-            stateDescription = spoken
+            stateDescription = said
             progressBarRangeInfo = ProgressBarRangeInfo(filled, 0f..1f)
             setProgress { asked ->
-                onChange(asked.coerceIn(0f, 1f))
-                onRelease?.invoke()
+                change(asked.coerceIn(0f, 1f))
+                release?.invoke()
                 true
             }
         },
-        end = { Track(filled, onChange, onRelease) }
+        end = { Track({ filled }, { change(it) }, { release?.invoke() }) }
     )
 }
 
 @Composable
-private fun Track(part: Float, onChange: (Float) -> Unit, onRelease: (() -> Unit)?) {
+private fun Track(part: () -> Float, onChange: (Float) -> Unit, onRelease: () -> Unit) {
     val change by rememberUpdatedState(onChange)
     val release by rememberUpdatedState(onRelease)
     val empty = colors.line
@@ -81,36 +86,33 @@ private fun Track(part: Float, onChange: (Float) -> Unit, onRelease: (() -> Unit
             .width(SpaceBeforeRight + TrackWidth + PageMargin)
             .height(sizes.oneRow)
             .pointerInput(Unit) {
-                fun partAt(x: Float) =
-                    ((x - SpaceBeforeRight.toPx()) / TrackWidth.toPx()).coerceIn(0f, 1f)
+                fun setTo(finger: PointerInputChange) {
+                    finger.consume()
+                    val along = finger.position.x - SpaceBeforeRight.toPx()
+                    change((along / TrackWidth.toPx()).coerceIn(0f, 1f))
+                }
 
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     val start =
-                        awaitHorizontalTouchSlopOrCancellation(down.id) { moved, _ ->
-                            moved.consume()
-                            change(partAt(moved.position.x))
-                        }
+                        awaitHorizontalTouchSlopOrCancellation(down.id) { moved, _ -> setTo(moved) }
                     if (start != null) {
-                        horizontalDrag(start.id) { moved ->
-                            moved.consume()
-                            change(partAt(moved.position.x))
-                        }
-                        release?.invoke()
+                        horizontalDrag(start.id) { setTo(it) }
+                        release()
                         return@awaitEachGesture
                     }
                     // No drag began, so the finger lifted, slid off, or is scrolling the page.
                     val end = currentEvent.changes.firstOrNull { it.id == down.id }
                     if (end?.changedToUp() == true && end.position.y.toInt() in 0..<size.height) {
-                        end.consume()
-                        change(partAt(end.position.x))
-                        release?.invoke()
+                        setTo(end)
+                        release()
                     }
                 }
             }
     ) {
         drawBar(empty, middle, EmptyThickness, 1f)
-        if (part > 0f) drawBar(full, middle, FullThickness, part)
+        val filled = part()
+        if (filled > 0f) drawBar(full, middle, FullThickness, filled)
     }
 }
 

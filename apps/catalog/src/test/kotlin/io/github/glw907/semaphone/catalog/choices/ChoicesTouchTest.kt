@@ -38,6 +38,7 @@ import io.github.glw907.semaphone.design.choices.OpenLine
 import io.github.glw907.semaphone.design.choices.SliderLine
 import io.github.glw907.semaphone.design.frames.Corner
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -158,7 +159,7 @@ class ChoicesTouchTest {
         }
     }
 
-    private fun showSlider(isLarger: Boolean = false) = show(isLarger) {
+    private fun showSlider() = show {
         var part by remember { mutableFloatStateOf(0.5f) }
         SliderLine(
             "Calls",
@@ -266,25 +267,25 @@ class ChoicesTouchTest {
         assertHeight(96.dp, name)
     }
 
-    /** At the foot of the line, where no letter is. */
-    private fun tintAfter(milliseconds: Long): Boolean {
+    /** Within one frame, at the foot of the line, where no letter is. */
+    private fun isTintedAtOnce(): Boolean {
         val plain = colorAt(x = 200, y = 196)
         compose.mainClock.autoAdvance = false
         compose.onRoot().performTouchInput { down(at(200, 170)) }
-        compose.mainClock.advanceTimeBy(milliseconds)
+        compose.mainClock.advanceTimeBy(16)
         return colorAt(x = 200, y = 196) != plain
     }
 
     @Test
     fun theTintIsAtOnceOnAPageThatFits() {
         show { ActLine("Copy all of it", onTap) }
-        assertTrue(tintAfter(16))
+        assertTrue(isTintedAtOnce())
     }
 
     @Test
     fun theTintWaitsOnAPageThatScrolls() {
         show { repeat(20) { ActLine("Copy $it", onTap) } }
-        assertEquals(false, tintAfter(16))
+        assertFalse(isTintedAtOnce())
     }
 
     @Test

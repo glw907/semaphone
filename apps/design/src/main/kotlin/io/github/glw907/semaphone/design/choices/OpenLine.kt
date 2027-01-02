@@ -37,11 +37,15 @@ fun OpenLine(
             enabled = status !is LineStatus.Waiting
         ),
         value,
-        note,
-        status,
+        isOn = value in WordsForOn,
+        note = note,
+        status = status,
         opens = true
     )
 }
+
+/** The words that say something is on, in use, or the one chosen. */
+private val WordsForOn = setOf("On", "Connected", "Chosen")
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable

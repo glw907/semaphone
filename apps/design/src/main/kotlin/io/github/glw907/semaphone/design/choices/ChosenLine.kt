@@ -42,6 +42,7 @@ fun ChosenLine(
                 onClick = onTap
             ),
         word = if (chosen) "Chosen" else null,
+        isOn = chosen,
         note = note
     )
 }

@@ -43,6 +43,7 @@ fun OnOffLine(
                 onValueChange = { onTap() }
             ),
         word = if (on) "On" else "Off",
+        isOn = on,
         note = note,
         status = status
     )

@@ -33,6 +33,7 @@ class ChoicesMeasuresTest {
         val name = if (isLarger) 34f else 28f
         val small = if (isLarger) 24f else 20f
         val noteLine = if (isLarger) 33.dp else 28.dp
+        val headingLine = if (isLarger) 34.dp else 30.dp
         val arrowMiddle = if (isLarger) 40.8.dp else 34.dp
 
         /** The top of a note on a line of 60, from the top of the line. */
@@ -43,6 +44,9 @@ class ChoicesMeasuresTest {
 
         fun foot(size: Float) = (size * 0.342f).dp
     }
+
+    private fun measure(pictures: String, check: Measures.(Picture) -> Unit) =
+        atBothSizes(pictures) { page, isLarger -> Measures(isLarger).check(page) }
 
     private val gap = 46.dp.onPixels()
 
@@ -65,97 +69,78 @@ class ChoicesMeasuresTest {
 
     /** "For an hour", then "Morning starts" under a note of two lines and a gap. */
     @Test
-    fun namesStandAtTheMargin() = atBothSizes("choices-quiet") { page, isLarger ->
-        with(Measures(isLarger)) {
-            assertName(page, first + line)
-            assertName(page, first + line * 3 + noteLine * 2 + gap)
-        }
+    fun namesStandAtTheMargin() = measure("choices-quiet") { page ->
+        assertName(page, first + line)
+        assertName(page, first + line * 3 + noteLine * 2 + gap)
     }
 
     @Test
-    fun aValueEndsAtTheMarginOnTheNamesBaseline() = atBothSizes("choices-quiet") { page, isLarger ->
-        with(Measures(isLarger)) {
-            val top = first + line * 3 + noteLine * 2 + gap
-            // The "M" of "7:00 AM".
-            val capital = inkIn(page, top, 368.dp..385.dp)
-            assertNear("right edge", page.width - 32.dp, capital.right)
-            assertNear("foot", top + nameFoot, capital.bottom)
-            assertNear("top", top + nameFoot - (small * 0.7f).dp, capital.top)
-        }
+    fun aValueEndsAtTheMarginOnTheNamesBaseline() = measure("choices-quiet") { page ->
+        val top = first + line * 3 + noteLine * 2 + gap
+        // The "M" of "7:00 AM".
+        val capital = inkIn(page, top, 368.dp..385.dp)
+        assertNear("right edge", page.width - 32.dp, capital.right)
+        assertNear("foot", top + nameFoot, capital.bottom)
+        assertNear("top", top + nameFoot - (small * 0.7f).dp, capital.top)
     }
 
     /** "Ends at 7:00 AM" and, in ochre, "Give it a name first." */
     @Test
     fun aNoteStandsCloseUnderItsName() {
-        atBothSizes("choices-quiet") { page, isLarger ->
-            with(Measures(isLarger)) { assertNoteLine(page, first + line * 2 + note) }
-        }
-        atBothSizes("choices-event") { page, isLarger ->
-            with(Measures(isLarger)) {
-                val noteTop = first + note
-                val capital = inkBox(page, noteTop..noteTop + noteLine, 20.dp..46.dp)
-                assertNear("left edge", 32.dp, capital.left)
-                // A "G" is round, and reaches as far over its line as under it.
-                val middle = noteTop + noteLine / 2 + foot(small) - (small * 0.35f).dp
-                assertNear("middle", middle, (capital.top + capital.bottom) / 2)
-            }
+        measure("choices-quiet") { page -> assertNoteLine(page, first + line * 2 + note) }
+        measure("choices-event") { page ->
+            val noteTop = first + note
+            val capital = inkBox(page, noteTop..noteTop + noteLine, 20.dp..46.dp)
+            assertNear("left edge", 32.dp, capital.left)
+            // A "G" is round, and reaches as far over its line as under it.
+            val middle = noteTop + noteLine / 2 + foot(small) - (small * 0.35f).dp
+            assertNear("middle", middle, (capital.top + capital.bottom) / 2)
         }
     }
 
     /** Beside "January 4" on a line with no note, and beside a name alone on one with a note. */
     @Test
-    fun theArrowIsInTheMarginAndLevelWithTheValue() =
-        atBothSizes("choices-event") { page, isLarger ->
-            with(Measures(isLarger)) {
-                for (top in listOf(first, first + (line + noteLine) * 2 + gap)) {
-                    val arrow = inkIn(page, top, 384.dp..411.dp)
-                    assertNear("across", 394.dp, (arrow.left + arrow.right) / 2)
-                    assertNear("down", top + arrowMiddle, (arrow.top + arrow.bottom) / 2)
-                }
-            }
-        }
-
-    @Test
-    fun aSliderIsOnTheNamesLine() = atBothSizes("choices-sound") { page, isLarger ->
-        with(Measures(isLarger)) {
-            // Alarms is full, and Music is empty.
-            val full = inkIn(page, first + line, 210.dp..385.dp)
-            assertNear("left", 221.dp, full.left)
-            assertNear("right", 379.dp, full.right)
-            assertNear("height when full", 7.dp, full.bottom - full.top)
-            assertNear("down", first + line + arrowMiddle, (full.top + full.bottom) / 2)
-            val empty = inkIn(page, first + line * 2, 210.dp..385.dp)
-            assertNear("width", 158.dp, empty.right - empty.left)
-            assertNear("height when empty", 5.dp, empty.bottom - empty.top)
-            // The filled part of Calls is stronger than the track, so only it counts as ink.
-            val part = inkIn(page, first, 210.dp..385.dp)
-            assertNear("70 percent", 158.dp * 0.7f, part.right - part.left)
+    fun theArrowIsInTheMarginAndLevelWithTheValue() = measure("choices-event") { page ->
+        for (top in listOf(first, first + (line + noteLine) * 2 + gap)) {
+            val arrow = inkIn(page, top, 384.dp..411.dp)
+            assertNear("across", 394.dp, (arrow.left + arrow.right) / 2)
+            assertNear("down", top + arrowMiddle, (arrow.top + arrow.bottom) / 2)
         }
     }
 
     @Test
-    fun theBarsEndAtTheMargin() = atBothSizes("choices-wifi") { page, isLarger ->
-        with(Measures(isLarger)) {
-            val heading = if (isLarger) 36.dp else 32.dp
-            val top = first + line * 2 + gap * 2 + heading
-            val bars = inkIn(page, top, 345.dp..385.dp)
-            assertNear("left", 354.dp, bars.left)
-            assertNear("right", 379.dp, bars.right)
-            assertNear("tallest", 16.dp, bars.bottom - bars.top)
-        }
+    fun aSliderIsOnTheNamesLine() = measure("choices-sound") { page ->
+        // Alarms is full, and Music is empty.
+        val full = inkIn(page, first + line, 210.dp..385.dp)
+        assertNear("left", 221.dp, full.left)
+        assertNear("right", 379.dp, full.right)
+        assertNear("height when full", 7.dp, full.bottom - full.top)
+        assertNear("down", first + line + arrowMiddle, (full.top + full.bottom) / 2)
+        val empty = inkIn(page, first + line * 2, 210.dp..385.dp)
+        assertNear("width", 158.dp, empty.right - empty.left)
+        assertNear("height when empty", 5.dp, empty.bottom - empty.top)
+        // The filled part of Calls is stronger than the track, so only it counts as ink.
+        val part = inkIn(page, first, 210.dp..385.dp)
+        assertNear("70 percent", 158.dp * 0.7f, part.right - part.left)
+    }
+
+    @Test
+    fun theBarsEndAtTheMargin() = measure("choices-wifi") { page ->
+        val top = first + line * 2 + gap * 2 + headingLine + 2.dp
+        val bars = inkIn(page, top, 345.dp..385.dp)
+        assertNear("left", 354.dp, bars.left)
+        assertNear("right", 379.dp, bars.right)
+        assertNear("tallest", 16.dp, bars.bottom - bars.top)
     }
 
     /** "Nearby" is over the first of its lines. */
     @Test
-    fun aHeadingStandsOverItsGroup() = atBothSizes("choices-wifi") { page, isLarger ->
-        with(Measures(isLarger)) {
-            val top = first + line * 2 + gap * 2
-            val headingLine = if (isLarger) 34.dp else 30.dp
-            val capital = inkBox(page, top..top + headingLine, 20.dp..44.dp)
-            assertNear("left edge", 32.dp, capital.left)
-            assertNear("foot", top + headingLine / 2 + foot(small), capital.bottom)
-            assertName(page, top + headingLine + 2.dp)
-        }
+    fun aHeadingStandsOverItsGroup() = measure("choices-wifi") { page ->
+        val top = first + line * 2 + gap * 2
+        val capital = inkBox(page, top..top + headingLine, 20.dp..44.dp)
+        assertNear("left edge", 32.dp, capital.left)
+        assertNear("foot", top + headingLine / 2 + foot(small), capital.bottom)
+        assertName(page, top + headingLine + 2.dp)
     }
 
     @Test

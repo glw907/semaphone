@@ -43,14 +43,14 @@ fun BarsLine(name: String, bars: Int, onTap: () -> Unit, modifier: Modifier = Mo
 @Composable
 private fun Bars(count: Int) {
     val color = colors.secondText
-    val foot = sizes.oneRow * (FOOT_ON_60 / 60)
+    val foot = downTheLine(42.6f)
     Canvas(
         Modifier
             .padding(start = SpaceBeforeRight, top = foot - Highest, end = PageMargin)
             .size(BarStep * (MOST_BARS - 1) + BarWidth, Highest)
     ) {
         repeat(MOST_BARS) { bar ->
-            val height = (Lowest + Rise * bar).toPx()
+            val height = (Rise * (bar + 1)).toPx()
             drawRect(
                 color,
                 Offset((BarStep * bar).toPx(), size.height - height),
@@ -66,14 +66,10 @@ private const val MOST_BARS = 4
 /** How strongly the bars that the signal doesn't reach are drawn. */
 private const val MISSING = 0.28f
 
-/** From the top of a line of 60 to the foot of the bars. */
-private const val FOOT_ON_60 = 42.6f
-
 private val BarWidth = 4.dp
 private val BarStep = 7.dp
-private val Lowest = 4.dp
 private val Rise = 4.dp
-private val Highest = 16.dp
+private val Highest = Rise * MOST_BARS
 
 @Preview(widthDp = 411, heightDp = 914)
 @Composable
