@@ -58,7 +58,7 @@ A page of things of one kind, with thin lines between them.
 
 | Part | Parameters, in order | Use it for | In the catalog |
 | --- | --- | --- | --- |
-| `ListPage` | `title`, `modifier`, `sentence = null`, `onTitle = null`, `yes: Corner? = null`, `no: Corner? = null`, `state = rememberPageListState()`, `content` | The whole page. Its content is `entry { }` for one line and `entries(items, key) { }` for many | Short, long at its top, middle, and end, with a corner word, empty |
+| `ListPage` | `title`, `modifier`, `sentence = null`, `onTitle = null`, `yes: Corner? = null`, `no: Corner? = null`, `state = rememberPageListState()`, `content` | The whole page. Its content is `entry { }` for one line and `entries(items, key) { }` for many | Short, long at its top, middle, and end, with a corner word |
 | `PageList` | `modifier`, `state = rememberPageListState()`, `content` | The list alone, inside a `PlainPage`. It rests on whole entries and marks more with an arrow | As `ListPage` |
 | `rememberPageListState` | `firstEntry = 0` | Keeping a list's place, or opening it at an entry | |
 | `OneLine` | `name`, `onTap`, `modifier`, `right = null` | A line that opens something | Plain, with a word at the right, a long name |
@@ -98,10 +98,10 @@ A page of things that differ, with space between them and no lines.
 
 | Part | Parameters, in order | Use it for | In the catalog |
 | --- | --- | --- | --- |
-| `TypingPage` | `title`, `text`, `onType: (String) -> Unit`, `yes: Corner`, `modifier`, `ghost = null`, `note = null`, `mistake = false`, `secret = false` | Typing one name or password, with the corner word above the keyboard | Empty, typed, waiting |
+| `TypingPage` | `title`, `text`, `onType: (String) -> Unit`, `yes: Corner`, `modifier`, `ghost = null`, `note = null`, `mistake = false`, `secret = false` | Typing one name or password, with the corner word above the keyboard | Empty, typed, waiting, a mistake, a secret |
 | `FindPage` | `title`, `text`, `onType: (String) -> Unit`, `modifier`, `ghost = null`, `empty = null`, `state = rememberPageListState()`, `content` | Finding in a long list | The whole list, a few found, nobody found |
 | `TypedLine` | `text`, `onType: (String) -> Unit`, `modifier`, `ghost = null`, `note = null`, `mistake = false`, `secret = false` | A typed line on another page, such as a form | Empty, typed, a note, a mistake, a password |
-| `BackAsks` | `changed: Boolean`, `onAsk` | Asking before Back loses what was typed | |
+| `BackAsks` | `changed: Boolean`, `onAsk` | Asking before Back loses what was typed | A name that was changed |
 | `LeaveQuestionPage` | `onLeave`, `onCancel`, `modifier` | That question | The question |
 
 ## keys
@@ -111,9 +111,9 @@ A page of things that differ, with space between them and no lines.
 | `KeypadPage` | `number`, `onKey: (Char) -> Unit`, `yes: Corner`, `modifier`, `no: Corner? = null` | Typing a phone number | Empty, a number typed |
 | `PinPage` | `title`, `typed: Int`, `onKey: (Char) -> Unit`, `onErase`, `modifier`, `mistake = null` | Typing a PIN | Empty, three typed, a wrong PIN |
 | `TimePage` | `title`, `time`, `half: String?`, `says`, `next: Set<Char>`, `onKey: (Char) -> Unit`, `onErase: (() -> Unit)?`, `onHalf`, `save: Corner?`, `modifier`, `mistake = false` | Picking a time | Empty, typed, a time that can't be right |
-| `TimeEntry` | `start: LocalTime?`, `is24Hour: Boolean` | What is typed on a `TimePage`. It has most of what that page asks for | Tested, not drawn |
+| `TimeEntry` | `start: LocalTime?`, `is24Hour: Boolean` | What is typed on a `TimePage`. It has most of what that page asks for | Empty, typed, a mistake |
 | `movedEnd` | `start: LocalDateTime`, `end: LocalDateTime`, `newStart: LocalDateTime` | The end of an event whose start moved | Tested, not drawn |
-| `mistakeInEnd` | `start: LocalDateTime`, `end: LocalDateTime` | What is wrong with an event's end, or null | Tested, not drawn |
+| `mistakeInEnd` | `start: LocalDateTime`, `end: LocalDateTime` | What is wrong with an event's end, or null | An end before the start |
 | `KeyGrid` | `keys: List<Key>`, `columns: Int`, `onKey: (Key) -> Unit`, `modifier`, `onLift = null` | Any other keys, such as a calculator's. `Key.Blank` leaves a place empty | Digits, digits with words, four columns |
 | `Key` | `face`, `spoken = face`, `isOn = true` | One key of a grid | |
 
@@ -139,7 +139,7 @@ A page of things that differ, with space between them and no lines.
 
 | Part | Parameters, in order | Use it for | In the catalog |
 | --- | --- | --- | --- |
-| `ConversationPage` | `title`, `turns: List<Turn>`, `text`, `onType: (String) -> Unit`, `onSend`, `modifier`, `onTitle = null`, `ghost = null`, `onTurn: ((Turn) -> Unit)? = null`, `state = rememberLazyListState()` | Messages back and forth. It opens at the newest | Two people, a group, a picture, "Not sent", typing, a long message |
+| `ConversationPage` | `title`, `turns: List<Turn>`, `text`, `onType: (String) -> Unit`, `onSend`, `modifier`, `onTitle = null`, `ghost = null`, `onTurn: ((Turn) -> Unit)? = null`, `state = rememberLazyListState()` | Messages back and forth. It opens at the newest | Two people, a group, a picture, "Not sent", typing, a long message, a short talk |
 
 A `Turn` is one thing in a conversation: `Theirs(who, said)`, `Mine(said, notSent = false)`, `Time(text)`, or
 `Sent(picture, mine, who = null)`. `who` is null between two people.

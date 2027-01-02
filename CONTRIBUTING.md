@@ -11,7 +11,14 @@ server address, or a list of somebody's apps. Make up the people in tests and pi
 
 1. Install Java 17, Java 21, and the Android SDK with platform 37, then set `ANDROID_HOME`. [Test the
    apps](README.md#test-the-apps) says how Gradle finds Java 21.
-2. Draw every screen on your computer and compare it with its saved picture, to see that your setup draws as ours does:
+2. From the repo's root, download the definitions of Android's calls for system apps. The public SDK leaves them out,
+   and `apps/probe` doesn't compile without them:
+
+   ```bash
+   bash trial/system-stubs.sh
+   ```
+
+3. Draw every screen on your computer and compare it with its saved picture, to see that your setup draws as ours does:
 
    ```bash
    cd apps
