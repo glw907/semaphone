@@ -31,7 +31,7 @@ class MonthTest {
             "6 7 8 9 10 11 12",
             "13 14 15 16 17 18 19",
             "20 21 22 23 24 25 26",
-            "27 28 29 . . . ."
+            "27 28 29"
         ),
         days(2028, 2)
     )
@@ -44,19 +44,19 @@ class MonthTest {
             "9 10 11 12 13 14 15",
             "16 17 18 19 20 21 22",
             "23 24 25 26 27 28 29",
-            "30 31 . . . . ."
+            "30 31"
         ),
         days(2027, 5)
     )
 
     @Test
     fun theNextMonthIsUnderTheLastWeekOnly() {
-        val months = listOf(12, 13, 14).map { Month(YearMonth.of(2026, 1).plusMonths(it - 1L)) }
+        val months = List(3) { Month(YearMonth.of(2026, 12).plusMonths(it.toLong())) }
         val next = weeksOf(months).mapNotNull { week -> week.next?.let { week.firstDay to it } }
         assertEquals(
             listOf(
-                LocalDate.of(2026, 12, 27) to months[1],
-                LocalDate.of(2027, 1, 31) to months[2]
+                LocalDate.of(2026, 12, 27) to months[1].month,
+                LocalDate.of(2027, 1, 31) to months[2].month
             ),
             next
         )

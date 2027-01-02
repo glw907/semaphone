@@ -34,6 +34,8 @@ class MonthMeasuresTest {
             '9' to (57 to 51)
         )
 
+    private fun digitSize(isLarger: Boolean) = if (isLarger) 27.5.dp else 23.dp
+
     private fun middleOf(column: Int) = ColumnWidth * column + 46.5.dp
 
     private fun assertDay(
@@ -44,7 +46,7 @@ class MonthMeasuresTest {
         isLarger: Boolean,
         isHeavy: Boolean
     ) {
-        val size = if (isLarger) 27.5.dp else 23.dp
+        val size = digitSize(isLarger)
         val digits = "$day"
         val middle = middleOf(column)
         // This leaves out the circle and the line under today, which have tests of their own.
@@ -126,13 +128,13 @@ class MonthMeasuresTest {
 
     @Test
     fun todayHasALineUnderIt() = atBothSizes("month-today") { page, isLarger ->
-        val size = if (isLarger) 27.5.dp else 23.dp
+        val size = digitSize(isLarger)
         val top = WeeksTop + Week * 4.5f + size * 0.342f + 6.dp
         val line = inkBox(page, top - 3.dp..top + 5.dp, 179.dp..232.dp)
         assertNear("top", top, line.top)
         assertNear("foot", top + 1.5.dp, line.bottom)
-        assertNear("left", 205.5.dp - size * (DIGIT_WIDTH / 1000f), line.left)
-        assertNear("right", 205.5.dp + size * (DIGIT_WIDTH / 1000f), line.right)
+        assertNear("left", middleOf(3) - size * (DIGIT_WIDTH / 1000f), line.left)
+        assertNear("right", middleOf(3) + size * (DIGIT_WIDTH / 1000f), line.right)
     }
 
     @Test

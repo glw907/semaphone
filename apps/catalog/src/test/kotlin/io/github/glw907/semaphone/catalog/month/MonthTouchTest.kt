@@ -1,8 +1,5 @@
 package io.github.glw907.semaphone.catalog.month
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.os.Looper
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.BoxScope
@@ -23,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.catalog.first.drawn
 import io.github.glw907.semaphone.catalog.frames.spoken
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.PlainPage
@@ -38,27 +36,15 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 
 /** What a finger does. Each place is in dp from the top left of the display. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MonthTouchTest {
-    /**
-     * Runs what Compose leaves waiting when a page closes with the clock held. Robolectric throws
-     * it away after each test, and Compose goes on waiting for it, so no page that a later class
-     * opens would ever change. It goes outside [compose], which closes the page.
-     */
-    @get:Rule(order = 0)
-    val nothingLeftWaiting = object : ExternalResource() {
-        override fun after() = shadowOf(Looper.getMainLooper()).idle()
-    }
-
-    @get:Rule(order = 1)
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val picked = mutableListOf<LocalDate>()
@@ -199,15 +185,14 @@ class MonthTouchTest {
     }
 
     /** Whether anything shows between [from] and [until] in the first column. */
-    private fun hasInk(from: Int, until: Int): Boolean = compose.runOnUiThread {
-        val view = compose.activity.window.decorView
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+    private fun hasInk(from: Int, until: Int): Boolean {
+        val page = compose.drawn()
         val density = compose.density.density
 
         fun pixels(from: Int, until: Int) = (from * density).toInt()..(until * density).toInt()
-        val plain = bitmap.getPixel(0, 0)
-        pixels(from, until).any { y -> pixels(25, 68).any { x -> bitmap.getPixel(x, y) != plain } }
+        return pixels(from, until).any { y ->
+            pixels(25, 68).any { x -> page.pixels[y * page.columns + x] != page.pixels[0] }
+        }
     }
 
     @Test

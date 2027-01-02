@@ -1,6 +1,5 @@
 package io.github.glw907.semaphone.design.month
 
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -20,10 +19,10 @@ internal val YearMonth.title: String get() = month.getDisplayName(TextStyle.FULL
 /**
  * A row of a [MonthPage].
  *
- * @property days seven places, Sunday first. A null is a place whose day is in another month.
+ * @property days Sunday first, up to seven. A null is a place before the month's first day.
  * @property next the month whose heading is under this week, when this is the last of its month.
  */
-internal data class Week(val month: Month, val days: List<LocalDate?>, val next: Month?) {
+internal data class Week(val month: Month, val days: List<LocalDate?>, val next: YearMonth?) {
     val firstDay: LocalDate get() = days.firstNotNullOf { it }
 }
 
@@ -31,15 +30,15 @@ internal data class Week(val month: Month, val days: List<LocalDate?>, val next:
 internal fun weeksOf(months: List<Month>): List<Week> = months.flatMapIndexed { at, month ->
     val rows = daysOf(month.month).chunked(DAYS_IN_WEEK)
     rows.mapIndexed { row, days ->
-        Week(month, days, next = if (row == rows.lastIndex) months.getOrNull(at + 1) else null)
+        val next = if (row == rows.lastIndex) months.getOrNull(at + 1)?.month else null
+        Week(month, days, next)
     }
 }
 
 private fun daysOf(month: YearMonth): List<LocalDate?> {
     val first = month.atDay(1)
-    val before = first.dayOfWeek.value % DayOfWeek.SUNDAY.value
-    val days = List(before) { null } + List(month.lengthOfMonth()) { first.plusDays(it.toLong()) }
-    return days + List((DAYS_IN_WEEK - days.size % DAYS_IN_WEEK) % DAYS_IN_WEEK) { null }
+    val before = first.dayOfWeek.value % DAYS_IN_WEEK
+    return List(before) { null } + List(month.lengthOfMonth()) { first.plusDays(it.toLong()) }
 }
 
 /**
@@ -52,4 +51,4 @@ internal fun weekToOpenAt(weeks: List<Week>, day: LocalDate?, fitting: Int): Int
     return weeks.indexOfFirst { it.month == weeks[week].month }
 }
 
-internal const val DAYS_IN_WEEK = 7
+private const val DAYS_IN_WEEK = 7

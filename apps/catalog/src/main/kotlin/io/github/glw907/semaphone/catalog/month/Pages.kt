@@ -26,15 +26,15 @@ internal fun TodayOnly(onDay: (LocalDate) -> Unit = {}) = MonthPage(Year, onDay,
 
 /** The drawing's days: an event on January 4, and things on some other days. A tap moves it. */
 @Composable
-internal fun ChosenDay() {
-    var chosen by rememberSaveable { mutableStateOf(LocalDate.of(2027, 1, 4)) }
-    MonthPage(BusyYear, onDay = { chosen = it }, chosen = chosen, today = Today)
-}
+internal fun ChosenDay() = Picking(LocalDate.of(2027, 1, 4))
 
 /** A day too far on to show from December, so the page opens at its month. */
 @Composable
-internal fun NextMonth() {
-    var chosen by rememberSaveable { mutableStateOf(LocalDate.of(2027, 1, 20)) }
+internal fun NextMonth() = Picking(LocalDate.of(2027, 1, 20))
+
+@Composable
+private fun Picking(first: LocalDate) {
+    var chosen by rememberSaveable { mutableStateOf(first) }
     MonthPage(BusyYear, onDay = { chosen = it }, chosen = chosen, today = Today)
 }
 

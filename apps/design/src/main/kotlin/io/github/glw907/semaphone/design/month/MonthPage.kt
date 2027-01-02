@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.colors
+import io.github.glw907.semaphone.design.frames.FootWithoutCorners
 import io.github.glw907.semaphone.design.frames.HeadEnd
 import io.github.glw907.semaphone.design.frames.HeadTop
 import io.github.glw907.semaphone.design.frames.Title
@@ -79,7 +80,7 @@ fun MonthPage(
             weeks[state.entries.firstVisibleItemIndex.coerceAtMost(weeks.lastIndex)].month.month
         }
     }
-    Column(modifier.fillMaxSize().padding(top = HeadTop, bottom = SpaceUnderWeeks)) {
+    Column(modifier.fillMaxSize().padding(top = HeadTop, bottom = FootWithoutCorners)) {
         Title(atTop.title)
         DayLetters(Modifier.padding(top = LettersTop - HeadEnd, bottom = SpaceUnderLetters))
         PageList(state, hasLines = false) {
@@ -163,7 +164,7 @@ private fun Day(
             "${date.dayOfMonth}",
             Modifier
                 .saidAs(spokenDay(date, isBusy, isToday, isChosen))
-                // The whole width, because a line that fits its digits starts on a whole pixel.
+                // The line centers its digits a pixel nearer the column's middle than the Box does.
                 .fillMaxWidth()
                 .drawBehind {
                     val line = laid
@@ -187,7 +188,7 @@ private fun Day(
 }
 
 /** The day, then each thing that its look says about it. */
-internal fun spokenDay(
+private fun spokenDay(
     date: LocalDate,
     isBusy: Boolean,
     isToday: Boolean,
@@ -204,17 +205,14 @@ internal fun spokenDay(
  * is always at the top when the list stops, and never this heading right under the page's title.
  */
 @Composable
-private fun NextMonth(month: Month) =
-    Title(month.month.title, Modifier.padding(top = SpaceOverHeading, bottom = SpaceUnderHeading))
+private fun NextMonth(month: YearMonth) =
+    Title(month.title, Modifier.padding(top = SpaceOverHeading, bottom = SpaceUnderHeading))
 
 private val SpokenDate = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US)
 
 private val LettersTop = 130.dp
 private val LettersHeight = 48.dp
 private val SpaceUnderLetters = 6.dp
-
-/** The weeks end at 862, as any list does on a page with no corner words. */
-private val SpaceUnderWeeks = 4.dp
 private val GridMargin = 20.dp
 
 /** Set, and not a seventh of the row, whose spare pixels would all go to the first columns. */
