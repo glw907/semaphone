@@ -17,11 +17,11 @@ private val running = AtomicBoolean()
 /**
  * Makes one full run, or the one call the shell names, and closes. It draws nothing.
  *
- * A start during a run does nothing. Two runs at once could each put back what the other changed, and
- * their lines would mix.
+ * A start during a run does nothing. Two runs at once could each put back what the other changed,
+ * and their lines would mix.
  *
- * It stays open while the run works, because Android gives the networks in range only to an app that
- * is open. The manifest keeps a turn of the phone from closing it.
+ * It stays open while the run works, because Android gives the networks in range only to an app
+ * that is open. The manifest keeps a turn of the phone from closing it.
  */
 class Run : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

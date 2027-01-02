@@ -5,11 +5,11 @@ import io.github.glw907.semaphone.probe.Outcome.Ok
 import io.github.glw907.semaphone.probe.Outcome.Skipped
 
 /**
- * Writes to a [setting] the value it already has, which shows whether the phone allows the write and
- * changes nothing.
+ * Writes to a [setting] the value it already has, which shows whether the phone allows the write
+ * and changes nothing.
  *
- * A second line, `NAME.restore`, says whether the first value is there at the end. A setting with no
- * value is left alone, because a write would create it.
+ * A second line, `NAME.restore`, says whether the first value is there at the end. A setting with
+ * no value is left alone, because a write would create it.
  */
 class Rewrite(override val name: String, private val setting: Setting) : Call {
     override fun make(phone: Phone, line: Line) {

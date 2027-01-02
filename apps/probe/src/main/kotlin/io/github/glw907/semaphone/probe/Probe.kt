@@ -8,8 +8,8 @@ import io.github.glw907.semaphone.probe.Outcome.Skipped
 /**
  * Makes each of the [calls] in order and gives [write] their lines, each as `NAME RESULT DETAIL`.
  *
- * The first lines say whether the phone granted each permission. The last is `done N`, where N is the
- * count of lines before it, so the laptop tool can tell a whole run from one that stopped.
+ * The first lines say whether the phone granted each permission. The last is `done N`, where N is
+ * the count of lines before it, so the laptop tool can tell a whole run from one that stopped.
  */
 fun probe(phone: Phone, calls: List<Call>, write: (String) -> Unit) = writeLines(write) { line ->
     val grants = attempt({ phone.grants().map(::grantLine) }) { listOf("permissions" to it) }
@@ -47,11 +47,12 @@ private fun grantLine(grant: Map.Entry<String, Boolean>): Pair<String, Outcome> 
 /**
  * The answer of [work], or what [otherwise] makes of the exception it threw.
  *
- * This is the one place that catches every exception. How a call fails is what the run is for, and one
- * failure must not hide the calls after it. A `LinkageError` counts because a call left out of the
- * public SDK may be missing from the phone.
+ * This is the one place that catches every exception. How a call fails is what the run is for, and
+ * one failure must not hide the calls after it. A `LinkageError` counts because a call left out of
+ * the public SDK may be missing from the phone.
  *
- * The outcome holds the exception's class and never its message, which may name a person or a network.
+ * The outcome holds the exception's class and never its message, which may name a person or a
+ * network.
  */
 private fun <T> attempt(work: () -> T, otherwise: (Outcome) -> T): T = try {
     work()

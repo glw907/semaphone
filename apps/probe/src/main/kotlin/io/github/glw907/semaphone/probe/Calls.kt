@@ -16,9 +16,11 @@ private const val NEVER = "never on this phone"
  * Every call of a full run, in order.
  *
  * The first phone is in daily use, so a run leaves it exactly as it found it. A call that a person
- * would notice, or that could cut a call, is a [Skip]. The shell can name ten of those in [BY_HAND].
+ * would notice, or that could cut a call, is a [Skip]. The shell can name ten of those in
+ * [BY_HAND].
  *
- * The SDK hides most of the settings, so those are named by their text in Android's `Settings.java`.
+ * The SDK hides most of the settings, so those are named by their text in Android's
+ * `Settings.java`.
  */
 val CALLS: List<Call> = listOf(
     RemoveLeftRules("quiet.rule.left"),

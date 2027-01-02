@@ -15,10 +15,12 @@ const val OWN_PACKAGE = "io.github.glw907.semaphone.probe.debug"
 
 /**
  * A made-up phone. It answers every call, unless it has something to [throws]. It records each call
- * it gets in [asked], by the name of the function, and each write in [writes], with what it was given.
+ * it gets in [asked], by the name of the function, and each write in [writes], with what it was
+ * given.
  *
- * It starts with things of its owner's: rows, networks, rules, settings, and states. A delete is held
- * to what a real phone would do with it, so one that names too much takes the owner's things too.
+ * It starts with things of its owner's: rows, networks, rules, settings, and states. A delete is
+ * held to what a real phone would do with it, so one that names too much takes the owner's things
+ * too.
  */
 open class TestPhone(
     private val throws: ((message: String) -> Throwable)? = null,

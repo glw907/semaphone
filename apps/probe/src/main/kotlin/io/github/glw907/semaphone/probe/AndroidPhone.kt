@@ -265,8 +265,8 @@ class AndroidPhone(private val context: Context) : Phone {
 
     override fun setTimeZone(id: String) = service<AlarmManager>().setTimeZone(id)
 
-    // Only this one choice, because Android refuses the whole configuration when the phone lacks any
-    // part of it, such as finding the zone by location.
+    // Only this one choice, because Android refuses the whole configuration when the phone lacks
+    // any part of it, such as finding the zone by location.
     override fun setTimeZoneAutomatic(automatic: Boolean) = time.updateTimeZoneConfiguration(
         TimeZoneConfiguration.Builder().setAutoDetectionEnabled(automatic).build()
     )
