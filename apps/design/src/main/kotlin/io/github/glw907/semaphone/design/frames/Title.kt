@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.glw907.semaphone.design.PageMargin
@@ -57,20 +58,43 @@ fun Title(text: String, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = n
 }
 
 @Composable
-private fun TitleWords(title: String) {
-    val text = title.trim().withLowDots()
-    // A screen reader says the whole title, even when the page can't show it.
-    val said = Modifier.saidAs(title.trim())
+private fun TitleWords(title: String) =
+    FittedWords(title, LargeTitle, SmallTitle, MOST_LINES, smallDrop = SmallTitleDrop)
+
+/**
+ * Words at the head of a page, in the [large] style when they fit on one line of it. Longer ones
+ * are in the [small] style, on as many as [mostLines], and end in three dots when they are longer
+ * still.
+ *
+ * @param smallDrop how much lower the small style's first line starts.
+ */
+@Composable
+internal fun FittedWords(
+    words: String,
+    large: TextStyle,
+    small: TextStyle,
+    mostLines: Int,
+    modifier: Modifier = Modifier,
+    smallDrop: Dp = 0.dp
+) {
+    val text = words.trim().withLowDots()
+    // A screen reader says all the words, even when the page can't show them.
+    val said = Modifier.saidAs(words.trim())
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    BoxWithConstraints {
+    BoxWithConstraints(modifier) {
         val width = constraints.maxWidth
         val isOneLine =
-            remember(measurer, text, width) { measurer.lay(text, LargeTitle, width).lineCount == 1 }
+            remember(measurer, text, large, width) {
+                measurer.lay(text, large, width).lineCount == 1
+            }
         if (isOneLine) {
-            InkText(text, LargeTitle, said)
+            InkText(text, large, said)
         } else {
-            val shown = remember(measurer, text, width) { cutToFit(text, measurer, width) }
-            InkText(shown, SmallTitle, said.padding(top = SmallTitleDrop), maxLines = MOST_LINES)
+            val shown =
+                remember(measurer, text, small, mostLines, width) {
+                    measurer.cutToFit(text, small, mostLines, width)
+                }
+            InkText(shown, small, said.padding(top = smallDrop), maxLines = mostLines)
         }
     }
 }
@@ -78,13 +102,18 @@ private fun TitleWords(title: String) {
 private fun TextMeasurer.lay(text: String, style: TextStyle, width: Int) =
     measure(text, style, constraints = Constraints(maxWidth = width))
 
-/** The [text], or as much of it as fits on the lines a title can have. */
-private fun cutToFit(text: String, measurer: TextMeasurer, width: Int): String {
-    val whole = measurer.lay(text, SmallTitle, width)
-    if (whole.lineCount <= MOST_LINES) return text
+/** The [text], or as much of it as fits on [mostLines]. */
+private fun TextMeasurer.cutToFit(
+    text: String,
+    style: TextStyle,
+    mostLines: Int,
+    width: Int
+): String {
+    val whole = lay(text, style, width)
+    if (whole.lineCount <= mostLines) return text
     // Nothing past the last line can fit, and a title can be as long as an email's subject.
-    return cutAtWord(text, last = whole.getLineEnd(MOST_LINES - 1)) {
-        measurer.lay(it, SmallTitle, width).lineCount <= MOST_LINES
+    return cutAtWord(text, last = whole.getLineEnd(mostLines - 1)) {
+        lay(it, style, width).lineCount <= mostLines
     }
 }
 
