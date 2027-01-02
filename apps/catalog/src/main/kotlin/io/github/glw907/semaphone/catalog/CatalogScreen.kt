@@ -34,7 +34,7 @@ fun CatalogScreen(modifier: Modifier = Modifier) {
         when (key) {
             is GroupKey ->
                 NamesPage(
-                    key.group.title,
+                    key.group.name,
                     key.group.pages.map { it.name },
                     onOpen = { stack.add(PageKey(key.group, it)) }
                 )
@@ -50,22 +50,16 @@ fun CatalogScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Index(onOpen: (Group) -> Unit, modifier: Modifier = Modifier) = NamesPage(
+private fun Index(onOpen: (Group) -> Unit) = NamesPage(
     "Catalog",
-    Group.entries.map { it.title },
-    onOpen = { title -> onOpen(Group.entries.single { it.title == title }) },
-    modifier
+    Group.entries.map { it.name },
+    onOpen = { onOpen(Group.valueOf(it)) }
 )
 
 /** A page of names, each of which opens a page. */
 @Composable
-private fun NamesPage(
-    title: String,
-    names: List<String>,
-    onOpen: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    SettingsPage(title, modifier) {
+private fun NamesPage(title: String, names: List<String>, onOpen: (String) -> Unit) {
+    SettingsPage(title) {
         // The only part that groups lines with no gap. With no choice in it, a screen reader hears
         // plain buttons.
         ChoiceGroup {

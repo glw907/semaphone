@@ -17,21 +17,21 @@ import io.github.glw907.semaphone.catalog.typing.typingPages
 
 /**
  * The groups of parts, in the order the index lists them. Each group is a folder here and in
- * `design`, and its pages are in the folder's `Pages.kt`.
+ * `design`, and its pages are in the folder's `Pages.kt`. The index shows each name as it is here.
  */
-enum class Group(val title: String, val pages: List<CatalogPage>) {
-    Tokens("Tokens", tokensPages),
-    Stack("Stack", stackPages),
-    Ink("Ink", inkPages),
-    Frames("Frames", framesPages),
-    Lists("Lists", listsPages),
-    Lines("Lines", linesPages),
-    Choices("Choices", choicesPages),
-    Keys("Keys", keysPages),
-    Calls("Calls", callsPages),
-    Month("Month", monthPages),
-    Typing("Typing", typingPages),
-    Talk("Talk", talkPages),
-    Reading("Reading", readingPages),
-    First("First", firstPages)
+enum class Group(val pages: List<CatalogPage>) {
+    Tokens(tokensPages),
+    Stack(stackPages),
+    Ink(inkPages),
+    Frames(framesPages),
+    Lists(listsPages),
+    Lines(linesPages),
+    Choices(choicesPages),
+    Keys(keysPages),
+    Calls(callsPages),
+    Month(monthPages),
+    Typing(typingPages),
+    Talk(talkPages),
+    Reading(readingPages),
+    First(firstPages)
 }

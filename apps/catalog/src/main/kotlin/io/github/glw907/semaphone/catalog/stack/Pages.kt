@@ -3,7 +3,6 @@ package io.github.glw907.semaphone.catalog.stack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import io.github.glw907.semaphone.catalog.CatalogPage
 import io.github.glw907.semaphone.design.OpeningLine
 import io.github.glw907.semaphone.design.SettingsPage
@@ -17,9 +16,9 @@ internal val stackPages =
 
 /** A stack inside the catalog's own, which takes Back once this one is down to one page. */
 @Composable
-private fun CityStack(vararg open: String, modifier: Modifier = Modifier) {
+private fun CityStack(vararg open: String) {
     val stack = remember { mutableStateListOf(*open) }
-    PageStack(stack, modifier) { city ->
+    PageStack(stack) { city ->
         SettingsPage(city) {
             if (city == "Cities") OpeningLine("Lisbon", "9:41", onOpen = { stack.add("Lisbon") })
         }
