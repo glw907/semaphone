@@ -1,6 +1,6 @@
 ---
 name: reading-lineageos
-description: Finds the answer to how a Semaphone phone behaves in a local copy of LineageOS's source, and keeps that copy up to date. Use before saying what LineageOS does, can do, or looks like, before planning or building on one of its settings, calls, permissions, or screens, before saying that something can't be done or isn't documented, and when a spec's Sources section cites LineageOS.
+description: Finds the answer to how a Semaphone phone behaves in a local copy of LineageOS's source, and keeps that copy up to date. Use before saying what LineageOS does, can do, or looks like, before planning or building on one of its settings, calls, permissions, or screens, before saying that something can't be done or isn't documented, before putting a question about the phone into a sitting, when code that calls LineageOS doesn't do what was expected, and when a spec's Sources section cites LineageOS.
 ---
 
 # Reading LineageOS's source

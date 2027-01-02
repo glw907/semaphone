@@ -37,8 +37,9 @@ haven't run on a phone.
    The first phone is the exception. It is the test phone (Geoff, 2026-12-30), so milestones go straight to it.
 3. **Install only files listed in the build record.** "Latest" differs from one day to the next. The laptop tool's
    `update` takes the newest, so it runs only on a finished phone and never in a rebuild.
-4. **Check each step before starting the next.** On a failure, stop, find the cause, correct the file, and rerun the
-   step. Never work around it on the phone alone.
+4. **Check each step before starting the next.** On a failure, stop and find the cause, in the phone's log
+   and in LineageOS's source by `reading-lineageos`. Then correct the file and rerun the step. Never work around it on
+   the phone alone.
 5. **Keep people out of this repo.** Names, app lists by person, server addresses, serials, passwords, and build
    records go in the private store, `~/Backups/semaphone/`. The `[phone.ID]` table of `phones.toml` there
    holds a person's choices, and this skill calls that table the person's file.
