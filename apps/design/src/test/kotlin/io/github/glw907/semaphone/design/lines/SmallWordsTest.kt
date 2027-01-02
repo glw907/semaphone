@@ -57,6 +57,10 @@ class SmallWordsTest {
         assertEquals(SmallWords("The far side", null), short("The far side", "today", most = 13))
 
     @Test
+    fun wordsLeftAloneLoseTheirComma() =
+        assertEquals(SmallWords("The far side", null), short("The far side,", "today", most = 13))
+
+    @Test
     fun aTimeAloneIsShortenedToo() =
         assertEquals(SmallWords(null, "December 26"), short(null, "Saturday, December 26", 12))
 }

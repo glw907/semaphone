@@ -1,7 +1,5 @@
 package io.github.glw907.semaphone.catalog.lines
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
@@ -19,6 +17,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import io.github.glw907.semaphone.catalog.first.drawn
 import io.github.glw907.semaphone.catalog.lists.spokenLines
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.lines.FactLine
@@ -89,7 +88,7 @@ class LinesTouchTest {
         // With Larger text the line drops "last", and a screen reader still says it.
         show(larger = true) { Calls() }
         val lines = spoken()
-        val long = "Elizabeth Montgomery-Hale, Missed twice,, last today at 2:10 PM, tap to open"
+        val long = "Elizabeth Montgomery-Hale, Missed twice, last today at 2:10 PM, tap to open"
         assertTrue("$lines", long in lines)
         assertTrue("$lines", "Anna, You called, today at 1:15 PM, tap to open" in lines)
     }
@@ -109,7 +108,7 @@ class LinesTouchTest {
         show { Facts() }
         val fact = compose.onNodeWithText("LineageOS").assertHasNoClickAction()
         val said = fact.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
-        assertEquals(listOf("LineageOS", "24.0,", "December 23"), said)
+        assertEquals(listOf("LineageOS", "24.0", "December 23"), said)
     }
 
     private fun layoutOf(name: String): TextLayoutResult {
@@ -144,13 +143,7 @@ class LinesTouchTest {
 
     @Test
     fun aLongNameOfAThreeLineWrapsThenBreaks() =
-        assertWrapsThenBreaks { ThreeLine(it, "Bring a dish.", "Today at 9:05 AM", onTap = {}) }
-
-    private fun picture(): Bitmap = compose.runOnUiThread {
-        val view = compose.activity.window.decorView
-        Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            .also { view.draw(Canvas(it)) }
-    }
+        assertWrapsThenBreaks { ThreeLine(it, "Bring a dish.", "today at 9:05 AM", onTap = {}) }
 
     /** Whether [long] and [short] are drawn as the same picture, when each is given to [line]. */
     private fun areDrawnAlike(
@@ -161,10 +154,10 @@ class LinesTouchTest {
     ): Boolean {
         val words = mutableStateOf(long)
         show(larger) { ListPage("Words") { entry { line(words.value) } } }
-        val before = picture()
+        val before = compose.drawn()
         compose.runOnIdle { words.value = short }
         compose.waitForIdle()
-        return before.sameAs(picture())
+        return before.pixels.contentEquals(compose.drawn().pixels)
     }
 
     @Composable
@@ -191,7 +184,7 @@ class LinesTouchTest {
             "That would be great. See you at the harbor on Friday.",
             "That would be great. See you at...",
             larger = false
-        ) { ThreeLine("Anna", it, "Today at 2:31 PM", onTap = {}) }
+        ) { ThreeLine("Anna", it, "today at 2:31 PM", onTap = {}) }
     )
 }
 

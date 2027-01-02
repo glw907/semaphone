@@ -76,16 +76,16 @@ private val Received =
         Message(
             "Anna",
             "That would be great. See you at the harbor on Friday.",
-            "Today at 2:31 PM",
+            "today at 2:31 PM",
             isNew = true
         ),
         Message(
             "Ben, Joan, Marcus, Rosa",
             "Joan: I can bring the ladder if somebody has a truck.",
-            "Today at 1:04 PM",
+            "today at 1:04 PM",
             isNew = true
         ),
-        Message("Elizabeth Montgomery-Hale", "Thanks for the soup!", "Yesterday at 3:00 PM"),
+        Message("Elizabeth Montgomery-Hale", "Thanks for the soup!", "yesterday at 3:00 PM"),
         Message("Harbor Dental", "Your visit is Monday,\nJanuary 4.", "Saturday, December 26")
     )
 
@@ -104,7 +104,7 @@ internal fun LongNames() = ListPage("Long names") {
     entry { TwoLine(BROKEN_NAME, "Tuesday", onTap = {}, time = "at 6:30 PM") }
     entry { FactLine("How long the phone has been on since it started", "12 hours") }
     entry { ThreeLine(BROKEN_NAME, "Bring a dish to share.", "Sunday at 4:40 PM", onTap = {}) }
-    entry { ThreeLine(WRAPPED_NAME, "Doors open at six.", "Today at 9:05 AM", onTap = {}) }
+    entry { ThreeLine(WRAPPED_NAME, "Doors open at six.", "today at 9:05 AM", onTap = {}) }
 }
 
 internal const val WRAPPED_NAME = "Kindergarten open house and ice cream social"

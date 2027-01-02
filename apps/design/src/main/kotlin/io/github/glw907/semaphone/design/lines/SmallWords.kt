@@ -11,15 +11,17 @@ internal data class SmallWords(val first: String?, val last: String?)
  * week from "Wednesday, January 20". When that isn't enough, the end is cut at a whole word.
  */
 internal fun shortened(words: SmallWords, fits: (SmallWords) -> Boolean): SmallWords {
+    if (fits(words)) return words
     val noLast = words.copy(last = words.last?.removePrefix("last "))
     val noDay = SmallWords(noLast.first?.withoutDay(), noLast.last?.withoutDay())
-    return listOf(words, noLast, noDay).firstOrNull(fits) ?: cutShort(noDay, fits)
+    return listOf(noLast, noDay).firstOrNull(fits) ?: cutShort(noDay, fits)
 }
 
 /** The [words] cut at the end, where those that are needed least stand. */
 private fun cutShort(words: SmallWords, fits: (SmallWords) -> Boolean): SmallWords {
     val (first, last) = words
-    val alone = SmallWords(first, null)
+    // With nothing after it, a comma would hang.
+    val alone = SmallWords(first?.removeSuffix(","), null)
     return when {
         last != null && fits(words.copy(last = "...")) ->
             words.copy(last = cutAtWord(last, last.length) { fits(words.copy(last = it)) })

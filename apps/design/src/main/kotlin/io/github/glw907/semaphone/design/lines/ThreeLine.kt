@@ -17,11 +17,12 @@ import io.github.glw907.semaphone.design.sizes
  * ends in three dots.
  *
  * ```
- * ThreeLine(from.name, last.words, "Today at 2:31 PM", onTap = { onOpen(from) }, new = !last.read)
+ * ThreeLine(from.name, last.words, "today at 2:31 PM", onTap = { onOpen(from) }, new = !last.read)
  * ```
  *
  * @param words what it says. Words too long for their line end at a whole word with three dots.
- * @param time when it came, with a capital, such as "Yesterday at 3:00 PM".
+ * @param time when it came, such as "yesterday at 3:00 PM". It is given a capital where it
+ *   starts its line.
  * @param new puts "New" in front of the time, for something that nobody has opened.
  */
 @Composable
@@ -39,17 +40,12 @@ fun ThreeLine(
         val onOneLine = words.trim().replace(Breaks, " ")
         CutWords(onOneLine, wordsStyle, Modifier.saidAs(onOneLine))
         if (new) {
-            SmallLine("New", time.afterNew(), Tone.Ochre, NEW_SPACE)
+            SmallLine("New", time, Tone.Ochre, NEW_SPACE)
         } else {
-            SmallLine(null, time, Tone.Plain)
+            SmallLine(null, time.replaceFirstChar { it.uppercase() }, Tone.Plain)
         }
     }
 }
-
-/** "Today" and "Yesterday" start a line with a capital, and lose it after "New". */
-private fun String.afterNew() = replace(DayAtStart) { it.value.lowercase() }
-
-private val DayAtStart = Regex("^(Today|Yesterday)\\b")
 
 private val Breaks = Regex("\\s+")
 
@@ -65,12 +61,12 @@ private fun NewAndRead() = PageList {
         ThreeLine(
             "Anna",
             "That would be great. See you at the harbor.",
-            "Today at 2:31 PM",
+            "today at 2:31 PM",
             onTap = {},
             new = true
         )
     }
-    entry { ThreeLine("Ben", "Thanks for the soup!", "Yesterday at 3:00 PM", onTap = {}) }
+    entry { ThreeLine("Ben", "Thanks for the soup!", "yesterday at 3:00 PM", onTap = {}) }
 }
 
 @Preview(widthDp = 411, heightDp = 914)
