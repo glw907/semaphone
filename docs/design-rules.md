@@ -30,11 +30,11 @@ the look was checked against.
 | --- | --- |
 | Slauncher, the settings app, and every later app of ours | Everything here |
 | An app someone else builds for Semaphone | Everything here, and it passes the same checks |
-| FUTO Keyboard | Our colors and typeface, through its theme file ([Keyboard](#keyboard)) |
+| FUTO Keyboard | Our colors, through the theme, and our typeface, as the phone's default ([Keyboard](#keyboard)) |
 | The startup screen | Color and type |
 | The owner's web page | Color, typefaces, words, failure, and access. It follows the light or dark of the device it is open on. Its spec sets its sizes |
 | The laptop tool | Words and failure |
-| LineageOS's screens and other people's apps | Nothing here. They aren't restyled |
+| LineageOS's screens and other people's apps | Color and typeface, where they take them from the phone. The theme and the add-on's fonts give them ours, and every Semaphone has both. Their shapes and layout stay |
 
 - A new screen uses a pattern that is already here. A new pattern is added here first, with its reason, and then every
   screen it fits uses it.
@@ -584,7 +584,8 @@ Everything that moves does one of these. Anything else is a defect.
 ### Keyboard
 
 FUTO Keyboard is someone else's app, dressed to match (Geoff, 2026-12-31: "we'll need FUTO styled so that it works well
-with the phone."). Its theme file can set the colors, the typeface, and whether keys have borders.
+with the phone."). It uses its built-in theme that follows light and dark, over our theme's colors, with borders off. Its
+letters are in the phone's default typeface, which is ours.
 
 - Keys are letters on the page's background, with no boxes. Letters are sans 25 in the main color, and the other keys
   are in secondary text.

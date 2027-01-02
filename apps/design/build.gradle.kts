@@ -25,6 +25,11 @@ tasks.withType<Test>().configureEach {
             "src/main/res/anim/page_stay.xml"
         ).withPropertyName("tokensInXml")
         .withPathSensitivity(PathSensitivity.RELATIVE)
+    // `ThemeTest` reads these.
+    inputs
+        .files("../theme/system-colors.txt", fileTree("../theme/src/main/res"))
+        .withPropertyName("theme")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {
