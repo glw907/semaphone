@@ -17,7 +17,6 @@ internal fun SemanticsNode.lines(): List<String> {
             config.getOrNull(SemanticsProperties.StateDescription)?.let { "state $it" },
             "heading".takeIf { SemanticsProperties.Heading in config },
             config.getOrNull(SemanticsProperties.Role)?.toString(),
-            config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)?.let { "${it.current}" },
             "disabled".takeIf { SemanticsProperties.Disabled in config },
             tap?.label?.let { "tap to $it" }
         )

@@ -186,7 +186,10 @@ class ExamplePagesTest {
     private fun assertSpoken(vararg lines: String) =
         assertEquals(lines.joinToString("\n"), spoken().joinToString("\n"))
 
-    private fun assertLine(line: String) = assertTrue(spoken().joinToString("\n"), line in spoken())
+    private fun assertLine(line: String) {
+        val lines = spoken()
+        assertTrue(lines.joinToString("\n"), line in lines)
+    }
 
     private fun spoken(): List<String> {
         compose.waitForIdle()

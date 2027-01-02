@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
  * one fails, and so does every third after it, so that a person who tries the app sees each state.
  *
  * @param scope lives as long as the app, so that a save outlives its page. It runs on one thread.
+ *   A class that reads a file or the contacts does that part on `Dispatchers.IO`.
  */
 internal class MadeUpPeople(private val scope: CoroutineScope) : People {
     private val reading = MutableStateFlow<Reading<List<Person>>>(Reading.Waiting)
