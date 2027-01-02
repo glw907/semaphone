@@ -9,7 +9,12 @@ dependencies = []
 semaphone = "semaphone.cli:main"
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "fonttools>=4.69.1",
+    "freetype-py>=2.5.1",
+    "pytest",
+    "uharfbuzz>=0.57.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15"]

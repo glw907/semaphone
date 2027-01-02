@@ -247,8 +247,8 @@ def shot(key, caption, note="", night=False):
 
 CSS = """
 @font-face{font-family:Mincho;src:url(../../../apps/design/src/main/res/font/shippori_mincho.ttf)}
-@font-face{font-family:Zen;src:url(../../../apps/design/src/main/res/font/zen_kaku.ttf);font-weight:400}
-@font-face{font-family:Zen;src:url(../../../apps/design/src/main/res/font/zen_kaku_medium.ttf);font-weight:500}
+@font-face{font-family:Zen;src:url(../../../apps/design/src/main/res/font/zen_kaku.ttf);font-weight:400;ascent-override:116%;descent-override:28.8%;line-gap-override:0%}
+@font-face{font-family:Zen;src:url(../../../apps/design/src/main/res/font/zen_kaku_medium.ttf);font-weight:500;ascent-override:116%;descent-override:28.8%;line-gap-override:0%}
 *{box-sizing:border-box}body{margin:0;background:#6b6660;color:#fff;font:18px/1.5 Zen}a{color:inherit;text-decoration:none}
 main{padding:36px 40px 80px}h1{font:34px/1.4 Mincho;margin:0 0 4px}h2{font:30px/1.4 Mincho;margin:56px 0 6px}.in{max-width:760px;margin:0 0 20px}
 section{display:flex;flex-wrap:wrap;gap:36px 32px}figure{margin:0;width:308px}figcaption{min-height:82px}figcaption b{display:block;font-weight:500;font-size:20px}
