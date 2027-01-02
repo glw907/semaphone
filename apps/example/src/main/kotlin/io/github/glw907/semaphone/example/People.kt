@@ -26,6 +26,10 @@ internal interface People {
     // Each of these finishes even when the page that asked for it has closed. Nobody then hears of
     // a failure, and the line still shows what is true. Data that a person must not lose needs its
     // failure kept here, for the next page to show.
+    //
+    // Each also has to end, because a question can't be left until it does. So a save with no time
+    // limit gets one, and an error that can be expected is caught and returned as a failure.
+
     suspend fun setRingsInQuiet(id: Int, rings: Boolean): SaveResult
 
     suspend fun clearHistory(id: Int): SaveResult

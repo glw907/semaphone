@@ -102,6 +102,19 @@ class ExamplePagesTest {
     }
 
     @Test
+    fun aQuestionUsesTheNameThePageShows() {
+        openSam()
+        people.finishRead(listOf(anna, sam.copy(name = "Samuel")))
+        tap("Delete this person")
+        assertLine("Delete Samuel?, heading")
+        back()
+        tap("Clear history")
+        assertLine(
+            "All texts and calls with Samuel leave this phone. Samuel stays in Contacts."
+        )
+    }
+
+    @Test
     fun clearingTheHistoryReturnsToThePerson() {
         openSam()
         tap("Clear history")
@@ -168,6 +181,18 @@ class ExamplePagesTest {
         assertSpoken(*contacts)
     }
 
+    @Test
+    fun aDeleteGoesOnWhileTheActivityIsMadeAgain() {
+        openSam()
+        tap("Delete this person")
+        tap("Delete")
+        compose.activityRule.scenario.recreate()
+        assertLine("Deleting…, Button, disabled")
+        people.finishSave(SaveResult.Done)
+        assertSpoken("Contacts, heading", "Anna, Button, tap to open")
+        assertEquals(1, people.asked)
+    }
+
     private val contacts =
         arrayOf(
             "Contacts, heading",
@@ -186,7 +211,7 @@ class ExamplePagesTest {
     private val clearQuestion =
         arrayOf(
             "Clear history?, heading",
-            "All texts and calls with Sam leave this phone.",
+            "All texts and calls with Sam leave this phone. Sam stays in Contacts.",
             "It can't be undone.",
             "Cancel, Button",
             "Clear, Button"

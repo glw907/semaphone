@@ -27,7 +27,7 @@ internal fun ClearHistoryScreen(
     onCancel: () -> Unit
 ) = WorkQuestion(
     "Clear history?",
-    words = "All texts and calls with $name leave this phone.",
+    words = "All texts and calls with $name leave this phone. $name stays in Contacts.",
     yes = "Clear",
     going = "Clearing…",
     failure = "Couldn't clear the history. Try again.",

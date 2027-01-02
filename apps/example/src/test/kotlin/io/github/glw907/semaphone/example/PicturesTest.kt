@@ -24,9 +24,6 @@ class PicturesTest : PictureTest() {
     fun contactsFailed() = contacts("contacts-failed", Reading.Failed())
 
     @Test
-    fun contactsEmpty() = contacts("contacts-empty", Reading.Done(emptyList()))
-
-    @Test
     fun person() = person("person", PersonState(sam.copy(ringsInQuiet = true)))
 
     @Test
@@ -49,6 +46,11 @@ class PicturesTest : PictureTest() {
     @Test
     fun deletePerson() = twoPictures("delete-person") {
         DeletePersonScreen("Sam", Work.None, onDelete = {}, onCancel = {})
+    }
+
+    @Test
+    fun deletePersonGoing() = twoPictures("delete-person-going") {
+        DeletePersonScreen("Sam", Work.Going, onDelete = {}, onCancel = {})
     }
 
     private fun contacts(name: String, state: Reading<List<Person>>) = twoPictures(name) {

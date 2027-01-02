@@ -50,6 +50,8 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit) {
             OneLine(
                 person.name,
                 onTap = { onOpen(person) },
+                // A word that says something is on is wisteria, but `OneLine` only shows gray.
+                // An app that needs this adds it to that part.
                 right = if (person.ringsInQuiet) "Rings" else null
             )
         }

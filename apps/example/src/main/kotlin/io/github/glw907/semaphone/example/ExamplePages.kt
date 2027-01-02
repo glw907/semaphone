@@ -9,8 +9,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data object Contacts : NavKey
 
-// A key carries the name too, so that a page has its title before anything is read. After that, the
-// page shows the name it read.
+// A key carries the name too, so that a page has its title before anything is read. The person page
+// then shows the name it read, and a question asks about the name that page showed.
 
 @Serializable
 internal data class OnePerson(val id: Int, val name: String) : NavKey
@@ -33,8 +33,8 @@ internal fun ExamplePages(people: People) {
                 PersonPage(
                     key,
                     people,
-                    onClearHistory = { stack.add(ClearHistory(key.id, key.name)) },
-                    onDelete = { stack.add(DeletePerson(key.id, key.name)) }
+                    onClearHistory = { stack.add(ClearHistory(it.id, it.name)) },
+                    onDelete = { stack.add(DeletePerson(it.id, it.name)) }
                 )
 
             is ClearHistory -> ClearHistoryPage(key, people, onClose = { stack.remove(key) })

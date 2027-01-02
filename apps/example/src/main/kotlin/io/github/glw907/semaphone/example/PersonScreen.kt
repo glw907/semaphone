@@ -19,8 +19,8 @@ import io.github.glw907.semaphone.design.lists.EmptySentence
 internal fun PersonPage(
     key: OnePerson,
     people: People,
-    onClearHistory: () -> Unit,
-    onDelete: () -> Unit,
+    onClearHistory: (Person) -> Unit,
+    onDelete: (Person) -> Unit,
     viewModel: PersonViewModel = viewModel { PersonViewModel(key.id, people) }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -44,8 +44,8 @@ internal fun PersonScreen(
     name: String,
     state: Reading<PersonState?>,
     onRingsInQuiet: (Boolean) -> Unit,
-    onClearHistory: () -> Unit,
-    onDelete: () -> Unit,
+    onClearHistory: (Person) -> Unit,
+    onDelete: (Person) -> Unit,
     onReadAgain: () -> Unit
 ) {
     when (state) {
@@ -72,8 +72,8 @@ internal fun PersonScreen(
 private fun Choices(
     state: PersonState,
     onRingsInQuiet: (Boolean) -> Unit,
-    onClearHistory: () -> Unit,
-    onDelete: () -> Unit
+    onClearHistory: (Person) -> Unit,
+    onDelete: (Person) -> Unit
 ) = ChoicesPage(state.person.name) {
     val person = state.person
     Group {
@@ -89,10 +89,10 @@ private fun Choices(
         if (history == null) {
             DimLine("Clear history", note = "There are no texts or calls.")
         } else {
-            OpenLine("Clear history", onTap = onClearHistory, note = history)
+            OpenLine("Clear history", onTap = { onClearHistory(person) }, note = history)
         }
     }
-    Group { OpenLine("Delete this person", onTap = onDelete) }
+    Group { OpenLine("Delete this person", onTap = { onDelete(person) }) }
 }
 
 private fun Work.onTheLine(): LineStatus = when (this) {
