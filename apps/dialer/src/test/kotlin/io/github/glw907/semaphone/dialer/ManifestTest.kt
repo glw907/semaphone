@@ -117,7 +117,7 @@ class ManifestTest {
     fun onlyTheCableCanBreakADebugBuild() {
         val receivers = debug.named("receiver")
 
-        assertEquals(2, receivers.size)
+        assertEquals(3, receivers.size)
         assertTrue(receivers.all { it["permission"] == "android.permission.DUMP" })
     }
 }

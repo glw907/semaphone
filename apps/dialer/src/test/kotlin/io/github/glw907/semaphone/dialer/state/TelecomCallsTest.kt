@@ -1,9 +1,12 @@
 package io.github.glw907.semaphone.dialer.state
 
 import android.net.Uri
+import android.os.Bundle
 import android.telecom.Call
 import android.telecom.TelecomManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,6 +35,23 @@ class TelecomCallsTest {
         assertEquals("Unknown number", who(null, allowed, null))
         assertEquals("Unknown number", who("", allowed, Uri.fromParts("tel", "", null)))
     }
+
+    @Test
+    fun onlyATrueMarkOfQuietsSilencesACall() {
+        val quiet = Call.EXTRA_IS_SUPPRESSED_BY_DO_NOT_DISTURB
+
+        assertTrue(isSilenced(bundleOf(quiet, true)))
+        assertFalse(isSilenced(bundleOf(quiet, false)))
+        assertFalse(isSilenced(Bundle()))
+        assertFalse(isSilenced(null))
+    }
+
+    @Test
+    fun aCallThatAnotherAppSilencedStillGetsItsPage() {
+        assertFalse(isSilenced(bundleOf(Call.EXTRA_SILENT_RINGING_REQUESTED, true)))
+    }
+
+    private fun bundleOf(mark: String, value: Boolean) = Bundle().apply { putBoolean(mark, value) }
 
     @Test
     fun everyStateOfTelecomsHasAStage() {

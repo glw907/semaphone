@@ -7,8 +7,11 @@ answers and ends that call by hand, and the run waits for it. Everything is done
 and then behind a PIN.
 
 SERIAL has to be an emulator's, because the run sets a PIN and makes fake calls. Build and install
-the app first, by `(cd apps && ./gradlew :dialer:installDebug)`. The run leaves our app in the
-phone role. This gives it back:
+the app first with this, which leaves a phone on the cable alone:
+
+    (cd apps && ANDROID_SERIAL=emulator-5554 ./gradlew :dialer:installDebug)
+
+The run leaves our app in the phone role. This gives it back:
 
     adb -s SERIAL shell cmd role remove-role-holder android.app.role.DIALER PACKAGE
 
@@ -117,6 +120,10 @@ class Emulator:
 
     def press(self, key: str) -> None:
         self.shell(f"input keyevent KEYCODE_{key}")
+
+    def is_one(self) -> bool:
+        """Whether the phone itself says that it is an emulator. A serial is only a name."""
+        return self.shell("getprop ro.boot.qemu") == "1"
 
     def screen(self) -> Screen:
         activities = self.shell("dumpsys activity activities")
@@ -309,9 +316,12 @@ def main() -> int:
     if not re.fullmatch(r"emulator-\d+", serial):
         parser.error(f"{serial} isn't an emulator's serial")
     try:
-        proof = Proof(Emulator(serial))
-    except AdbError as failure:
+        emulator = Emulator(serial)
+        if not emulator.is_one():
+            parser.error(f"{serial} doesn't say that it is an emulator")
+    except (AdbError, ProofError) as failure:
         parser.error(str(failure))
+    proof = Proof(emulator)
     try:
         prove(proof)
     except ProofError as failure:

@@ -43,7 +43,7 @@ open class CallService : InCallService() {
         val binder = guardedStart(
             lastStartHung = { hungStart.recall() },
             watch = {
-                watchdog.watch(true)
+                safety.callComing()
                 watchdog.start()
             },
             bind = { connect(intent) },
@@ -51,6 +51,8 @@ open class CallService : InCallService() {
                 Log.e(TAG, "The start failed, so LineageOS's Phone app has the call", failure)
                 keeper.startFailed()
                 watchdog.stop()
+                // There will be no call here, and `onUnbind` takes nothing back after this.
+                keeper.letGo()
             }
         )
         starting = false
@@ -62,6 +64,7 @@ open class CallService : InCallService() {
     protected open fun connect(intent: Intent): IBinder = checkNotNull(super.onBind(intent))
 
     override fun onCallAdded(call: Call) {
+        safety.callComing()
         CurrentCalls.connect(calls, watchdog::pageShown)
         calls.add(call)
     }

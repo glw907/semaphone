@@ -4,8 +4,8 @@ import java.io.File
 
 /**
  * Remembers, across the end of the process, that the watchdog ended it while it was starting.
- * Telecom isn't told of such a death. LineageOS starts ours again a second later, and that start
- * has to give the call away or it would hang the same way.
+ * Telecom isn't told of such a death. LineageOS starts ours again, a second later or more when
+ * memory is short, and that start has to give the call away or it would hang the same way.
  *
  * @param mark an empty file that is there only in between.
  */

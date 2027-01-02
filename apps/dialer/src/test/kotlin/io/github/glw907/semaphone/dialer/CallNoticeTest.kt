@@ -118,4 +118,15 @@ class CallNoticeTest {
         assertEquals(held, noticed(listOf(held, ringing.copy(stage = Stage.ENDED))))
         assertNull(noticed(emptyList()))
     }
+
+    @Test
+    fun aCallThatQuietSilencedHasNoneUntilItIsAnswered() {
+        val silenced = ringing.copy(silenced = true)
+
+        notice.show(listOf(silenced))
+        assertEquals(0, notices.activeNotifications.size)
+
+        notice.show(listOf(silenced.copy(stage = Stage.LIVE)))
+        assertEquals("(907) 555-0142", caller())
+    }
 }

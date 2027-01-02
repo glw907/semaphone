@@ -27,6 +27,7 @@ class ReleaseManifestTest {
             "CallFaultReceiver",
             "ListsFaultReceiver",
             "FaultyCallService",
+            "line.FakeLineReceiver",
             "line.FakeLineService"
         )
         for (name in proof) {

@@ -1,5 +1,6 @@
 package io.github.glw907.semaphone.dialer
 
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Binder
 import android.os.IBinder
@@ -9,6 +10,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -62,6 +64,13 @@ class GuardedStartTest {
     private val telecom = Intent("android.telecom.InCallService")
     private val app = RuntimeEnvironment.getApplication()
 
+    /** A phone always connects to a service it starts, and a test says with what. */
+    @Before
+    fun theKeeperAnswers() = shadowOf(app).setComponentNameAndServiceForBindService(
+        ComponentName(app, PageKeeper::class.java),
+        Binder()
+    )
+
     /** How often the keeper was told to ask at once. */
     private fun startsGivenAway() = generateSequence { shadowOf(app).nextStartedService }
         .count { it.action == PageKeeper.START_FAILED }
@@ -76,11 +85,27 @@ class GuardedStartTest {
     }
 
     @Test
+    fun theKeeperStandsByBeforeTheFirstCallUntilTelecomLetsGo() {
+        val service = Robolectric.setupService(CallService::class.java)
+
+        service.onBind(telecom)
+        assertEquals(1, shadowOf(app).boundServiceConnections.size)
+        assertEquals(
+            PageKeeper::class.java.name,
+            shadowOf(app).nextStartedService.component?.className
+        )
+        service.onUnbind(telecom)
+        assertEquals(0, shadowOf(app).boundServiceConnections.size)
+    }
+
+    @Test
     fun theServiceGivesAFailedStartAway() {
         val service = Robolectric.setupService(BrokenCallService::class.java)
 
         assertNull(service.onBind(telecom))
         assertEquals(1, startsGivenAway())
+        // What stands by for a call is let go, since there will be none here.
+        assertEquals(1, shadowOf(app).unboundServiceConnections.size)
         service.onUnbind(telecom)
     }
 

@@ -17,6 +17,7 @@ internal class KeeperLink(private val context: Context) {
     private var connection: Connection? = null
 
     /** Has LineageOS's page asked for if this process dies. */
+    @Synchronized
     fun hold() {
         if (connection != null) return
         connection = Connection().also {
@@ -25,6 +26,7 @@ internal class KeeperLink(private val context: Context) {
         }
     }
 
+    @Synchronized
     fun letGo() {
         val held = connection ?: return
         connection = null
@@ -47,6 +49,14 @@ internal class KeeperLink(private val context: Context) {
                 override fun onNullBinding(name: ComponentName) = context.unbindService(this)
             }
         )
+    }
+
+    /** LineageOS gave up on the keeper, as it does when the lists crash twice, so begin again. */
+    @Synchronized
+    private fun holdAgain(lost: Connection) {
+        if (connection !== lost) return
+        letGo()
+        hold()
     }
 
     private fun keeper() = Intent(context, PageKeeper::class.java)
@@ -72,6 +82,9 @@ internal class KeeperLink(private val context: Context) {
             keeper = null
         }
 
+        // It comes on a thread of the phone's, like the rest.
+        override fun onBindingDied(name: ComponentName) = holdAgain(this)
+
         @Synchronized
         fun letGo() {
             over = true
@@ -82,8 +95,8 @@ internal class KeeperLink(private val context: Context) {
             try {
                 keeper?.send(message)
             } catch (_: RemoteException) {
-                // The keeper died and took the token with it. LineageOS starts it again and
-                // connects us again.
+                // The keeper died and took the token with it. LineageOS connects us again, or says
+                // that it won't.
                 keeper = null
             }
         }

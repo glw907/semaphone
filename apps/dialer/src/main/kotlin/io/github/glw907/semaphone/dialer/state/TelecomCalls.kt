@@ -1,6 +1,7 @@
 package io.github.glw907.semaphone.dialer.state
 
 import android.net.Uri
+import android.os.Bundle
 import android.telecom.Call
 import android.telecom.InCallService
 import android.telecom.TelecomManager
@@ -32,7 +33,7 @@ internal class TelecomCalls(service: InCallService, private val onChange: (List<
 
     fun add(call: Call) {
         lastId++
-        held[call] = Held(lastId, isSilenced(call))
+        held[call] = Held(lastId, isSilenced(call.details.extras))
         call.registerCallback(changes)
         read()
     }
@@ -66,9 +67,9 @@ internal class TelecomCalls(service: InCallService, private val onChange: (List<
     }
 }
 
-/** Only a true mark is Quiet's. Telecom sends it with the call's first report. */
-private fun isSilenced(call: Call) =
-    call.details.extras?.getBoolean(Call.EXTRA_SILENT_RINGING_REQUESTED, false) == true
+/** Only a true mark is Quiet's. Telecom sends it with the first report of a call. */
+internal fun isSilenced(extras: Bundle?) =
+    extras?.getBoolean(Call.EXTRA_IS_SUPPRESSED_BY_DO_NOT_DISTURB, false) == true
 
 private fun Call.Details.toOneCall(id: Int, silenced: Boolean) = OneCall(
     id,

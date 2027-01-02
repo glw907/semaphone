@@ -65,6 +65,8 @@ if kind == "emu":
         if state["call"] == 0:
             print("KO: no such call")
         state.update(call=0, page="launcher/.Home")
+elif command == "getprop ro.boot.qemu":
+    print(state["qemu"])
 elif command.startswith("pm list packages "):
     name = command.split()[-1]
     # It lists every package that holds the name.
@@ -141,7 +143,7 @@ class CallProof(unittest.TestCase):
             "page": "launcher/.Home", "awake": True, "locked": False, "over_lock": False,
             "pin": False, "call": 0, "polls": 0, "armed": [], "role": "com.android.dialer",
             "packages": ["com.android.dialer", call_proof.OURS],
-            "never": [], "ends_call": [],
+            "never": [], "ends_call": [], "qemu": "1",
         }
         (self.folder / "state.json").write_text(json.dumps(state | changed))
 
@@ -243,6 +245,15 @@ class CallProof(unittest.TestCase):
                 self.assertEqual(status, 2)
                 self.assertIn("isn't an emulator's serial", said)
         self.assertEqual(self.asked(), [])
+
+    def test_it_changes_nothing_on_a_phone_with_an_emulators_serial(self) -> None:
+        for answer in ("", "0"):
+            with self.subTest(answer):
+                self.emulator(qemu=answer)
+                status, said = self.prove()
+                self.assertEqual(status, 2)
+                self.assertIn("doesn't say that it is an emulator", said)
+        self.assertEqual(set(self.asked()), {f"-s {SERIAL} shell getprop ro.boot.qemu"})
 
     def test_it_never_runs_adb_in_a_task_session(self) -> None:
         with mock.patch.dict(os.environ, SEMAPHONE_ADB="adb", CLAUDE_TASK_SESSION="1"):

@@ -78,6 +78,14 @@ class PageKeeperTest {
     }
 
     @Test
+    fun itAsksAfterADeathAsTheCallArrives() {
+        calls.callComing()
+        token.die()
+        pass(60_000)
+        assertEquals(fiveSeconds, asked)
+    }
+
+    @Test
     fun itAsksAfterAFailedStart() {
         asking.startFailed()
         pass(60_000)
@@ -96,6 +104,7 @@ class PageKeeperTest {
 
     @Test
     fun itNeverAsksAfterTheLastCallEnded() {
+        calls.callComing()
         calls.changed(listOf(ringing))
         calls.changed(listOf(ringing.copy(stage = Stage.ENDED)))
         calls.changed(emptyList())
@@ -115,6 +124,7 @@ class PageKeeperTest {
 
     @Test
     fun itNeverAsksWhenQuietSilencedTheOnlyCall() {
+        calls.callComing()
         calls.changed(listOf(ringing.copy(silenced = true)))
         token.die()
         pass(60_000)

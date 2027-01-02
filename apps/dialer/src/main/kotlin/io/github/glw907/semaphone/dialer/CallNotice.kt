@@ -70,6 +70,9 @@ internal fun callPage(context: Context): PendingIntent = PendingIntent.getActivi
     PendingIntent.FLAG_IMMUTABLE
 )
 
-/** The call a person is talking in, or else the newest that hasn't ended. */
+/**
+ * The call a person is talking in, or else the newest that needs a page. One that Quiet silenced
+ * only becomes a missed call, so nothing says that it is there.
+ */
 internal fun noticed(calls: List<OneCall>): OneCall? =
-    calls.find { it.stage == Stage.LIVE } ?: calls.lastOrNull { it.stage != Stage.ENDED }
+    calls.find { it.stage == Stage.LIVE } ?: calls.lastOrNull(OneCall::needsPage)

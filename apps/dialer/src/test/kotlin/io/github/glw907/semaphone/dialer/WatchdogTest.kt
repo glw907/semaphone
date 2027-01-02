@@ -2,7 +2,11 @@ package io.github.glw907.semaphone.dialer
 
 import io.github.glw907.semaphone.dialer.state.OneCall
 import io.github.glw907.semaphone.dialer.state.Stage
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WatchdogTest {
@@ -85,7 +89,7 @@ class WatchdogTest {
 
     @Test
     fun itActsOnAStartThatHangsBeforeAnyCall() {
-        watchdog.watch(true)
+        safety.callComing()
         mainHangs = true
         pass(3.25)
         assertEquals(1, ended)
@@ -123,6 +127,30 @@ class WatchdogTest {
         safety.changed(listOf(silenced.copy(stage = Stage.LIVE)))
         pass(4.25)
         assertEquals(1, ended)
+    }
+
+    @Test
+    fun itActsWhenTheNextCallHangsAsItArrives() {
+        safety.changed(listOf(ringing))
+        safety.changed(emptyList())
+        safety.callComing()
+        mainHangs = true
+        pass(3.25)
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun itsThreadTicksWhileThereIsSomethingToWatch() {
+        val acted = CountDownLatch(1)
+        val running = Watchdog(askMain = {}, act = acted::countDown)
+        running.start()
+        try {
+            assertFalse(acted.await(3500, TimeUnit.MILLISECONDS))
+            running.watch(true)
+            assertTrue(acted.await(10, TimeUnit.SECONDS))
+        } finally {
+            running.stop()
+        }
     }
 
     @Test

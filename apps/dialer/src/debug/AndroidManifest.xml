@@ -23,7 +23,7 @@
       </intent-filter>
     </service>
 
-    <!-- Only the cable holds this permission. -->
+    <!-- The cable holds this permission, and no app that a person installs can. -->
     <receiver
         android:name=".CallFaultReceiver"
         android:exported="true"
@@ -32,6 +32,11 @@
 
     <receiver
         android:name=".ListsFaultReceiver"
+        android:exported="true"
+        android:permission="android.permission.DUMP" />
+
+    <receiver
+        android:name=".line.FakeLineReceiver"
         android:exported="true"
         android:permission="android.permission.DUMP" />
 
