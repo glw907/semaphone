@@ -88,8 +88,7 @@ fun CallingPage(
         if (slides) {
             DiamondSlider(
                 SlideWord(DECLINE, "Tap again to decline", onDecline),
-                SlideWord(ANSWER, "Tap again to answer", onAnswer),
-                Modifier.align(Alignment.BottomCenter)
+                SlideWord(ANSWER, "Tap again to answer", onAnswer)
             )
         } else {
             Corners(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -71,13 +72,12 @@ data class SlideWord(val word: String, val again: String, val onChoose: () -> Un
 /**
  * Two words with a diamond on a line under them, for a choice that a pocket mustn't make. Sliding
  * the diamond to a word chooses it, and so do two taps on the word. A slide let go too soon goes
- * back, and one that starts off the diamond does nothing. It goes at the foot of a page.
+ * back, and one that starts off the diamond does nothing. It puts itself at the foot of the page.
  *
  * ```
  * DiamondSlider(
  *     left = SlideWord("Decline", "Tap again to decline", ::decline),
- *     right = SlideWord("Answer", "Tap again to answer", ::answer),
- *     Modifier.align(Alignment.BottomCenter)
+ *     right = SlideWord("Answer", "Tap again to answer", ::answer)
  * )
  * ```
  *
@@ -86,19 +86,20 @@ data class SlideWord(val word: String, val again: String, val onChoose: () -> Un
  */
 @Composable
 fun DiamondSlider(left: SlideWord, right: SlideWord, modifier: Modifier = Modifier) {
-    if (isScreenReaderOn()) {
-        Corners(
-            yes = Corner(right.word, right.onChoose),
-            no = Corner(left.word, left.onChoose),
-            modifier
-        )
-    } else {
-        SlidingWords(left, right, modifier)
+    Box(modifier.fillMaxSize(), Alignment.BottomCenter) {
+        if (isScreenReaderOn()) {
+            Corners(
+                yes = Corner(right.word, right.onChoose),
+                no = Corner(left.word, left.onChoose)
+            )
+        } else {
+            SlidingWords(left, right)
+        }
     }
 }
 
 @Composable
-private fun SlidingWords(left: SlideWord, right: SlideWord, modifier: Modifier = Modifier) {
+private fun SlidingWords(left: SlideWord, right: SlideWord) {
     val scope = rememberCoroutineScope()
     val diamond = remember(scope) { Diamond(scope) }
     val shownLeft by rememberUpdatedState(left)
@@ -123,7 +124,7 @@ private fun SlidingWords(left: SlideWord, right: SlideWord, modifier: Modifier =
     }
 
     Box(
-        modifier
+        Modifier
             .fillMaxWidth()
             .height(SliderHeight)
             .pointerInput(diamond) {
@@ -302,8 +303,7 @@ private val LineMiddle = 54.dp
 private fun DiamondSliderPreview() = PreviewPage(dark = false) {
     DiamondSlider(
         SlideWord("Decline", "Tap again to decline", onChoose = {}),
-        SlideWord("Answer", "Tap again to answer", onChoose = {}),
-        Modifier.align(Alignment.BottomCenter)
+        SlideWord("Answer", "Tap again to answer", onChoose = {})
     )
 }
 
@@ -312,7 +312,6 @@ private fun DiamondSliderPreview() = PreviewPage(dark = false) {
 private fun DiamondSliderNightPreview() = PreviewPage(dark = true, larger = true) {
     DiamondSlider(
         SlideWord("Decline", "Tap again to decline", onChoose = {}),
-        SlideWord("Answer", "Tap again to answer", onChoose = {}),
-        Modifier.align(Alignment.BottomCenter)
+        SlideWord("Answer", "Tap again to answer", onChoose = {})
     )
 }

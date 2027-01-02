@@ -1,15 +1,11 @@
 package io.github.glw907.semaphone.catalog.calls
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.glw907.semaphone.catalog.CatalogPage
 import io.github.glw907.semaphone.design.PreviewPage
@@ -110,13 +106,10 @@ private fun OutOfAPocket() {
 
 @Composable
 internal fun Slider(onDecline: () -> Unit = {}, onAnswer: () -> Unit = {}) =
-    Box(Modifier.fillMaxSize()) {
-        DiamondSlider(
-            SlideWord("Decline", "Tap again to decline", onDecline),
-            SlideWord("Answer", "Tap again to answer", onAnswer),
-            Modifier.align(Alignment.BottomCenter)
-        )
-    }
+    DiamondSlider(
+        SlideWord("Decline", "Tap again to decline", onDecline),
+        SlideWord("Answer", "Tap again to answer", onAnswer)
+    )
 
 @Composable
 internal fun Alarm(canSnooze: Boolean = true) = UntilChosen { choose ->
