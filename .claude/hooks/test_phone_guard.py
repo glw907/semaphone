@@ -132,6 +132,20 @@ class WrappedTest(GuardTest):
         self.check(["A='adb -s FAKE01'; $A shell ls"], None)
 
 
+class LineageTest(GuardTest):
+    """LineageOS's settings are read from its own store."""
+
+    def test_a_lineage_setting_in_androids_store(self):
+        self.check(["adb -s FAKE01 shell settings get secure berry_black_theme",
+                    "adb -s FAKE01 shell 'settings put --user 0 secure berry_black_theme 0'",
+                    "adb -s FAKE01 shell <<'EOF'\nsettings get secure berry_black_theme\nEOF"],
+                   guard.LINEAGE_REASON)
+
+    def test_the_right_store(self):
+        self.check(["adb -s FAKE01 shell settings --lineage get secure berry_black_theme",
+                    "adb -s FAKE01 shell settings get system dtmf_tone"], None)
+
+
 class MentionTest(GuardTest):
     """A line that only names a program runs, even in a task session."""
 

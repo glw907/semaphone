@@ -3,7 +3,8 @@
 
 A task session, which has `CLAUDE_TASK_SESSION=1` in its environment, is refused `adb` and
 `fastboot` in any form. Any other session is refused `fastboot`, an `adb` command that can wipe,
-and an `adb` command without `-s SERIAL`, except the few that reach no phone. The rules are in
+and an `adb` command without `-s SERIAL`, except the few that reach no phone. It is also refused
+a LineageOS setting read or written in Android's store, where it is missing. The rules are in
 `docs/specs/2026-12-30-first-milestones-research.md`, "The guard's rules".
 
 Only a command the line would run counts, so `grep fastboot notes.md` passes, and so does a commit
@@ -23,6 +24,7 @@ import shlex
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from pathlib import Path
 
 MENTIONS = re.compile(r"adb|fastboot")
 NO_PHONE = {"devices", "version", "start-server", "kill-server"}
@@ -31,6 +33,10 @@ WIPES = re.compile(
     r"reboot\W+(?:\w\W+)*(?:bootloader|recovery|fastboot|sideload)"
     r"|(?<!s)wipe|factory|master_clear|flashing|(?<!in)format",
     re.IGNORECASE)
+ANDROID_SETTING = re.compile(
+    r"\bsettings\s+(?:--user\s+\S+\s+)?(?:get|put|delete)\s+(?:--user\s+\S+\s+)?"
+    r"(?:system|secure|global)\s+(\w+)")
+LINEAGE_SETTINGS = Path(__file__).with_name("lineage-settings.txt")
 ADB_VALUE_OPTIONS = {"-s", "-t", "-H", "-P", "-L", "--one-device"}
 
 ASSIGNMENT = re.compile(r"([A-Za-z_]\w*)\+?=")
@@ -67,6 +73,10 @@ SERIAL_REASON = (
     "Refused: this adb command names no phone, and a second one may be on the cable. Put the "
     'serial first, as adb -s "$SERIAL" ... Only devices, version, start-server, and kill-server '
     "run without one."
+)
+LINEAGE_REASON = (
+    "Refused: the phone runs LineageOS, which keeps this setting in its own store. Android's store "
+    "would answer null. Use adb -s \"$SERIAL\" shell settings --lineage get|put NAMESPACE KEY."
 )
 UNREADABLE_REASON = (
     "Refused: the phone guard can't read this line, and it mentions adb or fastboot. Check its "
@@ -363,9 +373,12 @@ def adb_reason(args: list[str], stdin: str) -> str | None:
         args = args[2 if args[0] in ADB_VALUE_OPTIONS else 1:]
     if WIPES.search(" ".join([*args, stdin])):
         return WIPE_REASON
-    if serial or (args and args[0] in NO_PHONE):
-        return None
-    return SERIAL_REASON
+    if not serial and not (args and args[0] in NO_PHONE):
+        return SERIAL_REASON
+    named = ANDROID_SETTING.findall(" ".join([*args, stdin]))
+    if named and not set(named).isdisjoint(LINEAGE_SETTINGS.read_text().split("\n")):
+        return LINEAGE_REASON
+    return None
 
 
 def refusal(text: str, task_session: bool) -> str | None:

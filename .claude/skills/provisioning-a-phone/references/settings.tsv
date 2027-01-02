@@ -30,6 +30,7 @@ android	secure	double_tap_to_wake	0	source	No double tap to wake
 android	secure	show_rotation_suggestions	0	source	No rotate button
 android	secure	sysui_qs_tiles	wifi,bt,hotspot,cell,flashlight,airplane,battery,color_correction,custom(io.github.glw907.semaphone.slauncher/.QuietTile)	source	Quick settings. Set by the set-tiles command in SKILL.md step 6, because the system undoes a plain settings write. No Do Not Disturb tile: one tap would bring back every sound. Hotspot added 2026-12-30 (Geoff) and Quiet's switch, last, 2026-12-31; the list without the two was proved
 android	secure	theme_customization_overlay_packages	{"android.theme.customization.theme_style":"SPRITZ","android.theme.customization.system_palette":"8A7350","android.theme.customization.accent_color":"8A7350","android.theme.customization.color_source":"preset"}	source	Android's own colors, and apps that follow them, in warm grays beside ours. Dark backgrounds come within a shade of ours. Light ones stay paler, because Android sets how light they are
+lineage	secure	berry_black_theme	0	source	LineageOS's black theme is off. While it is on, it paints black over many of the dark backgrounds the line above sets
 android	system	display_color_mode	0	source	Natural screen colors. The Pixel 8a build may not offer it
 android	secure	night_display_auto_mode	0	source	No warmer screen on a schedule
 android	secure	night_display_activated	0	source	No warmer screen at night
