@@ -32,7 +32,7 @@ class ReportLaunchTest {
             .fetchSemanticsNodes()
             .size
 
-    /** Puts [words] in each place where an intent can carry them. */
+    /** Puts [words] in the usual places where an intent carries them. */
     private fun Intent.plant(words: String) {
         putExtra(ReportViewModel.TYPED, words)
         putExtra(Intent.EXTRA_TEXT, words)
@@ -59,6 +59,7 @@ class ReportLaunchTest {
             val second = Intent(it, ReportActivity::class.java).apply { plant("planted words") }
             InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, second)
         }
+        scenario.recreate()
         field.assertIsFocused()
         assertTrue("nodes with the planted words", nodesWith("planted words") == 0)
     }

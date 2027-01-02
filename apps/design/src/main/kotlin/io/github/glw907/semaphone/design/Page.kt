@@ -134,7 +134,7 @@ fun PreviewPage(
     }
 }
 
-/** The height of LineageOS's keyboard in the drawings, for a preview of a page that is typed on. */
+/** The height of the keyboard in the drawings, for a preview of a page that is typed on. */
 val DrawnKeyboard: Dp = 314.dp
 
 private val DrawnCameraHole = DpOffset(205.5.dp, 29.5.dp)

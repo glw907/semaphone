@@ -47,7 +47,7 @@ class ReportActivity : ComponentActivity() {
         fadeInAndOut()
         setContent {
             val stack = remember { mutableStateListOf(ReportPage) }
-            // The page's ViewModel is made here and not in the stack, so that the guard covers it.
+            // The ViewModel is the activity's, so it goes through withoutLaunchExtras.
             Page { PageStack(stack) { ReportScreen(report) } }
         }
     }
