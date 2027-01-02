@@ -22,9 +22,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.SettingsPage
-
-/** How many milliseconds one page takes to fade into another. */
-private const val PAGE_FADE = 150
+import io.github.glw907.semaphone.design.Times
 
 /**
  * The pages of one activity. It draws the last of [stack], and fades when that changes. Back takes
@@ -123,7 +121,7 @@ fun rememberPageStack(first: NavKey, vararg above: NavKey): MutableList<NavKey> 
     rememberNavBackStack(first, *above)
 
 private fun pageFade(): ContentTransform =
-    fadeIn(tween(PAGE_FADE)) togetherWith fadeOut(tween(PAGE_FADE))
+    fadeIn(tween(Times.FADE)) togetherWith fadeOut(tween(Times.FADE))
 
 @Composable
 private fun PageStackPreviewPage(dark: Boolean) = PreviewPage(dark) {

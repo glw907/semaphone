@@ -14,6 +14,19 @@ android {
 
 kotlin { jvmToolchain(17) }
 
+// `TokensTest` reads these as files, and a plain JVM test isn't run again when a resource changes.
+tasks.withType<Test>().configureEach {
+    inputs
+        .files(
+            "src/main/res/values/colors.xml",
+            "src/main/res/values-night/colors.xml",
+            "src/main/res/anim/page_fade_in.xml",
+            "src/main/res/anim/page_fade_out.xml",
+            "src/main/res/anim/page_stay.xml"
+        ).withPropertyName("tokensInXml")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     api(libs.androidx.activity.compose)
     api(platform(libs.androidx.compose.bom))

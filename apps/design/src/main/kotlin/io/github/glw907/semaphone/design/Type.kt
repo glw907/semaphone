@@ -5,6 +5,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /** Shippori Mincho, for the time, app names, and page titles. */
@@ -17,6 +18,14 @@ private val Sans =
 /** Centers text in its line, first and last lines included, as the drawings do. */
 private val Centered =
     LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+
+/** Words in the sans, on the typeface's natural line when the rules give no [line]. */
+internal fun sans(size: TextUnit, line: TextUnit = TextUnit.Unspecified) = TextStyle(
+    fontFamily = Sans,
+    fontSize = size,
+    lineHeight = line,
+    lineHeightStyle = Centered
+)
 
 internal val TimeStyle =
     TextStyle(

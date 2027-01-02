@@ -6,5 +6,6 @@ max_line_length = 100
 indent_size = 4
 # Compose names a function that draws like a type, such as `EdgeText`.
 ktlint_function_naming_ignore_when_annotated_with = Composable
-# `colors` reads it, so that no screen has to hand the light or dark colors down.
-compose_allowed_composition_locals = LocalColors
+# `Page` sets them and `colors`, `sizes`, `cameraHole`, and `keyboardHeight` read them, so that no
+# screen has to hand them down.
+compose_allowed_composition_locals = LocalColors,LocalSizes,LocalCameraHole,LocalKeyboardHeight
