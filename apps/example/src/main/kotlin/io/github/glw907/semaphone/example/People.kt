@@ -23,9 +23,10 @@ internal data class Person(
 internal interface People {
     /**
      * The people in the order the list shows them, then again after each change, including one that
-     * another app made. Whoever starts to watch also gets the changes made while nobody watched. A
-     * read that can't be done is a [Reading.Failed], never an exception, and it never takes the
-     * place of people already read.
+     * another app made. Every page shares one value, kept while the app's process lives, and
+     * whoever starts to watch gets it at once. Changes made while nobody watched follow. A read
+     * that can't be done is a [Reading.Failed], never an exception, and it never takes the place of
+     * people already read.
      */
     val all: Flow<Reading<List<Person>>>
 
@@ -36,7 +37,9 @@ internal interface People {
     // lives. Nobody then hears of a failure, and the line still shows what is true. Data that a
     // person must not lose needs its failure kept here, for the next page to show.
     //
-    // Each returns Done only once [all] has the change, so that no page shows the old value again.
+    // Each puts its change in the value that [all] shares before it returns Done. A page that read
+    // the phone again instead would show the old value until that read ended. Saves take effect in
+    // the order they were asked for. Deleting somebody who is already gone is Done.
     //
     // Each also has to return, even when the phone never answers, because a question can't be left
     // until it does. An error that can be expected is returned as a failure. A save that was given

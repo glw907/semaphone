@@ -14,8 +14,9 @@ internal data object Contacts : NavKey
 //
 // LineageOS saves the keys and can give them back days later, so an id in one has to last. Neither
 // of a real contact's ids does: its row number can change, and so can its `LOOKUP_KEY`, as when the
-// contact is renamed. An app for those finds the person with `Contacts.lookupContact`, and never
-// compares two keys.
+// contact is renamed. An app for those finds the person with `ContactsContract.Contacts`'s
+// `lookupContact`. It also changes the two places that compare ids, which are [PersonViewModel] and
+// `onFinish` below.
 
 @Serializable
 internal data class OnePerson(val id: Int, val name: String) : NavKey

@@ -16,8 +16,8 @@ import kotlinx.coroutines.launch
  *
  * Copy the pages and [People], and write this class anew. It keeps the promises of [People] only
  * because its people are in memory: nothing else changes them, so one read is enough, and no call
- * can hang. `PhoneApps` in `apps/phone` shows a class that reads the phone. It reads each time
- * somebody starts to watch, and again after each change.
+ * can hang. `PhoneApps` in `apps/phone` shows only how to watch the phone for changes. It has no
+ * shared value, no failures, and no saves, so the new class adds them.
  *
  * @param scope lives as long as the app, so that a save outlives its page. It runs on one thread,
  *   so that no two changes to [saved] overlap.
