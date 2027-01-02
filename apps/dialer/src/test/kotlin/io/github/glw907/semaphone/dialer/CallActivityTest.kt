@@ -78,6 +78,44 @@ class CallActivityTest {
     }
 
     @Test
+    fun itClosesOnceNoCallNeedsIt() {
+        open()
+        calls.all.value = listOf(ringing.copy(stage = Stage.ENDED))
+        ShadowLooper.idleMainLooper()
+        assertTrue(page.get().isFinishing)
+    }
+
+    @Test
+    fun aFailureStaysAfterTheServiceUntilItIsRead() {
+        open()
+        calls.all.value = listOf(ringing.copy(stage = Stage.ENDED, failure = "The line is busy."))
+        CurrentCalls.release()
+        ShadowLooper.idleMainLooper()
+        assertFalse(page.get().isFinishing)
+
+        calls.all.value = emptyList()
+        ShadowLooper.idleMainLooper()
+        assertTrue(page.get().isFinishing)
+    }
+
+    @Test
+    fun aNewCallTakesThePageOfOneThatFailed() {
+        open()
+        calls.all.value = listOf(ringing.copy(stage = Stage.ENDED, failure = "The line is busy."))
+        CurrentCalls.release()
+        val next = FakeCalls(ringing.copy(id = 2))
+        CurrentCalls.connect(next) {}
+        ShadowLooper.idleMainLooper()
+        calls.all.value = emptyList()
+        ShadowLooper.idleMainLooper()
+        assertFalse(page.get().isFinishing)
+
+        next.all.value = emptyList()
+        ShadowLooper.idleMainLooper()
+        assertTrue(page.get().isFinishing)
+    }
+
+    @Test
     fun anOldPageInANewProcessClosesAtOnce() {
         page.create()
         assertTrue(page.get().isFinishing)

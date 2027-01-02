@@ -89,6 +89,7 @@ class CallNoticeTest {
         notices.cancelAll()
 
         notice.show(listOf(ringing.copy(stage = Stage.LIVE)))
+        notice.show(listOf(ringing.copy(kind = "Mobile", since = 1, mayBeBlack = true)))
         assertEquals(0, notices.activeNotifications.size)
 
         notice.show(listOf(ringing.copy(who = "Anna Beck")))
@@ -115,6 +116,9 @@ class CallNoticeTest {
 
         assertEquals(live, noticed(listOf(live, ringing)))
         assertEquals(ringing, noticed(listOf(held, ringing)))
+        // The page shows the number being dialed, so "Hang up" has to end the same call.
+        val dialing = ringing.copy(stage = Stage.CALLING)
+        assertEquals(dialing, noticed(listOf(live, dialing)))
         assertEquals(held, noticed(listOf(held, ringing.copy(stage = Stage.ENDED))))
         assertNull(noticed(emptyList()))
     }

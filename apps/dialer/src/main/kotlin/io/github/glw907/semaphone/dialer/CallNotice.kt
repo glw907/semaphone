@@ -9,18 +9,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import io.github.glw907.semaphone.dialer.state.OneCall
-import io.github.glw907.semaphone.dialer.state.Stage
+import io.github.glw907.semaphone.dialer.state.talkingIn
 
 /** The notice of a call. It tells Slauncher who the call is with, and leads back to the page. */
 internal class CallNotice(private val context: Context) {
     private val notices = context.getSystemService(NotificationManager::class.java)
     private val page = callPage(context)
-    private var shown: OneCall? = null
+    private var shown: Words? = null
 
     /** Shows the call that matters most, or nothing once they have all ended. */
     fun show(calls: List<OneCall>) {
-        // The notice looks the same at every stage of a call.
-        val call = noticed(calls)?.copy(stage = Stage.LIVE) ?: return clear()
+        val call = noticed(calls)?.let { Words(it.id, it.who, it.hidden) } ?: return clear()
         if (call == shown) return
         // The service opens the page, so this never rings or drops down.
         notices.createNotificationChannel(
@@ -35,7 +34,7 @@ internal class CallNotice(private val context: Context) {
         shown = null
     }
 
-    private fun build(call: OneCall): Notification {
+    private fun build(call: Words): Notification {
         val end = PendingIntent.getBroadcast(
             context,
             0,
@@ -54,6 +53,9 @@ internal class CallNotice(private val context: Context) {
             .build()
     }
 
+    /** All that the notice says of a call. It is posted again only when one of these changes. */
+    private data class Words(val id: Int, val who: String, val hidden: Boolean)
+
     companion object {
         /** An extra of the notice, true when the caller withheld their number. */
         const val HIDDEN_CALLER = "io.github.glw907.semaphone.dialer.HIDDEN_CALLER"
@@ -71,8 +73,8 @@ internal fun callPage(context: Context): PendingIntent = PendingIntent.getActivi
 )
 
 /**
- * The call a person is talking in, or else the newest that needs a page. One that Quiet silenced
- * only becomes a missed call, so nothing says that it is there.
+ * The call you're on, as the page has it, or else the newest that needs a page. One that Quiet
+ * silenced only becomes a missed call, so nothing says that it is there.
  */
 internal fun noticed(calls: List<OneCall>): OneCall? =
-    calls.find { it.stage == Stage.LIVE } ?: calls.lastOrNull(OneCall::needsPage)
+    talkingIn(calls) ?: calls.lastOrNull(OneCall::needsPage)
