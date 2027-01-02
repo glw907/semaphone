@@ -11,7 +11,9 @@ import android.telecom.TelecomManager
 import android.util.Log
 import io.github.glw907.semaphone.dialer.state.CurrentCalls
 import io.github.glw907.semaphone.dialer.state.OneCall
+import io.github.glw907.semaphone.dialer.state.Shown
 import io.github.glw907.semaphone.dialer.state.TelecomCalls
+import io.github.glw907.semaphone.dialer.state.shown
 import java.io.File
 
 /**
@@ -72,32 +74,34 @@ open class CallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         safety.callComing()
-        CurrentCalls.connect(calls, watchdog::pageShown)
         calls.add(call)
+        // The page looks only after this, so it never finds the calls without this one.
+        CurrentCalls.connect(calls.calls, watchdog::pageShown)
     }
 
     override fun onCallRemoved(call: Call) = calls.remove(call)
 
     // Another app asked for the page of the call, by `TelecomManager.showInCallScreen`.
     override fun onBringToForeground(showDialpad: Boolean) {
-        if (calls.all.value.isNotEmpty()) openPage()
+        if (shown(calls.calls.all.value) != Shown.Nothing) openPage()
     }
 
     override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
-        calls.sound.endpoint.value = callEndpoint
+        calls.sound.chosen(callEndpoint)
     }
 
     override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
-        calls.sound.endpoints.value = availableEndpoints
+        calls.sound.available(availableEndpoints)
     }
 
     override fun onMuteStateChanged(isMuted: Boolean) {
-        calls.sound.muted.value = isMuted
+        calls.sound.muted(isMuted)
     }
 
     override fun onUnbind(intent: Intent): Boolean {
         // What failed in the start would fail here again.
         if (!started) return false
+        calls.release()
         CurrentCalls.release()
         watchdog.stop()
         keeper.letGo()

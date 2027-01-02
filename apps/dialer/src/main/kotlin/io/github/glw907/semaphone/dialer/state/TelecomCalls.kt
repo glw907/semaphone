@@ -4,105 +4,93 @@ import android.net.Uri
 import android.os.Bundle
 import android.telecom.Call
 import android.telecom.InCallService
+import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
-import android.telecom.VideoProfile
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import android.telephony.PhoneNumberUtils
+import android.telephony.TelephonyManager
+import java.util.Locale
 
 /**
- * The calls that Telecom gives an [InCallService]. All of it runs on the main thread.
+ * Hands what Telecom tells an [InCallService] to a [Switchboard]. All of it runs on the main
+ * thread.
  *
- * @param onChange runs after each change, with what [all] now holds.
+ * @param onChange runs after each change, with the calls there are now.
  */
-internal class TelecomCalls(service: InCallService, private val onChange: (List<OneCall>) -> Unit) :
-    Calls {
-    val sound = TelecomSound(service)
-
-    private class Held(val id: Int, val silenced: Boolean)
-
-    private val held = LinkedHashMap<Call, Held>()
-    private var lastId = 0
-    private val state = MutableStateFlow(emptyList<OneCall>())
-    override val all: StateFlow<List<OneCall>> = state
+internal class TelecomCalls(private val service: InCallService, onChange: (List<OneCall>) -> Unit) {
+    /** The service leaves here what Telecom says of the sound. */
+    val sound = ReportedSound(TelecomSound(service))
+    private val board = Switchboard(sound, { arrival(service) }, ContactKinds(service), onChange)
+    val calls: Calls = board
+    private val known = LinkedHashMap<Call, TelecomCall>()
 
     private val changes = object : Call.Callback() {
-        override fun onStateChanged(call: Call, state: Int) = read()
+        override fun onStateChanged(call: Call, state: Int) = tell(call, board::changed)
 
-        override fun onDetailsChanged(call: Call, details: Call.Details) = read()
+        override fun onDetailsChanged(call: Call, details: Call.Details) =
+            tell(call, board::changed)
+
+        override fun onPostDialWait(call: Call, remainingPostDialSequence: String?) =
+            tell(call, board::waitsToDial)
+
+        override fun onRttRequest(call: Call, id: Int) = tell(call) { board.wantsToType(it, id) }
+
+        override fun onVideoCallChanged(call: Call, videoCall: InCallService.VideoCall?) =
+            tell(call) { it.watchVideo { board.wantsVideo(it) } }
     }
 
     fun add(call: Call) {
-        lastId++
-        held[call] = Held(lastId, isSilenced(call.details.extras))
+        val ours = TelecomCall(call, countryNow(service))
+        known[call] = ours
         call.registerCallback(changes)
-        read()
+        ours.watchVideo { board.wantsVideo(ours) }
+        board.add(ours)
     }
 
     fun remove(call: Call) {
         call.unregisterCallback(changes)
-        held.remove(call)
-        read()
+        known.remove(call)?.let(board::remove)
     }
 
-    override fun answer(id: Int) {
-        find(id)?.answer(VideoProfile.STATE_AUDIO_ONLY)
+    /** Telecom let the service go, and may not have taken back its calls first. */
+    fun release() {
+        known.keys.forEach { it.unregisterCallback(changes) }
+        known.clear()
+        board.release()
     }
 
-    override fun end(id: Int) {
-        val call = find(id) ?: return
-        if (stageOf(call.details.state) == Stage.RINGING) {
-            call.reject(Call.REJECT_REASON_DECLINED)
-        } else {
-            call.disconnect()
-        }
+    private fun tell(call: Call, what: (TelecomCall) -> Unit) {
+        known[call]?.let(what)
     }
+}
 
-    private fun find(id: Int) = held.entries.find { it.value.id == id }?.key
-
-    private fun read() {
-        val now = held.map { (call, its) -> call.details.toOneCall(its.id, its.silenced) }
-        if (now == state.value) return
-        state.value = now
-        onChange(now)
-    }
+/** The country that a number without a country code belongs to. */
+private fun countryNow(service: InCallService): String {
+    val phone = service.getSystemService(TelephonyManager::class.java)
+    return phone.networkCountryIso.ifBlank { phone.simCountryIso }.uppercase(Locale.ROOT)
 }
 
 /** Only a true mark is Quiet's. Telecom sends it with the first report of a call. */
 internal fun isSilenced(extras: Bundle?) =
     extras?.getBoolean(Call.EXTRA_IS_SUPPRESSED_BY_DO_NOT_DISTURB, false) == true
 
-private fun Call.Details.toOneCall(id: Int, silenced: Boolean) = OneCall(
-    id,
-    who(contactDisplayName, handlePresentation, handle),
-    stageOf(state),
-    silenced,
-    hidden = handlePresentation == TelecomManager.PRESENTATION_RESTRICTED
-)
+/** The number that [handle] holds, when the network lets it be shown. */
+internal fun numberOf(presentation: Int, handle: Uri?): String? = handle
+    ?.takeIf { presentation == TelecomManager.PRESENTATION_ALLOWED }
+    ?.schemeSpecificPart
+    ?.ifBlank { null }
 
-/** The saved name, or the number when the network lets it be shown, or a word for neither. */
-internal fun who(contact: String?, presentation: Int, handle: Uri?): String {
-    val number = handle?.schemeSpecificPart
-        ?.takeIf { presentation == TelecomManager.PRESENTATION_ALLOWED }
-    return listOf(contact, number).firstOrNull { !it.isNullOrBlank() } ?: when (presentation) {
-        TelecomManager.PRESENTATION_RESTRICTED -> "Hidden number"
-        TelecomManager.PRESENTATION_PAYPHONE -> "Payphone"
-        else -> "Unknown number"
-    }
+/** The number as people write it, or as it came when it is no ordinary number. */
+internal fun written(number: String, country: String): String {
+    // LineageOS leaves the +1 on a number from here, and nobody writes it. +1 is many countries.
+    val short = number.removePrefix("+1")
+    val isNear = PhoneNumberUtils.formatNumberToE164(short, country) == number
+    return PhoneNumberUtils.formatNumber(if (isNear) short else number, country) ?: number
 }
 
-/** A state that Telecom adds later counts as a live call, so that the page can still end it. */
-internal fun stageOf(state: Int): Stage = when (state) {
-    Call.STATE_RINGING, Call.STATE_SIMULATED_RINGING -> Stage.RINGING
-
-    Call.STATE_NEW,
-    Call.STATE_CONNECTING,
-    Call.STATE_SELECT_PHONE_ACCOUNT,
-    Call.STATE_DIALING,
-    Call.STATE_PULLING_CALL -> Stage.CALLING
-
-    Call.STATE_HOLDING -> Stage.HELD
-
-    Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> Stage.ENDED
-
-    else -> Stage.LIVE
+/** What stands in for a name when there is neither a name nor a number. */
+internal fun wordFor(presentation: Int, handle: Uri?) = when {
+    handle?.scheme == PhoneAccount.SCHEME_VOICEMAIL -> "Voicemail"
+    presentation == TelecomManager.PRESENTATION_RESTRICTED -> "Hidden number"
+    presentation == TelecomManager.PRESENTATION_PAYPHONE -> "Payphone"
+    else -> "Unknown number"
 }

@@ -44,7 +44,8 @@ private fun wordsFor(call: OneCall) = when (call.stage) {
     Stage.CALLING -> "Calling"
     Stage.LIVE -> "In a call"
     Stage.HELD -> "On hold"
-    Stage.ENDED -> "Call ended"
+    Stage.ENDING -> "Ending"
+    Stage.ENDED -> call.failure ?: "Call ended"
 }
 
 private val Ringing = OneCall(2, "Anna Beck", Stage.RINGING)

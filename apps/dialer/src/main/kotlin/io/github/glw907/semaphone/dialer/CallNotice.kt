@@ -19,8 +19,10 @@ internal class CallNotice(private val context: Context) {
 
     /** Shows the call that matters most, or nothing once they have all ended. */
     fun show(calls: List<OneCall>) {
-        // The notice looks the same at every stage of a call.
-        val call = noticed(calls)?.copy(stage = Stage.LIVE) ?: return clear()
+        // The notice looks the same at every stage of a call, so only these make it a new one.
+        val call = noticed(calls)
+            ?.let { OneCall(it.id, it.who, Stage.LIVE, hidden = it.hidden) }
+            ?: return clear()
         if (call == shown) return
         // The service opens the page, so this never rings or drops down.
         notices.createNotificationChannel(

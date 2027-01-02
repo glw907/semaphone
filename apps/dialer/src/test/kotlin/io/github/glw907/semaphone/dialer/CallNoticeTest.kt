@@ -89,6 +89,7 @@ class CallNoticeTest {
         notices.cancelAll()
 
         notice.show(listOf(ringing.copy(stage = Stage.LIVE)))
+        notice.show(listOf(ringing.copy(kind = "Mobile", since = 1, mayBeBlack = true)))
         assertEquals(0, notices.activeNotifications.size)
 
         notice.show(listOf(ringing.copy(who = "Anna Beck")))

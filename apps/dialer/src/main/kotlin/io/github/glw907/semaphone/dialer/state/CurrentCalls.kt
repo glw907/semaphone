@@ -11,7 +11,7 @@ internal object CurrentCalls {
     private val current = MutableStateFlow<Calls?>(null)
     private var onPageShown = {}
 
-    /** The page closes when this turns null. */
+    /** The page closes when this turns null, or has nothing to show. */
     val calls: StateFlow<Calls?> = current
 
     fun connect(calls: Calls, onPageShown: () -> Unit) {
@@ -19,10 +19,10 @@ internal object CurrentCalls {
         current.value = calls
     }
 
-    /** Telecom has let the service go. */
+    /** Telecom has let the service go. The page of a call that failed stays until it is read. */
     fun release() {
         onPageShown = {}
-        current.value = null
+        current.value = current.value?.takeIf { shown(it.all.value) is Shown.Failed }
     }
 
     /** The page calls it each time it comes to the front. */

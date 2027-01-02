@@ -7,6 +7,8 @@ import io.github.glw907.semaphone.dialer.during.EarSensor
 import io.github.glw907.semaphone.dialer.ringing.RingingPages
 import io.github.glw907.semaphone.dialer.state.Calls
 import io.github.glw907.semaphone.dialer.state.OneCall
+import io.github.glw907.semaphone.dialer.state.Shown
+import io.github.glw907.semaphone.dialer.state.shown
 
 /**
  * A ringing call takes the whole page, over one that is going on.
@@ -19,7 +21,7 @@ internal fun CallPages(now: List<OneCall>, calls: Calls, onLeave: () -> Unit) {
     EarSensor(now, calls)
     // The pages of a call keep their place while a second one rings.
     val places = rememberSaveableStateHolder()
-    if (now.any(OneCall::isRinging)) {
+    if (shown(now) is Shown.Ringing) {
         RingingPages(now, calls)
     } else {
         places.SaveableStateProvider("during") { DuringPages(now, calls, onLeave) }
