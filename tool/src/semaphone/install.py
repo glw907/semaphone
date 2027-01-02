@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 from semaphone import SemaphoneError, config
-from semaphone.adb import Adb, one_line
+from semaphone.adb import Adb, AdbError, one_line
 from semaphone.config import Phone
 
 SLAUNCHER = "io.github.glw907.semaphone.slauncher"
@@ -218,6 +218,10 @@ def lineage_phone_fault(adb: Adb) -> str | None:
     return None
 
 
+def role_holders(adb: Adb, role: str) -> list[str]:
+    return adb.shell("cmd", "role", "get-role-holders", "--user", "0", role).split()
+
+
 def installed_versions(adb: Adb) -> dict[str, int]:
     """Read the version code of every app on the phone, by package."""
     printed = adb.shell("cmd", "package", "list", "packages", "--show-versioncode")
@@ -341,7 +345,7 @@ def _install_our_phone(
 
     adb.run("install", "-r", str(apk), timeout=None)
     # The role itself grants most of what the app asks for.
-    adb.shell("cmd", "role", "add-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
+    _give_role(adb)
     grant_missing(adb, OUR_PHONE)
     if line:
         adb.shell("settings", "put", "secure", CALL_LINE_KEY, line)
@@ -351,13 +355,45 @@ def _install_our_phone(
     print(f"ok: our Phone app version {version} is installed and has the phone role")
 
 
+def _give_role(adb: Adb) -> None:
+    adb.shell("cmd", "role", "add-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
+
+
+def _return_role(adb: Adb) -> None:
+    """Return the phone role to LineageOS's Phone app, or keep ours when that one can't take it.
+
+    LineageOS takes the role from ours first, then offers it to its own app. With that app missing,
+    the command succeeds and nobody has the role. With it off, the command fails and nobody has it
+    (RoleControllerServiceImpl.java:304-335, 446-455).
+    """
+    refused = None
+    try:
+        adb.shell("cmd", "role", "remove-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
+    except AdbError as error:
+        refused = error
+    holders = role_holders(adb, PHONE_ROLE)
+    if holders == [LINEAGE_PHONE]:
+        return
+    if not holders:
+        try:
+            _give_role(adb)
+        except AdbError as error:
+            raise InstallError(
+                f"the phone has no Phone app, and can't show a call: {error}"
+            ) from None
+        fault = lineage_phone_fault(adb) or "LineageOS's Phone app didn't take the phone role"
+        raise InstallError(f"{fault}, so our Phone app has the role again")
+    raise refused or InstallError(
+        "LineageOS's Phone app didn't get the phone role: another app has it"
+    )
+
+
 def back(args: argparse.Namespace) -> int:
     phone = config.load(args.config, args.phone)
     adb = Adb(phone.serial)
     # Before all that could fail, because a phone that can't take a call matters most.
     if phone.our_phone:
-        # LineageOS gives the role to its own Phone app when nobody holds it (roles.xml).
-        adb.shell("cmd", "role", "remove-role-holder", "--user", "0", PHONE_ROLE, OUR_PHONE)
+        _return_role(adb)
         print("ok: LineageOS's Phone app has the phone role, and ours is still installed")
     adb.shell("cmd", "package", "set-home-activity", LINEAGE_LAUNCHER)
     # The phone was dark before Slauncher was installed.

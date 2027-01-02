@@ -163,8 +163,7 @@ def calls_ring(phone: Phone, adb: Adb) -> str | None:
 
 
 def _holds(adb: Adb, package: str, role: str) -> bool:
-    holders = adb.shell("cmd", "role", "get-role-holders", "--user", "0", role)
-    return holders.strip() == package
+    return install.role_holders(adb, role) == [package]
 
 
 def slauncher_is_home(phone: Phone, adb: Adb) -> str | None:

@@ -241,11 +241,11 @@ def test_lineages_phone_is_hidden_once(setup: Path):
 def test_back_returns_the_role_first_and_undoes_the_rest(
     stand_in: Phones, setup: Path, answers: Any
 ):
-    phone = stand_in(answers())
+    phone = stand_in(answers({HOLDERS: f"{LINEAGES}\n"}))
     assert phone.run("back", "example") == 0
     lines = sent(phone)
-    assert lines[0] == TAKE_BACK
-    assert lines[1].startswith("cmd package set-home-activity com.android.launcher3/")
+    assert lines[:2] == [TAKE_BACK, HOLDERS]
+    assert lines[2].startswith("cmd package set-home-activity com.android.launcher3/")
     assert "settings delete secure semaphone_call_line" in lines
     edit(setup, "our_phone = true\n", "")
     assert install.layout(config.load(setup, "example")) == LINEAGES_LAYOUT
@@ -258,9 +258,66 @@ def test_back_returns_the_role_when_the_rest_of_the_setup_file_is_wrong(
 ):
     edit(setup, 'first_screen = ["Phone", "Camera"]', "first_screen = []")
     edit(setup, "call_line = 2", "call_line = 3")
-    phone = stand_in(answers())
+    phone = stand_in(answers({HOLDERS: f"{LINEAGES}\n"}))
     assert phone.run("back", "example") == 2
     assert sent(phone)[0] == TAKE_BACK
+
+
+@pytest.mark.parametrize(
+    ("changed", "fails", "reason"),
+    [
+        (TROUBLES[0][0], None, "isn't on the phone"),
+        (TROUBLES[1][0], TAKE_BACK, "is turned off"),
+        ({}, None, "didn't take the phone role"),
+    ],
+)
+def test_back_keeps_our_phone_when_lineages_cant_take_the_role(
+    stand_in: Phones,
+    answers: Any,
+    capsys: pytest.CaptureFixture[str],
+    changed: dict[str, str],
+    fails: str | None,
+    reason: str,
+):
+    phone = stand_in(answers(changed | {HOLDERS: "\n"}, fails))
+    assert phone.run("back", "example") == 2
+    lines = sent(phone)
+    assert lines[:3] == [TAKE_BACK, HOLDERS, GIVE]
+    assert set(lines[3:]) <= set(READS)
+    shown = capsys.readouterr()
+    assert reason in shown.err
+    assert "has the role again" in shown.err
+    assert "ok:" not in shown.out
+
+
+def test_back_says_when_no_app_can_take_a_call(
+    stand_in: Phones, answers: Any, capsys: pytest.CaptureFixture[str]
+):
+    phone = stand_in(answers({HOLDERS: "\n"}, GIVE))
+    assert phone.run("back", "example") == 2
+    assert sent(phone) == [TAKE_BACK, HOLDERS, GIVE]
+    assert "the phone has no Phone app" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("holder", "fails", "reason"),
+    [
+        ("com.example.other", None, "another app has it"),
+        (OURS, TAKE_BACK, "failed with exit 255"),
+    ],
+)
+def test_back_stops_when_someone_else_still_has_the_role(
+    stand_in: Phones,
+    answers: Any,
+    capsys: pytest.CaptureFixture[str],
+    holder: str,
+    fails: str | None,
+    reason: str,
+):
+    phone = stand_in(answers({HOLDERS: f"{holder}\n"}, fails))
+    assert phone.run("back", "example") == 2
+    assert sent(phone) == [TAKE_BACK, HOLDERS]
+    assert reason in capsys.readouterr().err
 
 
 HAS_ALL = {

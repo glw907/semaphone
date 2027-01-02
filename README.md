@@ -59,7 +59,10 @@ call_line = 2
 
 To return to LineageOS's Phone app, run `back` while `our_phone = true` is still there, then delete that line. `back`
 leaves the phone role alone on a phone without it. It also brings back LineageOS's launcher, so run `install` again, with
-no `--phone-app`, to keep Slauncher.
+no `--phone-app`, to keep Slauncher. If LineageOS's Phone app can't take the role, `back` gives it to ours again, changes
+nothing else, and says why.
+
+Run neither `install` nor `back` during a call, because each one stops our Phone app.
 
 ## Test the apps
 
