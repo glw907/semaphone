@@ -1,11 +1,26 @@
 ---
 name: semaphone-build
-description: Holds how Semaphone's code is checked, tried on a phone, signed, and committed. Use when building or reviewing a task from a spec in this repo, running a sitting with a phone on the cable, making the release key or signing a release build, or writing a commit, pull request, or issue comment here. For setting up a phone, use provisioning-a-phone.
+description: Holds how Semaphone's code is checked, tried on a phone, signed, and committed. Use when writing a spec for this repo, building or reviewing a task from one, running a sitting with a phone on the cable, making the release key or signing a release build, or writing a commit, pull request, or issue comment here. For setting up a phone, use provisioning-a-phone.
 ---
 
 # Building Semaphone
 
 `building-from-specs` holds the general flow. This skill holds what is particular to this repo.
+
+## Writing a spec here
+
+`building-from-specs` says what a spec carries. Most of what a Semaphone spec rests on is how LineageOS behaves, so read
+its source, by `reading-lineageos`, at each of these points:
+
+1. **Before the approaches go to Geoff.** Find out whether LineageOS already does the thing, and whether it allows each
+   approach. Drop an approach that the source rules out, and say why.
+2. **For each label and assumption about LineageOS.** Follow it to the code that acts. The research file gives the repo,
+   commit, file, and line, and says "read, not run".
+3. **For when it goes wrong.** Read what LineageOS does when our part crashes, hangs, or refuses. The Phone spec's
+   `PageKeeper` came from that read, after the spec had been approved without it.
+4. **Before the sittings table.** "Sittings" below says what may go in it.
+
+A brief for a spec writer or a fresh reader names `~/.cache/lineage-source` and asks for the same.
 
 ## The gate
 
@@ -37,6 +52,8 @@ A task session has `CLAUDE_TASK_SESSION=1` in its environment. It has no phone, 
 - Test against stand-ins and made-up data. Made-up phone numbers use 555.
 - Don't read the private store, `~/Backups/semaphone/`. The gate's scan is the one exception, and it never prints a
   term it finds.
+- Read LineageOS's source, by `reading-lineageos`, whenever the code you write depends on what LineageOS does, and when
+  a call to it doesn't do what you expected. Don't guess, and don't leave the question for a sitting.
 - A done item that needs a phone belongs to a sitting. List it unmet, never as passed.
 
 ## Sittings
@@ -44,12 +61,17 @@ A task session has `CLAUDE_TASK_SESSION=1` in its environment. It has no phone, 
 A sitting is Geoff at the laptop with a phone on the cable, in the session Geoff talks to. Every step that touches a
 phone, a key, or an account happens in one. The spec's sittings table gives each one's steps, its test, and its way back.
 
+A sitting costs Geoff's time, so it asks only what the source can't answer: the carrier, the sensors, the hardware, how a
+page looks and feels, and whether our own code works there. Before a question goes into a spec's sittings table, and again
+before the sitting, look for its answer by `reading-lineageos`. A short test of something built on what was read can stay.
+
 1. Check that everything in the sitting's "Merged first" column has merged, and that the gate passes on `main`.
 2. Take the phone's serial from its `[phone.ID]` table in `phones.toml`, in the private store. Pass `-s "$SERIAL"` to
    every `adb` command.
 3. Say what a step will change and how it is undone, then ask before running it. One yes covers one step.
 4. Never wipe a phone unless the sitting's spec says so and Geoff approves that wipe by serial and owner.
-5. Run the row's "It worked when" check before the next step. On a failure, use the way back first, then find the cause.
+5. Run the row's "It worked when" check before the next step. On a failure, use the way back first, then find
+   the cause in the phone's log and LineageOS's source before trying anything else on the phone.
 6. Write results that name a person, an app of theirs, or a serial in the private store, never in this repo.
 
 A fix found in a sitting is a direct change to `main` that passes the gate. A milestone closes when its sitting's check
