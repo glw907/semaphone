@@ -43,6 +43,29 @@ class MadeUpPeopleTest {
     }
 
     @Test
+    fun aSaveAboutSomebodyWhoIsGoneChangesNobodyElse() = runTest {
+        val people = readPeople()
+        assertEquals(SaveResult.Done, people.delete(4))
+        val left = people.all.first()
+        assertEquals(SaveResult.Failed, people.clearHistory(4))
+        assertEquals(SaveResult.Done, people.clearHistory(4))
+        assertEquals(SaveResult.Done, people.delete(4))
+        assertEquals(left, people.all.first())
+    }
+
+    @Test
+    fun savesTakeEffectInTheOrderTheyWereAskedFor() = runTest {
+        val people = readPeople()
+        // These two use up the save that fails, so that both of the next ones work.
+        people.setRingsInQuiet(4, true)
+        people.clearHistory(4)
+        launch { people.setRingsInQuiet(4, true) }
+        launch { people.setRingsInQuiet(4, false) }
+        advanceUntilIdle()
+        assertEquals(false, people.person(4)?.ringsInQuiet)
+    }
+
+    @Test
     fun aSaveOutlivesThePageThatAskedForIt() = runTest {
         val people = readPeople()
         val page = launch { people.setRingsInQuiet(4, true) }

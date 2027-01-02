@@ -3,8 +3,8 @@ package io.github.glw907.semaphone.example
 import kotlinx.coroutines.flow.Flow
 
 /**
- * @property id never changes while the person is there, because page keys save it and the pages
- *   compare it.
+ * @property id never changes while the person is there, and never comes to mean somebody else,
+ *   because page keys save it and the pages compare it.
  */
 internal data class Person(
     val id: Int,
@@ -38,8 +38,9 @@ internal interface People {
     // person must not lose needs its failure kept here, for the next page to show.
     //
     // Each puts its change in the value that [all] shares before it returns Done. A page that read
-    // the phone again instead would show the old value until that read ended. Saves take effect in
-    // the order they were asked for. Deleting somebody who is already gone is Done.
+    // the phone again instead would show the old value until that read ended. A read that began
+    // before the save must not put the old value back. Saves take effect in the order they were
+    // asked for. A save about somebody who is already gone is Done, and it changes nobody else.
     //
     // Each also has to return, even when the phone never answers, because a question can't be left
     // until it does. An error that can be expected is returned as a failure. A save that was given

@@ -12,11 +12,12 @@ internal data object Contacts : NavKey
 // A key carries the name too, so that a page has its title before anything is read. The person page
 // then shows the name it read, and a question asks about the name that page showed.
 //
-// LineageOS saves the keys and can give them back days later, so an id in one has to last. Neither
-// of a real contact's ids does: its row number can change, and so can its `LOOKUP_KEY`, as when the
-// contact is renamed. An app for those finds the person with `ContactsContract.Contacts`'s
-// `lookupContact`. It also changes the two places that compare ids, which are [PersonViewModel] and
-// `onFinish` below.
+// LineageOS saves the keys and can give them back days later, so an id in one has to last, and must
+// never come to mean somebody else. Neither id of a real contact is that safe. Its row number and
+// its `LOOKUP_KEY` can both change. Once the contact is gone, LineageOS's search by that key can
+// find another contact with the same name, and a question would then delete the wrong person. The
+// spec of an app for real contacts has to settle how it knows a person again. Besides these keys,
+// [PersonViewModel] and `onFinish` below compare ids.
 
 @Serializable
 internal data class OnePerson(val id: Int, val name: String) : NavKey
