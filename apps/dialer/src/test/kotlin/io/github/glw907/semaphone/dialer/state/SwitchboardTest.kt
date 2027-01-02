@@ -215,6 +215,17 @@ class SwitchboardTest {
     }
 
     @Test
+    fun callingAFailedNumberAgainStillDialsItsExtension() {
+        exchange.kinds["+19075550142"] = "Work"
+        val call = exchange.add(dialed().copy(number = "+19075550142;42"))
+        // Telephony keeps the extension to itself once it has placed the call.
+        exchange.now(call, call.report.copy(number = "+19075550142"))
+        exchange.ends(call, refused)
+        assertEquals("+19075550142;42", exchange.newest().number)
+        assertEquals("Work", exchange.newest().kind)
+    }
+
+    @Test
     fun aFailedCallCanBeLetGoOfBeforeTelecomForgetsIt() {
         val call = exchange.add(dialed())
         exchange.now(call, call.report.copy(state = Call.STATE_DISCONNECTED, cause = refused))

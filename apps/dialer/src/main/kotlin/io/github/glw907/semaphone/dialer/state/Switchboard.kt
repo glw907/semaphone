@@ -34,6 +34,8 @@ internal class Switchboard(
         val locked: Boolean,
         var mayBeBlack: Boolean
     ) {
+        /** The whole number that was dialed. Telephony soon reports it without its extension. */
+        var dialed: String? = null
         var kind: String? = null
         var kindOf: String? = null
         var stage = stageOf(call.report.state)
@@ -143,8 +145,8 @@ internal class Switchboard(
     }
 
     /**
-     * Telecom asks for a line only when the one in the setup file is gone. The first is the
-     * fallback, and with none at all the call would wait for ever.
+     * Telecom asks when it finds more than one line for a call. The first is the fallback, and with
+     * none at all the call would wait for ever.
      */
     private fun chooseLine(line: Line) {
         val report = line.call.report
@@ -157,6 +159,7 @@ internal class Switchboard(
     private fun oneCall(line: Line): OneCall {
         val report = line.call.report
         val stage = stageOf(report.state)
+        if (!report.incoming && line.dialed == null) line.dialed = report.number
         findKind(line, report)
         return OneCall(
             id = line.id,
@@ -165,7 +168,7 @@ internal class Switchboard(
             known = report.known,
             silenced = line.silenced,
             hidden = report.hidden,
-            number = report.number,
+            number = line.dialed ?: report.number,
             kind = line.kind,
             since = report.since.takeIf { it > 0 },
             locked = line.locked,
