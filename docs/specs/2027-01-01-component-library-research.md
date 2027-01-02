@@ -79,9 +79,11 @@ Read in Google's pages on 2027-01-01:
   documented way to do this without Material.
 - [Now in Android](https://github.com/android/nowinandroid) is Google's sample. Its `core/designsystem` module, its
   catalog app, and its `lint` module match parts 1, 2, and 5.
-- The [component API guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md)
-  and the [Compose API guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-api-guidelines.md)
-  say how a part's parameters are named and ordered.
+- The [component API
+  guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md)
+  and the [Compose API
+  guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-api-guidelines.md) say how a
+  part's parameters are named and ordered.
 - The [architecture recommendations](https://developer.android.com/topic/architecture/recommendations) cover the
   example app.
 - Compose's Styles API is marked `@Experimental`. Don't build on it.
@@ -162,8 +164,8 @@ output is quoted as printed. The reader of the design ran nothing, so this secti
 Probe 16 used three pieces, each from Compose's documented API, and `lists` starts from them:
 
 - `rememberSnapFlingBehavior(state, SnapPosition.Start)` settles an entry's top at the list's top.
-- `drawWithContent` clips the list, from the top of the first entry whose top is in view to the foot of the last whole one,
-  both read from `state.layoutInfo`.
+- `drawWithContent` clips the list, from the top of the first entry whose top is in view to the foot of the last whole
+  one, both read from `state.layoutInfo`.
 - The end needs room after the last entry, or the list stops there with a half entry at its top. The room is a
   `derivedStateOf`. It is 0 until the last entry is laid out, and then it is the list's height less the height of the
   most last entries that fit whole. It is the bottom `contentPadding`.
@@ -224,8 +226,8 @@ files, and plain Kotlin such as the time picker's digits.
 - `Colors` carries the nine roles under the rules' names: `background`, `panel`, `mainText`, `secondText`, `faintText`,
   `arrow`, `line`, `wisteria`, and `ochre`. `thinLine` stays as a second name for the arrow color until `close`, so
   today's pictures don't change.
-- `Page(modifier, dark, larger, cameraHole, keyboard, content)`. `larger` defaults to the phone's text size being above 1,
-  read before the scale is pinned to 1. `cameraHole` defaults to the display's cutout, and a picture passes 205.5 by
+- `Page(modifier, dark, larger, cameraHole, keyboard, content)`. `larger` defaults to the phone's text size being above
+  1, read before the scale is pinned to 1. `cameraHole` defaults to the display's cutout, and a picture passes 205.5 by
   29.5 dp. `keyboard` defaults to the height Android reports for the keyboard (`WindowInsets.ime`), and a picture passes
   a fixed height, so a typing page is drawn with the keyboard's room left empty. No code reads that height today.
 - `LocalSizes` carries one set of sizes, Normal or Larger, from the table in the rules' "Larger text".
@@ -362,9 +364,9 @@ and later, marked as a preview) gives this, and none of it was run:
   `on_keyboard_container_pressed`.
 
 The page doesn't say how a theme is packed (the source, read earlier, showed a ZIP file), which key colors which piece,
-what `auto_borders` does, or whether a theme follows light and dark. So no task writes theme files. FUTO's built-in dynamic theme takes the phone's colors and follows light and dark, and a
-theme file doesn't follow them. Sitting 10 tries the built-in one over our theme. If that looks wrong, two files by this
-rule are the next step:
+what `auto_borders` does, or whether a theme follows light and dark. So no task writes theme files. FUTO's built-in
+dynamic theme takes the phone's colors and follows light and dark, and a theme file doesn't follow them. Sitting 10
+tries the built-in one over our theme. If that looks wrong, two files by this rule are the next step:
 
 - A key named for a background, a surface, or a container gets Background.
 - A key that starts `on_` gets Main text. `on_surface_variant` and `outline` get Secondary.
@@ -372,6 +374,72 @@ rule are the next step:
   that `Colors.kt` gives, as `#rrggbbaa`.
 - `primary`, `secondary`, and `tertiary` get Wisteria, and `error` gets Ochre.
 - `auto_borders = false`, and the font is `zen_kaku.ttf`, which the sitting packs from `apps/design/src/main/res/font/`.
+
+FUTO's source, read 2027-01-01, settles light and dark: a custom theme holds one set of colors, and only the built-in
+themes load again when the phone changes. Its keys draw with `Typeface.DEFAULT`, so they take the phone's default
+typeface, which "The typefaces" makes ours.
+
+## The typefaces
+
+Geoff, 2027-01-01, on Zen Kaku: "I do like Zen Kaku. Is there any font with similiar character that would work as a
+system-wide option?" Of 42 open typefaces compared, none had its character. Asked whether to plan on an extended Zen
+Kaku for our pages and as the default typeface on every Semaphone, Geoff said "Yes". Geoff then asked for reviews of
+that choice by reviewers set against it, and named Source Sans 3 and Alegreya Sans, if they pair with the serif: "that's
+a must". Three reviews agreed on Zen Kaku with the repairs below. By eye, Nunito Sans pairs with the serif too, and
+Source Sans 3 and Alegreya Sans don't. Asked "Shall I go ahead with the repaired Zen Kaku, with Nunito Sans as the
+fallback?", Geoff said "Yes".
+
+Both originals come from `github.com/google/fonts`, under the SIL Open Font License 1.1, with no reserved name. The
+build downloads each from the commit here and stops when its SHA-256 differs:
+
+| File | Commit and folder | SHA-256 |
+| --- | --- | --- |
+| `ZenKakuGothicNew-Light.ttf` | `ba225958c40ae6268a256861d80355a84b26e535`, `ofl/zenkakugothicnew` | `ad4e9733f96397ed0c99c295d9b3b56e39a0e0bc02b0ac56ce3ade7793a1eef1` |
+| `ZenKakuGothicNew-Regular.ttf` | the same | `b840cd07a67d89cacca44249ae49aa99ee7640eb5ce623be8d8983d6aabac801` |
+| `ZenKakuGothicNew-Medium.ttf` | the same | `651a3f7280b7f36262601ee76d8388a8dc4372dcc67aff025a608939a562b525` |
+| `ZenKakuGothicNew-Bold.ttf` | the same | `0081cedabc4921982fcd061f845a005664ac7fb642af2dd34b4007bc63ccd235` |
+| `ZenKakuGothicNew-Black.ttf` | the same | `795819a979184981842994d8f4eb9e14ce443d687bd5e731d6ca67ded8f92261` |
+| `ShipporiMincho-Regular.ttf` | `d0b2d1307ad5d6b579d627a6e5abd25952484b96`, `ofl/shipporimincho` | `769b5269f0f9bc6534b352c0e6bd856a566e03ff788f107191c2d835863570b2` |
+
+`trial/fonts/sans.py` and `serif.py` are the prototypes. They ran on all six with fonttools 4.69.1, and their shapes are
+the design, seen in every weight. Their code is no model. They keep the Latin letters, the signs, and the sans's `●`,
+and drop the Japanese, the part-finished Cyrillic, the arrows, and the Roman numerals, which then come from LineageOS's
+fonts. Nothing uses the sans's Light, so five files ship. They come to 193 KB, and the three in the repo now are 13.4
+MB. Two builds gave the same bytes, and all six loaded and drew in FreeType and HarfBuzz.
+
+- The sans gains 109 letters and the serif 113. All are built from the font's letters and accents, or drawn at its
+  measured stroke widths.
+- Each digit of the sans is 503 thousandths wide, centered in that space. The original also moves some pairs of digits
+  together, so a table of zeros goes ahead of its spacing table. Shaped with HarfBuzz, the original's 100 pairs of
+  digits had 43 widths, and the built files' have one, 1,006. "AV" still closes up by 80.
+- The sans's l has a tail and its 1 a foot. In a study by Beier and Larson (2010), readers misread a tailed l less than
+  half as often.
+- In the sans, the signs `£ ¥ ¢ § ¶ + = × ÷ ± …` were 922 thousandths wide or more, and Roboto's are 525 to 669. They
+  are redrawn or trimmed to 469 to 786, and the degree sign to 289 to 301. The minus sign is added. Both hyphens of
+  Unicode, U+2010 and U+2011, use the plain hyphen, where the original's first is 1,000 wide and would show at every
+  line break.
+- The sans's line is 0.928 above and 0.244 below, as Roboto's is.
+- The sans loses its separate combining accents, so that an accented letter it lacks comes whole from Roboto.
+- The sans has no Greek. The serif keeps its digits and its line.
+
+`fonts_customization.xml` takes `<family customizationType="new-named-family" name="sans-serif">`, with a `<font
+weight="400" style="normal">` line for each weight. The weights, in this order, are 300 Regular, 400 Medium, 700 Black,
+500 Bold, and 900 Black. At Regular the l's stem is 61 thousandths and Roboto's is 91, and Medium's is 90. A request for
+600 is as near to 500 as to 700, and a reviewer read that the first listed wins. In `FontListParser.java` on
+`lineage-24.0`, such a family replaces the system's of the same name, names such as `sans-serif-medium` follow it, and
+the first system family, Roboto, stays in the list of fonts that supply missing letters. LineageOS slants upright
+letters by about 14 degrees where an app asks for an italic that a family lacks (`MinikinSkia.cpp`). None of this has
+been on a phone.
+
+A second family of one name throws `IllegalArgumentException` in `FontCustomizationParser.java`, and `SystemFonts.java`
+catches only `IOException` and `XmlPullParserException`. So a bad edit might stop the phone from starting. That is read
+in the source, not seen. The ways back are the removal zip and LineageOS's own build, both from recovery.
+
+LineageOS's screens keep the lighter weights they have now, like our pages.
+
+Known costs: lowercase letters are about 9 percent shorter than Roboto's, bold stands out less, and Greek and most
+Vietnamese come from Roboto. Web pages and apps that draw their own text probably stay in Roboto. If small print still
+looks small or pale in sitting 10, Nunito Sans replaces the sans everywhere, which is a change to this design.
 
 ## The theme
 
@@ -384,14 +452,14 @@ Read 2027-01-01 in `github.com/LineageOS`, branch `lineage-24.0`, and on the fir
   `targetName`, `android:priority="1"`, and `hasCode="false"`. Ours copies that, without its category.
 - `ThemeOverlayApplier`, `applyCurrentUserOverlays`, turns off any overlay in an `android.theme.customization` category
   that the setting doesn't name. So ours has no category.
-- Overlays that no config names all get the same priority, and a later one wins. They start turned off, so installing the
-  add-on changes no color until the theme is turned on. `isStatic` would put ours under the generated ones, so it has
-  none.
+- Overlays that no config names all get the same priority, and a later one wins. They start turned off, so installing
+  the add-on changes no color until the theme is turned on. `isStatic` would put ours under the generated ones, so it
+  has none.
 - `cmd overlay set-priority PACKAGE highest` moves an overlay to the end of the list. Whether it stays there after a
   restart or a change of light and dark is sitting 10's.
 - `cmd overlay fabricate` needs root, so the add-on is the only way in.
-- Phone, Messages, Contacts, Calendar, Clock, Calculator, Recorder, Gallery, Browser, Camera, and Music take their colors
-  from the phone. An app with fixed colors doesn't follow.
+- Phone, Messages, Contacts, Calendar, Clock, Calculator, Recorder, Gallery, Browser, Camera, and Music take their
+  colors from the phone. An app with fixed colors doesn't follow.
 
 On the laptop, a module with the manifest above, `enableKotlin = false`, `compileSdk`, `minSdk`, and `targetSdk` 37, and
 four colors in `src/main/res/values` passed `lintDebug` and `assembleRelease`. The file is 3 KB. Without
@@ -445,18 +513,18 @@ The first row that fits a name gives its color:
 | `control_highlight` | The press tint |
 | Everything left: `primary…`, `secondary…`, `tertiary…`, `surface_tint`, `control_activated`, `shade_active`, `brand_…`, `clock_…`, `theme_…`, `weather_temp`, the other `palette_key_color_…` | Wisteria |
 
-The panel color is a raised surface here, because LineageOS draws its tiles and dialogs as boxes that need an edge. In our
-apps it stays behind another person's message only. Text on each color, in light then dark: Background on Wisteria 5.4
-and 9.1, Background on Ochre 5.5 and 9.1, Main text on Panel 13.4 and 10.4, and Secondary on Panel 7.9 and 7.2.
+The panel color is a raised surface here, because LineageOS draws its tiles and dialogs as boxes that need an edge. In
+our apps it stays behind another person's message only. Text on each color, in light then dark: Background on Wisteria
+5.4 and 9.1, Background on Ochre 5.5 and 9.1, Main text on Panel 13.4 and 10.4, and Secondary on Panel 7.9 and 7.2.
 
 The design rules' two rows become:
 
-> | LineageOS's screens and other people's apps | Color, where they take it from the phone. The theme gives them ours, and every Semaphone has it. Their shapes and layout stay |
-> | FUTO Keyboard | Our colors, through the theme ([Keyboard](#keyboard)). Its typeface stays |
+> | LineageOS's screens and other people's apps | Color and typeface, where they take them from the phone. The theme and the add-on's fonts give them ours, and every Semaphone has both. Their shapes and layout stay |
+> | FUTO Keyboard | Our colors, through the theme, and our typeface, as the phone's default ([Keyboard](#keyboard)) |
 
-In the "Keyboard" section, the words that promise a theme file and our typeface go, and this takes their place: "It uses
-its built-in theme that follows light and dark, over our theme's colors, with borders off. Its typeface stays." The rest
-of the section is kept.
+In the "Keyboard" section, the words that promise a theme file go, and this takes their place: "It uses its built-in
+theme that follows light and dark, over our theme's colors, with borders off. Its letters are in the phone's default
+typeface, which is ours." The rest of the section is kept.
 
 ## Rows the rule files need
 
@@ -479,9 +547,10 @@ Report and Quiet.
 > working part is drawn in each of its states from made-up data, in light at normal size and in dark at Larger, with its
 > taps, Back, and spoken words tested. The gate refuses app code that goes around the parts, with no exemption left.
 > Slauncher, Quiet, and "Report a problem" are rebuilt from the parts on Navigation 3. The gate lints and builds every
-> app. `scripts/one-color.sh` shows one changed color changing every app's pictures. The add-on can't be built without the
-> theme. On the first phone, sittings 10 and 11 pass: the theme holds after a restart, the rebuilt apps and the catalog
-> are installed, and the keyboard's look (#27) and the fade between apps (#28) are accepted.
+> app. `scripts/one-color.sh` shows one changed color changing every app's pictures. The add-on can't be built without
+> the theme, and it makes our typeface the phone's default. On the first phone, sittings 10 and 11 pass: the theme holds
+> after a restart, the rebuilt apps and the catalog are installed, and the keyboard's look (#27) and the fade between
+> apps (#28) are accepted.
 
 `gate` closes #19 and #11 by moving them to the top of `BACKLOG-ARCHIVE.md`. #21 and #20 are kept as they are.
 
@@ -506,10 +575,10 @@ Each page here is outside input, read as data on 2027-01-01.
 
 ## Pictures and the denials log
 
-- The saved pictures: eight of the twelve groups hold at most 12, `frames` and `typing` 16, `keys` 18, `calls` 22, and `first` 22 (the drawing's seven first-screen
-  pages and four More pages), and the index and "Look" hold 2 each, so the catalog holds at most 194. Report
-  holds at most 12, Slauncher 30, and the example 12. That is 248 at most. Today's ten pictures take 780 KB, 78 KB each, so
-  248 take about 19 MB.
+- The saved pictures: eight of the twelve groups hold at most 12, `frames` and `typing` 16, `keys` 18, `calls` 22, and
+  `first` 22 (the drawing's seven first-screen pages and four More pages), and the index and "Look" hold 2 each, so the
+  catalog holds at most 194. Report holds at most 12, Slauncher 30, and the example 12. That is 248 at most. Today's ten
+  pictures take 780 KB, 78 KB each, so 248 take about 19 MB.
 - `~/.local/state/claude-denials.jsonl` held 24 refusals from the last 30 days on 2027-01-01. Two were in this repo: a
   read of the private store on 2026-12-30, and on 2026-12-31 a command that took a guard off `PATH`. No task in the spec
   runs either.
@@ -544,7 +613,7 @@ design, ten each. So this spec plans its tasks at 30 to 85 minutes, probes each 
 as a table.
 
 The two earlier specs estimated 12 to 25 points of the weekly limit for 11 tasks and 15 to 33 for 13. At the same rate,
-23 tasks are 26 to 59 points of the limit for all models. Task sessions run on Opus and Sonnet, so they use none of
+25 tasks are 28 to 64 points of the limit for all models. Task sessions run on Opus and Sonnet, so they use none of
 Fable's. On 2027-01-01 the week stood at 82 percent for all models and 31 percent for Fable, and it reset that night.
 
 ## Proposed records
@@ -707,19 +776,23 @@ without a record.
 - The exemption files are gone when the chain ends.
 - Parts sit in a package for each group. Moving one is a rename.
 - FUTO Keyboard uses its built-in theme over ours. A setting changes it back.
+- Our typeface is the phone's default. One entry in the font file makes it so, and the next add-on can leave it out.
+- We build our fonts from the published ones. The originals can go back in under the same file names.
 - The catalog's "Look" page changes nothing outside the catalog.
 
 ## Not verified
 
-- Back from Quiet when it was opened from the panel's switch, and a second tap there reaching `onNewIntent`. On the first
-  phone (2027-01-01), a page with a separate `taskAffinity`, opened by `am start` over the calculator, went back to the
-  calculator, with the same app's main page running behind it.
+- Back from Quiet when it was opened from the panel's switch, and a second tap there reaching `onNewIntent`. On the
+  first phone (2027-01-01), a page with a separate `taskAffinity`, opened by `am start` over the calculator, went back
+  to the calculator, with the same app's main page running behind it.
 - The fade between two tasks and between apps, with the plain opening color (#28), and the preview of Back. Robolectric
   draws neither.
 - How the tint's delay and More's swipe feel, and the other items in "The last round of design refinement".
-- Whether the theme stays above LineageOS's generated colors after a restart and after a change of light and dark, and how
-  it looks in the panel and in Settings.
-- Whether FUTO Keyboard's built-in theme looks right on our colors (#27).
+- Whether the theme stays above LineageOS's generated colors after a restart and after a change of light and dark, and
+  how it looks in the panel and in Settings.
+- Whether FUTO Keyboard's built-in theme looks right on our colors, and whether its keys take our typeface (#27).
+- Our typeface as the phone's default: whether it takes, how small gray print reads, whether any everyday app cuts words
+  off, and whether web pages and weight 600 act as read.
 - How a cut-off entry looks as it fades when a list stops and starts.
 - A typing page's corner word sitting just above FUTO Keyboard on the phone. A test gives the keyboard's height as a
   value.

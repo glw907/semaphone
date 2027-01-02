@@ -11,10 +11,11 @@ clear library of UI components to reach for, and so that we're able to update/st
 tend to follow patterns that they see, our library should include examples that are exemplars of Google's Android coding
 standards." "We also need to make sure that animations and transitions are consistant." On 2027-01-01: "All apps
 (includign the ones we just built) should use Navigation 3." "And going forward, the theme should be part of a standard
-semaphone."
+semaphone." Asked whether our extended Zen Kaku should be the typeface of our pages and the default on every Semaphone:
+"Yes". Asked, after three reviews, whether to go ahead with repairs to it and Nunito Sans as the fallback: "Yes."
 
-The chain builds the seven things he agreed to, and the theme. It works in two halves with a phone sitting between them,
-so that what feels wrong is fixed before the second half copies it:
+The chain builds the seven things he agreed to, the theme, and the typefaces. It works in two halves with a phone
+sitting between them, so that what feels wrong is fixed before the second half copies it:
 
 1. A Kotlin part in `apps/design` for each row of "Components" in `docs/design-rules.md`, with every color, size, and
    time in one place, at both text sizes.
@@ -29,6 +30,8 @@ so that what feels wrong is fixed before the second half copies it:
 8. A theme that gives LineageOS's own screens, and the apps that take their colors from it, our colors in light and
    dark. Every Semaphone has it: the add-on can't be built or installed without it, setup turns it on, and `check
    --addon` fails when it is missing, off, or covered.
+9. Our builds of Zen Kaku and Shippori Mincho, with the accented letters they lack. Zen Kaku is also the phone's default
+   typeface, so the keyboard and other people's apps use it where they name none.
 
 The evidence is in `docs/specs/2027-01-01-component-library-research.md` (`research`). Where it and this text differ,
 this text wins. Its section "The parts" is the table every parts task builds from.
@@ -38,7 +41,7 @@ ringing page says, which belong to the Phone app's spec; real telephony, alarms,
 the camera's live picture and the calculator's arithmetic; the settings app's "Larger text" line; the Quiet view models'
 logic (#25, #24); a move to SDK 37.1; a published copy of the library; a laptop tool command for the catalog; the shapes
 and layout of LineageOS's screens, and apps with fixed colors; theme files written for FUTO Keyboard, unless sitting 10
-shows that it needs them.
+shows that it needs them; an italic.
 
 The work fails if:
 
@@ -70,7 +73,7 @@ changes the phone. No sitting wipes anything. Sittings 1 to 9 belong to the earl
 
 | Sitting | What happens | Merged first | It worked when | The way back | Geoff's part |
 | --- | --- | --- | --- | --- | --- |
-| 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More. In the catalog, each group there so far with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off. The report page with the keyboard open. Last, the catalog is uninstalled | The first half: every task before `keys` | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
+| 10 | First the add-on with the theme, by `semaphone-build`, "The add-on". If sitting 7 hasn't run, it runs here, whole. The theme is turned on by `provisioning-a-phone`, and looked at in the panel, Settings, Phone, and Messages. The phone is restarted, light and dark are changed by hand, and `check --addon` runs after each. Then Slauncher's release build is signed and installed, and the report app after it, by "Signing a release", "Install and the way back", and "The report app". The catalog's debug build goes on over the cable, and More lists it while it is there. In order: Quiet from the panel's switch with another app in front, then Back. Quiet from the first screen, then Back. "Morning starts" open, then the panel's switch again. Recent apps. A slow Back swipe on "Morning starts", for its preview. An app opened from the first screen and one from More. In the catalog, each group there so far with "Dark" and "Larger text" turned on its "Look" page, and by hand: a list stopping and starting, the tint, and the pull of More. The phone's text size set larger over the cable, with its old value printed first, then Slauncher and the report app looked at, then the value put back. FUTO Keyboard on its built-in theme that follows light and dark, borders off, and its letters in our typeface. In the apps used every day, small gray print, a £ price, a + phone number, a hyphenated line, and words cut off. A web page beside an app. The report page with the keyboard open. Last, the catalog is uninstalled | The first half: every task before `keys` | `check --addon` passes after the restart and after each change of light and dark. Back from Quiet shows the app that was in front when Quiet came from the panel, and the first screen when it came from there. The second tap on the switch shows Quiet. Recent apps lists neither Slauncher nor Quiet. An app opens with the 150 ms fade on its plain color. "Send" sits just above the keyboard. `check` passes. Geoff accepts the theme, the keyboard, the default typeface, and the things tried by hand, or names what is wrong | `back`, by "Install and the way back", or `install` with the build from before. The theme goes off with the one command beside the one that turned it on, and the removal zip takes it away. The default typeface goes back to Roboto with an add-on built without that one family. The report app's earlier build is installed again. The catalog is uninstalled. The text size goes back to its printed value. The keyboard goes back to the theme it had. A fix is a direct change to `main` | Plug the phone in, start recovery, give a yes for each step, try each thing by hand, and say what feels wrong |
 | 11 | The catalog's debug build goes on again. In each group of the second half, with "Dark" and "Larger text" turned on its "Look" page, by hand: the first second of a ringing page, Answer and Decline, the keypad's letters, the months, a conversation with the keyboard open, and the grid of pictures. Slauncher and the report app are signed and installed again. Last, the catalog is uninstalled | Every task | `check` passes, and Geoff accepts each group or names what is wrong | As sitting 10 | Plug the phone in, give a yes for each step, and try each thing by hand |
 
 Sitting 10 closes #27 and #28, and sitting 11 closes the milestone. `keys` is the first task of the second half. It may
@@ -117,6 +120,9 @@ them. If sitting 9 runs after the first half, it tries the rebuilt Quiet.
 | A list can't hide a half entry at its foot | `lists` stops with that item unmet, by `building-from-specs`, "In place of a question". Every later task waits | One try |
 | FUTO Keyboard's built-in theme looks wrong on our colors | Sitting 10 leaves it as it was, and #27 stays open with what was seen. Theme files are then the next step, by `research`, "The keyboard's theme" | 1 try |
 | LineageOS puts its generated colors back over ours, after a restart or a change of light and dark | `check --addon` fails and names the color it read. The theme is put on top again with one command. If it doesn't last, the theme is turned off and the cause is looked for | 2 colors read, one in each set |
+| An everyday app cuts off words, or is hard to read, in our default typeface | The one family comes out of `font-edit.sh` and out of its test for an edited file, and the add-on goes in again. If small print looks small or pale, Geoff is asked to change to Nunito Sans | 1 family |
+| The phone doesn't start after the add-on | The removal zip, then LineageOS's own build, both from recovery (`semaphone-build`, "The ways back") | Nothing of the owner's |
+| A letter isn't in our typeface | It comes from Roboto, which LineageOS keeps behind the default | Greek, most Vietnamese, and rarer letters |
 | A LineageOS update removes the add-on | `check --addon` fails, as it does today for the test app and the fonts. LineageOS shows its generated colors until the add-on goes in again | 1 run after each update |
 | An update adds or drops a color name | A name we lack keeps LineageOS's color. `system-colors.txt` is compared with the new source when LineageOS's version changes | 94 names today |
 | LineageOS's black theme is on | It covers our dark colors. `settings.tsv` turns it off, and `check --addon` fails while it covers ours | 1 setting |
@@ -126,7 +132,7 @@ them. If sitting 9 runs after the first half, it tries the rebuilt Quiet.
 | The catalog is left on the phone | Sittings 10 and 11 uninstall it before they end | 0 left |
 | A task runs long | Its goal ends at twice its minutes | At most 85 minutes planned |
 
-Spend: about 26 to 59 points of the week's all-model limit for the 23 tasks and their extra readers, scaled from the two
+Spend: about 28 to 64 points of the week's all-model limit for the 25 tasks and their extra readers, scaled from the two
 earlier specs (`research`, "Minutes and spend"). The sessions run on Opus and Sonnet, so they use none of Fable's. On
 2027-01-01 the week stood at 82 percent for all models and 31 percent for Fable, and it reset that night. The chain
 starts after the reset.
@@ -144,8 +150,8 @@ writing, an issue's text, the gate, code from other projects, and tasks that sha
 | Pictures | A task saves pictures only under the paths of its `Files:` line. The session opens each picture it saves. The visual reader compares them with the drawing the task names |
 | Review of `stack`, `frames`, and `example`, each of which sets a pattern | One more fresh reader, `general-purpose` on Opus at high, gets the branch, `docs/code-rules.md`, and the model files. It reports where the code falls short, and the session fixes that before the pull request is ready |
 | A page's key | It is a `@Serializable` object or class. No key is built from what an intent carries |
-| Files no task edits | `docs/STATUS.md`, `trial/**`, `docs/mockups/**`, `docs/specs/**`, `CLAUDE.md`, and Google's skills in `.claude/skills/`. Only `theme` and `close` edit `docs/design-rules.md`, and `theme` only what `research`, "The theme", words. Only `records` and `close` edit `docs/code-rules.md`. Only `records` writes in `docs/decisions/` |
-| A new library | Only `stack` adds any: `navigation3-runtime` and `navigation3-ui` 1.2.2, `lifecycle-viewmodel-navigation3` 2.10.0, Kotlin's serialization plugin at Kotlin's version, and `ui-test-junit4` for tests. It moves the Compose BOM to 2026.09.00 through `standards:dependency-upgrade`. No task adds Material, Hilt, Coil, or the Styles API |
+| Files no task edits | `docs/STATUS.md`, `trial/**`, `docs/specs/**`, `CLAUDE.md`, and Google's skills in `.claude/skills/`. Only `fonts` edits `docs/mockups/**`. Only `theme` and `close` edit `docs/design-rules.md`, and `theme` only what `research`, "The theme", words. Only `records` and `close` edit `docs/code-rules.md`. Only `records` writes in `docs/decisions/` |
+| A new library | Only `stack` adds any to the apps: `navigation3-runtime` and `navigation3-ui` 1.2.2, `lifecycle-viewmodel-navigation3` 2.10.0, Kotlin's serialization plugin at Kotlin's version, and `ui-test-junit4` for tests. `stack` moves the Compose BOM to 2026.09.00 through `standards:dependency-upgrade`. `fonts` adds `fonttools`, `freetype-py`, and `uharfbuzz` to the laptop tool's development group. No task adds Material, Hilt, Coil, or the Styles API |
 | A page that gives something back | `PageStack` carries no results. A page that lets a person choose saves the choice where the app keeps it, and the page below reads it again, as "Morning starts" and Quiet do |
 | An app opened at a deeper page | The activity builds the whole stack from fixed keys, picked by the intent's action, so Back walks up as if the person had gone there by hand. Nothing the intent carries becomes a key |
 | Screen and language | The parts are drawn for a phone 411 dp wide, upright, in English, read left to right. Each app's activities are fixed upright in the manifest. Another width, a phone on its side, or another language needs a decision first |
@@ -171,6 +177,8 @@ writing, an issue's text, the gate, code from other projects, and tasks that sha
 | A theme that replaces LineageOS's colors one by one | Documented in LineageOS's source, and used by its black theme | `research`, "The theme". A package with four colors built on the laptop. None has been on a phone |
 | The theme stays on top | Assembled from documented pieces | `cmd overlay set-priority PACKAGE highest`, read in LineageOS's source. Whether it lasts through a restart is sitting 10's |
 | The keyboard takes its colors from the theme | Documented by FUTO | `research`, "The keyboard's theme". Nothing was run |
+| A family named `sans-serif` in the phone's font file replaces the default | Documented in LineageOS's source | `research`, "The typefaces". Not tried on a phone. Sitting 10 does |
+| Letters added to a published font, and digits of one width | Assembled from documented pieces | `trial/fonts/`, run on all six files: 109 letters in the sans, 113 in the serif, and one width for 100 pairs of digits |
 | One changed color changes every app's pictures | Invented | Probe 7: `Execution failed for task ':report:testDebugUnitTest'` and the same for `:slauncher` |
 | A part's taps, spoken words, and Back tested on the laptop | Documented | Compose's test rule. Probe 8: `PROBE part: taps=1 spoken=1 finishing=true` |
 
@@ -188,20 +196,23 @@ These hold up more than one task.
 | The allowed names are enough to write an app's page | Probe 15: `QuietScreen.kt` and `MorningScreen.kt` pass today | `report`, `home`, `quiet`, `example` |
 | A page can sit above the keyboard from a height passed in | None on a phone | `typing`, `talk`, `reading` |
 | Our overlay stays above LineageOS's three generated ones | None on a phone. The source puts an overlay set to `highest` last, and a later one wins | `theme-addon`, and #27 |
+| Our family replaces LineageOS's default typeface | None on a phone. `FontListParser.java` puts a family of the same name in its place | `fonts-addon`, and #27 |
 | The gate stays within 15 minutes and Gradle's memory with up to 248 pictures | The pictures leg took 8 seconds today with ten pictures | Every task after `lists` |
 
 ## Files
 
 `research`, "Searches behind the file list", gives each search, its count, and which task changes each hit. New folders
-are `apps/catalog`, `apps/example`, `apps/theme`, and one package for each group under `apps/design`. Each parts task
-owns its group's package, its catalog folder, and its pictures, so no two tasks that run side by side share a file.
+are `apps/catalog`, `apps/example`, `apps/theme`, `tool/fonts`, and one package for each group under `apps/design`. Each
+parts task owns its group's package, its catalog folder, and its pictures, so no two tasks that run side by side share a
+file.
 
 ## Commands against the denials log
 
 The log held 24 refusals in the last 30 days, two of them in this repo: one read the private store, and one took a guard
 off `PATH`. No task here does either. Tasks run the gate, Gradle in `apps/`, `python3` on the repo's scripts, `git
 diff`, `grep`, `ls`, `wc`, `check-backlog`, and `bash scripts/one-color.sh`, which deletes only the temporary folder it
-made. No task fetches a program, and Gradle downloads only the libraries of the run rules.
+made. No task fetches a program. Gradle and `uv` download only the
+libraries of the run rules, and `fonts` downloads the font files that `research` pins by SHA-256.
 
 ## Calls Claude made
 
@@ -230,8 +241,7 @@ made. No task fetches a program, and Gradle downloads only the libraries of the 
 14. Each page is saved as two pictures, not four: light at normal size, and dark at Larger. Together they show both
     color sets and both sizes. The other two mixes are seen in the catalog by hand. Up to 248 pictures go into the repo.
 15. FUTO Keyboard gets no theme files of ours. Its built-in theme takes LineageOS's colors, which the theme makes ours,
-    and follows light and dark. A theme file could also set our typeface, but it wouldn't follow light and dark, so the
-    keys keep FUTO's typeface.
+    and follows light and dark. A theme file wouldn't follow them. Its letters take the phone's default typeface.
 16. `Page` takes the keyboard's height as a value, and a picture leaves the keyboard's room empty.
 17. The catalog is on the phone only during sittings 10 and 11.
 18. The gate's check comes before the catalog, and tokens before ink. The parts run side by side in lines that keep
@@ -250,6 +260,11 @@ made. No task fetches a program, and Gradle downloads only the libraries of the 
     setting doesn't name.
 26. The theme sets 92 of LineageOS's 94 named colors, all but the two that stay black, and leaves LineageOS's numbered
     shades to its color setting, which is warm gray. An app that uses a numbered shade gets a near match.
+27. There is no italic. Our pages never use one, LineageOS slants the regular letters for other apps, and a set can be
+    added later without changing anything else.
+28. Other apps and the keyboard get the sans one weight up. LineageOS's screens and our pages keep the lighter ones.
+29. The built fonts are committed, and a test reads them. The build script runs by hand, because it downloads.
+30. The default `serif` stays LineageOS's, because few apps ask for it.
 
 ## Backlog sweep
 
@@ -259,7 +274,7 @@ printed nothing.
 | Item | Verdict |
 | --- | --- |
 | The milestone's done line | Reword, by `records`, to the text in `research`, "Rows the rule files need": a laptop half and a sittings half |
-| #27, the keyboard's look | Comes from `theme` and `theme-addon`. Closes at sitting 10 |
+| #27, the keyboard's look | Comes from `theme`, `theme-addon`, and `fonts-addon`. Closes at sitting 10 |
 | #28, the fade between apps | Built by `home`. Closes at sitting 10 |
 | #19, lint and build every app in the gate | Fold into `gate` |
 | #11, a Kotlin line over 100 columns | Fold into `gate`. Its "No comment is over it now" is out of date: 18 lines are |
@@ -287,10 +302,12 @@ with the choices that didn't pass the screen in "Choices screened out".
 | --- | --- | --- | --- | --- | --- | --- |
 | `records` | first | none |  | 30 |  | Sonnet, medium |
 | `gate` | first | `records` |  | 85 |  | Opus, medium |
-| `stack` | first | `gate` |  | 85 | model | Opus, medium |
+| `fonts` | first | `records` |  | 80 | visual | Opus, medium |
+| `fonts-addon` | first | `fonts` |  | 65 | security | Opus, medium |
+| `stack` | first | `gate` | `fonts` | 85 | model | Opus, medium |
 | `tokens` | first | `stack` |  | 85 | visual | Opus, medium |
 | `theme` | first | `tokens` |  | 60 |  | Opus, medium |
-| `theme-addon` | first | `theme` |  | 80 | security | Opus, medium |
+| `theme-addon` | first | `theme` | `fonts-addon` | 80 | security | Opus, medium |
 | `ink` | first | `tokens` |  | 85 | visual | Opus, medium |
 | `frames` | first | `ink` |  | 80 | visual, model | Opus, medium |
 | `lists` | first | `frames` |  | 85 | visual | Opus, medium |
@@ -309,13 +326,13 @@ with the choices that didn't pass the screen in "Choices screened out".
 | `reading` | second | `talk` |  | 65 | visual | Opus, medium |
 | `close` | second | `month` | `reading` | 85 |  | Opus, medium |
 
-The 23 tasks plan 1,675 minutes. The foundations run in series and reach `lists` at 535. Side by side with them, `theme`
-and `theme-addon` end at 425. After `lists`, three lines run together, and the first half ends with `example` at 835.
-Sitting 10 comes there. `keys` then opens two lines, `calls` to `month` and `lines` to `reading`, and `close` ends the
-longest path at 1,210. Code needs only some of this order: `report` needs `typing`, `home` needs `first-screen`, `quiet`
-needs `home` and `choices`, `calls` needs `keys`, and `talk` and `reading` need `typing`. The rest keeps sessions at
-once to four, and keeps the second half behind the sitting. The minutes come from `task-report`, in `research`, "Minutes
-and spend". The goal's time clause is twice those minutes.
+The 25 tasks plan 1,820 minutes. The foundations run in series, with `fonts` and `fonts-addon` beside them, and reach
+`lists` at 535. Side by side with them, `theme` and `theme-addon` end at 425. After `lists`, three lines run together,
+and the first half ends with `example` at 835. Sitting 10 comes there. `keys` then opens two lines, `calls` to `month`
+and `lines` to `reading`, and `close` ends the longest path at 1,210. Code needs only some of this order: `report` needs
+`typing`, `home` needs `first-screen`, `quiet` needs `home` and `choices`, `calls` needs `keys`, and `talk` and
+`reading` need `typing`. The rest keeps sessions at once to four, and keeps the second half behind the sitting. The
+minutes come from `task-report`, in `research`, "Minutes and spend". The goal's time clause is twice those minutes.
 
 No task changes a hook, a settings file, or the merge or launch script, so only `keys` waits for Geoff, for sitting 10.
 No two tasks that can run side by side share a file. The build skill has no close checklist, so `close` carries none.
@@ -333,16 +350,18 @@ Its catalog pages show every state. Its picture test saves two pictures of each 
 ink in them with `inkBox`. Its other tests hold each part's taps, its Back, and its spoken words.
 
 `B` is `$(git merge-base origin/main HEAD)`. Every "Today" below was run on 2027-01-01 on `main` at `73967a3`, and the
-two theme tasks' at `78fe405`. "No project" stands for `project 'catalog' not found in root project 'Semaphone'`, or the
-same for `example`, with exit 1. "No tests" stands for `No tests found for given includes`, with exit 1. "No file"
-stands for `No such file or directory`. A count of pictures holds when it is even and in the range given. A test command
-holds when it exits 0 and the pull request body lists a test for each thing its row names.
+two theme tasks' at `78fe405`, and the two font tasks' at `5aedcef`. "No project" stands for `project 'catalog' not
+found in root project 'Semaphone'`, or the same for `example`, with exit 1. "No tests" stands for `No tests found for
+given includes`, with exit 1. "No file" stands for `No such file or directory`. A count of pictures holds when it is
+even and in the range given. A test command holds when it exits 0 and the pull request body lists a test for each thing
+its row names.
 
 | Every task | Command | Today | When it holds |
 | --- | --- | --- | --- |
 | The gate passes on the head | `bash scripts/gate.sh` | Nine `ok` lines, exit 0 | Exit 0, with one `ok` line for each leg, quoted in the pull request body |
 | The pull request's text holds no private term | `python3 scripts/scan.py --text FILE`, where the file holds the body | No output, exit 0 | No output, exit 0 |
-| The kept files are untouched | `git diff --name-only "$B" -- docs/STATUS.md trial docs/mockups docs/specs CLAUDE.md` | Nothing | Nothing |
+| The kept files are untouched | `git diff --name-only "$B" -- docs/STATUS.md trial docs/specs CLAUDE.md` | Nothing | Nothing |
+| The drawings are untouched, in every task but `fonts` | `git diff --name-only "$B" -- docs/mockups` | Nothing | Nothing |
 | The design rules are untouched, in every task but `theme` and `close` | `git diff --name-only "$B" -- docs/design-rules.md` | Nothing | Nothing |
 
 ### Task 1: `records`
@@ -388,11 +407,69 @@ closes #11, and the 18 long comment lines are wrapped again with their words unc
 | 6 | No Kotlin line is over 100 columns, and the leg looks for one | `grep -rn --include='*.kt' '.\{101,\}' apps/*/src \| wc -l`; `grep -c '101,' scripts/gate.d/70-apps.sh` | `18`; `0` | `0`; `1` or more |
 | 7 | #19 and #11 are closed | `grep -c -e '\*\*#19\*\*' -e '\*\*#11\*\*' BACKLOG.md`; `check-backlog` | `2`; `ok` | `0`, with both in `BACKLOG-ARCHIVE.md`; `ok` |
 
-### Task 3: `stack`
+### Task 3: `fonts`
+
+Name: fonts
+Files: `tool/fonts/**`, `tool/tests/test_fonts.py`, `tool/pyproject.toml`, `tool/uv.lock`, `apps/design/src/main/res/font/**`, `apps/slauncher/src/test/snapshots/**`, `apps/report/src/test/snapshots/**`, `docs/mockups/**`
+Parent: records
+
+`tool/fonts/build.py` makes the five files from the originals that `research`, "The typefaces", pins. It downloads them
+into a temporary folder, stops on a wrong SHA-256, and with `--check` compares its result with the committed files. The
+letter shapes, signs, widths, and line are the prototypes' in `trial/fonts/`, and the code is written again by
+`docs/code-rules.md`. The files are `zen_kaku`, `zen_kaku_medium`, `zen_kaku_bold`, `zen_kaku_black`, and
+`shippori_mincho`, and their copyright lines stay.
+
+The apps' saved pictures are renewed, and no app code changes. Most of the sans's text moves up by about a tenth of its
+size. Notes and the battery move about 4.6 dp, and "Send" on the report page about 8.4 dp, because their lines are
+shorter too. The arrow on a settings line stays, about 3 dp low. Quiet's note is 2.4 dp too long and ends in an
+ellipsis. `choices` builds both right, `quiet` uses its parts, and no build goes on a phone before `quiet` merges. Lint
+warns that the bold and black files are unused. Leave that, because `fonts-addon` packs them for the phone.
+
+The drawings read the same font files. `ink.py` is measured again from them, and the two `@font-face` rules for the sans
+in `pieces.py` get `ascent-override:116%`, `descent-override:28.8%`, and `line-gap-override:0%`, so only two pages move,
+both at normal size. On "Quiet, off" the note wraps onto a second line and "Morning starts" drops 28. On "Clear
+history?" the first paragraph takes a third line and the second drops 36. The PIN page's dots go from
+`margin-left:-1.6px` to `-2.5px` in `everyday.py`. Then the pictures are saved again.
+
+| # | Claim | Command | Today | When it holds |
+| --- | --- | --- | --- | --- |
+| 1 | The built fonts are right | `uv run --locked --project tool pytest -q tool/tests/test_fonts.py` | No file, exit 4 | Exit 0, with a test for each: the added letters, one width for the sans's digits and for each pair of them, its line, the signs' widths, hyphens U+2010 and U+2011, no separate accents in the sans, "AV" still closer than its widths, and every glyph of every file drawn in FreeType and shaped in HarfBuzz |
+| 2 | The script makes the committed files | `uv run --locked --project tool python tool/fonts/build.py --check` | No file, exit 2 | Exit 0 |
+| 3 | There are five, and small | `ls apps/design/src/main/res/font \| wc -l`; `du -cb apps/design/src/main/res/font/*.ttf \| tail -1` | `3`; `13365708` | `5`; under `300000` |
+| 4 | The apps match their new pictures | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest :report:testDebugUnitTest)` | Exit 0 | Exit 0, and the visual reader finds no change but the ones listed above, the spacing, the l, and the digits |
+| 5 | The drawings still fit | `bash docs/mockups/draw/draw.sh` | `normal text: clean` and `large text: clean`, exit 0 | The same |
+
+### Task 4: `fonts-addon`
+
+Name: fonts-addon
+Files: `addon/**`, `tool/src/semaphone/addon.py`, `tool/src/semaphone/addon_phone.py`, `tool/tests/test_addon.py`, `tool/tests/test_addon_phone.py`, `tool/tests/test_check.py`, `tool/tests/fixtures/check/**`
+Parent: fonts
+
+`font-edit.sh` also adds the `sans-serif` family, with the weights, files, and order that `research` gives. The families
+it edits today keep their files. It keeps to what toybox and GNU share. The family goes on new lines just before
+`</fonts-modification>`, and a file without that closing tag on a line by itself exits 1. The exits are these:
+
+- 3 means that every known font line names our fonts, and our whole `sans-serif` family is there, once and unchanged.
+- 1, with its reason, covers known font lines that all name our fonts without that family, because an earlier add-on
+  edited the file. It also covers any other `family`, `family-list`, or `alias` named `sans-serif`, because a second one
+  might stop the phone from starting.
+
+An upgrade still works, because both phone scripts start from the original they kept. The lists in `update-binary`,
+`60-semaphone.sh`, and `addon.py` grow to five, with the tests, their fixtures, and the names in `font-edit.sh`.
+`PAYLOAD_KILOBYTES` stays, and its comment is corrected.
+
+| # | Claim | Command | Today | When it holds |
+| --- | --- | --- | --- | --- |
+| 1 | The edit adds the default family | `python3 -m unittest discover -s addon/tests -p 'test_font_edit.py'` | `OK`, with nothing on `sans-serif` | `OK`, with a test for each: the family and its five weights are added once, a second run exits 3, and a file an earlier add-on edited, one with any other `sans-serif`, one with ours changed, and one without the closing tag each exit 1 |
+| 2 | An upgrade and the way out work | `python3 -m unittest discover -s addon/tests` | `OK`, with three fonts | `OK`, with a test that a phone with the three-font add-on takes the five-font one, and that removal gives back LineageOS's file byte for byte |
+| 3 | The tool packs and checks five | `uv run --locked --project tool pytest -q tool/tests` | Exit 0, with three fonts | Exit 0, and `check --addon` fails when any one of the five is missing |
+
+### Task 5: `stack`
 
 Name: stack
 Files: `apps/gradle/libs.versions.toml`, `apps/settings.gradle.kts`, `apps/build.gradle.kts`, `apps/design/build.gradle.kts`, `apps/design/src/**/design/stack/**`, `apps/catalog/**`
 Parent: gate
+Hold: fonts
 
 First the BOM moves, then the libraries of the run rules are added, as probes 4 and 5 did. `PageStack` and
 `rememberPageStack` are built as "The parts" gives them. `PageStack` sets the 150 ms fade for forward, Back, and the
@@ -412,7 +489,7 @@ The catalog module follows `research`, "How the catalog is laid out": an index o
 | 5 | The apps' pictures are unchanged | `git diff --stat "$B" -- apps/slauncher/src/test/snapshots apps/report/src/test/snapshots` | Nothing | Nothing |
 | 6 | The index is drawn, light and dark | `ls apps/catalog/src/test/snapshots/index-*.png \| wc -l` | `0` | `2` |
 
-### Task 4: `tokens`
+### Task 6: `tokens`
 
 Name: tokens
 Files: `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/*.kt`, `apps/design/src/test/kotlin/io/github/glw907/semaphone/design/*.kt`, `apps/design/src/main/res/**`, `apps/design/src/testFixtures/**`, `apps/.editorconfig`, `apps/catalog/src/**/catalog/tokens/**`, `apps/catalog/src/test/snapshots/tokens-*.png`
@@ -432,7 +509,7 @@ drawings are `docs/mockups/design-larger-text.png` and `design-at-night.png`.
 | 5 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/tokens-*.png \| wc -l` | `0` | 2 to 12 |
 | 6 | The apps' pictures are unchanged | `git diff --stat "$B" -- apps/slauncher/src/test/snapshots apps/report/src/test/snapshots` | Nothing | Nothing |
 
-### Task 5: `theme`
+### Task 7: `theme`
 
 Name: theme
 Files: `apps/theme/**`, `apps/settings.gradle.kts`, `apps/design/src/test/kotlin/io/github/glw907/semaphone/design/theme/**`, `apps/design/build.gradle.kts`, `docs/design-rules.md`
@@ -451,11 +528,12 @@ wording in `research`.
 | 3 | It is an overlay that LineageOS's theme engine leaves alone | `grep -c 'targetPackage="android"' apps/theme/src/main/AndroidManifest.xml`; `grep -c -e 'category' -e 'isStatic' apps/theme/src/main/AndroidManifest.xml` | No file, exit 2 | `1`; `0` |
 | 4 | Only the worded lines of the design rules changed | `git diff "$B" -- docs/design-rules.md` | Nothing | The two rows and the "Keyboard" section, as `research` words them, and no other line |
 
-### Task 6: `theme-addon`
+### Task 8: `theme-addon`
 
 Name: theme-addon
 Files: `addon/**`, `tool/src/semaphone/addon.py`, `tool/src/semaphone/addon_phone.py`, `tool/src/semaphone/cli.py`, `tool/tests/**`, `.claude/skills/semaphone-build/SKILL.md`, `.claude/skills/provisioning-a-phone/**`, `docs/phone-software-notes.md`
 Parent: theme
+Hold: fonts-addon
 
 The theme becomes a required file of the add-on, at `/product/overlay/SemaphoneTheme/SemaphoneTheme.apk`. `addon build`
 takes it with `--theme FILE` and refuses a file that is missing, unsigned, or another package. Both phone scripts
@@ -474,7 +552,7 @@ check in its fifth and seventh steps, because that check fails while the theme i
 | 3 | Standard setup turns the theme on | `grep -rl 'cmd overlay enable io.github.glw907.semaphone.theme' .claude/skills/provisioning-a-phone \| wc -l` | `0` | `1` or more |
 | 4 | The add-on's guide builds with it | `grep -c -e '--theme' .claude/skills/semaphone-build/SKILL.md` | `0` | `1` or more |
 
-### Task 7: `ink`
+### Task 9: `ink`
 
 Name: ink
 Files: `apps/design/src/**/design/ink/**`, `apps/catalog/src/**/catalog/ink/**`, `apps/catalog/src/test/snapshots/ink-*.png`
@@ -491,7 +569,7 @@ The rules are "Measures", "Long names", and "Letters and digits". `inkBox`, in t
 | 2 | Ink sits at its measures | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.ink.*')` | No project | Exit 0. In the saved pictures, at both sizes and within 0.5 dp of "Measures": the clock's left edge and foot, a word's right edge, a two-line name's baselines. A changed digit moves no other digit. The spoken words of `Clock` and `BigDigits` |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/ink-*.png \| wc -l` | `0` | 2 to 12 |
 
-### Task 8: `frames`
+### Task 10: `frames`
 
 Name: frames
 Files: `apps/design/src/**/design/frames/**`, `apps/catalog/src/**/catalog/frames/**`, `apps/catalog/src/test/snapshots/frames-*.png`
@@ -507,7 +585,7 @@ page, corner words, the plain layout parts, and the internal tap row, tint, and 
 | 1 | The frames behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.frames.*')` | No project | Exit 0. A tap acts when the finger lifts, and not when it slides off. The tint stays at least 100 ms. A guarded page ignores taps in its first second and takes one after. Back on a question page is its `no`. A waiting corner word takes no tap. Each part's spoken words. The title's and the corner words' ink within 0.5 dp of "Measures", at both sizes |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/frames-*.png \| wc -l` | `0` | 2 to 16 |
 
-### Task 9: `lists`
+### Task 11: `lists`
 
 Name: lists
 Files: `apps/design/src/**/design/lists/**`, `apps/catalog/src/**/catalog/lists/**`, `apps/catalog/src/test/snapshots/lists-*.png`, `apps/catalog/src/main/kotlin/io/github/glw907/semaphone/catalog/*.kt`, `apps/catalog/src/test/kotlin/io/github/glw907/semaphone/catalog/*.kt`, `apps/catalog/src/test/snapshots/index-*.png`, `apps/catalog/src/test/snapshots/look-*.png`
@@ -525,7 +603,7 @@ added. The drawing is `docs/mockups/design-lists.png`.
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/lists-*.png \| wc -l` | `0` | 2 to 12 |
 | 3 | The index and "Look" are drawn at both sizes | `ls apps/catalog/src/test/snapshots/index-*.png \| wc -l`; `ls apps/catalog/src/test/snapshots/look-*.png \| wc -l` | `0`; `0` | `2`; `2` |
 
-### Task 10: `choices`
+### Task 12: `choices`
 
 Name: choices
 Files: `apps/design/src/**/design/choices/**`, `apps/catalog/src/**/catalog/choices/**`, `apps/catalog/src/test/snapshots/choices-*.png`
@@ -533,14 +611,16 @@ Parent: lists
 
 The group `choices`: the page of choices, groups and their headings, and the seven lines, with waiting, done, and failed
 as `LineStatus`. The rules are "List or choices", "What goes at the right of a line", and "When something fails". The
-drawings are `docs/mockups/design-choices.png` and `design-waiting.png`.
+drawings are `docs/mockups/design-choices.png` and `design-waiting.png`. A note wraps onto as many lines as it needs,
+and each line after the first adds 28, or 33 with Larger text. The middle of the arrow is level with the middle of the
+value beside it, as in the drawing.
 
 | # | Claim | Command | Today | When it holds |
 | --- | --- | --- | --- | --- |
-| 1 | The lines behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.choices.*')` | No project | Exit 0. Each line acts on lift. A waiting line takes no tap. A failed line shows its note. The slider follows a drag anywhere in its line's height, calls `onChange` during it, and calls `onRelease` once at its end. Each line is at least 48 dp tall and speaks its name, its state, and what a tap does. Names, values, and notes within 0.5 dp of "Measures" |
+| 1 | The lines behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.choices.*')` | No project | Exit 0. Each line acts on lift. A waiting line takes no tap. A failed line shows its note. The slider follows a drag anywhere in its line's height, calls `onChange` during it, and calls `onRelease` once at its end. Each line is at least 48 dp tall and speaks its name, its state, and what a tap does. Names, values, and notes within 0.5 dp of "Measures". A note too long for one line shows whole on two, and its line grows by 28. The arrow's middle is within 0.5 dp of 34 from the top of a line of 60 |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/choices-*.png \| wc -l` | `0` | 2 to 12 |
 
-### Task 11: `typing`
+### Task 13: `typing`
 
 Name: typing
 Files: `apps/design/src/**/design/typing/**`, `apps/catalog/src/**/catalog/typing/**`, `apps/catalog/src/test/snapshots/typing-*.png`
@@ -556,7 +636,7 @@ and "Leave without saving?". A picture gives the keyboard's height as a value an
 | 1 | Typing behaves and measures right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.typing.*')` | No project | Exit 0. The corner word shows with the first letter and goes with the last. Its ink sits above the given keyboard height by the drawing's gap, within 0.5 dp, at both sizes. Typed words are the same after `recreate()`. Back with changed words calls `onAsk`, and with none it doesn't. "Cancel" returns with the words kept. A secret line shows and speaks no letter. The finding page narrows as letters are typed and shows its sentence when nobody is found. Each part's spoken words |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/typing-*.png \| wc -l` | `0` | 2 to 16 |
 
-### Task 12: `report`
+### Task 14: `report`
 
 Name: report
 Files: `apps/report/**`
@@ -575,7 +655,7 @@ file that passes, so the report app's file goes. The drawing is "Report a proble
 | 3 | The activity uses the shared stack | `grep -c 'PageStack' apps/report/src/main/kotlin/io/github/glw907/semaphone/report/ReportActivity.kt` | `0` | `1` or more |
 | 4 | The page is drawn twice in each state | `ls apps/report/src/test/snapshots \| wc -l` | `2` | 4 to 12 |
 
-### Task 13: `first-screen`
+### Task 15: `first-screen`
 
 Name: first-screen
 Files: `apps/design/src/**/design/first/**`, `apps/catalog/src/**/catalog/first/**`, `apps/catalog/src/test/snapshots/first-*.png`
@@ -591,7 +671,7 @@ screen and More". The drawing is `docs/mockups/design-the-first-screen.png`.
 | 1 | The two pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.first.*')` | No project | Exit 0. More follows a drag, and settles within 300 ms. A flick faster than 500 dp a second opens it, and a slower short one returns. The swipe's close runs the opening in reverse. A tap on an app calls `onOpen` with its id, and a tap on the small line calls `onSmallLine`. The clock's left edge and foot, the date, and More's names within 0.5 dp of the rule's measures, at both sizes. The battery's digits are centered on the height of the given camera hole, and its right edge is 32 from the screen's edge. Each page's spoken words |
 | 2 | Two pictures of each drawn page | `ls apps/catalog/src/test/snapshots/first-*.png \| wc -l` | `0` | 2 to 22 |
 
-### Task 14: `home`
+### Task 16: `home`
 
 Name: home
 Files: `apps/slauncher/**`, `apps/phone/src/**`, `apps/design/src/main/kotlin/io/github/glw907/semaphone/design/PageWindow.kt`
@@ -612,7 +692,7 @@ passes them. The drawing is `docs/mockups/design-the-first-screen.png`.
 | 5 | Home keeps no saved state | `grep -c 'stateNotNeeded="true"' apps/slauncher/src/main/AndroidManifest.xml` | `1` | `1` |
 | 6 | The first screen and More are drawn twice in each state | `ls apps/slauncher/src/test/snapshots/{first-screen,more}-*.png` | Four paths | 4 to 18 paths: a `-light` and a `-dark-larger` for each state, and no other |
 
-### Task 15: `quiet`
+### Task 17: `quiet`
 
 Name: quiet
 Files: `apps/slauncher/**`
@@ -631,9 +711,9 @@ on" in `docs/mockups/design-choices.png`, and "Morning starts" in `design-lists.
 | 2 | The second activity is gone | `grep -rl 'MorningActivity' apps/slauncher/src \| wc -l` | `4` | `0` |
 | 3 | Back and the stack are right | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*QuietStackTest')` | No tests | Exit 0. Back at Quiet finishes the activity. Back at "Morning starts" returns to Quiet. `onNewIntent` leaves the stack at Quiet alone. Both pages are there after `recreate()`. `onResume` reads Quiet again |
 | 4 | The manifest's promises hold | `(cd apps && ./gradlew -q :slauncher:testDebugUnitTest --tests '*QuietManifestTest')` | Exit 0 | Exit 0, with a new test that Quiet's affinity differs from the package's, and every test of today still in it |
-| 5 | Quiet's pages are drawn twice in each state | `ls apps/slauncher/src/test/snapshots/{quiet,morning}-*.png` | Four paths | 4 to 12 paths: a `-light` and a `-dark-larger` for each state, and no other |
+| 5 | Quiet's pages are drawn twice in each state | `ls apps/slauncher/src/test/snapshots/{quiet,morning}-*.png` | Four paths | 4 to 12 paths: a `-light` and a `-dark-larger` for each state, and no other. Quiet's note shows whole, and the arrow beside a time is level with it |
 
-### Task 16: `example`
+### Task 18: `example`
 
 Name: example
 Files: `apps/example/**`, `apps/settings.gradle.kts`
@@ -653,7 +733,7 @@ installs it on a phone. The drawings are `docs/mockups/design-lists.png`, `desig
 | 2 | The module is in the build | `grep -c ':example' apps/settings.gradle.kts` | `0` | `1` |
 | 3 | Each page is drawn twice in each state | `ls apps/example/src/test/snapshots/*.png \| wc -l` | `0` | 8 to 12 |
 
-### Task 17: `keys`
+### Task 19: `keys`
 
 Name: keys
 Files: `apps/design/src/**/design/keys/**`, `apps/catalog/src/**/catalog/keys/**`, `apps/catalog/src/test/snapshots/keys-*.png`
@@ -671,7 +751,7 @@ in `design-clock.png`, and a wrong PIN in `design-waiting.png`.
 | 2 | The keys behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.keys.*')` | No project | Exit 0. Each key acts once, on lift, and is at least 48 dp each way. The PIN page shows and speaks how many digits are typed and never a digit. A time that can't be right turns the sentence ochre and stops "Save". Each page's spoken words. Digits' ink within 0.5 dp of the drawing's grid |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/keys-*.png \| wc -l` | `0` | 2 to 18 |
 
-### Task 18: `calls`
+### Task 20: `calls`
 
 Name: calls
 Files: `apps/design/src/**/design/calls/**`, `apps/catalog/src/**/catalog/calls/**`, `apps/catalog/src/test/snapshots/calls-*.png`
@@ -688,7 +768,7 @@ is "Calls, alarms, and the first screen". The drawings are the four call pages i
 | 1 | The pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.calls.*')` | No project | Exit 0. Back does nothing on the ringing page and the alarm page. Neither takes a tap in its first second, nor does the page that follows "Answer", and each takes one after. The keypad calls `onKey` once for each digit as it is tapped. A long name wraps, and a number alone shows as the name. Each page's spoken words. Names and corner words within 0.5 dp of "Measures" |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/calls-*.png \| wc -l` | `0` | 2 to 22 |
 
-### Task 19: `month`
+### Task 21: `month`
 
 Name: month
 Files: `apps/design/src/**/design/month/**`, `apps/catalog/src/**/catalog/month/**`, `apps/catalog/src/test/snapshots/month-*.png`
@@ -703,7 +783,7 @@ The group `month`: the page of months, from made-up dates. The rule is "Picking 
 | 2 | The page behaves and measures right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.month.*')` | No project | Exit 0. A tap on a day calls `onDay` with its date. Today and the chosen day are marked and spoken. Each day is at least 48 dp each way. The months settle as a list does. Digits' ink within 0.5 dp of the drawing's columns |
 | 3 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/month-*.png \| wc -l` | `0` | 2 to 12 |
 
-### Task 20: `lines`
+### Task 22: `lines`
 
 Name: lines
 Files: `apps/design/src/**/design/lines/**`, `apps/catalog/src/**/catalog/lines/**`, `apps/catalog/src/test/snapshots/lines-*.png`
@@ -718,7 +798,7 @@ The group `lines`: list entries of two and three lines, the line of facts, and e
 | 1 | The entries behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.lines.*')` | No project | Exit 0. A long name wraps to two lines, then breaks, and a time beside it shortens, each as "Long names" says. A new message speaks "New". Each entry acts on lift and speaks as one item. Names, second lines, and times within 0.5 dp of "Measures", at both sizes |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/lines-*.png \| wc -l` | `0` | 2 to 12 |
 
-### Task 21: `talk`
+### Task 23: `talk`
 
 Name: talk
 Files: `apps/design/src/**/design/talk/**`, `apps/catalog/src/**/catalog/talk/**`, `apps/catalog/src/test/snapshots/talk-*.png`
@@ -733,7 +813,7 @@ that wasn't sent" in `design-waiting.png`.
 | 1 | A conversation behaves and measures right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.talk.*')` | No project | Exit 0. The page opens at its newest message. The field grows to four lines and then scrolls inside itself. "Send" shows with the first letter. A tap on a turn marked "Not sent" calls `onTurn`. Typed words are the same after `recreate()`. A new turn leaves the newest message in view. Each turn speaks who said it and what |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/talk-*.png \| wc -l` | `0` | 2 to 12 |
 
-### Task 22: `reading`
+### Task 24: `reading`
 
 Name: reading
 Files: `apps/design/src/**/design/reading/**`, `apps/catalog/src/**/catalog/reading/**`, `apps/catalog/src/test/snapshots/reading-*.png`
@@ -748,7 +828,7 @@ pictures come from `samplePicture`, and none from a file. The drawings are the n
 | 1 | The pages behave and measure right | `(cd apps && ./gradlew -q :catalog:testDebugUnitTest --tests '*.reading.*')` | No project | Exit 0. A tap on a picture calls `onOpen` with it. Each cell is at least 48 dp each way and speaks its `spoken` words. The grid settles on whole rows. Written words are the same after `recreate()`. The title's and the words' ink within 0.5 dp of "Measures" |
 | 2 | Two pictures of each page | `ls apps/catalog/src/test/snapshots/reading-*.png \| wc -l` | `0` | 2 to 12 |
 
-### Task 23: `close`
+### Task 25: `close`
 
 Name: close
 Files: `.claude/skills/building-a-screen/**`, `CONTRIBUTING.md`, `README.md`, `docs/parts.md`, `apps/**`, `docs/design-rules.md`, `docs/code-rules.md`, `scripts/one-color.sh`

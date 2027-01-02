@@ -111,7 +111,17 @@ Answer each question for a new or changed page. Any "no" is a defect, or a rule 
 | Typeface | Use |
 | --- | --- |
 | Shippori Mincho (serif) | The time, app names on Slauncher, page titles, the corner word, keypad digits, and the time marks in a conversation |
-| Zen Kaku Gothic New (sans) | Everything else |
+| Zen Kaku Gothic New (sans) | Everything else in our apps. It is also the phone's default typeface, so the keyboard and other people's apps use it where they name none (Geoff, 2027-01-01) |
+
+Both are our builds of the published fonts. Each gains the accented letters it lacks, such as ł, ğ, and ř, drawn from
+its strokes and accents. In the sans, every digit has the same width, and a line is as tall as Roboto's, so text fits in
+other people's apps. Its l has a small tail and its 1 a small foot, so that l, I, and 1 can't be confused. Its signs,
+such as £ and +, lose the wide space they had for Japanese. Other people's apps and the keyboard get the next weight up,
+because the sans is lighter than Roboto and their small print would look pale. Our pages keep Regular and Medium. Greek,
+most Vietnamese, and rarer letters come from LineageOS's fonts.
+
+There is no italic. Our apps never use one, and LineageOS slants the regular letters where another app asks for it. An
+italic set can be added later without changing anything else.
 
 The apps use these sizes, in sp, and no others, except when [Larger text](#larger-text) is on. A new size is added here
 first, with its reason.
@@ -543,8 +553,8 @@ Everything that moves does one of these. Anything else is a defect.
 - Every word at a margin lines up by the visible edge of its letter: titles, names, notes, and second lines at the left,
   and corner words and words on the right at the right. The typefaces leave different space before a "W" than before a
   "B". `mockups/draw/ink.py` holds the space beside each letter, and `mockups/draw/check.js` measures the result.
-- Digits in both typefaces have different widths, and neither has an equal-width set. A number that changes while
-  on screen gets a fixed space for each digit.
+- The serif's digits have different widths, and it has no equal-width set. A serif number that changes while on screen
+  gets a fixed space for each digit. The sans's digits all have the same width.
 - The colon in the time sits low beside the digits. Raise it to their middle, about an eighth of the text size.
 
 ### When something fails

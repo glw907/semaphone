@@ -8,6 +8,7 @@ model code, and none of it goes into the finished apps. The results go in `../do
 - `settings`: the settings app. Most of it works only once it is installed as a system app.
 - `addon`: builds the zip that installs both apps and the typefaces on LineageOS.
 - `phone.py`: sets up and checks the phone over the cable. It never erases or flashes anything.
+- `fonts`: builds our two typefaces from the published ones.
 - `layout.txt`: the home screen's apps, in order.
 
 ## Build and test

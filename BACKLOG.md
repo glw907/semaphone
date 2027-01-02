@@ -66,9 +66,9 @@ spec when it is next. A milestone's spec sweeps its items at design.
   Geoff, 2026-12-31: "we'll need FUTO styled so that it works well with the phone." The look is in
   `docs/design-rules.md`, "Keyboard", and the drawing is `docs/mockups/design-typing.png`. Read in its source (0.1.30)
   and not run:
-  - A theme file can set the colors, the typeface, and borderless keys, but an added theme doesn't follow light and dark.
-    Its built-in "dynamic" theme does, and takes its colors from Android's palette. Try that first, with borders off and
-    the palette set to ours. Two theme files are the fallback.
+  - An added theme file doesn't follow light and dark. Its built-in "dynamic" theme does, takes its colors from the
+    phone, and draws its letters in the phone's default typeface. Both become ours, so use that one, with borders off.
+    Two theme files are the fallback.
   - Its settings export holds the theme, the settings, and the voice model, so one file may set up a phone with one tap.
   - Its license allows free, noncommercial sharing, so the app stays out of this repo. A theme file we write is ours.
   Done needs a phone. The theme file itself doesn't, and it is made from the colors in `apps/design`.

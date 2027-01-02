@@ -396,8 +396,12 @@ What that build showed, for the finished add-on to follow:
   `google-sans-flex-medium`, and `google-sans-flex-clock`. The add-on points every name that starts with `google-sans` or
   `variable-` at our fonts, inside LineageOS's `fonts_customization.xml`. No font overlay app is needed. Screen titles and
   body text share a name, so those names get the sans-serif. Clock, display, and headline names get the serif.
-- **Outside apps are a separate choice.** `semaphone-trial-fonts-everywhere.zip` also replaces the default `sans-serif`
-  and `serif`. Compare the two on the phone.
+- **The default typeface is ours too** (Geoff, 2027-01-01). A family named `sans-serif` in `fonts_customization.xml`
+  replaces LineageOS's, and Roboto stays behind it for the letters ours lacks (`FontListParser.java`, `lineage-24.0`).
+  The default `serif` stays LineageOS's. Each weight is the next one up: an app that asks for 400 gets Medium. Web pages
+  and apps that draw their own text probably stay in Roboto. A second family of the same name, or a broken font file,
+  might stop the phone from starting (`FontCustomizationParser.java`, `SystemFonts.java`), so the script refuses the
+  first and a test loads every file. None of it has run on a phone.
 - **Recovery has no `awk` and no `/sbin`,** and a here-document failed there because it needs a temporary file. The
   scripts are plain shell and start with `#!/system/bin/sh`.
 - **The color setting takes one starting color** for both backgrounds and controls (`ThemeOverlayController.java`,
