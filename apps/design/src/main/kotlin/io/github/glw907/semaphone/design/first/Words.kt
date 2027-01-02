@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import io.github.glw907.semaphone.design.frames.cutAtWord
 import io.github.glw907.semaphone.design.ink.InkEdge
 import io.github.glw907.semaphone.design.ink.InkText
@@ -35,7 +36,10 @@ internal fun CutWords(
                 if (fits(whole)) {
                     whole
                 } else {
-                    withEnd(cutAtWord(words, words.length) { fits(withEnd(it)) })
+                    // Nothing past the first line can fit, and a message can be hundreds of words.
+                    val wrapped =
+                        measurer.measure(whole, style, constraints = Constraints(maxWidth = widest))
+                    withEnd(cutAtWord(words, last = wrapped.getLineEnd(0)) { fits(withEnd(it)) })
                 }
             }
         InkText(shown, style, edge = edge)
