@@ -37,8 +37,7 @@ class PicturesTest : PictureTest() {
     fun person() = person("person", PersonState(sam.copy(ringsInQuiet = true)))
 
     @Test
-    fun personNoHistory() =
-        person("person-no-history", PersonState(sam.copy(texts = 0, calls = 0)))
+    fun personNoHistory() = person("person-no-history", PersonState(sam.copy(texts = 0, calls = 0)))
 
     @Test
     fun personSaving() = person("person-saving", PersonState(sam, Work.Going))

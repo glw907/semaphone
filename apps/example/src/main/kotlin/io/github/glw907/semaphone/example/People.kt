@@ -24,8 +24,8 @@ internal data class Person(
  * The pages call this on the main thread, and nothing here may hold that thread up. So a class that
  * reads the phone makes each call that waits for an answer on `Dispatchers.IO`.
  *
- * An app that reads something from the phone keeps its interface and its class in `apps/phone`, not
- * beside its pages as here.
+ * An app that reads something from the phone keeps everything in this file, and its class, in
+ * `apps/phone`, not beside its pages as here.
  */
 internal interface People {
     /**

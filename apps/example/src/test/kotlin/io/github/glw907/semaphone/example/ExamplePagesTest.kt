@@ -37,7 +37,7 @@ class ExamplePagesTest {
         people.finishRead(listOf(anna.copy(ringsInQuiet = true), sam))
         assertSpoken(
             "Contacts, heading",
-            "Anna, Rings, Button, tap to open",
+            "Anna, Rings during Quiet, Button, tap to open",
             "Sam, Button, tap to open"
         )
     }
@@ -71,7 +71,7 @@ class ExamplePagesTest {
         assertSpoken(
             "Contacts, heading",
             "Anna, Button, tap to open",
-            "Sam, Rings, Button, tap to open"
+            "Sam, Rings during Quiet, Button, tap to open"
         )
     }
 

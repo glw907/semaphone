@@ -58,7 +58,8 @@ internal fun ExamplePages(people: People) {
                     }
                 )
 
-            else -> error("No page for $key")
+            // Only the kind of key, because a key can hold a name and this goes in the log.
+            else -> error("No page for ${key::class.simpleName}")
         }
     }
 }

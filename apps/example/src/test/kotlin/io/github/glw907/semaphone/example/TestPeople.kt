@@ -12,12 +12,15 @@ internal class TestPeople : People {
 
     private val answers = Channel<SaveResult>(Channel.UNLIMITED)
 
+    private val savedBeforeReading = mutableListOf<(List<Person>) -> List<Person>>()
+
     /** How many saves were asked for. */
     var asked = 0
         private set
 
     fun finishRead(people: List<Person>) {
-        all.value = Reading.Done(people)
+        all.value = Reading.Done(savedBeforeReading.fold(people) { now, change -> change(now) })
+        savedBeforeReading.clear()
     }
 
     fun failRead() {
@@ -46,8 +49,10 @@ internal class TestPeople : People {
     private suspend fun save(change: (List<Person>) -> List<Person>): SaveResult {
         asked++
         val how = answers.receive()
-        val now = all.value
-        if (how == SaveResult.Done && now is Reading.Done) finishRead(change(now.value))
+        if (how == SaveResult.Done) {
+            val now = all.value
+            if (now is Reading.Done) finishRead(change(now.value)) else savedBeforeReading += change
+        }
         return how
     }
 }

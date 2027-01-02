@@ -7,6 +7,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.glw907.semaphone.design.PreviewPage
 import io.github.glw907.semaphone.design.frames.PlainPage
+import io.github.glw907.semaphone.design.lines.Tone
+import io.github.glw907.semaphone.design.lines.TwoLine
 import io.github.glw907.semaphone.design.lists.EmptySentence
 import io.github.glw907.semaphone.design.lists.ListPage
 import io.github.glw907.semaphone.design.lists.OneLine
@@ -47,13 +49,16 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit) {
     }
     ListPage(TITLE) {
         entries(people, key = { it.id }) { person ->
-            OneLine(
-                person.name,
-                onTap = { onOpen(person) },
-                // A word that says something is on is wisteria, but `OneLine` only shows gray.
-                // An app that needs this adds it to that part.
-                right = if (person.ringsInQuiet) "Rings" else null
-            )
+            if (person.ringsInQuiet) {
+                TwoLine(
+                    person.name,
+                    RINGS_IN_QUIET,
+                    onTap = { onOpen(person) },
+                    tone = Tone.Wisteria
+                )
+            } else {
+                OneLine(person.name, onTap = { onOpen(person) })
+            }
         }
     }
 }

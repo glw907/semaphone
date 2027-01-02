@@ -15,6 +15,9 @@ import io.github.glw907.semaphone.design.choices.OpenLine
 import io.github.glw907.semaphone.design.frames.PlainPage
 import io.github.glw907.semaphone.design.lists.EmptySentence
 
+/** What the setting is called, here and under the name of each person in the list who has it on. */
+internal const val RINGS_IN_QUIET = "Rings during Quiet"
+
 @Composable
 internal fun PersonPage(
     key: OnePerson,
@@ -79,7 +82,7 @@ private fun Choices(
     val person = state.person
     Group {
         OnOffLine(
-            "Rings during Quiet",
+            RINGS_IN_QUIET,
             on = person.ringsInQuiet,
             onTap = { onRingsInQuiet(!person.ringsInQuiet) },
             status = state.saving.onTheLine()
